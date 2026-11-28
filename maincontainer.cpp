@@ -56,12 +56,14 @@ mainContainer::mainContainer(QWidget *parent) : QWidget(parent), ui(new Ui::main
     ui->adbviewer_groupBox->setSizePolicy(QSizePolicy::Preferred, QSizePolicy::Preferred);
     //create charts manger for top table and connect data slot to signal from adbviwer
     chartsTop = new chartManager(ui->charts_scrollArea->widget());
+    chartsTop->setObjectName("topCharts");
     chartsTop->setstrDateTimeFile(datetimefile);
     chartsTop->setjsonChartRuleObject(jsonTopRuleStr);
     chartsTop->connectTracers();
     connect(adbViewer_cont, SIGNAL(processTopStatNewData(QString, QString)), chartsTop, SLOT(dataIncome(QString, QString)));
     //create chart manager for dumpsys table and connect data slot to signal from adbviwer
     chartsDumpsys = new chartManager(ui->chartsDumpsys_scrollArea->widget());
+    chartsDumpsys->setObjectName("dumpsysCharts");
     chartsDumpsys->setstrDateTimeFile(datetimefile);
     chartsDumpsys->setjsonChartRuleObject(jsonDumpsysRuleStr);
     chartsDumpsys->connectTracers();

@@ -37,6 +37,7 @@ adbExecute::adbExecute(QMainWindow *parent) : QMainWindow(parent)
 
     //execute field with history commands
     execute_lineedit = new QLineEdit();
+    execute_lineedit->setObjectName("consoleInput");
     execute_lineedit->setCompleter(completer);
     execute_lineedit->installEventFilter(this);
     //connect completer with command history when you selecting somethig to slot
@@ -45,10 +46,12 @@ adbExecute::adbExecute(QMainWindow *parent) : QMainWindow(parent)
     //execute section
     //try to get su while executing commands
     procexecGetSU_checkbox = new QCheckBox();
+    procexecGetSU_checkbox->setObjectName("consoleSuCheck");
     procexecGetSU_checkbox->setText(tr("SU"));
     procexecGetSU_checkbox->setToolTip(tr("Execute as root"));
     //plaintextedit to show it like command line style
     execresult_plaintextedit = new QPlainTextEditCursor();
+    execresult_plaintextedit->setObjectName("consoleOutput");
     //QFont font("unexistent");
     QFont font("Courier New");
     font.setStyleHint(QFont::Monospace);
@@ -65,6 +68,7 @@ adbExecute::adbExecute(QMainWindow *parent) : QMainWindow(parent)
     QGridLayout *execute_gridlayout = new QGridLayout();
     QGroupBox *execute_groupbox = new QGroupBox();
     executeUseLoop_checkbox = new QCheckBox();
+    executeUseLoop_checkbox->setObjectName("consoleLoopCheck");
     executeUseLoop_checkbox->setToolTip(tr("Execute Command in loop"));
     executeUseLoop_checkbox->setText(tr("Use Loop"));
     executeUseLoopDelay_spinbox = new QSpinBox();
@@ -72,9 +76,11 @@ adbExecute::adbExecute(QMainWindow *parent) : QMainWindow(parent)
     executeUseLoopDelay_spinbox->setValue(5);
     executeUseLoopDelay_spinbox->setToolTip(tr("Set Timeout to loop command"));
     executeCommand_pushbutton = new QPushButton();
+    executeCommand_pushbutton->setObjectName("consoleExecuteButton");
     executeCommand_pushbutton->setText(tr("Execute"));
     executeCommand_pushbutton->setToolTip(tr("Execute on device"));
     resetConsole_toolbutton = new QToolButton;
+    resetConsole_toolbutton->setObjectName("consoleResetButton");
     resetConsole_toolbutton->setToolTip(tr("Reset console connection"));
     resetConsole_toolbutton->setIcon(QIcon(QPixmap(":/images/error.png")));
     execute_groupbox->setLayout(execute_gridlayout);

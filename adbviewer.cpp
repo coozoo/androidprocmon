@@ -24,25 +24,31 @@ adbViewer::adbViewer(QWidget *parent) : QWidget(parent)
     //logacat section
     //checkbox to start or stop logcat
     logcatEnable_checkbox = new QCheckBox();
+    logcatEnable_checkbox->setObjectName("logcatEnableCheck");
     logcatEnable_checkbox->setText(tr("Enable"));
     logcatEnable_checkbox->setToolTip(tr("Start/Stop logcat"));
     //show hide filter selection
     showFilterSection_checkbox = new QCheckBox();
+    showFilterSection_checkbox->setObjectName("logcatShowFilterCheck");
     showFilterSection_checkbox->setText(tr("Hide filter section"));
     showFilterSection_checkbox->setToolTip(tr("Hide filter section"));
     //results of logcat
     logcatAllResultADB_plaintextedit = new QPlainTextEdit();
+    logcatAllResultADB_plaintextedit->setObjectName("logcatAllText");
     //results of filtered logcat
     logcatFiltered_plaintextedit = new QPlainTextEdit();
+    logcatFiltered_plaintextedit->setObjectName("logcatFilteredText");
     logcatFiltered_plaintextedit->setVisible(true);
     top_spacer = new QSpacerItem(10, 10, QSizePolicy::Maximum, QSizePolicy::Minimum);
     regexp_spacer = new QSpacerItem(10, 10, QSizePolicy::Maximum, QSizePolicy::Minimum);
     //chekcbox to enable filtering
     enableFilter_checkbox = new QCheckBox();
+    enableFilter_checkbox->setObjectName("logcatFilterEnableCheck");
     enableFilter_checkbox->setToolTip(tr("Start match monitoring"));
     enableFilter_checkbox->setText(tr("Enable"));
     //combobox with filters (regexp or simple)
     filterCondition_combobox = new QComboBox();
+    filterCondition_combobox->setObjectName("logcatFilterCombo");
     filterCondition_combobox->setEditable(true);
     QCompleter* completer = new QCompleter(filterCondition_combobox);
     completer->setCompletionMode(QCompleter::PopupCompletion);
@@ -52,6 +58,7 @@ adbViewer::adbViewer(QWidget *parent) : QWidget(parent)
     filterCondition_combobox->setInsertPolicy(QComboBox::NoInsert);
     //shows if condition inside is regexp
     useRegexp_checkbox = new QCheckBox();
+    useRegexp_checkbox->setObjectName("logcatRegexpCheck");
     useRegexp_checkbox->setChecked(true);
     useRegexp_checkbox->setText(tr("RegExp"));
     useRegexp_checkbox->setToolTip(tr("Use regexp"));
@@ -95,6 +102,7 @@ adbViewer::adbViewer(QWidget *parent) : QWidget(parent)
     processListStatus_lineedit->setVisible(false);
     //table to store proceses returned by top
     processList_tableview = new QTableView();
+    processList_tableview->setObjectName("processListTable");
     processList_tableview->verticalHeader()->setDefaultSectionSize(20);
     processList_tableview->setSelectionBehavior(QAbstractItemView::SelectRows);
     processList_tableview->setEditTriggers(QAbstractItemView::NoEditTriggers);
@@ -108,26 +116,32 @@ adbViewer::adbViewer(QWidget *parent) : QWidget(parent)
     processList_tableview->setContextMenuPolicy(Qt::CustomContextMenu);
     //button to get list of processes
     refreshProcessList_pushbutton = new QPushButton();
+    refreshProcessList_pushbutton->setObjectName("processListRefreshButton");
     refreshProcessList_pushbutton->setText(tr("Refresh"));
 
     //process Top section
     //clear table with logged top data
     processTopStatClear_toolbutton = new QToolButton();
+    processTopStatClear_toolbutton->setObjectName("topClearButton");
     processTopStatClear_toolbutton->setToolTip(tr("Clear"));
     processTopStatClear_toolbutton->setIcon(QIcon(QPixmap(":/images/remove.png")));
     //start stop top to perform monitoring of memory and cpu
     processTopStatStartStop_pushbutton = new QPushButton();
+    processTopStatStartStop_pushbutton->setObjectName("topStartStopButton");
     processTopStatStartStop_pushbutton->setText(tr("Start"));
     //process name to monitor
     processTopStatFilter_lineedit = new QLineEdit();
+    processTopStatFilter_lineedit->setObjectName("topFilterEdit");
     processTopStatFilter_lineedit->setPlaceholderText(tr("Enter part of app name"));
     //checkbox to enable disable csv file writing
     processTopStatEnableLog_checkbox = new QCheckBox();
+    processTopStatEnableLog_checkbox->setObjectName("topLogCheck");
     processTopStatEnableLog_checkbox->setChecked(true);
     processTopStatEnableLog_checkbox->setText(tr("Log"));
     processTopStatEnableLog_checkbox->setToolTip(tr("Enable/disable writing to file"));
     //table for data captured from top
     processTopStat_tableview = new QTableView();
+    processTopStat_tableview->setObjectName("topTable");
     processTopStat_tableview->verticalHeader()->setDefaultSectionSize(20);
     processTopStat_tableview->setSelectionBehavior(QAbstractItemView::SelectRows);
     processTopStat_tableview->setEditTriggers(QAbstractItemView::NoEditTriggers);
@@ -139,6 +153,7 @@ adbViewer::adbViewer(QWidget *parent) : QWidget(parent)
     processTopStatStatus_lineedit->setVisible(false);
     //spinbox to set timeout how often data returned default 5
     processTopStatTimeout_spinbox = new QSpinBox();
+    processTopStatTimeout_spinbox->setObjectName("topIntervalSpin");
     processTopStatTimeout_spinbox->setMinimum(2);
     processTopStatTimeout_spinbox->setValue(5);
     processTopStatTimeout_spinbox->setToolTip(tr("Timeout"));
@@ -153,21 +168,26 @@ adbViewer::adbViewer(QWidget *parent) : QWidget(parent)
     //dumpsys section
     //clear table with dumpsys logged data
     processDumpsysStatClear_toolbutton = new QToolButton();
+    processDumpsysStatClear_toolbutton->setObjectName("dumpsysClearButton");
     processDumpsysStatClear_toolbutton->setToolTip(tr("Clear"));
     processDumpsysStatClear_toolbutton->setIcon(QIcon(QPixmap(":/images/remove.png")));
     //start stop dumpsys logging
     processDumpsysStatStartStop_pushbutton = new QPushButton();
+    processDumpsysStatStartStop_pushbutton->setObjectName("dumpsysStartStopButton");
     processDumpsysStatStartStop_pushbutton->setText(tr("Start"));
     //field for application name to monitor
     processDumpsysStatFilter_lineedit = new QLineEdit();
+    processDumpsysStatFilter_lineedit->setObjectName("dumpsysFilterEdit");
     processDumpsysStatFilter_lineedit->setPlaceholderText(tr("Enter app name"));
     //checkbox to enable disable csv file logging
     processDumpsysStatEnableLog_checkbox = new QCheckBox();
+    processDumpsysStatEnableLog_checkbox->setObjectName("dumpsysLogCheck");
     processDumpsysStatEnableLog_checkbox->setChecked(true);
     processDumpsysStatEnableLog_checkbox->setText(tr("Log"));
     processDumpsysStatEnableLog_checkbox->setToolTip(tr("Enable/disable writing to file"));
     //table for dumpsyss data
     processDumpsysStat_tableview = new QTableView();
+    processDumpsysStat_tableview->setObjectName("dumpsysTable");
     processDumpsysStat_tableview->verticalHeader()->setDefaultSectionSize(20);
     processDumpsysStat_tableview->setSelectionBehavior(QAbstractItemView::SelectRows);
     processDumpsysStat_tableview->setEditTriggers(QAbstractItemView::NoEditTriggers);
@@ -179,6 +199,7 @@ adbViewer::adbViewer(QWidget *parent) : QWidget(parent)
     processDumpsysStatStatus_lineedit->setVisible(false);
     //spinbox to set timeout how often data returned default 5
     processDumpsysStatTimeout_spinbox = new QSpinBox();
+    processDumpsysStatTimeout_spinbox->setObjectName("dumpsysIntervalSpin");
     processDumpsysStatTimeout_spinbox->setMinimum(2);
     processDumpsysStatTimeout_spinbox->setValue(5);
     processDumpsysStatTimeout_spinbox->setToolTip(tr("Timeout"));
@@ -190,10 +211,12 @@ adbViewer::adbViewer(QWidget *parent) : QWidget(parent)
 
     //labels with android version and sdk
     androidVersion_label = new QLabel();
+    androidVersion_label->setObjectName("androidVersionLabel");
     androidVersion_label->setText(tr(" Android: - "));
     androidVersion_label->setStyleSheet("QLabel { background-color : #e8e8e8; color : black; }");
 
     androidSDK_label = new QLabel();
+    androidSDK_label->setObjectName("androidSdkLabel");
     androidSDK_label->setStyleSheet("QLabel { background-color : #e8e8e8; color : black; }");
     androidSDK_label->setText(tr(" SDK: - "));
 
@@ -206,9 +229,11 @@ adbViewer::adbViewer(QWidget *parent) : QWidget(parent)
     toolbar_hboxlayout = new QHBoxLayout();
     //combobox for devices returned by adb
     devicesList_combobox = new QComboBox();
+    devicesList_combobox->setObjectName("deviceCombo");
     devicesList_combobox->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Preferred);
     //refresh button to get sevices from adb
     refreshDevices_toolbutton = new QToolButton;
+    refreshDevices_toolbutton->setObjectName("refreshDevicesButton");
     refreshDevices_toolbutton->setToolTip(tr("Refresh Devices (All activities will be stopped)"));
     refreshDevices_toolbutton->setText(tr("Refresh"));
     //place devices combobox and refresh button to layout

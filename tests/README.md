@@ -25,6 +25,13 @@ or build `tests/tests.pro` alone and run `QT_QPA_PLATFORM=offscreen ./<name>/tst
 - `common/`: fixture/golden helpers, fake adb runner, the top monitor pipeline as adbViewer runs it
 - `apmcore/`: `src/core` built once as a static library
 
+## UI smoke test (Linux)
+
+`tests/ui` runs the whole main container (adb viewer, console, charts) against
+`tests/fakeadb/fakeadb.py`, a fake adb that plays a toybox 0.8 device from the fixtures. It pins
+the wiring: the adb commands each action sends, the tables, the csv files and the chart values.
+Widgets are looked up by `objectName`, so keep the names when moving widgets between classes.
+
 ## Golden files
 
 A failing golden test prints the first differing line. If the change is intended:
@@ -65,3 +72,7 @@ Still in UI code, not reachable by tests until Phase 2:
 - top/dumpsys monitors only build the csv line when the "Log" checkbox is on, but always emit it:
   with Log off the charts get empty strings and plot -1 for every graph
 - `adbViewer::getandroidVersion()` returns the device serial
+- console: the first command after the shell starts is lost (inverted `isOpen()` check in
+  `adbExecute::on_executeCommand_pushbutton_clicked`), pinned in `golden/ui_console.txt`
+- `adbExecute::eventFilter` calls itself for objects other than the input line (endless recursion
+  if it is ever installed on another widget)
