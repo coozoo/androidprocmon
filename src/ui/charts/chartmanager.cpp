@@ -15,7 +15,7 @@ chartManager::chartManager(QWidget *parent) : QWidget(parent)
         qDebug()<<chart;
     }
     //connect if property for json rules changed
-    connect(this,SIGNAL(jsonChartRuleObjectChanged()),this,SLOT(on_jsonChartRuleObjectChanged()));
+    connect(this, &chartManager::jsonChartRuleObjectChanged, this, &chartManager::on_jsonChartRuleObjectChanged);
 }
 
 chartManager::~chartManager()
@@ -60,7 +60,7 @@ void chartManager::on_jsonChartRuleObjectChanged()
         chart->setParent(chart_mainwindow);
         chart->setRange(600);
         //when chart is undocked then hide mainwindow
-        connect(chart,SIGNAL(dockLocationChanged(bool)),chart_mainwindow,SLOT(setHidden(bool)));
+        connect(chart, &chartRealTime::dockLocationChanged, chart_mainwindow, &QMainWindow::setHidden);
         //place all charts into grid
         if(i<numberinrow)
         {

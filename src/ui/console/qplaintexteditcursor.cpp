@@ -12,7 +12,7 @@ QPlainTextEditCursor::QPlainTextEditCursor( QWidget* parent )
     bIsCursorVisible = true;
     CursorTimer = new QTimer( this );
     CursorTimer->setInterval( 750 );
-    connect( CursorTimer, SIGNAL( timeout() ), this, SLOT( slot_BlinkCursor() ));
+    connect(CursorTimer, &QTimer::timeout, this, &QPlainTextEditCursor::slot_BlinkCursor);
 
     CursorTimer->start();
 }

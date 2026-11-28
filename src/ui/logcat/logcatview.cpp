@@ -114,28 +114,24 @@ LogcatView::LogcatView(AdbClient *adbClient, QWidget *parent) : QGroupBox(parent
     proc = new QProcess();
 
     //on logcat stopped and started
-    connect(proc, SIGNAL(finished(int)), this, SLOT(on_proc_closed(int)));
-    connect(proc, SIGNAL(started()), this, SLOT(on_proc_started()));
-
-    //not using anymore
-    //connect(proc, SIGNAL(readyReadStandardError()), this, SLOT(updateError()));
-    //connect(proc, SIGNAL(readyReadStandardOutput()), this, SLOT(updateText()));
+    connect(proc, &QProcess::finished, this, &LogcatView::on_proc_closed);
+    connect(proc, &QProcess::started, this, &LogcatView::on_proc_started);
 
     //on logcat received text
-    connect(proc, SIGNAL(readyRead()), this, SLOT(updateText()));
+    connect(proc, &QProcess::readyRead, this, &LogcatView::updateText);
 
     //enable logcat
-    connect(logcatEnable_checkbox, SIGNAL(clicked()), this, SLOT(on_logcatEnable_checkbox_clicked()));
+    connect(logcatEnable_checkbox, &QCheckBox::clicked, this, &LogcatView::on_logcatEnable_checkbox_clicked);
     //show hide filter section
-    connect(showFilterSection_checkbox, SIGNAL(clicked()), this, SLOT(on_showFilterSection_checkbox_clicked()));
+    connect(showFilterSection_checkbox, &QCheckBox::clicked, this, &LogcatView::on_showFilterSection_checkbox_clicked);
     //on save filter action
-    connect(rememberFilter_toolbutton, SIGNAL(clicked()), this, SLOT(on_rememberFilter_toolbutton_clicked()));
+    connect(rememberFilter_toolbutton, &QToolButton::clicked, this, &LogcatView::on_rememberFilter_toolbutton_clicked);
     //catch enter and connect it on save filter action
-    connect(filterCondition_combobox->lineEdit(), SIGNAL(returnPressed()), this, SLOT(on_rememberFilter_toolbutton_clicked()));
+    connect(filterCondition_combobox->lineEdit(), &QLineEdit::returnPressed, this, &LogcatView::on_rememberFilter_toolbutton_clicked);
     //on delete filter action
-    connect(deleteFilter_toolbutton, SIGNAL(clicked()), this, SLOT(on_deleteFilter_toolbutton_clicked()));
+    connect(deleteFilter_toolbutton, &QToolButton::clicked, this, &LogcatView::on_deleteFilter_toolbutton_clicked);
     //filter changed
-    connect(filterCondition_combobox, SIGNAL(currentIndexChanged(int)), this, SLOT(on_filterCondition_combobox_currentIndexChanged(int)));
+    connect(filterCondition_combobox, &QComboBox::currentIndexChanged, this, &LogcatView::on_filterCondition_combobox_currentIndexChanged);
 }
 
 /*everything should be killed hope I didn't miss something*/

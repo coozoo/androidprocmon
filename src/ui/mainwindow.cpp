@@ -18,7 +18,7 @@ MainWindow::MainWindow(QWidget *parent) :
     about_toolbutton->setIcon(QIcon(QPixmap(":/images/info.png")));
     about_toolbutton->setToolTip(tr("Show about info"));
     ui->mainToolBar->addWidget(about_toolbutton);
-    connect(about_toolbutton,SIGNAL(clicked()),this,SLOT(aboutWindow()));
+    connect(about_toolbutton, &QToolButton::clicked, this, &MainWindow::aboutWindow);
     //create form with all elements and place it into groupbox
     form= new mainContainer(ui->groupBox);
     ui->gridLayout_4->addWidget(form);

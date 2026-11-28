@@ -54,14 +54,14 @@ mainContainer::mainContainer(QWidget *parent) : QWidget(parent), ui(new Ui::main
     chartsTop->setstrDateTimeFile(datetimefile);
     chartsTop->setjsonChartRuleObject(jsonTopRuleStr);
     chartsTop->connectTracers();
-    connect(adbViewer_cont, SIGNAL(processTopStatNewData(QString, QString)), chartsTop, SLOT(dataIncome(QString, QString)));
+    connect(adbViewer_cont, &adbViewer::processTopStatNewData, chartsTop, &chartManager::dataIncome);
     //create chart manager for dumpsys table and connect data slot to signal from adbviwer
     chartsDumpsys = new chartManager(ui->chartsDumpsys_scrollArea->widget());
     chartsDumpsys->setObjectName("dumpsysCharts");
     chartsDumpsys->setstrDateTimeFile(datetimefile);
     chartsDumpsys->setjsonChartRuleObject(jsonDumpsysRuleStr);
     chartsDumpsys->connectTracers();
-    connect(adbViewer_cont, SIGNAL(processDumpsysStatNewData(QString, QString)), chartsDumpsys, SLOT(dataIncome(QString, QString)));
+    connect(adbViewer_cont, &adbViewer::processDumpsysStatNewData, chartsDumpsys, &chartManager::dataIncome);
 
     //QAction* resetAllCharts_toolbutton = new QAction("Reset All Charts",ui->toolbar);
     //resetAllCharts_toolbutton->setToolTip("Reset All Charts");
@@ -123,14 +123,14 @@ mainContainer::mainContainer(QWidget *parent) : QWidget(parent), ui(new Ui::main
 
 
     //make connection for each toolbar element
-    connect(resetAllCharts_toolbutton, SIGNAL(clicked()), chartsTop, SLOT(resetAllCharts()));
-    connect(resetAllCharts_toolbutton, SIGNAL(clicked()), chartsDumpsys, SLOT(resetAllCharts()));
-    connect(showhideTop, SIGNAL(clicked()), this, SLOT(on_showhidebuttons_clicked()));
-    connect(showhideDump, SIGNAL(clicked()), this, SLOT(on_showhidebuttons_clicked()));
-    connect(range_spinbox, SIGNAL(valueChanged(int)), this, SLOT(on_range_spinbox_valueChanged(int)));
-    connect(savechartimages_toolbutton, SIGNAL(clicked()), this, SLOT(on_savechartimages_toolbutton_clicked()));
-    connect(flow_checkbox,&QCheckBox::stateChanged,chartsTop,&chartManager::setisflow);
-    connect(flow_checkbox,&QCheckBox::stateChanged,chartsDumpsys,&chartManager::setisflow);
+    connect(resetAllCharts_toolbutton, &QToolButton::clicked, chartsTop, &chartManager::resetAllCharts);
+    connect(resetAllCharts_toolbutton, &QToolButton::clicked, chartsDumpsys, &chartManager::resetAllCharts);
+    connect(showhideTop, &QToolButton::clicked, this, &mainContainer::on_showhidebuttons_clicked);
+    connect(showhideDump, &QToolButton::clicked, this, &mainContainer::on_showhidebuttons_clicked);
+    connect(range_spinbox, &QSpinBox::valueChanged, this, &mainContainer::on_range_spinbox_valueChanged);
+    connect(savechartimages_toolbutton, &QToolButton::clicked, this, &mainContainer::on_savechartimages_toolbutton_clicked);
+    connect(flow_checkbox,&QCheckBox::toggled,chartsTop,&chartManager::setisflow);
+    connect(flow_checkbox,&QCheckBox::toggled,chartsDumpsys,&chartManager::setisflow);
 
 }
 

@@ -71,7 +71,7 @@ adbViewer::adbViewer(QWidget *parent) : QWidget(parent)
     execute_mainwindow->setMinimumWidth(150);
     execute_dock = new adbExecute(execute_mainwindow);
     execute_dock->setadbBinary(getadbBinary());
-    connect(this, SIGNAL(androidDeviceChanged(QString)), execute_dock, SLOT(on_androidDeviceChanged(QString)));
+    connect(this, &adbViewer::androidDeviceChanged, execute_dock, &adbExecute::on_androidDeviceChanged);
 
 
     //place all composed sections onto tollboxes
@@ -114,9 +114,9 @@ adbViewer::adbViewer(QWidget *parent) : QWidget(parent)
     connect(processListView, &ProcessListView::monitorRequested, dumpsysMonitorView, &DumpsysMonitorView::monitorProcess);
 
     //change refresh devices connections
-    connect(refreshDevices_toolbutton, SIGNAL(clicked()), this, SLOT(on_refreshDevices_toolbutton_clicked()));
-    connect(devicesList_combobox, SIGNAL(currentIndexChanged(int)), this, SLOT(on_devicesList_combobox_currentIndexChanged(int)));
-    connect(devicesList_combobox, SIGNAL(currentIndexChanged(int)), this, SLOT(getDeviceInfo(int)));
+    connect(refreshDevices_toolbutton, &QToolButton::clicked, this, &adbViewer::on_refreshDevices_toolbutton_clicked);
+    connect(devicesList_combobox, &QComboBox::currentIndexChanged, this, &adbViewer::on_devicesList_combobox_currentIndexChanged);
+    connect(devicesList_combobox, &QComboBox::currentIndexChanged, this, &adbViewer::getDeviceInfo);
 
     //update list of devices after app start
     on_refreshDevices_toolbutton_clicked();

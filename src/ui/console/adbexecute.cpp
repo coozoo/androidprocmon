@@ -36,7 +36,7 @@ adbExecute::adbExecute(QMainWindow *parent) : QMainWindow(parent)
     execute_lineedit->setCompleter(completer);
     execute_lineedit->installEventFilter(this);
     //connect completer with command history when you selecting somethig to slot
-    connect(completer, SIGNAL(activated(QString)), this, SLOT(on_completer_activated(QString)), Qt::QueuedConnection);
+    connect(completer, qOverload<const QString &>(&QCompleter::activated), this, &adbExecute::on_completer_activated, Qt::QueuedConnection);
 
     //execute section
     //try to get su while executing commands
@@ -104,30 +104,30 @@ adbExecute::adbExecute(QMainWindow *parent) : QMainWindow(parent)
     procexec = new QProcess();
 
     //append string to file by emitted signal
-    connect(this, SIGNAL(AppendStringToFileSignal(QString, QString)), this, SLOT(on_AppendStringToFile(QString, QString)));
+    connect(this, &adbExecute::AppendStringToFileSignal, this, &adbExecute::on_AppendStringToFile);
 
     // execute command button and enter in command line calls the same slot
-    connect(executeCommand_pushbutton, SIGNAL(clicked()), this, SLOT(on_executeCommand_pushbutton_clicked()));
-    connect(execute_lineedit, SIGNAL(returnPressed()), this, SLOT(on_executeCommand_pushbutton_clicked()));
+    connect(executeCommand_pushbutton, &QPushButton::clicked, this, &adbExecute::on_executeCommand_pushbutton_clicked);
+    connect(execute_lineedit, &QLineEdit::returnPressed, this, &adbExecute::on_executeCommand_pushbutton_clicked);
     //get su checkbox to get root access
-    connect(procexecGetSU_checkbox, SIGNAL(clicked()), this, SLOT(on_procexecGetSU_checkbox_clicked()));
+    connect(procexecGetSU_checkbox, &QCheckBox::clicked, this, &adbExecute::on_procexecGetSU_checkbox_clicked);
 
     //execute command line lost connection
-    connect(procexec, SIGNAL(finished(int)), this, SLOT(on_procexec_closed(int)));
+    connect(procexec, &QProcess::finished, this, &adbExecute::on_procexec_closed);
 
     //catches keypresses over plaintextedit area
-    connect(execresult_plaintextedit, SIGNAL(keyPressed(QKeyEvent *)), this, SLOT(on_execresult_plaintextedit_keyPress(QKeyEvent *)));
+    connect(execresult_plaintextedit, &QPlainTextEditCursor::keyPressed, this, &adbExecute::on_execresult_plaintextedit_keyPress);
     //reset console it will on button to replace ctrl+c functio in console it will kill process
-    connect(resetConsole_toolbutton, SIGNAL(clicked()), this, SLOT(on_resetConsole_toolbutton_clicked()));
+    connect(resetConsole_toolbutton, &QToolButton::clicked, this, &adbExecute::on_resetConsole_toolbutton_clicked);
 
     //read all outputs from command line executor
-    connect(procexec, SIGNAL(readyReadStandardError()), this, SLOT(cmdUpdateError()));
-    connect(procexec, SIGNAL(readyReadStandardOutput()), this, SLOT(cmdUpdateText()));
+    connect(procexec, &QProcess::readyReadStandardError, this, &adbExecute::cmdUpdateError);
+    connect(procexec, &QProcess::readyReadStandardOutput, this, &adbExecute::cmdUpdateText);
 
-    connect(&executeUseLoopTimer, SIGNAL(timeout()), this, SLOT(on_executeUseLoopTimer()));
+    connect(&executeUseLoopTimer, &QTimer::timeout, this, &adbExecute::on_executeUseLoopTimer);
 
     //emitted siganl to override file
-    connect(this, SIGNAL(RewriteFullFileSignal(QString, QString)), this, SLOT(on_RewriteFullFileSignal(QString, QString)));
+    connect(this, &adbExecute::RewriteFullFileSignal, this, &adbExecute::on_RewriteFullFileSignal);
 
     //yeah I know it's a stupid to swap, traverse, inverse, blablabla.. but I'm generating stupid things
     //traverse back and update history file with unique only

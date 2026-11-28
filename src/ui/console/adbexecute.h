@@ -102,9 +102,9 @@ signals:
     void RewriteFullFileSignal(QString strPath, QString appendString);
 
 public slots:
+    void on_androidDeviceChanged(QString strAndroidDevice);
 
 private slots:
-    void on_androidDeviceChanged(QString strAndroidDevice);
     void on_executeCommand_pushbutton_clicked();
     void on_resetConsole_toolbutton_clicked();
     void on_procexecGetSU_checkbox_clicked();
