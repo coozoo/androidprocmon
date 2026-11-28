@@ -43,9 +43,6 @@ remove the QEXPECT_FAIL and update the golden in the same commit.
 
 | Test | Bug |
 |---|---|
-| `tst_topdetect::bug_missingBusyboxIsDetectedAsBusybox` | toybox 0.7.x without busybox: "busybox: not found" contains "busybox", so the busybox branch is used and every top command fails (process list empty, monitor headers are the error words, no chart data) |
-| `tst_topdetect::bug_staleTopCommandFromPreviousDevice` | topCommand of the previous device survives detection |
-| `tst_topproclist::bug_android8RealPathHasNoHeaders` | consequence of the busybox misdetection |
 | `tst_adbdevices::bug_unauthorizedDeviceIsHidden` | unauthorized/offline devices are dropped without a hint |
 | `tst_logcat::bug_simpleMatchIsNotHtmlEscaped` | log lines go into appendHtml unescaped (`<0>` disappears) |
 | `tst_statcsv::bug_columnGrowthJoinsOldRows` | rewriting the csv on column growth joins all old rows into one line |

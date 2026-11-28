@@ -5,9 +5,7 @@
 #include <QString>
 
 namespace topversions {
-// real: SM-G930F Android 8, toybox 0.7.3: the busybox probe error is stored, and as it contains
-// "busybox" the busybox branch is used everywhere (topCommand " busybox top ")
-const QString android8NoBusybox = "/system/bin/sh: busybox: not found";
+// real: SM-G930F Android 8 (no busybox, so its toybox top is used)
 const QString toybox073 = "toybox 0.7.3--android";
 // synthetic
 const QString toybox08 = "toybox 0.8.0-android";

@@ -61,7 +61,6 @@ private slots:
         QTest::addColumn<QString>("topVersion");
         QTest::addColumn<QString>("filter");
         QTest::addColumn<QString>("golden");
-        QTest::newRow("android8 real path") << "android8_toybox073" << "real" << "real_stream_systemui.chunks" << topversions::android8NoBusybox << "com.android.systemui" << "chartrules_top_android8_real";
         QTest::newRow("android8 toybox branch") << "android8_toybox073" << "toybox" << "toybox_stream_systemui.chunks" << topversions::toybox073 << "com.android.systemui" << "chartrules_top_android8_toybox";
         QTest::newRow("old empty version") << "synthetic" << "old" << "old_stream_app.chunks" << topversions::oldEmpty << "com.example.app" << "chartrules_top_old_empty";
         QTest::newRow("old invalid argument") << "synthetic" << "old" << "old_stream_app.chunks" << topversions::oldInvalid << "com.example.app" << "chartrules_top_old_invalid";

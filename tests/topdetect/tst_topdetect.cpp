@@ -64,26 +64,25 @@ private slots:
         APM_COMPARE_GOLDEN(golden, runCase(sdk, current, answers));
     }
 
-    // known bug: on toybox 0.7.x without busybox the error "busybox: not found" contains "busybox",
-    // so busybox is "detected" and every top command fails (SM-G930F)
-    void bug_missingBusyboxIsDetectedAsBusybox()
+    // regression: on toybox 0.7.x without busybox the error "busybox: not found" contained "busybox",
+    // so busybox was "detected" and every top command failed (SM-G930F: empty process list)
+    void missingBusyboxStaysToybox()
     {
         FakeRunner fake;
         fake.answers[newCmd] = "toybox 0.7.3--android\n";
         fake.answers[busyboxCmd] = "/system/bin/sh: busybox: not found\n";
         parsers::TopDetection d = parsers::detectTop(S, "26", "", fake.runner());
-        QEXPECT_FAIL("", "busybox error text is taken for busybox", Continue);
         QCOMPARE(d.topCommand, QString(" top "));
+        QCOMPARE(d.topVersion, QString("toybox 0.7.3--android"));
     }
 
-    // known bug: topCommand of a previous device survives when detection doesn't set it
-    void bug_staleTopCommandFromPreviousDevice()
+    // regression: topCommand of a previous device survived when detection didn't set it
+    void noStaleTopCommandFromPreviousDevice()
     {
         FakeRunner fake;
         fake.answers[newCmd] = "toybox 0.7.3--android\n";
         fake.answers[busyboxCmd] = "";   // probe printed nothing: topCommand is not assigned
         parsers::TopDetection d = parsers::detectTop(S, "26", " busybox top ", fake.runner());
-        QEXPECT_FAIL("", "previous device's topCommand is kept", Continue);
         QCOMPARE(d.topCommand, QString(" top "));
     }
 };
