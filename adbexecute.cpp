@@ -5,12 +5,7 @@
 adbExecute::adbExecute(QMainWindow *parent) : QMainWindow(parent)
 {
     modelCursor = -1;
-#ifdef Q_OS_WIN
-    sethistoryDir(qApp->applicationDirPath());
-#endif
-#if defined(Q_OS_LINUX) || defined(Q_OS_MAC)
-    sethistoryDir(QStandardPaths::standardLocations(QStandardPaths::ConfigLocation)[0] + "/" + qAppName());
-#endif
+    sethistoryDir(AppPaths::configDir());
     QTextStream cout(stdout);
     cout<<gethistoryDir()<<Qt::endl;
     QDir().mkpath(gethistoryDir()) ;
@@ -410,21 +405,7 @@ void adbExecute::cmdUpdateText()
  */
 QString adbExecute::ReadFullFile(QString strPath)
 {
-    QFile file(gethistoryDir() + "/" + strPath);
-    QString filetext = QString();
-    if (!file.exists())
-        {
-            return "";
-        }
-    else
-        {
-            file.open(QIODevice::ReadOnly);
-            filetext = file.readAll();
-            file.close();
-
-        }
-
-    return filetext;
+    return TextFile::read(gethistoryDir() + "/" + strPath);
 }
 
 /* slot to append custom string to custom file
@@ -433,11 +414,7 @@ QString adbExecute::ReadFullFile(QString strPath)
  */
 void adbExecute::on_AppendStringToFile(QString strPath, QString appendString)
 {
-    QFile outFile(gethistoryDir() + "/" + strPath);
-    outFile.open(QIODevice::WriteOnly | QIODevice::Append);
-    QTextStream textStream(&outFile);
-    textStream << appendString << Qt::endl;
-    outFile.close();
+    TextFile::appendLine(gethistoryDir() + "/" + strPath, appendString);
 }
 
 /* slot to write custom string into custom file (file wil be overrided)
@@ -446,11 +423,7 @@ void adbExecute::on_AppendStringToFile(QString strPath, QString appendString)
  */
 void adbExecute::on_RewriteFullFileSignal(QString strPath, QString appendString)
 {
-    QFile outFile(gethistoryDir() + "/" + strPath);
-    outFile.open(QIODevice::WriteOnly);
-    QTextStream textStream(&outFile);
-    textStream << appendString << Qt::endl;
-    outFile.close();
+    TextFile::rewrite(gethistoryDir() + "/" + strPath, appendString);
 }
 
 /* Slot universal event filter actually here for execute command linedit

@@ -11,13 +11,7 @@ mainContainer::mainContainer(QWidget *parent) : QWidget(parent), ui(new Ui::main
     datetimefile = QDateTime::fromMSecsSinceEpoch(QDateTime::currentMSecsSinceEpoch()).toString("dd.MM.yyyy_hh.mm.ss.zzz");
 
     //read rules for charts from file
-    QString configpath = "";
-#ifdef Q_OS_WIN
-    configpath = qApp->applicationDirPath();
-#endif
-#if defined(Q_OS_LINUX) || defined(Q_OS_MAC)
-    configpath = QStandardPaths::standardLocations(QStandardPaths::ConfigLocation)[0] + "/" + qAppName();
-#endif
+    QString configpath = AppPaths::configDir();
     QFile file(configpath + "/chart_rules.json");
     QDir().mkpath(configpath) ;
     if (!QFileInfo::exists(configpath + "/chart_rules.json"))
@@ -225,17 +219,8 @@ int mainContainer::on_savechartimages_toolbutton_clicked()
     QString chartdatetime = QDateTime::fromMSecsSinceEpoch(QDateTime::currentMSecsSinceEpoch()).toString("dd.MM.yyyy_hh.mm.ss.zzz");
 
     QString chartfoldername = "saved_charts";
-#ifdef Q_OS_WIN
-    QString rootstatsdir = qApp->applicationDirPath();
-    QString statsdirlocation = "/stats/";
-#endif
-#if defined(Q_OS_LINUX) || defined(Q_OS_MAC)
-    QString rootstatsdir = QDir::home().absolutePath();
-    QString statsdirlocation = "/androidprocmon/stats/";
-#endif
 
-
-    QString filepath = rootstatsdir + statsdirlocation + datetimefile + "/" + chartfoldername + "/" + chartdatetime + "/";
+    QString filepath = AppPaths::statsDir() + datetimefile + "/" + chartfoldername + "/" + chartdatetime + "/";
     if (!QDir(filepath).exists())
         {
             cout << "Creating stats dir: " << filepath << Qt::endl;
@@ -282,5 +267,5 @@ void mainContainer::on_setting_changed()
 {
     QTextStream cout(stdout);
     cout<<"maincontainersettings"<<Qt::endl;
-    adbViewer_cont->setadbBinary(adbViewer_cont->whereAdbExists());
+    adbViewer_cont->setadbBinary(AdbClient::locate());
 }

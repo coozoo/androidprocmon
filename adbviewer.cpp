@@ -11,7 +11,8 @@ adbViewer::adbViewer(QWidget *parent) : QWidget(parent)
     totalCPUcolumnCounter = 0;
     totalCPUBuffer = "";
     processDumpsysAndroidVersion = "";
-    adbBinary = whereAdbExists();
+    adb = new AdbClient(this);
+    adb->setBinary(AdbClient::locate());
     //to handle over empty policy for an old android I need to know what policy need to be expected,
     //in android 7 "unk" and "er" where added I can't imagine what their purposes
     // at least from android 10 few more added and they're listed here https://android.googlesource.com/platform/system/core/+/android-n-iot-release-polk-at1/libcutils/sched_policy.cpp
@@ -507,8 +508,8 @@ void adbViewer::startlogcat()
 //    S — Silent (highest priority, on which nothing is ever printed)
     if (proc->processId() == 0)
         {
-            qDebug()<<adbBinary<< "-s" << devicesList_combobox->currentText() << "logcat";
-            proc->start(adbBinary, QStringList() << "-s" << devicesList_combobox->currentText() << "logcat");
+            qDebug()<<adb->binary()<< "-s" << devicesList_combobox->currentText() << "logcat";
+            proc->start(adb->binary(), QStringList() << "-s" << devicesList_combobox->currentText() << "logcat");
         }
 }
 
@@ -543,39 +544,7 @@ void adbViewer::on_refreshDevices_toolbutton_clicked()
  */
 QString adbViewer::executeADBCommand(QString adbCommand)
 {
-    QString result;
-    QProcess adbexec;
-    adbexec.setProcessChannelMode(QProcess::MergedChannels);
-    //adbexec.start(adbBinary + " " + adbCommand);
-    adbexec.start(adbBinary, adbCommand.split(' '));
-    qDebug()<<"executeADBCommand: "<<adbBinary<<adbCommand.split(' ');
-    if (adbexec.waitForStarted())
-        {
-            adbexec.waitForFinished();
-            result = adbexec.readAllStandardOutput();
-            if (result == "")
-                {result = adbexec.readAll();}
-        }
- else {
-    qDebug() << "ADB process failed to start:" << adbexec.errorString();
-}
-    adbexec.close();
-    return result;
-
-// Found in one of forums. I like this implementation of exec but need to test what is better somewhen
-//    QString result;
-//    QEventLoop looper;
-//    QProcess *p = new QProcess(&looper);
-//    p->setProcessChannelMode(QProcess::MergedChannels);
-//    QObject::connect(p,static_cast<void(QProcess::*)(int, QProcess::ExitStatus)>(&QProcess::finished),&looper,&QEventLoop::quit);
-//    QObject::connect(p,&QProcess::errorOccurred,[&result]()->void{qDebug("Error in Process"); result.clear();});
-//    QObject::connect(p,&QProcess::errorOccurred,&looper,&QEventLoop::quit);
-//    QObject::connect(p,&QProcess::readyReadStandardOutput,[p,&result]()->void{result+=p->readAllStandardOutput();});
-//    const QString c = QString(adbBinary + " " + adbCommand);
-//    p->start(c);
-//    looper.exec();
-//    p->deleteLater();
-//    return result;
+    return adb->execute(adbCommand);
 }
 
 //not connected slot anymore
@@ -781,7 +750,7 @@ void adbViewer::startProcessTopStat()
                         QStringList adbArgs;
                         adbArgs << "-s" << devicesList_combobox->currentText() << "shell" << command;
 
-                    processTopStatExec->start(adbBinary, adbArgs);
+                    processTopStatExec->start(adb->binary(), adbArgs);
                     processTopStatFilter_lineedit->setEnabled(false);
                     processTopStatTimeout_spinbox->setEnabled(false);
                     processTopStatStartStop_pushbutton->setText(tr("Stop"));
@@ -1007,15 +976,7 @@ void adbViewer::on_processTopStat_rowsInserted(const QModelIndex, int, int)
 void adbViewer::writeStatCSV(QString appendFileName, QString logLine, QString headersList)
 {
     QTextStream cout(stdout);
-#ifdef Q_OS_WIN
-    QString rootstatsdir = qApp->applicationDirPath();
-    QString statsdirlocation = "/stats/";
-#endif
-#if defined(Q_OS_LINUX) || defined(Q_OS_MAC)
-    QString rootstatsdir = QDir::home().absolutePath();
-    QString statsdirlocation = "/androidprocmon/stats/";
-#endif
-    QString filepath = rootstatsdir + statsdirlocation + getstrDateTimeFile() + "/";
+    QString filepath = AppPaths::statsDir() + getstrDateTimeFile() + "/";
     parsers::writeStatCSVFile(filepath, appendFileName, logLine, headersList);
 }
 
@@ -1131,21 +1092,7 @@ void adbViewer::on_dumpsysProcTimer()
  */
 QString adbViewer::ReadFullFile(QString strPath)
 {
-    QFile file(filters_list_filepath + "/" + strPath);
-    QString filetext = QString();
-    if (!file.exists())
-        {
-            return "";
-        }
-    else
-        {
-            file.open(QIODevice::ReadOnly);
-            filetext = file.readAll();
-            file.close();
-
-        }
-
-    return filetext;
+    return TextFile::read(filters_list_filepath + "/" + strPath);
 }
 
 
@@ -1155,11 +1102,7 @@ QString adbViewer::ReadFullFile(QString strPath)
  */
 void adbViewer::on_RewriteFullFileSignal(QString strPath, QString appendString)
 {
-    QFile outFile(filters_list_filepath + "/" + strPath);
-    outFile.open(QIODevice::WriteOnly);
-    QTextStream textStream(&outFile);
-    textStream << appendString << Qt::endl;
-    outFile.close();
+    TextFile::rewrite(filters_list_filepath + "/" + strPath, appendString);
 }
 
 /* Slot on remember current filter button clicked
@@ -1283,64 +1226,6 @@ void adbViewer::on_showFilterSection_checkbox_clicked()
 /* I know it's little bit stupid but it does what I want
  * the first item appended to list is prefarable to launch
  */
-QString adbViewer::whereAdbExists()
-{
-    QString returnpath = "";
-    QTextStream cout(stdout);
-    cout << "Choosing ADB path" << Qt::endl;
-    QSettings s;
-    if (s.contains("adbPath"))
-        {
-            returnpath = s.value("adbPath").toString();
-            cout << "adb overided by settings: " << returnpath << Qt::endl;
-            return returnpath;
-        }
-    QStringList adbPath = QStringList();
-#ifdef Q_OS_MAC
-    adbPath.append(qApp->applicationDirPath() + "/androidprocmon.app/Contents/MacOS/adb");
-    adbPath.append(qApp->applicationDirPath() + "/adb");
-    adbPath.append("./adb");
-    adbPath.append("~/Library/Android/sdk/platform-tools/adb");
-    adbPath.append("adb");
-    foreach (const QString &path, adbPath)
-        {
-            if (QFile(path).exists())
-                {
-                    returnpath = path;
-                    break;
-                }
-        }
-#endif
-#ifdef Q_OS_WIN
-    adbPath.append(qApp->applicationDirPath() + "/adb.exe");
-    adbPath.append("/adb.exe");
-    foreach (const QString &path, adbPath)
-        {
-            if (QFile(path).exists())
-                {
-                    returnpath = path;
-                    break;
-                }
-        }
-
-#endif
-#ifdef Q_OS_LINUX
-    adbPath.append("./adb");
-    adbPath.append(qApp->applicationDirPath() + "/adb");
-    adbPath.append("/usr/bin/adb");
-    adbPath.append("adb");
-    foreach (const QString &path, adbPath)
-        {
-            if (QFile(path).exists())
-                {
-                    returnpath = path;
-                    break;
-                }
-        }
-#endif
-    cout << "adb found: " << returnpath << Qt::endl;
-    return returnpath;
-}
 
 void adbViewer::on_adbPath_changed()
 {

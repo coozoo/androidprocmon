@@ -2,6 +2,7 @@
  * genarated by qt just a few string are mine (actually half of strings :) )
  */
 #include "mainwindow.h"
+#include "apppaths.h"
 #include <QApplication>
 #include <QTranslator>
 #include <QSettings>
@@ -75,13 +76,7 @@ int main(int argc, char *argv[])
 #endif
 
     cout << a.property("appname").toString() << " " << a.property("appversion").toString() << Qt::endl;
-    QString settingsDir="";
-#ifdef Q_OS_WIN
-    settingsDir=qApp->applicationDirPath();
-#endif
-#if defined(Q_OS_LINUX) || defined(Q_OS_MAC)
-    settingsDir=QStandardPaths::standardLocations(QStandardPaths::ConfigLocation)[0] + "/" + qAppName();
-#endif
+    QString settingsDir = AppPaths::configDir();
     QSettings::setDefaultFormat(QSettings::IniFormat);
     QSettings::setPath(QSettings::IniFormat,QSettings::UserScope,settingsDir);
     QApplication::setOrganizationName("ini");

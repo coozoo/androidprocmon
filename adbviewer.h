@@ -49,6 +49,9 @@
 #include "qplaintexteditcursor.h"
 #include "adbexecute.h"
 #include "parsers.h"
+#include "adbclient.h"
+#include "apppaths.h"
+#include "textfile.h"
 
 
 
@@ -198,11 +201,11 @@ public:
 
     void setadbBinary(QString m_adbBinary)
     {
-        adbBinary = m_adbBinary;
+        adb->setBinary(m_adbBinary);
         emit adbPath_changed();
     }
     QString getadbBinary() const
-    { return adbBinary; }
+    { return adb->binary(); }
 
     void setandroidDevice(QString m_androidDevice)
     {
@@ -236,21 +239,15 @@ public:
     QString gettopVersion() const
     { return topVersion; }
 
-    QString whereAdbExists();
 
-#ifdef Q_OS_WIN
-    QString filters_list_filepath=qApp->applicationDirPath();
-#endif
-#if defined(Q_OS_LINUX) || defined(Q_OS_MAC)
-    QString filters_list_filepath=QStandardPaths::standardLocations(QStandardPaths::ConfigLocation)[0] + "/" + qAppName();
-#endif
+    QString filters_list_filepath = AppPaths::configDir();
 
 
 private:
     QTimer dumpsysProcTimer;
     QString strDateTimeFile;
     QString androidDevice;
-    QString adbBinary="adb";
+    AdbClient *adb;
     QString androidSDK="";
     QString androidVersion="";
     QString topVersion="";

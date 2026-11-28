@@ -26,6 +26,8 @@
 #include <QDir>
 #include <algorithm>
 #include "qplaintexteditcursor.h"
+#include "apppaths.h"
+#include "textfile.h"
 
 class adbExecute : public QMainWindow
 {
@@ -58,7 +60,6 @@ public:
     QLineEdit *execute_lineedit;
     QCompleter *completer;
     int modelCursor;
-    QString executeADBCommand(QString adbCommand);
     QToolButton *refreshDevices_toolbutton;
     QPushButton *executeCommand_pushbutton;
     QToolButton *resetConsole_toolbutton;
