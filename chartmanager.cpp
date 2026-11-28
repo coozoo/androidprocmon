@@ -1,7 +1,7 @@
 /* Author: Yuriy Kuzin
  */
 #include "chartmanager.h"
-#include "legacychartrules.h"
+#include "chartrules.h"
 
 chartManager::chartManager(QWidget *parent) : QWidget(parent)
 {
@@ -138,7 +138,7 @@ void chartManager::dataIncome(QString headersString, QString dataString)
         {
             qDebug()<<"graphItem"<<graphItem;
             QString graphrule=graphItem.toObject()["rule"].toString();
-            dataset.append(legacy::evaluateChartRule(graphrule,headersString,dataString));
+            dataset.append(parsers::evaluateChartRule(graphrule,headersString,dataString));
         }
         for(int i=0;i<listCharts.count();i++)
         {
@@ -160,7 +160,7 @@ void chartManager::dataIncome(QString headersString, QString dataString)
  */
 double chartManager::getValueByHeader(QString header, QString headersString, QString dataString)
 {
-    return legacy::getValueByHeader(header, headersString, dataString);
+    return parsers::getValueByHeader(header, headersString, dataString);
 }
 
 /* function to reset all charts

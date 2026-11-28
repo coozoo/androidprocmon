@@ -501,7 +501,7 @@ void adbViewer::on_refreshDevices_toolbutton_clicked()
     QTextStream cout(stdout);
     qDebug() << result;
 
-    foreach (const QString &device, legacy::parseAdbDevices(result))
+    foreach (const QString &device, parsers::parseAdbDevices(result))
         {
             devicesList_combobox->addItem(device);
         }
@@ -575,7 +575,7 @@ void adbViewer::updateText()
         {
             rawLines.append(proc->readLine());
         }
-    legacy::LogcatChunk chunk = legacy::filterLogcatLines(rawLines, enableFilter_checkbox->isChecked(), useRegexp_checkbox->isChecked(), filterCondition_combobox->currentText());
+    parsers::LogcatChunk chunk = parsers::filterLogcatLines(rawLines, enableFilter_checkbox->isChecked(), useRegexp_checkbox->isChecked(), filterCondition_combobox->currentText());
 
     logcatAllResultADB_plaintextedit->appendPlainText(chunk.appendText);
     if (chunk.simpleMatchesHtml != "")
@@ -613,7 +613,7 @@ void adbViewer::getProcesslist()
     cout << command << Qt::endl;
     QString result;
     result = executeADBCommand(command);
-    legacy::parseTopProcessList(result, gettopVersion(), policyList, processList_model);
+    parsers::parseTopProcessList(result, gettopVersion(), policyList, processList_model);
     processList_tableview->resizeColumnsToContents();
 }
 
@@ -735,7 +735,7 @@ void adbViewer::startProcessTopStat()
                     // remove all multiple spaces
                     QString resulttotalcpu;
                     resulttotalcpu = executeADBCommand(totalcpucommand);
-                    totalCPUcolumnCounter = legacy::buildTopMonitorHeaders(result, resulttotalcpu, gettopVersion(), processTopStat_model);
+                    totalCPUcolumnCounter = parsers::buildTopMonitorHeaders(result, resulttotalcpu, gettopVersion(), processTopStat_model);
                     processTopStat_tableview->resizeColumnsToContents();
                     //actually here is the start top with delay parameter
                     //tried a lot of devices looks like this way should work
@@ -812,7 +812,7 @@ void adbViewer::processTopStatUpdateText()
     //timestamp date
     QString dt = QDateTime::currentDateTime().toString("dd/MM/yyyy_hh:mm:ss");
     QString appendText(processTopStatExec->readAll());
-    int rowj = legacy::parseTopMonitorChunk(appendText, dt, gettopVersion(), processTopStatFilter_lineedit->text(), devicesList_combobox->currentText(),
+    int rowj = parsers::parseTopMonitorChunk(appendText, dt, gettopVersion(), processTopStatFilter_lineedit->text(), devicesList_combobox->currentText(),
                                             policyList, totalCPUcolumnCounter, totalCPUBuffer, processTopStat_model,
                                             [this](const QString &command) { return executeADBCommand(command); });
     if (rowj >= 0)
@@ -824,7 +824,7 @@ void adbViewer::processTopStatUpdateText()
             QString namecur = "";
             if (processTopStatEnableLog_checkbox->isChecked())
                 {
-                    legacy::modelRowToCsv(processTopStat_model, rowj, headersList, logLine, pidcur, namecur);
+                    parsers::modelRowToCsv(processTopStat_model, rowj, headersList, logLine, pidcur, namecur);
                     QTextStream cout(stdout);
                     cout << headersList << Qt::endl << logLine << Qt::endl;
                     writeStatCSV(namecur + "_" + pidcur + "_top", logLine, headersList);
@@ -991,7 +991,7 @@ void adbViewer::writeStatCSV(QString appendFileName, QString logLine, QString he
     QString statsdirlocation = "/androidprocmon/stats/";
 #endif
     QString filepath = rootstatsdir + statsdirlocation + getstrDateTimeFile() + "/";
-    legacy::writeStatCSVFile(filepath, appendFileName, logLine, headersList);
+    parsers::writeStatCSVFile(filepath, appendFileName, logLine, headersList);
 }
 
 // slot on clear dumpsys button clicked
@@ -1062,10 +1062,10 @@ void adbViewer::on_dumpsysProcTimer()
     QString result = executeADBCommand("-s " + devicesList_combobox->currentText() + " shell dumpsys meminfo " + processDumpsysStatFilter_lineedit->text());
 
     //another stupid parsing
-    legacy::DumpsysLines parsed = legacy::parseDumpsysMeminfo(result, processDumpsysStatFilter_lineedit->text(), dt);
+    parsers::DumpsysLines parsed = parsers::parseDumpsysMeminfo(result, processDumpsysStatFilter_lineedit->text(), dt);
     if (parsed.valid)
         {
-            legacy::appendDumpsysRow(parsed.headerLine, parsed.dataLine, processDumpsysStat_model);
+            parsers::appendDumpsysRow(parsed.headerLine, parsed.dataLine, processDumpsysStat_model);
 
 
             int rowj = processDumpsysStat_model->rowCount() - 1;
@@ -1076,7 +1076,7 @@ void adbViewer::on_dumpsysProcTimer()
             QString namecur = "";
             if (processDumpsysStatEnableLog_checkbox->isChecked())
                 {
-                    legacy::modelRowToCsv(processDumpsysStat_model, rowj, headersList, logLine, pidcur, namecur);
+                    parsers::modelRowToCsv(processDumpsysStat_model, rowj, headersList, logLine, pidcur, namecur);
                     QTextStream cout(stdout);
                     cout << headersList << Qt::endl << logLine << Qt::endl;
                     writeStatCSV(namecur + "_" + pidcur + "_dumpsys", logLine, headersList);
@@ -1346,7 +1346,7 @@ void adbViewer::getDeviceInfo(int)
     //3. toybox with stupid bug in batch mode with no updating data it's version 7
     //4. toybox version 8 and greater where data updates fine
     // actually I haven't seen device with built in fixed new toybox...
-    legacy::TopDetection topDetection = legacy::detectTop(devicesList_combobox->currentText(), resultSDKVersion, topCommand, [this](const QString &command) { return executeADBCommand(command); });
+    parsers::TopDetection topDetection = parsers::detectTop(devicesList_combobox->currentText(), resultSDKVersion, topCommand, [this](const QString &command) { return executeADBCommand(command); });
     QString resultTopVersion = topDetection.topVersion;
     topCommand = topDetection.topCommand;
     settopVersion(resultTopVersion);

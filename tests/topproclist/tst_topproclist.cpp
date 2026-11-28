@@ -1,7 +1,7 @@
-/* Pins legacy::parseTopProcessList (Process List section) */
+/* Pins parsers::parseTopProcessList (Process List section) */
 #include <QStandardItemModel>
 #include <QTest>
-#include "legacyparsers.h"
+#include "parsers.h"
 #include "testutil.h"
 #include "toppipeline.h"
 #include "topversions.h"
@@ -27,7 +27,7 @@ private slots:
         QFETCH(QString, topVersion);
         QFETCH(QString, golden);
         QStandardItemModel model;
-        legacy::parseTopProcessList(testutil::fixture(fixture), topVersion, toppipeline::policyList, &model);
+        parsers::parseTopProcessList(testutil::fixture(fixture), topVersion, toppipeline::policyList, &model);
         APM_COMPARE_GOLDEN(golden, "topVersion=[" + testutil::esc(topVersion) + "]\n" + testutil::dumpModel(&model));
     }
 
@@ -35,10 +35,10 @@ private slots:
     void bug_android8RealPathHasNoHeaders()
     {
         QStandardItemModel model;
-        legacy::parseTopProcessList(testutil::fixture("android8_toybox073/real_proclist.txt"), topversions::android8NoBusybox,
+        parsers::parseTopProcessList(testutil::fixture("android8_toybox073/real_proclist.txt"), topversions::android8NoBusybox,
                                     toppipeline::policyList, &model);
         QEXPECT_FAIL("", "busybox misdetected on toybox 0.7.x (see topdetect bug)", Continue);
-        QVERIFY(legacy::headerIdByName(&model, "pid") == 0);
+        QVERIFY(parsers::headerIdByName(&model, "pid") == 0);
     }
 };
 

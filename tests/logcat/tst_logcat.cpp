@@ -1,6 +1,6 @@
-/* Pins legacy::filterLogcatLines (logcat view and filter section) */
+/* Pins parsers::filterLogcatLines (logcat view and filter section) */
 #include <QTest>
-#include "legacyparsers.h"
+#include "parsers.h"
 #include "testutil.h"
 
 namespace {
@@ -46,7 +46,7 @@ private slots:
         QFETCH(bool, regexp);
         QFETCH(QString, condition);
         QFETCH(QString, golden);
-        legacy::LogcatChunk c = legacy::filterLogcatLines(rawLines(), enabled, regexp, condition);
+        parsers::LogcatChunk c = parsers::filterLogcatLines(rawLines(), enabled, regexp, condition);
         QStringList out;
         out << "appendText: " + testutil::esc(c.appendText);
         out << "simpleMatchesHtml: " + testutil::esc(c.simpleMatchesHtml);
@@ -58,7 +58,7 @@ private slots:
     // known bug: matched lines go into appendHtml without escaping, "<0>" disappears
     void bug_simpleMatchIsNotHtmlEscaped()
     {
-        legacy::LogcatChunk c = legacy::filterLogcatLines(rawLines(), true, false, "<0>");
+        parsers::LogcatChunk c = parsers::filterLogcatLines(rawLines(), true, false, "<0>");
         QEXPECT_FAIL("", "log text is not html-escaped (Phase 5)", Continue);
         QVERIFY(c.simpleMatchesHtml.contains("&lt;0&gt;"));
     }

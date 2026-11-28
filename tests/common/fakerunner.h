@@ -4,14 +4,14 @@
 
 #include <QMap>
 #include <QStringList>
-#include "legacyparsers.h"
+#include "parsers.h"
 
 struct FakeRunner
 {
     QMap<QString, QString> answers;   // exact command -> output, unknown commands return ""
     QStringList calls;
 
-    legacy::CommandRunner runner()
+    parsers::CommandRunner runner()
     {
         return [this](const QString &command) {
             calls << command;

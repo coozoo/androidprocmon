@@ -1,4 +1,4 @@
-/* Pins the legacy top monitor: headers, streaming chunks, csv/chart lines */
+/* Pins the top monitor: headers, streaming chunks, csv/chart lines */
 #include <QTest>
 #include "testutil.h"
 #include "toppipeline.h"

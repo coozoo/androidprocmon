@@ -1,13 +1,13 @@
 /* Author: Yuriy Kuzin
- * Legacy parsers moved verbatim out of chartManager (phase 0 of the refactor).
+ * Chart rule math, moved verbatim out of chartManager.
  * Behaviour is pinned by golden tests in tests/; don't change logic here without updating them.
  */
-#include "legacychartrules.h"
+#include "chartrules.h"
 
 #include <QDebug>
 #include <QStringList>
 
-namespace legacy {
+namespace parsers {
 
 /* from chartManager::dataIncome: value of one graph rule */
 double evaluateChartRule(const QString &graphrule, const QString &headersString, const QString &dataString)
@@ -138,4 +138,4 @@ double getValueByHeader(QString header, QString headersString, QString dataStrin
         return -1;
 }
 
-} // namespace legacy
+} // namespace parsers

@@ -7,8 +7,8 @@
 #include <QJsonObject>
 #include <QStandardItemModel>
 #include <QTest>
-#include "legacychartrules.h"
-#include "legacyparsers.h"
+#include "chartrules.h"
+#include "parsers.h"
 #include "testutil.h"
 #include "toppipeline.h"
 #include "topversions.h"
@@ -32,7 +32,7 @@ QString evaluate(const QJsonArray &charts, const QList<toppipeline::CsvRow> &row
                 {
                     for (const QJsonValue &graph : chart.toObject()["graphs"].toArray())
                         {
-                            const double v = legacy::evaluateChartRule(graph.toObject()["rule"].toString(), rows[r].headersList, rows[r].logLine);
+                            const double v = parsers::evaluateChartRule(graph.toObject()["rule"].toString(), rows[r].headersList, rows[r].logLine);
                             out << QString("  %1 / %2 = %3").arg(chart.toObject()["chart"].toString(), graph.toObject()["name"].toString()).arg(v);
                         }
                 }
@@ -99,19 +99,19 @@ private slots:
         QFETCH(QString, appName);
         QFETCH(QString, golden);
         QStandardItemModel model;
-        legacy::DumpsysLines parsed = legacy::parseDumpsysMeminfo(testutil::fixture(fixture), appName, "28/11/2026_19:40:00");
+        parsers::DumpsysLines parsed = parsers::parseDumpsysMeminfo(testutil::fixture(fixture), appName, "28/11/2026_19:40:00");
         QVERIFY(parsed.valid);
-        legacy::appendDumpsysRow(parsed.headerLine, parsed.dataLine, &model);
+        parsers::appendDumpsysRow(parsed.headerLine, parsed.dataLine, &model);
         toppipeline::CsvRow row;
         QString pidcur, namecur;
-        legacy::modelRowToCsv(&model, 0, row.headersList, row.logLine, pidcur, namecur);
+        parsers::modelRowToCsv(&model, 0, row.headersList, row.logLine, pidcur, namecur);
         APM_COMPARE_GOLDEN(golden, evaluate(rules("dumpsysrules"), {row}));
     }
 
     // the rule evaluator works in int: fractional values are truncated in sums
     void sumTruncatesToInt()
     {
-        const double v = legacy::evaluateChartRule("A\\+B", "A,B", "1.6,2.6");
+        const double v = parsers::evaluateChartRule("A\\+B", "A,B", "1.6,2.6");
         QCOMPARE(v, 3.0);
     }
 };
