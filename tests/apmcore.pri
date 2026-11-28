@@ -1,12 +1,12 @@
 # Included by every test .pro: the core's headers, the library built by
 # apmcore/apmcore.pro (first in tests.pro) and the shared test helpers.
 
-QT += core gui testlib
+QT += core gui network testlib
 QT -= widgets
 CONFIG += console testcase c++17
 CONFIG -= app_bundle
 
-INCLUDEPATH += $$PWD/../src/core/parsers $$PWD/../src/core/adb $$PWD/../src/core/storage $$PWD/../src/core/monitor $$PWD/common
+INCLUDEPATH += $$PWD/../src/core/parsers $$PWD/../src/core/adb $$PWD/../src/core/storage $$PWD/../src/core/monitor $$PWD/../src/core/update $$PWD/common
 
 LIBS += -L$$OUT_PWD/../apmcore -lapmcore
 PRE_TARGETDEPS += $$OUT_PWD/../apmcore/libapmcore.a

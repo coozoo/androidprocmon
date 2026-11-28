@@ -94,6 +94,10 @@
         <translation>&amp;Про програму</translation>
     </message>
     <message>
+        <source>Check for &amp;updates...</source>
+        <translation>Перевірити &amp;оновлення...</translation>
+    </message>
+    <message>
         <source>&amp;Contributing</source>
         <translation>&amp;Участь у розробці</translation>
     </message>
@@ -108,6 +112,30 @@
     <message>
         <source>About &amp;Qt</source>
         <translation>Про &amp;Qt</translation>
+    </message>
+    <message>
+        <source>Version %1 is available</source>
+        <translation>Доступна версія %1</translation>
+    </message>
+    <message>
+        <source>Update to version %1...</source>
+        <translation>Оновити до версії %1...</translation>
+    </message>
+    <message>
+        <source>Check for updates</source>
+        <translation>Перевірка оновлень</translation>
+    </message>
+    <message>
+        <source>This is the latest version, %1.</source>
+        <translation>Це найновіша версія, %1.</translation>
+    </message>
+    <message>
+        <source>Could not find out about newer versions: %1</source>
+        <translation>Не вдалося дізнатися про новіші версії: %1</translation>
+    </message>
+    <message>
+        <source>What is new, and how to get it</source>
+        <translation>Що нового і як це отримати</translation>
     </message>
     <message>
         <source>About</source>
@@ -158,6 +186,54 @@
         <translation>&lt;a href=&quot;%1&quot;&gt;Підтримайте Україну&lt;/a&gt; у боротьбі за незалежність проти імперії.</translation>
     </message>
     <message>
+        <source>This copy was not built for a release (it is a development build or a distribution&apos;s package), so it cannot tell how new it is. The releases are &lt;a href=&quot;%1&quot;&gt;here&lt;/a&gt;.</source>
+        <translation>Цю копію зібрано не для випуску (це збірка для розробки або пакет дистрибутива), тож вона не може сказати, наскільки вона нова. Випуски - &lt;a href=&quot;%1&quot;&gt;тут&lt;/a&gt;.</translation>
+    </message>
+    <message>
+        <source>Version %1</source>
+        <translation>Версія %1</translation>
+    </message>
+    <message>
+        <source>Version %1 of %2 is out, made on %3. This one is %4, of %5.</source>
+        <translation>Вийшла версія %1 програми %2, зібрана %3. Ця - %4, від %5.</translation>
+    </message>
+    <message>
+        <source>No notes came with it.</source>
+        <translation>Опису змін немає.</translation>
+    </message>
+    <message>
+        <source>Update now</source>
+        <translation>Оновити зараз</translation>
+    </message>
+    <message>
+        <source>Open the release page</source>
+        <translation>Відкрити сторінку випуску</translation>
+    </message>
+    <message>
+        <source>Skip this version</source>
+        <translation>Пропустити цю версію</translation>
+    </message>
+    <message>
+        <source>Later</source>
+        <translation>Пізніше</translation>
+    </message>
+    <message>
+        <source>Update</source>
+        <translation>Оновлення</translation>
+    </message>
+    <message>
+        <source>Version %1 is in place. Restart now to use it?</source>
+        <translation>Версію %1 встановлено. Перезапустити зараз, щоб нею користуватися?</translation>
+    </message>
+    <message>
+        <source>Version %1 starts the next time the program does.</source>
+        <translation>Версія %1 запуститься наступного разу, коли запуститься програма.</translation>
+    </message>
+    <message>
+        <source>Could not start %1. Start it by hand, or take the new version from the release page.</source>
+        <translation>Не вдалося запустити %1. Запустіть його вручну або завантажте нову версію зі сторінки випуску.</translation>
+    </message>
+    <message>
         <source>Settings</source>
         <translation>Налаштування</translation>
     </message>
@@ -181,6 +257,13 @@
     </message>
 </context>
 <context>
+    <name>ReleaseCheck</name>
+    <message>
+        <source>The answer about the latest release could not be read.</source>
+        <translation>Не вдалося прочитати відповідь про останній випуск.</translation>
+    </message>
+</context>
+<context>
     <name>SettingsWindow</name>
     <message>
         <source>Dialog</source>
@@ -189,6 +272,14 @@
     <message>
         <source>Stats Dir:</source>
         <translation>Тека статистики:</translation>
+    </message>
+    <message>
+        <source>Look for a newer version once a day</source>
+        <translation>Шукати новішу версію раз на день</translation>
+    </message>
+    <message>
+        <source>Once a day, quietly: a newer version shows in the status bar. Help &gt; Check for updates asks at once.</source>
+        <translation>Раз на день, непомітно: нова версія з’являється в рядку стану. Довідка &gt; Перевірити оновлення питає одразу.</translation>
     </message>
     <message>
         <source>adb Path</source>
@@ -248,6 +339,45 @@
     <message>
         <source>Stop</source>
         <translation>Зупинити</translation>
+    </message>
+</context>
+<context>
+    <name>Updater</name>
+    <message>
+        <source>Update</source>
+        <translation>Оновлення</translation>
+    </message>
+    <message>
+        <source>%1 cannot be changed here. Download the new version from the release page instead.</source>
+        <translation>Тут не можна змінити %1. Завантажте нову версію зі сторінки випуску.</translation>
+    </message>
+    <message>
+        <source>Could not write %1: %2</source>
+        <translation>Не вдалося записати %1: %2</translation>
+    </message>
+    <message>
+        <source>Downloading %1...</source>
+        <translation>Завантаження %1...</translation>
+    </message>
+    <message>
+        <source>Stop</source>
+        <translation>Зупинити</translation>
+    </message>
+    <message>
+        <source>nothing came for a minute</source>
+        <translation>хвилину нічого не надходило</translation>
+    </message>
+    <message>
+        <source>The download failed: %1</source>
+        <translation>Завантаження не вдалося: %1</translation>
+    </message>
+    <message>
+        <source>The downloaded file is not the one released (its checksum differs), so it was thrown away. Try again later, or take it from the release page.</source>
+        <translation>Завантажений файл не той, що випущено (контрольна сума інша), тому його відкинуто. Спробуйте пізніше або візьміть його зі сторінки випуску.</translation>
+    </message>
+    <message>
+        <source>Could not put the new version in place of %1.</source>
+        <translation>Не вдалося поставити нову версію на місце %1.</translation>
     </message>
 </context>
 <context>

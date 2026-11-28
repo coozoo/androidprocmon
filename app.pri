@@ -24,7 +24,8 @@ SOURCES += \
     $$PWD/src/ui/logcat/logcatview.cpp \
     $$PWD/src/ui/processes/processlistview.cpp \
     $$PWD/src/ui/monitors/topmonitorview.cpp \
-    $$PWD/src/ui/monitors/dumpsysmonitorview.cpp
+    $$PWD/src/ui/monitors/dumpsysmonitorview.cpp \
+    $$PWD/src/ui/updater.cpp
 
 HEADERS += \
     $$PWD/3rdparty/qcustomplot/qcustomplot.h \
@@ -40,7 +41,8 @@ HEADERS += \
     $$PWD/src/ui/logcat/logcatview.h \
     $$PWD/src/ui/processes/processlistview.h \
     $$PWD/src/ui/monitors/topmonitorview.h \
-    $$PWD/src/ui/monitors/dumpsysmonitorview.h
+    $$PWD/src/ui/monitors/dumpsysmonitorview.h \
+    $$PWD/src/ui/updater.h
 
 FORMS += \
     $$PWD/src/ui/mainwindow.ui \

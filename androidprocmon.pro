@@ -4,7 +4,7 @@
 #
 #-------------------------------------------------
 
-QT       += core gui printsupport
+QT       += core gui printsupport network
 
 greaterThan(QT_MAJOR_VERSION, 4): QT += widgets
 
@@ -23,6 +23,10 @@ CONFIG(release, debug|release):DEFINES += QT_NO_DEBUG_OUTPUT
 include(app.pri)
 
 SOURCES += main.cpp
+
+# A build for a release knows which it is (CI sets it), so it can tell when there is a newer one
+RELEASE_TAG = $$(APM_RELEASE_TAG)
+!isEmpty(RELEASE_TAG): DEFINES += APM_RELEASE_TAG=\\\"$$RELEASE_TAG\\\"
 
 win32:RC_FILE = myapp.rc
 macx:ICON = computer.icns
@@ -47,7 +51,7 @@ INSTALLS += target icon desktop metainfo
 # Tests build into a shadow subdir under the current Makefile dir
 # ($$OUT_PWD). Source path comes from $$PWD.
 tests {
-    TEST_NAMES = adbdevices topdetect topproclist topmonitor dumpsys logcat statcsv chartrules apppaths
+    TEST_NAMES = adbdevices topdetect topproclist topmonitor dumpsys logcat statcsv chartrules apppaths releasecheck
     unix:!macx: TEST_NAMES += ui
     check.commands = \
         mkdir -p $$OUT_PWD/tests-shadow && \

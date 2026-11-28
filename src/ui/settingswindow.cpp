@@ -15,6 +15,7 @@ SettingsWindow::SettingsWindow(QWidget *parent) :
         ui->enableCustomadb_checkBox->click();
         ui->adbPath_lineEdit->setText(s.value("adbPath").toString());
     }
+    ui->checkUpdates_checkBox->setChecked(s.value("updates/check", true).toBool());
     connect(ui->browseadb_toolButton,&QToolButton::click,this,&SettingsWindow::on_browseadb_toolButton_clicked);
 
 }
@@ -35,6 +36,7 @@ void SettingsWindow::settingsSave()
     {
         s.remove("adbPath");
     }
+    s.setValue("updates/check", ui->checkUpdates_checkBox->isChecked());
     emit settings_changed();
     QMessageBox msgbox;
     msgbox.setIconPixmap(QPixmap(":/images/info.png").scaled(QSize(40, 40)));

@@ -1,5 +1,6 @@
 # UI-free core: parsers and data handling, shared by the app and tests
-INCLUDEPATH += $$PWD/parsers $$PWD/adb $$PWD/storage $$PWD/monitor
+QT += network
+INCLUDEPATH += $$PWD/parsers $$PWD/adb $$PWD/storage $$PWD/monitor $$PWD/update
 
 CORE_HEADERS = \
     $$PWD/parsers/parsers.h \
@@ -11,7 +12,8 @@ CORE_HEADERS = \
     $$PWD/adb/devicesession.h \
     $$PWD/monitor/processlist.h \
     $$PWD/monitor/topmonitor.h \
-    $$PWD/monitor/dumpsysmonitor.h
+    $$PWD/monitor/dumpsysmonitor.h \
+    $$PWD/update/releasecheck.h
 
 CORE_SOURCES = \
     $$PWD/parsers/parsers.cpp \
@@ -22,7 +24,8 @@ CORE_SOURCES = \
     $$PWD/storage/statscsv.cpp \
     $$PWD/monitor/processlist.cpp \
     $$PWD/monitor/topmonitor.cpp \
-    $$PWD/monitor/dumpsysmonitor.cpp
+    $$PWD/monitor/dumpsysmonitor.cpp \
+    $$PWD/update/releasecheck.cpp
 
 HEADERS += $$CORE_HEADERS
 SOURCES += $$CORE_SOURCES
