@@ -77,6 +77,13 @@ int main(int argc, char *argv[])
 
     cout << a.property("appname").toString() << " " << a.property("appversion").toString() << Qt::endl;
     QString settingsDir = AppPaths::configDir();
+#ifdef Q_OS_WIN
+    //older versions kept their files next to the program, which an installed program can't write
+    for (const QString &name : AppPaths::migrateConfig(qApp->applicationDirPath(), settingsDir))
+        {
+            cout << "Moved to " << settingsDir << ": " << name << Qt::endl;
+        }
+#endif
     QSettings::setDefaultFormat(QSettings::IniFormat);
     QSettings::setPath(QSettings::IniFormat,QSettings::UserScope,settingsDir);
     QApplication::setOrganizationName("ini");
