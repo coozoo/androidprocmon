@@ -1,0 +1,7 @@
+sdk=26
+currentTopCommand=[]
+topVersion=[BusyBox v1.29.3 (2018-11-24 22:10:24 CET) multi-call binary.]
+topCommand=[ busybox top ]
+adb calls:
+-s 0123456789abcdef shell top --version 2>&1|grep -iv unrecognized|head -1
+-s 0123456789abcdef shell busybox top --version 2>&1|grep -iv unrecognized|head -1

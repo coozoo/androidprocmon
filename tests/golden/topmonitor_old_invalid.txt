@@ -1,0 +1,26 @@
+topVersion=[Invalid argument "--version". Usage: top [ -m max_procs ] [ -n iterations ] [ -d delay ] [ -s sort_column ] [ -t ] [ -h ]] filter=[com.example.app]
+totalCPUcolumnCounter=0
+headers:
+columns=11 rows=0
+H | [Time] | [PID] | [PR] | [CPU%] | [S] | [#THR] | [VSS] | [RSS] | [PCY] | [UID] | [Name]
+
+chunk 0: rowj=0 totalCPUBuffer=[]
+  csv headers: Time,PID,PR,CPU%,S,#THR,VSS,RSS,PCY,UID,Name
+  csv line:    28/11/2026 19:40:00,2345,1,3,S,56,1638400,123456,fg,u0_a77,com.example.app
+  file: com.example.app_2345_top
+chunk 1: rowj=1 totalCPUBuffer=[]
+  csv headers: Time,PID,PR,CPU%,S,#THR,VSS,RSS,PCY,UID,Name
+  csv line:    28/11/2026 19:40:01,2345,1,9,S,56,1638400,123456,fg,u0_a77,com.example.app
+  file: com.example.app_2345_top
+chunk 2: rowj=2 totalCPUBuffer=[]
+  csv headers: Time,PID,PR,CPU%,S,#THR,VSS,RSS,PCY,UID,Name
+  csv line:    28/11/2026 19:40:02,2345,1,0,S,56,1638400,123456,fg,u0_a77,com.example.app
+  file: com.example.app_2345_top
+final model:
+columns=11 rows=3
+H | [Time] | [PID] | [PR] | [CPU%] | [S] | [#THR] | [VSS] | [RSS] | [PCY] | [UID] | [Name]
+0 | s:28/11/2026 19:40:00 | i:2345 | i:1 | i:3 | s:S | i:56 | i:1638400 | i:123456 | s:fg | s:u0_a77 | s:com.example.app
+1 | s:28/11/2026 19:40:01 | i:2345 | i:1 | i:9 | s:S | i:56 | i:1638400 | i:123456 | s:fg | s:u0_a77 | s:com.example.app
+2 | s:28/11/2026 19:40:02 | i:2345 | i:1 | i:0 | s:S | i:56 | i:1638400 | i:123456 | s:fg | s:u0_a77 | s:com.example.app
+
+adb calls:

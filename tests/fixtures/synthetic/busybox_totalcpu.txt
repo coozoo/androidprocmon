@@ -1,0 +1,1 @@
+CPU:  4.3% usr  2.1% sys  0.0% nic 93.4% idle  0.0% io  0.0% irq  0.0% sirq

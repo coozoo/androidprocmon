@@ -1,0 +1,50 @@
+Applications Memory Usage (in Kilobytes):
+Uptime: 1325360855 Realtime: 1325360855
+
+** MEMINFO in pid 4076 [com.android.systemui] **
+                   Pss  Private  Private  SwapPss     Heap     Heap     Heap
+                 Total    Dirty    Clean    Dirty     Size    Alloc     Free
+                ------   ------   ------   ------   ------   ------   ------
+  Native Heap     6857     5548     1276    40802    76800    56632    20167
+  Dalvik Heap     4528     3880      584     4783    13384     6692     6692
+ Dalvik Other     3000     2780      220      182                           
+        Stack      252      224       28      460                           
+       Ashmem        0        0        0        0                           
+    Other dev       28        0       28        0                           
+     .so mmap     1613       40      312      318                           
+    .apk mmap     2448        0     1876        0                           
+    .ttf mmap      105        0       64        0                           
+    .dex mmap     7071        0     5752       16                           
+    .oat mmap     2425        0      672        0                           
+    .art mmap     1581      640      528      462                           
+   Other mmap       57        0       32        4                           
+      Unknown      576      296      280     1051                           
+        TOTAL    30541    13408    11652    48078    90184    63324    26859
+ 
+ App Summary
+                       Pss(KB)
+                        ------
+           Java Heap:     5048
+         Native Heap:     5548
+                Code:     8716
+               Stack:      224
+            Graphics:        0
+       Private Other:     5524
+              System:    53559
+ 
+           TOTAL USS:    25060
+               TOTAL:    30541       TOTAL SWAP PSS:    48078
+ 
+ Objects
+               Views:     1061         ViewRootImpl:        5
+         AppContexts:       20           Activities:        0
+              Assets:       11        AssetManagers:       11
+       Local Binders:      250        Proxy Binders:       96
+       Parcel memory:       58         Parcel count:      132
+    Death Recipients:        9      OpenSSL Sockets:        0
+            WebViews:        0
+ 
+ SQL
+         MEMORY_USED:        0
+  PAGECACHE_OVERFLOW:        0          MALLOC_SIZE:        0
+ 

@@ -1,0 +1,6 @@
+sdk=29
+currentTopCommand=[]
+topVersion=[toybox 0.8.0-android]
+topCommand=[ top ]
+adb calls:
+-s 0123456789abcdef shell top --version 2>&1|grep -iv unrecognized|head -1

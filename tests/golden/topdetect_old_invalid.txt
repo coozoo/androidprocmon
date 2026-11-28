@@ -1,0 +1,6 @@
+sdk=23
+currentTopCommand=[]
+topVersion=[Invalid argument "--version". Usage: top [ -m max_procs ] [ -n iterations ] [ -d delay ] [ -s sort_column ] [ -t ] [ -h ]]
+topCommand=[ top ]
+adb calls:
+-s 0123456789abcdef shell top --version
