@@ -19,6 +19,8 @@ CONFIG += lrelease
 
 INCLUDEPATH += $$PWD/3rdparty/qcustomplot
 
+include(src/core/core.pri)
+
 SOURCES += \
     3rdparty/qcustomplot/qcustomplot.cpp \
     main.cpp\
@@ -64,3 +66,20 @@ icon.path += /usr/share/icons/hicolor/scalable/apps
 desktop.files += $${TARGET}.desktop
 desktop.path += /usr/share/applications/
 INSTALLS += binary translations icon desktop
+
+# Tests are opt-in: pass `CONFIG+=tests` to qmake to add the `check`
+# target. Release builds (build_all.yml) never set it.
+#
+# Tests build into a shadow subdir under the current Makefile dir
+# ($$OUT_PWD). Source path comes from $$PWD.
+tests {
+    TEST_NAMES = adbdevices topdetect topproclist topmonitor dumpsys logcat statcsv chartrules
+    check.commands = \
+        mkdir -p $$OUT_PWD/tests-shadow && \
+        cd $$OUT_PWD/tests-shadow && \
+        $(QMAKE) $$PWD/tests/tests.pro && \
+        $(MAKE)
+    for(t, TEST_NAMES): check.commands += && QT_QPA_PLATFORM=offscreen ./$${t}/tst_$${t}
+
+    QMAKE_EXTRA_TARGETS += check
+}

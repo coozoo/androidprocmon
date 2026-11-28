@@ -501,22 +501,9 @@ void adbViewer::on_refreshDevices_toolbutton_clicked()
     QTextStream cout(stdout);
     qDebug() << result;
 
-    QRegularExpression reg("(.+)device");
-
-    QRegularExpressionMatchIterator i = reg.globalMatch(result);
-    if (i.isValid())
+    foreach (const QString &device, legacy::parseAdbDevices(result))
         {
-            while (i.hasNext())
-                {
-                    QRegularExpressionMatch match = i.next();
-                    if (match.captured(1).contains(" ") == 0)
-                        {
-                            QTextStream cout(stdout);
-                            cout << match.captured(1).trimmed() << Qt::endl;
-                            devicesList_combobox->addItem(match.captured(1).trimmed());
-                        }
-                }
-
+            devicesList_combobox->addItem(device);
         }
     setandroidDevice(devicesList_combobox->currentText());
     //clearProcesslist();
@@ -583,66 +570,22 @@ void adbViewer::updateError()
 void adbViewer::updateText()
 {
     //QString appendText(proc->readAll());
-    //testReadallADB->appendPlainText("**************\t"+QDateTime::currentDateTime().toString("dd-MM-yyyy hh:mm:ss")+"\t**************");
-    QString appendText = "";
-    QString htmlAppendText = "";
-    QString simpleMatches = "";
-    //just to minimize conditios inside while
-    bool simpleMatchesActive = (enableFilter_checkbox->isChecked() && !useRegexp_checkbox->isChecked() && filterCondition_combobox->currentText() != "");
+    QList<QByteArray> rawLines;
     while (proc->canReadLine())
         {
-            //qDebug() << proc->readLine();
-            QString line = proc->readLine().trimmed();
-            //if(line.replace(QRegExp("\\s"),"")!="")
-            if (line != "")
-                {
-
-                    appendText = appendText + line + "\n";
-                    if (simpleMatchesActive && line.contains(filterCondition_combobox->currentText()))
-                        {
-                            simpleMatches = simpleMatches + "<html><font color=\"orange\">" + line + "</font></html>" + "<br>";
-                        }
-                }
+            rawLines.append(proc->readLine());
         }
-    //testReadallADB->appendPlainText("**************\t"+QDateTime::currentDateTime().toString("dd-MM-yyyy hh:mm:ss")+"\t**************");
+    legacy::LogcatChunk chunk = legacy::filterLogcatLines(rawLines, enableFilter_checkbox->isChecked(), useRegexp_checkbox->isChecked(), filterCondition_combobox->currentText());
 
-    logcatAllResultADB_plaintextedit->appendPlainText(appendText);
-    if (simpleMatchesActive && simpleMatches != "")
+    logcatAllResultADB_plaintextedit->appendPlainText(chunk.appendText);
+    if (chunk.simpleMatchesHtml != "")
         {
-            logcatFiltered_plaintextedit->appendHtml(simpleMatches);
+            logcatFiltered_plaintextedit->appendHtml(chunk.simpleMatchesHtml);
         }
-
-    //maybe later I will add some color posibility
-//    if(QRegularExpression("(.+[0-9]+\\w E.+)").globalMatch(line).isValid())
-//    {
-//        htmlAppendText=htmlAppendText+"<html><font color=\"red\">"+line+"</font></html>"+"<br>";
-
-//    }
-//    logcatAllResultADB_plaintextedit->appendHtml(htmlAppendText);
-
-    if (enableFilter_checkbox->isChecked() && useRegexp_checkbox->isChecked() && filterCondition_combobox->currentText() != "" && appendText != "")
+    for (int i = 0; i < chunk.regexpMatchesHtml.count(); i++)
         {
-
-            QTextStream cout(stdout);
-            cout << appendText << Qt::endl;
-            //QRegularExpression reg("(.+GCM-MESSAGE-PAYLOD.+}])");
-            QRegularExpression reg(filterCondition_combobox->currentText());
-
-            QRegularExpressionMatchIterator i = reg.globalMatch(appendText);
-            if (i.isValid())
-                {
-                    while (i.hasNext())
-                        {
-                            QRegularExpressionMatch match = i.next();
-                            logcatFiltered_plaintextedit->appendHtml("<html><font color=\"orange\">" + match.captured(1).trimmed() + "</font></html>");
-                            emit regexpMessageReceived(match.captured(1).right(match.captured(1).size() - match.captured(1).indexOf("bundle", 0, Qt::CaseInsensitive) - 6).trimmed());
-                        }
-                }
-//                    else
-//                        {
-//                            logcatFiltered_plaintextedit->appendHtml("<html><font color=\"blue\">"+appendText+"</font></html>");
-//                        }
-
+            logcatFiltered_plaintextedit->appendHtml(chunk.regexpMatchesHtml[i]);
+            emit regexpMessageReceived(chunk.regexpPayloads[i]);
         }
 }
 
@@ -670,208 +613,7 @@ void adbViewer::getProcesslist()
     cout << command << Qt::endl;
     QString result;
     result = executeADBCommand(command);
-    //one more stupud thing to handle bug with column names
-    result.replace("S[%CPU]", "S %CPU ");
-    //another stupid thing for busybox only
-    if (gettopVersion().toLower().contains("busybox"))
-        {
-            result.replace(QRegularExpression("(\\d)m(\\d)"), "\\1m \\2");
-            //busybox shows command instead names so this attempt to get names from command
-            //change column name
-            result.replace(" COMMAND", " Name");
-            //set of shitty rules to remove shit
-            result.replace(QRegularExpression("\\{.+\\} (.+)"), "\\1");
-            result.replace(QRegularExpression("\\[(.+)\\]"), "\\1");
-            result.replace(QRegularExpression("(.+)@.+"), "\\1");
-            result.replace(QRegularExpression("(\\d+\\s+\\d+\\s+\\d+\\.\\d+\\s+[^\\s]+\\s).+"), "\\1");
-        }
-    QStringList allprocesses;
-    allprocesses.append(result.split("\n"));
-    //qDebug()<<allprocesses;
-
-    //stupid handler of old android stupid behaviour
-    //pcyColID to handling old top empty policy
-    //(column in some strings simply empty so you've got less columns then header)
-    //really it's not funny in old busybox policy it's state and it can contain spaces
-    int pcyColID = -1;
-    int vszColID = -1;
-    int rowj = 0;
-    int columnHeaderCount = 0;
-    foreach (const QString &str, allprocesses)
-        {
-            QString destr = str;
-            destr.replace("\r", "").replace("\n", "");
-            //qDebug() << QString("%1").arg(destr);
-            //stupid way to remove all spaces
-            while (destr.contains("  "))
-                {
-                    destr.replace(QString("  "), QString(" "));
-                }
-            //and remove one space if it's left at the beggining of string
-            if (destr.left(1) == " ")
-                {
-                    destr = destr.right(destr.length() - 1);
-                }
-
-            //qDebug() << destr.split(" ");
-            //now we have only one space between each column
-            QStringList valuesList = destr.split(" ", Qt::SkipEmptyParts);
-            if (valuesList.count() >= 1)
-                {
-                    //first string supposed to be pid (int value)
-                    //if it's true than we got column with data
-                    //it's no 100% way but at least good to check before start
-                    bool ok;
-                    int first = valuesList[0].toInt(&ok);
-                    Q_UNUSED(first)
-                    //and we need don't miss a header which start from PID word
-                    if (ok || valuesList[0].toLower() == "pid")
-                        {
-                            qDebug() << destr.split(" ");
-                            int coli = 0;
-                            //for each column of one process
-                            foreach (const QString &col, valuesList)
-                                {
-                                    if (valuesList[0].toLower() == "pid")
-                                        {
-                                            //if it's header than add headers to tableview
-                                            columnHeaderCount = valuesList.count();
-                                            processList_model->setHorizontalHeaderItem(coli, new QStandardItem(QString(col)));
-                                            //find and remember pcy column ID we will need it later
-                                            if (col.toLower() == "pcy")
-                                                {
-                                                    pcyColID = coli;
-                                                }
-                                            if (col.toLower() == "vsz")
-                                                {
-                                                    vszColID = coli;
-                                                }
-                                        }
-                                    else
-                                        {
-                                            //if it's process data row
-                                            QString columnvalue = col;
-                                            //qDebug()<<columnvalue.left(columnvalue.length()-1)<<columnvalue.right(1);
-
-                                            /* top returns data in kB I'm not sure maybe possible cases in MB and GB
-                                             * so if the last charachter in column is K simply remove it
-                                             * if M and G multiply them accordingly
-                                             * */
-                                            if (columnvalue.right(1) == "K" || columnvalue.right(1) == "M" || columnvalue.right(1) == "G" || columnvalue.right(1) == "m")
-                                                {
-                                                    bool leftOK;
-                                                    int floatplaces = 0;
-                                                    //convert number to int works fine for oder androids
-                                                    double leftvalue = columnvalue.left(columnvalue.length() - 1).toInt(&leftOK);
-                                                    //if not ok then try to convert it as double
-                                                    if (!leftOK)
-                                                        {
-                                                            //get amount of numbers after dot, i've seen only one, but who knows..
-                                                            if (columnvalue.left(columnvalue.length() - 1).split(".").count() > 1)
-                                                                {
-                                                                    floatplaces = columnvalue.left(columnvalue.length() - 1).split(".")[1].length();
-                                                                }
-                                                            leftvalue = columnvalue.left(columnvalue.length() - 1).toDouble(&leftOK);
-
-                                                        }
-
-                                                    if (leftOK && leftvalue != 0)
-                                                        {
-                                                            if (columnvalue.right(1) == "K")
-                                                                {
-                                                                    columnvalue.replace("K", "");
-                                                                }
-                                                            else if (columnvalue.right(1) == "M")
-                                                                {
-                                                                    columnvalue = QString::number(leftvalue * 1024, 'f', floatplaces);
-                                                                }
-                                                            else if (columnvalue.right(1) == "G")
-                                                                {
-                                                                    columnvalue = QString::number(leftvalue * 1024 * 1024, 'f', floatplaces);
-                                                                }
-                                                            else if (columnvalue.right(1) == "m")
-                                                                {
-                                                                    columnvalue = QString::number(leftvalue * 1024, 'f', floatplaces);
-                                                                }
-
-                                                        }
-                                                    //sure 0 it's a special case when we need simply to remove letter
-                                                    else if (leftOK && leftvalue == 0)
-                                                        {
-                                                            if (columnvalue.right(1) == "K")
-                                                                {
-                                                                    columnvalue.replace("K", "");
-                                                                }
-                                                            else if (columnvalue.right(1) == "M")
-                                                                {
-                                                                    columnvalue.replace("M", "");
-                                                                }
-                                                            else if (columnvalue.right(1) == "G")
-                                                                {
-                                                                    columnvalue.replace("G", "");
-                                                                }
-                                                        }
-
-                                                }
-                                            // another stupid thing if we got more columns with data then actuall in header
-                                            // yes it's possible because some process names contain a space...
-                                            if (coli >= columnHeaderCount)
-                                                {
-                                                    // some weird minuses and we are appending current value to previous column with adding spaceS
-                                                    QString prevvalue = processList_model->data(processList_model->index(rowj - 1, columnHeaderCount - 1)).toString();
-                                                    processList_model->setItem(rowj - 1, columnHeaderCount - 1, new QStandardItem(QString(prevvalue + " " + columnvalue)));
-                                                    processList_model->removeColumns(columnHeaderCount, 1);
-                                                    //cout<<prevvalue<<columnvalue<<Qt::endl;
-                                                }
-                                            else
-                                                {
-                                                    //actually don't wanna fix it a lot just handle out and as result policy will be a bit incorrect
-                                                    if (gettopVersion().toLower().contains("busybox") && vszColID != -1 && coli == vszColID)
-                                                        {
-                                                            bool ok;
-                                                            int temp = columnvalue.toInt(&ok);
-                                                            Q_UNUSED(temp)
-                                                            if (!ok)
-                                                                {
-                                                                    coli--;
-                                                                }
-                                                        }
-                                                    // yes here it is pcy column id we are expecting to get bg or fg values
-                                                    // if it's something else then replace it with - and go to the next column of table
-                                                    //if(pcyColID!=-1 && coli==pcyColID && (columnvalue!="bg" && columnvalue!="fg" && columnvalue!="unk"))
-                                                    if (pcyColID != -1 && coli == pcyColID && !policyList.contains(columnvalue))
-                                                        {
-
-                                                            processList_model->setItem(rowj - 1, coli, new QStandardItem(QString("-")));
-                                                            coli++;
-                                                        }
-                                                    // insert data  into table accordingly to type as number or string
-                                                    bool isnumber;
-                                                    int columnvaluenumber = columnvalue.toInt(&isnumber);
-                                                    if (isnumber)
-                                                        {
-                                                            QStandardItem *numberitem = new QStandardItem();
-                                                            numberitem->setData(QVariant(columnvaluenumber), Qt::DisplayRole);
-                                                            processList_model->setItem(rowj - 1, coli, numberitem);
-                                                        }
-                                                    else
-                                                        {
-                                                            processList_model->setItem(rowj - 1, coli, new QStandardItem(QString(columnvalue)));
-                                                        }
-
-                                                }
-
-
-                                        }
-
-                                    coli++;
-                                }
-
-                            rowj++;
-                        }
-                }
-
-        }
+    legacy::parseTopProcessList(result, gettopVersion(), policyList, processList_model);
     processList_tableview->resizeColumnsToContents();
 }
 
@@ -973,24 +715,6 @@ void adbViewer::startProcessTopStat()
                     cout << "headercommand: " << headercommand << Qt::endl;
                     QString result;
                     result = executeADBCommand(headercommand);
-                    result.replace("S[%CPU]", "S %CPU ");
-                    if (gettopVersion().toLower().contains("toybox"))
-                        {
-                            result.replace(" NAME", " NAME #THR");
-                        }
-                    else if (gettopVersion().toLower().contains("busybox"))
-                        {
-                            result.replace(" COMMAND", " Name RSS #THR");
-                        }
-
-                    //another stupid thing for busybox only
-                    //QStringList allprocesses;
-                    //allprocesses.append(result.split("\n"));
-                    result = result.trimmed();
-                    while (result.contains("  "))
-                        {
-                            result.replace(QString("  "), QString(" "));
-                        }
                     //get system data and "headers" actually all of this in one row
                     QString totalcpucommand = "-s " + devicesList_combobox->currentText() + " shell " + topCommand + " -n 1 -d 1";
                     if (gettopVersion().toLower().contains("toybox"))
@@ -1011,65 +735,7 @@ void adbViewer::startProcessTopStat()
                     // remove all multiple spaces
                     QString resulttotalcpu;
                     resulttotalcpu = executeADBCommand(totalcpucommand);
-                    //QStringList allprocesses;
-                    //allprocesses.append(result.split("\n"));
-                    resulttotalcpu = resulttotalcpu.trimmed();
-                    while (resulttotalcpu.contains("  "))
-                        {
-                            resulttotalcpu.replace(QString("  "), QString(" "));
-                        }
-
-                    cout << result << Qt::endl;
-                    cout << resulttotalcpu << Qt::endl;
-                    //make table headers for total CPU system, user...
-                    QString resulttotalcpuHeaders;
-                    if (gettopVersion() == "")
-                        {
-                            foreach (QString str, resulttotalcpu.split(" "))
-                                {
-                                    if (str != "" && !str.contains("%"))
-                                        {
-                                            resulttotalcpuHeaders = resulttotalcpuHeaders + "CPU(" + str + ") ";
-                                            totalCPUcolumnCounter++;
-                                        }
-                                }
-                        }
-                    else if (gettopVersion().toLower().contains("toybox"))
-                        {
-                            foreach (QString str, resulttotalcpu.split(" "))
-                                {
-                                    if (str != "" && str.contains("%"))
-                                        {
-                                            resulttotalcpuHeaders = resulttotalcpuHeaders + "CPU(" + str.split("%")[1] + ") ";
-                                            totalCPUcolumnCounter++;
-                                        }
-                                }
-                        }
-                    else if (gettopVersion().toLower().contains("busybox"))
-                        {
-                            foreach (QString str, resulttotalcpu.replace("CPU:", "").split(" "))
-                                {
-                                    if (str != "" && !str.contains("%"))
-                                        {
-                                            resulttotalcpuHeaders = resulttotalcpuHeaders + "CPU(" + str + ") ";
-                                            totalCPUcolumnCounter++;
-                                        }
-                                }
-                        }
-                    //add time header
-                    result = "Time " + resulttotalcpuHeaders + result;
-                    cout << result << Qt::endl;
-                    // and now add all headers to table view
-                    QStringList headersList = result.split(" ");
-                    if (headersList.count() >= 1)
-                        {
-                            int coli = 0;
-                            foreach (const QString &col, headersList)
-                                {
-                                    processTopStat_model->setHorizontalHeaderItem(coli, new QStandardItem(QString(col)));
-                                    coli++;
-                                }
-                        }
+                    totalCPUcolumnCounter = legacy::buildTopMonitorHeaders(result, resulttotalcpu, gettopVersion(), processTopStat_model);
                     processTopStat_tableview->resizeColumnsToContents();
                     //actually here is the start top with delay parameter
                     //tried a lot of devices looks like this way should work
@@ -1146,312 +812,29 @@ void adbViewer::processTopStatUpdateText()
     //timestamp date
     QString dt = QDateTime::currentDateTime().toString("dd/MM/yyyy_hh:mm:ss");
     QString appendText(processTopStatExec->readAll());
-    qDebug() << appendText;
-    //pcyColID to handling old top empty policy
-    int pcyColID = getHeaderIDbyNameOfProcessTopStat("PCY");
-    int vszColID = getHeaderIDbyNameOfProcessTopStat("VSZ");
-    if (gettopVersion().toLower().contains("busybox"))
+    int rowj = legacy::parseTopMonitorChunk(appendText, dt, gettopVersion(), processTopStatFilter_lineedit->text(), devicesList_combobox->currentText(),
+                                            policyList, totalCPUcolumnCounter, totalCPUBuffer, processTopStat_model,
+                                            [this](const QString &command) { return executeADBCommand(command); });
+    if (rowj >= 0)
         {
-            appendText.replace(QRegularExpression("(\\d)m(\\d)"), "\\1m \\2");
-            //busybox shows command instead names so this attempt to get names from command
-            //change column name
-            appendText.replace(" COMMAND", " Name");
-            //set of shitty rules to remove shit
-            appendText.replace(QRegularExpression("\\{.+\\} (.+)"), "\\1");
-            appendText.replace(QRegularExpression("\\[(.+)\\]"), "\\1");
-            appendText.replace(QRegularExpression("(.+)@.+"), "\\1");
-            appendText.replace(QRegularExpression("(\\d+\\s+\\d+\\s+\\d+\\.\\d+\\s+[^\\s]+\\s).+"), "\\1");
-        }
-
-    if (!appendText.contains(devicesList_combobox->currentText()))
-        {
-            QString totalCPULoadString = "";
-            QString appTopLine = "";
-            //get system CPU
-            foreach (QString str, appendText.split("\n"))
+            //write top process stat into file
+            QString headersList = "";
+            QString logLine = "";
+            QString pidcur = "";
+            QString namecur = "";
+            if (processTopStatEnableLog_checkbox->isChecked())
                 {
-                    if ((str.contains("System") && str.contains("User")) || (str.contains("sys") && (str.contains("user") || str.contains("usr"))))
-                        {
-                            totalCPULoadString = str.left(str.indexOf("\n"));
-
-                            cout << "totalCPULoadString" << totalCPULoadString << Qt::endl;
-                            totalCPULoadString = totalCPULoadString.replace("CPU:", "").trimmed();
-                        }
-                    else if (str.contains(processTopStatFilter_lineedit->text()))
-                        {
-                            appTopLine = str.left(str.indexOf("\n"));
-                        }
-                }
-            //little bit stupid way
-            //I'm pretty sure ot will fail in some cases
-            if (totalCPUcolumnCounter > 0)
-                {
-                    QString totalCPUdataline = "";
-                    if (totalCPULoadString != "")
-                        {
-                            totalCPULoadString = totalCPULoadString.trimmed();
-                            while (totalCPULoadString.contains("  "))
-                                {
-                                    totalCPULoadString.replace(QString("  "), QString(" "));
-                                }
-                            if (gettopVersion() == "")
-                                {
-                                    foreach (QString str, totalCPULoadString.split(" "))
-                                        {
-
-                                            if (str.contains("%"))
-                                                //if(str.right(1)=="%")
-                                                {
-                                                    totalCPUdataline = totalCPUdataline + str.replace("%", "").replace(",", "") + " ";
-                                                }
-                                        }
-                                }
-                            else
-                                {
-                                    foreach (QString str, totalCPULoadString.split(" "))
-                                        {
-
-                                            if (str.contains("%"))
-                                                {
-                                                    totalCPUdataline = totalCPUdataline + str.split("%")[0] + " ";
-                                                }
-                                        }
-                                }
-                            totalCPUBuffer = totalCPUdataline;
-
-                        }
-                    else if (totalCPULoadString != "" && totalCPUBuffer == "")
-                        {
-                            totalCPUBuffer = QString(" ").repeated(totalCPUcolumnCounter);
-                        }
-                }
-            //sometimes I catch some bug when no data columns
-            //not sure what's input but suppose this will handle out this
-            if (totalCPUBuffer.count(" ")!=totalCPUcolumnCounter)
-                {
-                    totalCPUBuffer = QString(" ").repeated(totalCPUcolumnCounter);
-                }
-            //appendText=appendText.left(appendText.indexOf("\n"));
-            //parse process data
-            if (appTopLine != "")
-                {
-                    appTopLine = appTopLine.trimmed();
-                    while (appTopLine.contains("  "))
-                        {
-                            appTopLine.replace(QString("  "), QString(" "));
-                        }
-
-
-
-                    appTopLine = dt + " " + totalCPUBuffer + appTopLine;
+                    legacy::modelRowToCsv(processTopStat_model, rowj, headersList, logLine, pidcur, namecur);
                     QTextStream cout(stdout);
-                    cout << "appTopLine" << appTopLine << Qt::endl;
-
-                    QStringList valuesList = appTopLine.split(" ");
-                    if (valuesList.count() >= 1)
-                        {
-                            int rowj = processTopStat_model->rowCount();
-                            int columncount = processTopStat_model->columnCount() - 1;
-                            //qDebug()<<columncount<<"_____________________";
-                            int coli = 0;
-                            foreach (const QString &col, valuesList)
-                                {
-                                    QString columnvalue = col;
-                                    if (coli == 0)
-                                        {
-                                            columnvalue.replace("_", " ");
-                                        }
-                                    //qDebug()<<columnvalue.left(columnvalue.length()-1)<<columnvalue.right(1);
-                                    if (columnvalue.right(1) == "K" || columnvalue.right(1) == "M" || columnvalue.right(1) == "G" || columnvalue.contains("%") || columnvalue.right(1) == "m")
-                                        {
-                                            int floatplaces = 0;
-                                            bool leftOK;
-                                            double leftvalue = columnvalue.left(columnvalue.length() - 1).toInt(&leftOK);
-                                            //if not ok then try to convert it as double
-                                            if (!leftOK)
-                                                {
-                                                    //get amount of numbers after dot, i've seen only one, but who knows..
-                                                    if (columnvalue.left(columnvalue.length() - 1).split(".").count() > 1)
-                                                        {
-                                                            floatplaces = columnvalue.left(columnvalue.length() - 1).split(".")[1].length();
-                                                        }
-                                                    leftvalue = columnvalue.left(columnvalue.length() - 1).toDouble(&leftOK);
-
-                                                }
-                                            if (leftOK && leftvalue != 0)
-                                                {
-                                                    if (columnvalue.right(1) == "K")
-                                                        {
-                                                            columnvalue.replace("K", "");
-                                                        }
-                                                    else if (columnvalue.right(1) == "M")
-                                                        {
-                                                            columnvalue = QString::number(leftvalue * 1024, 'f', floatplaces);
-                                                        }
-                                                    else if (columnvalue.right(1) == "G")
-                                                        {
-                                                            columnvalue = QString::number(leftvalue * 1024 * 1024, 'f', floatplaces);
-                                                        }
-                                                    else if (columnvalue.right(1) == "m")
-                                                        {
-                                                            columnvalue = QString::number(leftvalue * 1024, 'f', floatplaces);
-                                                        }
-                                                    else if (columnvalue.right(1) == "%")
-                                                        {
-                                                            columnvalue.replace("%", "");
-                                                        }
-                                                    else if (columnvalue.contains("%") && columnvalue.right(1) != "%")
-                                                        {
-                                                            columnvalue = columnvalue.split("%")[0];
-                                                        }
-
-                                                }
-                                            else if (leftOK && leftvalue == 0)
-                                                {
-                                                    if (columnvalue.right(1) == "K")
-                                                        {
-                                                            columnvalue.replace("K", "");
-                                                        }
-                                                    else if (columnvalue.right(1) == "M")
-                                                        {
-                                                            columnvalue.replace("M", "");
-                                                        }
-                                                    else if (columnvalue.right(1) == "G")
-                                                        {
-                                                            columnvalue.replace("G", "");
-                                                        }
-                                                    else if (columnvalue.right(1) == "%")
-                                                        {
-                                                            columnvalue.replace("%", "");
-                                                        }
-                                                }
-
-                                        }
-                                    if (columnvalue.contains(QRegularExpression("\\d+\\.\\d+")))
-                                        {
-                                            //int floatplaces=0;
-                                            bool OK;
-                                            double value = columnvalue.toDouble(&OK);
-                                            //if not ok then try to convert it as double
-                                            if (OK)
-                                                {
-                                                    //get amount of numbers after dot, i've seen only one, but who knows..
-//                                            if(columnvalue.split(".").count()>1)
-//                                            {
-//                                                floatplaces=columnvalue.split(".")[1].length();
-//                                            }
-
-                                                    columnvalue = QString::number(value, 'f', 0);
-                                                }
-                                        }
-                                    if (coli > columncount)
-                                        {
-                                            QString prevvalue = processTopStat_model->data(processTopStat_model->index(rowj, coli - (coli - columncount))).toString();
-                                            processTopStat_model->setItem(rowj, coli - (coli - columncount), new QStandardItem(QString(prevvalue + " " + columnvalue)));
-                                        }
-                                    else
-                                        {
-                                            if (gettopVersion().toLower().contains("busybox") && vszColID != -1 && coli == vszColID)
-                                                {
-                                                    bool ok;
-                                                    int temp = columnvalue.toInt(&ok);
-                                                    Q_UNUSED(temp)
-                                                    if (!ok)
-                                                        {
-                                                            coli--;
-                                                        }
-                                                }
-                                            //if(pcyColID!=-1 && coli==pcyColID && (columnvalue!="bg" && columnvalue!="fg"  && columnvalue!="unk"))
-                                            if (pcyColID != -1 && coli == pcyColID && !policyList.contains(columnvalue))
-                                                {
-
-                                                    processTopStat_model->setItem(rowj, coli, new QStandardItem(QString("-")));
-                                                    coli++;
-                                                }
-                                            bool isnumber;
-                                            int columnvaluenumber = columnvalue.toInt(&isnumber);
-                                            if (isnumber)
-                                                {
-                                                    QStandardItem *numberitem = new QStandardItem();
-                                                    numberitem->setData(QVariant(columnvaluenumber), Qt::DisplayRole);
-                                                    processTopStat_model->setItem(rowj, coli, numberitem);
-                                                }
-                                            else
-                                                {
-                                                    processTopStat_model->setItem(rowj, coli, new QStandardItem(QString(columnvalue)));
-                                                }
-
-                                        }
-
-                                    coli++;
-                                }
-                            //really soon I will end up with my own memoory parser... I thoutght top parsing will be easier..
-                            if (gettopVersion().toLower().contains("busybox"))
-                                {
-                                    QString rsscommand = "-s " + devicesList_combobox->currentText() + " shell cat /proc/" + processTopStat_model->data(processTopStat_model->index(rowj, getHeaderIDbyNameOfProcessTopStat("PID"))).toString() + "/status|grep RSS|grep -Eo '[0-9]{1,50}'";
-                                    QString resultrss;
-                                    resultrss = executeADBCommand(rsscommand);
-                                    resultrss = resultrss.trimmed();
-                                    processTopStat_model->setItem(rowj, getHeaderIDbyNameOfProcessTopStat("RSS"), new QStandardItem(QString(resultrss)));
-                                }
-                            if (gettopVersion().toLower().contains("busybox") || gettopVersion().toLower().contains("toybox"))
-                                {
-                                    QString thrcommand = "-s " + devicesList_combobox->currentText() + " shell ls /proc/" + processTopStat_model->data(processTopStat_model->index(rowj, getHeaderIDbyNameOfProcessTopStat("PID"))).toString() + "/task|wc -l";
-                                    QString resultthr;
-                                    resultthr = executeADBCommand(thrcommand);
-                                    resultthr = resultthr.trimmed();
-                                    processTopStat_model->setItem(rowj, getHeaderIDbyNameOfProcessTopStat("#THR"), new QStandardItem(QString(resultthr)));
-                                }
-
-                            //write top process stat into file
-                            QString headersList = "";
-                            QString logLine = "";
-                            QString pidcur = "";
-                            QString namecur = "";
-                            if (processTopStatEnableLog_checkbox->isChecked())
-                                {
-                                    for (int i = 0; i < processTopStat_model->columnCount(); i++)
-                                        {
-                                            headersList = headersList + processTopStat_model->headerData(i, Qt::Horizontal).toString() + ",";
-
-                                            if (processTopStat_model->hasIndex(rowj, i))
-                                                {
-                                                    //qDebug()<<processTopStat_model->index(row ,  i).data();
-                                                    logLine = logLine + processTopStat_model->data(processTopStat_model->index(rowj, i)).toString() + ",";
-                                                }
-                                            if (processTopStat_model->headerData(i, Qt::Horizontal).toString().toLower().contains(QString("pid")))
-                                                {
-                                                    pidcur = processTopStat_model->data(processTopStat_model->index(rowj, i)).toString();
-                                                }
-                                            if (processTopStat_model->headerData(i, Qt::Horizontal).toString().toLower().contains(QString("name")))
-                                                {
-                                                    namecur = processTopStat_model->data(processTopStat_model->index(rowj, i)).toString();
-                                                }
-
-                                        }
-                                    if (headersList != "")
-                                        {
-                                            headersList = headersList.left(headersList.length() - 1);
-                                        }
-                                    if (logLine != "")
-                                        {
-                                            logLine = logLine.left(logLine.length() - 1);
-                                        }
-                                    QTextStream cout(stdout);
-                                    cout << headersList << Qt::endl << logLine << Qt::endl;
-                                    writeStatCSV(namecur + "_" + pidcur + "_top", logLine, headersList);
-                                }
-                            emit processTopStatNewData(headersList, logLine);
-
-
-                        }
-                    processTopStat_tableview->resizeColumnsToContents();
-                    //scrolltable on new row if it's bottom position
-                    if (processTopStat_tableview->verticalScrollBar()->value() == processTopStat_tableview->verticalScrollBar()->maximum())
-                        {
-                            processTopStat_tableview->scrollToBottom();
-                        }
-
+                    cout << headersList << Qt::endl << logLine << Qt::endl;
+                    writeStatCSV(namecur + "_" + pidcur + "_top", logLine, headersList);
+                }
+            emit processTopStatNewData(headersList, logLine);
+            processTopStat_tableview->resizeColumnsToContents();
+            //scrolltable on new row if it's bottom position
+            if (processTopStat_tableview->verticalScrollBar()->value() == processTopStat_tableview->verticalScrollBar()->maximum())
+                {
+                    processTopStat_tableview->scrollToBottom();
                 }
         }
 
@@ -1608,84 +991,7 @@ void adbViewer::writeStatCSV(QString appendFileName, QString logLine, QString he
     QString statsdirlocation = "/androidprocmon/stats/";
 #endif
     QString filepath = rootstatsdir + statsdirlocation + getstrDateTimeFile() + "/";
-    if (!QDir(filepath).exists())
-        {
-            cout << "Creating stats dir: " << filepath << Qt::endl;
-            if (QDir().mkpath(filepath))
-                {
-                    cout << "Creating succesfull!" << Qt::endl;
-                }
-            else
-                {
-                    cout << "unable to create: " << filepath << Qt::endl;
-                }
-        }
-    else
-        {
-            cout << "Directory alredy exists: " << filepath << Qt::endl;
-        }
-    filepath = filepath + appendFileName + ".csv";
-    bool exists = false;
-    if (!QFile(filepath).exists())
-        {
-            exists = false;
-        }
-    else
-        {
-            exists = true;
-        }
-    QFile outFile(filepath);
-    //read current amount of columns
-    //maybe it will be better to use some in memory map  for performance
-    //so if some problems will be here i will use QMap as cache for column amount
-    if (exists)
-        {
-            if (!outFile.open(QIODevice::ReadOnly | QIODevice::Text))return;
-            int filecolumns = QString(outFile.readLine()).split(",").count();
-            outFile.close();
-            int inputcolumns = headersList.split(",").count();
-            if (inputcolumns > filecolumns)
-                {
-                    //int addcommaamount=inputcolumns-filecolumns;
-                    //call rewrite file
-                    QFile newFile(filepath + ".new");
-                    if (!(outFile.open(QIODevice::ReadOnly | QIODevice::Text) && newFile.open(QIODevice::WriteOnly | QIODevice::Append)))return;
-                    {
-                        QTextStream textdata(&outFile);
-                        QTextStream textStream(&newFile);
-                        textStream << headersList << Qt::endl;
-                        int linecnt = 0;
-                        while (!textdata.atEnd())
-                            {
-                                if (linecnt > 0)
-                                    {
-                                        textStream << textdata.readLine();
-                                    }
-                                else
-                                    {
-                                        textdata.readLine();
-                                    }
-                                linecnt++;
-                            }
-                        //replace original with new one
-                        outFile.remove();
-                        newFile.rename(filepath);
-
-                    }
-
-                }
-        }
-    if (!outFile.open(QIODevice::WriteOnly | QIODevice::Append))return;
-    QTextStream textStream(&outFile);
-    if (!exists)
-        {
-            textStream << headersList << Qt::endl << logLine << Qt::endl;
-        }
-    else
-        {
-            textStream << logLine << Qt::endl;
-        }
-    outFile.close();
+    legacy::writeStatCSVFile(filepath, appendFileName, logLine, headersList);
 }
 
 // slot on clear dumpsys button clicked
@@ -1756,270 +1062,10 @@ void adbViewer::on_dumpsysProcTimer()
     QString result = executeADBCommand("-s " + devicesList_combobox->currentText() + " shell dumpsys meminfo " + processDumpsysStatFilter_lineedit->text());
 
     //another stupid parsing
-    if (!result.toLower().contains("no process found") && result != "")
+    legacy::DumpsysLines parsed = legacy::parseDumpsysMeminfo(result, processDumpsysStatFilter_lineedit->text(), dt);
+    if (parsed.valid)
         {
-            result.replace(QRegularExpression("Unknown\\W\\s{10,}"), "Unknown:    0   ");
-            result.replace(QRegularExpression("(\\S)\\s(\\S)"), "\\1_\\2");
-            //result=result.trimmed();
-            while (result.contains("  "))
-                {
-                    result.replace(QString("  "), QString(" "));
-                }
-            //qDebug()<<result;
-            QStringList resultStringList;
-            foreach (QString str, result.split("\n", Qt::SkipEmptyParts))
-                {
-                    resultStringList.append(str.trimmed());
-                }
-            QString dataLine = dt + "," + processDumpsysStatFilter_lineedit->text() + ",";
-            QString headerLine = "Time,Name,";
-
-            QString currentsection = "";
-            QString subcurrentsection = "";
-            QString customsubheader = "";
-            QStringList bigheaderList = QStringList();
-            int headerstrflag = 0;
-            foreach (QString str, resultStringList)
-                {
-
-                    QTextStream cout(stdout);
-                    cout << str << Qt::endl;
-                    if (str.toLower().contains("pid") && str.contains(processDumpsysStatFilter_lineedit->text()))
-                        {
-                            QStringList columnsStrings = str.split("_");
-                            for (int columni = 0; columni < columnsStrings.count() - 1; columni++)
-                                {
-                                    if (columnsStrings[columni].toLower() == "pid")
-                                        {
-                                            bool ok;
-                                            int first = columnsStrings[columni + 1].toInt(&ok);
-                                            Q_UNUSED(first)
-                                            if (ok)
-                                                {
-                                                    headerLine = headerLine + "pid,";
-                                                    dataLine = dataLine + columnsStrings[columni + 1] + ",";
-                                                }
-                                            currentsection = "bigheader";
-                                        }
-
-                                }
-                        }
-
-                    //can failed if some section missed
-                    if (currentsection == "bigheader" && !str.contains("----") && str.split(" ").count() > 1)
-                        {
-                            if (headerstrflag < 1)
-                                {
-                                    bigheaderList = str.split(" ");
-
-                                }
-                            else
-                                {
-                                    if (str.split(" ").count() == bigheaderList.count())
-                                        {
-                                            for (int i = 0; i < bigheaderList.count(); i++)
-                                                {
-                                                    bigheaderList[i] = bigheaderList[i] + "_" + str.split(" ")[i];
-                                                }
-                                        }
-                                }
-                            headerstrflag++;
-                        }
-                    else if (currentsection == "bigheader" && str.contains("----"))
-                        {
-                            currentsection = "afterbigheader";
-//                if(bigheaderList.count()>0)
-//                {
-//                    headerLine=headerLine+bigheaderList.join(",")+",";
-//                }
-
-                        }
-                    else if (currentsection == "afterbigheader" && bigheaderList.count() > 0)
-                        {
-                            QStringList valuesafterbigheader = str.split(" ");
-
-                            for (int valueid = 0; valueid < valuesafterbigheader.count(); valueid++)
-                                {
-                                    if (valueid > 0)
-                                        {
-                                            headerLine = headerLine + valuesafterbigheader[0] + "|" + bigheaderList[valueid - 1] + ",";
-                                            dataLine = dataLine + valuesafterbigheader[valueid] + ",";
-                                        }
-
-                                }
-                            if (str.contains("TOTAL"))
-                                {
-                                    currentsection = "aftermemmoryusage";
-                                }
-
-                        }
-                    else if (currentsection == "aftermemmoryusage")
-                        {
-                            // --- DYNAMIC APP_SUMMARY PARSING FIXED ---
-                            static QStringList appSummaryHeaders;
-
-                            if (subcurrentsection == "" && str.toLower().contains("app_summary"))
-                            {
-                                subcurrentsection = "appsummary";
-                                appSummaryHeaders.clear();
-                            }
-                            else if (subcurrentsection == "appsummary" && appSummaryHeaders.isEmpty())
-                            {
-                                // This is the header line, e.g. "Pss(KB) Rss(KB)"
-                                appSummaryHeaders = str.simplified().split(QRegularExpression("\\s+"));
-                            }
-                            else if (subcurrentsection == "appsummary" && str.contains("------"))
-                            {
-                                // skip the dashed line
-                            }
-                            else if (subcurrentsection == "appsummary")
-                            {
-                                // Handle TOTAL line (may appear after main rows)
-                                if (str.contains("TOTAL"))
-                                {
-                                    // Example: TOTAL_PSS: 699389 TOTAL_RSS: 619779 TOTAL_SWAP_PSS: 322743
-                                    QStringList totalTokens = str.simplified().split(QRegularExpression("\\s+"));
-                                    for (int i = 0; i < totalTokens.size(); ++i)
-                                    {
-                                        if (totalTokens[i].contains(":"))
-                                        {
-                                            QString header = "App_Summary|" + totalTokens[i].left(totalTokens[i].length() - 1); // Remove ':'
-                                            headerLine += header + ",";
-                                            if (i + 1 < totalTokens.size())
-                                                dataLine += totalTokens[i + 1] + ",";
-                                        }
-                                    }
-                                    subcurrentsection = "";
-                                    appSummaryHeaders.clear();
-                                }
-                                // Handle regular App_Summary rows
-                                else
-                                {
-                                    QStringList tokens = str.simplified().split(QRegularExpression("\\s+"));
-                                    if (!tokens.isEmpty())
-                                    {
-                                        QString rowLabel = tokens[0];
-                                        if (rowLabel.endsWith(":"))
-                                            rowLabel.chop(1); // remove trailing ':'
-                                        for (int i = 1; i < tokens.size() && i <= appSummaryHeaders.size(); ++i)
-                                        {
-                                            headerLine += QString("App_Summary|%1|%2,").arg(rowLabel, appSummaryHeaders[i - 1]);
-                                            dataLine += tokens[i] + ",";
-                                        }
-                                    }
-                                }
-                            }
-
-                            if (subcurrentsection == "" && str.contains("Objects"))
-                                {
-                                    subcurrentsection = "objects";
-                                    customsubheader = str;
-                                }
-                            else if (subcurrentsection == "objects" && str.contains(":"))
-                                {
-                                    foreach (QString node, str.split(" "))
-                                        {
-                                            if (node.contains(":"))
-                                                {
-                                                    headerLine = headerLine + customsubheader + "|" + node.left(node.length() - 1) + ",";
-                                                }
-                                            else
-                                                {
-                                                    dataLine = dataLine + node + ",";
-                                                }
-                                        }
-                                }
-                            else if (subcurrentsection == "objects" && !str.contains(":"))
-                                {
-                                    subcurrentsection = "";
-                                }
-
-                            if (subcurrentsection == "" && str.contains("SQL"))
-                                {
-                                    subcurrentsection = "sql";
-                                    customsubheader = str;
-                                }
-                            else if (subcurrentsection == "sql" && str.contains(":"))
-                                {
-                                    foreach (QString node, str.split(" "))
-                                        {
-                                            if (node.contains(":"))
-                                                {
-                                                    headerLine = headerLine + customsubheader + "|" + node.left(node.length() - 1) + ",";
-                                                }
-                                            else
-                                                {
-                                                    dataLine = dataLine + node + ",";
-                                                }
-                                        }
-                                }
-                            else if (subcurrentsection == "sql" && !str.contains(":"))
-                                {
-                                    subcurrentsection = "";
-                                }
-
-
-                        }
-
-
-
-
-                }
-
-            if (headerLine.lastIndexOf(","))
-                {
-                    headerLine = headerLine.left(headerLine.length() - 1);
-                }
-            if (dataLine.lastIndexOf(","))
-                {
-                    dataLine = dataLine.left(dataLine.length() - 1);
-                }
-
-
-            QTextStream cout(stdout);
-            cout << headerLine << Qt::endl;
-            cout << dataLine << Qt::endl;
-            //fill in table
-            QStringList headerLineList = headerLine.split(",");
-            QStringList dataLineList = dataLine.split(",");
-            //check if more than time and process name in result
-            if (headerLineList.count() > 2 && dataLineList.count() == headerLineList.count())
-                {
-
-                    int rowj = processDumpsysStat_model->rowCount();
-                    int coli = 0;
-                    foreach (const QString &headerstr, headerLineList)
-                        {
-                            int headerID = getHeaderIDbyNameOfProcessDumpsysStat(headerstr);
-                            if (headerID == -1)
-                                {
-                                    headerID = processDumpsysStat_model->columnCount();
-                                    processDumpsysStat_model->setHorizontalHeaderItem(headerID, new QStandardItem(QString(headerstr)));
-
-                                }
-
-                            bool isnumber;
-                            QString columnvalue = dataLineList[coli];
-                            int columnvaluenumber = columnvalue.toInt(&isnumber);
-                            if (isnumber)
-                                {
-                                    QStandardItem *numberitem = new QStandardItem();
-                                    numberitem->setData(QVariant(columnvaluenumber), Qt::DisplayRole);
-                                    processDumpsysStat_model->setItem(rowj, headerID, numberitem);
-                                }
-                            else
-                                {
-                                    processDumpsysStat_model->setItem(rowj, headerID, new QStandardItem(QString(columnvalue)));
-                                }
-                            coli++;
-
-
-                        }
-                }
-                else
-            {
-                qWarning()<<"Data mismatch --- "<<"headerLineList.count():"<<headerLineList.count()<<"; dataLineList.count():"<<dataLineList.count();
-                }
+            legacy::appendDumpsysRow(parsed.headerLine, parsed.dataLine, processDumpsysStat_model);
 
 
             int rowj = processDumpsysStat_model->rowCount() - 1;
@@ -2030,33 +1076,7 @@ void adbViewer::on_dumpsysProcTimer()
             QString namecur = "";
             if (processDumpsysStatEnableLog_checkbox->isChecked())
                 {
-                    for (int i = 0; i < processDumpsysStat_model->columnCount(); i++)
-                        {
-                            headersList = headersList + processDumpsysStat_model->headerData(i, Qt::Horizontal).toString() + ",";
-
-                            if (processDumpsysStat_model->hasIndex(rowj, i))
-                                {
-                                    //qDebug()<<processTopStat_model->index(row ,  i).data();
-                                    logLine = logLine + processDumpsysStat_model->data(processDumpsysStat_model->index(rowj, i)).toString() + ",";
-                                }
-                            if (processDumpsysStat_model->headerData(i, Qt::Horizontal).toString().toLower().contains(QString("pid")))
-                                {
-                                    pidcur = processDumpsysStat_model->data(processDumpsysStat_model->index(rowj, i)).toString();
-                                }
-                            if (processDumpsysStat_model->headerData(i, Qt::Horizontal).toString().toLower().contains(QString("name")))
-                                {
-                                    namecur = processDumpsysStat_model->data(processDumpsysStat_model->index(rowj, i)).toString();
-                                }
-
-                        }
-                    if (headersList != "")
-                        {
-                            headersList = headersList.left(headersList.length() - 1);
-                        }
-                    if (logLine != "")
-                        {
-                            logLine = logLine.left(logLine.length() - 1);
-                        }
+                    legacy::modelRowToCsv(processDumpsysStat_model, rowj, headersList, logLine, pidcur, namecur);
                     QTextStream cout(stdout);
                     cout << headersList << Qt::endl << logLine << Qt::endl;
                     writeStatCSV(namecur + "_" + pidcur + "_dumpsys", logLine, headersList);
@@ -2326,37 +1346,9 @@ void adbViewer::getDeviceInfo(int)
     //3. toybox with stupid bug in batch mode with no updating data it's version 7
     //4. toybox version 8 and greater where data updates fine
     // actually I haven't seen device with built in fixed new toybox...
-    QString commandTopVersion = "-s " + devicesList_combobox->currentText();
-    QString resultTopVersion;
-    //try old top only if anroid older than 8
-    int andver = resultSDKVersion.toInt();
-    if (andver < 26)
-        {
-            resultTopVersion = executeADBCommand(commandTopVersion + " shell top --version").simplified();
-            topCommand = " top ";
-        }
-    else
-        {
-            resultTopVersion = executeADBCommand(commandTopVersion + " shell top --version 2>&1|grep -iv unrecognized|head -1").simplified();
-            if (resultTopVersion.toLower().contains("toybox") && resultTopVersion.contains("0.7."))
-                {
-                    //try maybe we have busybox
-                    resultTopVersion = executeADBCommand(commandTopVersion + " shell busybox top --version 2>&1|grep -iv unrecognized|head -1").simplified();
-                    if (resultTopVersion.toLower().contains("busybox"))
-                        {
-                            topCommand = " busybox top ";
-                        }
-                }
-            else
-                {
-                    topCommand = " top ";
-                }
-        }
-    //just to be sure that default it contains top
-    if (topCommand == "")
-        {
-            topCommand = " top ";
-        }
+    legacy::TopDetection topDetection = legacy::detectTop(devicesList_combobox->currentText(), resultSDKVersion, topCommand, [this](const QString &command) { return executeADBCommand(command); });
+    QString resultTopVersion = topDetection.topVersion;
+    topCommand = topDetection.topCommand;
     settopVersion(resultTopVersion);
     cout << resultTopVersion << Qt::endl;
     cout << topCommand << Qt::endl;
