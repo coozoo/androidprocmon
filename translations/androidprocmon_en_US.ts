@@ -2,6 +2,76 @@
 <!DOCTYPE TS>
 <TS version="2.1" language="en">
 <context>
+    <name>DumpsysMonitorView</name>
+    <message>
+        <source>Clear</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Start</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Enter app name</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Log</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Enable/disable writing to file</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Timeout</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Stop</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>LogcatView</name>
+    <message>
+        <source>Enable</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Start/Stop logcat</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Hide filter section</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Start match monitoring</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>RegExp</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Use regexp</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Save filter</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Delete current filter from saved</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Show filter section</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
     <name>MainWindow</name>
     <message>
         <source>MainWindow</source>
@@ -10,6 +80,34 @@
     <message>
         <source>Show about info</source>
         <translation></translation>
+    </message>
+    <message>
+        <source>&amp;Help</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>User &amp;manual</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>&amp;About</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>&amp;Contributing</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Report a &amp;problem</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Support &amp;Ukraine</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>About &amp;Qt</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>About</source>
@@ -56,8 +154,19 @@
         <translation></translation>
     </message>
     <message>
+        <source>&lt;a href=&quot;%1&quot;&gt;Support Ukraine&lt;/a&gt; in its fight for independence against the empire.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Settings</source>
         <translation></translation>
+    </message>
+</context>
+<context>
+    <name>ProcessListView</name>
+    <message>
+        <source>Refresh</source>
+        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>
@@ -78,8 +187,12 @@
         <translation></translation>
     </message>
     <message>
-        <source>Custom Path to ADB</source>
-        <translation></translation>
+        <source>Stats Dir:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>adb Path</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>...</source>
@@ -100,6 +213,37 @@
     <message>
         <source>Files (adb*);;All Files (*)</source>
         <translation></translation>
+    </message>
+</context>
+<context>
+    <name>TopMonitorView</name>
+    <message>
+        <source>Clear</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Start</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Enter part of app name</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Log</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Enable/disable writing to file</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Timeout</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Stop</source>
+        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>
@@ -140,68 +284,16 @@
 <context>
     <name>adbViewer</name>
     <message>
-        <source>Enable</source>
-        <translation></translation>
-    </message>
-    <message>
-        <source>Start/Stop logcat</source>
-        <translation></translation>
-    </message>
-    <message>
-        <source>Hide filter section</source>
-        <translation></translation>
-    </message>
-    <message>
-        <source>Start match monitoring</source>
-        <translation></translation>
-    </message>
-    <message>
-        <source>Save filter</source>
-        <translation></translation>
-    </message>
-    <message>
-        <source>Delete current filter from saved</source>
-        <translation></translation>
-    </message>
-    <message>
-        <source>RegExp</source>
-        <translation></translation>
-    </message>
-    <message>
-        <source>Use regexp</source>
-        <translation></translation>
-    </message>
-    <message>
         <source>Refresh</source>
         <translation></translation>
     </message>
     <message>
-        <source>Clear</source>
-        <translation></translation>
+        <source> Android: - </source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Start</source>
-        <translation></translation>
-    </message>
-    <message>
-        <source>Enter part of app name</source>
-        <translation></translation>
-    </message>
-    <message>
-        <source>Log</source>
-        <translation></translation>
-    </message>
-    <message>
-        <source>Enable/disable writing to file</source>
-        <translation></translation>
-    </message>
-    <message>
-        <source>Timeout</source>
-        <translation></translation>
-    </message>
-    <message>
-        <source>Enter app name</source>
-        <translation></translation>
+        <source> SDK: - </source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Refresh Devices (All activities will be stopped)</source>
@@ -225,14 +317,6 @@
     </message>
     <message>
         <source>Dumpsys Proc meminfo</source>
-        <translation></translation>
-    </message>
-    <message>
-        <source>Stop</source>
-        <translation></translation>
-    </message>
-    <message>
-        <source>Show filter section</source>
         <translation></translation>
     </message>
 </context>
@@ -293,6 +377,21 @@
     <message>
         <source>Saved</source>
         <translation></translation>
+    </message>
+</context>
+<context>
+    <name>mainContainerForm</name>
+    <message>
+        <source>mainContainerForm</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>ADB manager</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Charts Manager</source>
+        <translation type="unfinished"></translation>
     </message>
 </context>
 </TS>
