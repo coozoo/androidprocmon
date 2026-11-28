@@ -16,7 +16,7 @@ SettingsWindow::SettingsWindow(QWidget *parent) :
         ui->adbPath_lineEdit->setText(s.value("adbPath").toString());
     }
     ui->checkUpdates_checkBox->setChecked(s.value("updates/check", true).toBool());
-    connect(ui->browseadb_toolButton,&QToolButton::click,this,&SettingsWindow::on_browseadb_toolButton_clicked);
+    //browseadb_toolButton: on_browseadb_toolButton_clicked is connected by name (setupUi)
 
 }
 
