@@ -48,6 +48,7 @@
 #include <QSettings>
 #include "qplaintexteditcursor.h"
 #include "adbexecute.h"
+#include "logcatview.h"
 #include "parsers.h"
 #include "adbclient.h"
 #include "apppaths.h"
@@ -94,26 +95,11 @@ public:
     //QMap<QString, int> csvFileColums_map;
 
     QGridLayout *main_gridlayout;
+    LogcatView *logcatView;
     QToolBox *main_toolbox;
     QToolButton *refreshDevices_toolbutton;
     QHBoxLayout *toolbar_hboxlayout;
 
-    //logcat section
-    QProcess *proc;
-    QCheckBox *logcatEnable_checkbox;
-    QCheckBox *showFilterSection_checkbox;
-    QPlainTextEdit *logcatAllResultADB_plaintextedit;
-    QPlainTextEdit *logcatFiltered_plaintextedit;
-    QComboBox *filterCondition_combobox;
-    QToolButton *rememberFilter_toolbutton;
-    QToolButton *deleteFilter_toolbutton;
-    QCheckBox *useRegexp_checkbox;
-    QCheckBox *enableFilter_checkbox;
-    QSpacerItem *top_spacer;
-    QSpacerItem *regexp_spacer;
-    QGridLayout *topLogcat_gridlayout;
-    QGridLayout *regexpLogcat_gridlayout;
-    void updateFilters();
 
 //    //execute command section
 //    QPlainTextEditCursor *execresult_plaintextedit;
@@ -165,7 +151,6 @@ public:
     QComboBox *devicesList_combobox;
     QLabel *androidVersion_label;
     QLabel *androidSDK_label;
-    void startlogcat();
 
     QStringList policyList;
 
@@ -188,8 +173,6 @@ public:
 
     void startProcessTopStat();
 
-    //functions to write history (commands and regexp) into file
-    QString ReadFullFile(QString strPath);
 
     void setstrDateTimeFile(QString m_strDateTimeFile)
     {
@@ -240,7 +223,6 @@ public:
     { return topVersion; }
 
 
-    QString filters_list_filepath = AppPaths::configDir();
 
 
 private:
@@ -254,15 +236,12 @@ private:
     QString topCommand="";
     QString cpuArch="";
 
-    const QString filter_list_id="filter_list_id";
 
 signals:
-    void regexpMessageReceived(QString payLoad);
     void processTopStatNewData(QString headersList,QString dataList);
     void processDumpsysStatNewData(QString headersList,QString dataList);
     void dumpsysProcStopped();
     void dumpsysProcStarted();
-    void RewriteFullFileSignal(QString strPath, QString appendString);
     void androidDeviceChanged(QString strAndroidDevice);
     void androidSDKChanged(QString androidSDK);
     void androidVersionChanged(QString androidVersion);
@@ -273,19 +252,10 @@ public slots:
 
 private slots:
     void on_refreshDevices_toolbutton_clicked();
-    void on_logcatEnable_checkbox_clicked();
-    void on_showFilterSection_checkbox_clicked();
-    void on_rememberFilter_toolbutton_clicked();
-    void on_deleteFilter_toolbutton_clicked();
-    void on_filterCondition_combobox_currentIndexChanged(int index);
 
     void on_devicesList_combobox_currentIndexChanged(int);
-    void on_proc_closed(int reason);
-    void on_proc_started();
 
 
-    void updateText();
-    void updateError();
 
     void getProcesslist();
     void getProcesslist_error();
@@ -312,7 +282,6 @@ private slots:
     void on_dumpsysProcStopped();
     void on_dumpsysProcStarted();
 
-    void on_RewriteFullFileSignal(QString strPath, QString appendString);
 
     void on_adbPath_changed();
     void on_androidSDKChanged(QString androidSDK);
