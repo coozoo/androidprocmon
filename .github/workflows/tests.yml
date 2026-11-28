@@ -36,7 +36,6 @@ jobs:
           key: apt-tests-${{ steps.image.outputs.version }}-${{ hashFiles('.github/workflows/tests.yml') }}
           restore-keys: apt-tests-
 
-      # libqt6charts6-dev only because androidprocmon.pro still lists the (unused) charts module
       - name: Install Qt 6 + deps
         run: |
           mkdir -p ~/apt-cache/partial
@@ -47,7 +46,6 @@ jobs:
             qt6-tools-dev \
             qt6-tools-dev-tools \
             qt6-l10n-tools \
-            libqt6charts6-dev \
             libgl1-mesa-dev
           # versions no longer on the mirror go; the rest readable for the cache to be saved
           sudo apt-get autoclean -qq

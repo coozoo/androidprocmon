@@ -27,7 +27,7 @@ sudo apt-get install androidprocmon
 
 You can get precompiled package for other OS here:
 
-[<img src="https://github.com/coozoo/androidprocmon/workflows/Release_Version/badge.svg"></img>](https://github.com/coozoo/androidprocmon/releases/latest)
+[<img src="https://github.com/coozoo/androidprocmon/workflows/Release_Version/badge.svg"></img>](https://github.com/coozoo/androidprocmon/releases/latest) [<img src="https://github.com/coozoo/androidprocmon/actions/workflows/tests.yml/badge.svg"></img>](https://github.com/coozoo/androidprocmon/actions/workflows/tests.yml)
 
 If you prefer to compile it by yourself then see below. 
 
