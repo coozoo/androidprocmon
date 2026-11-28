@@ -1,8 +1,8 @@
 /* Author: Yuriy Kuzin
- * Legacy parsers moved verbatim out of adbViewer (phase 0 of the refactor).
+ * Parsers of adb/top/dumpsys/logcat output, moved verbatim out of adbViewer.
  * Behaviour is pinned by golden tests in tests/; don't change logic here without updating them.
  */
-#include "legacyparsers.h"
+#include "parsers.h"
 
 #include <QDateTime>
 #include <QDebug>
@@ -11,7 +11,7 @@
 #include <QRegularExpression>
 #include <QTextStream>
 
-namespace legacy {
+namespace parsers {
 
 /* same logic as adbViewer::getHeaderIDbyNameOf*: case-insensitive *contains* match
  * return: id of column or -1 if not found
@@ -1116,4 +1116,4 @@ void modelRowToCsv(const QStandardItemModel *model, int rowj, QString &headersLi
         }
 }
 
-} // namespace legacy
+} // namespace parsers

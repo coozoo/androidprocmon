@@ -1,17 +1,17 @@
 /* Author: Yuriy Kuzin
- * Legacy chart rule math moved verbatim out of chartManager (phase 0 of the refactor).
+ * Chart rule math, moved verbatim out of chartManager.
  * Behaviour is pinned by golden tests in tests/; don't change logic here without updating them.
  */
-#ifndef LEGACYCHARTRULES_H
-#define LEGACYCHARTRULES_H
+#ifndef CHARTRULES_H
+#define CHARTRULES_H
 
 #include <QString>
 
-namespace legacy {
+namespace parsers {
 
 double evaluateChartRule(const QString &graphrule, const QString &headersString, const QString &dataString);
 double getValueByHeader(QString header, QString headersString, QString dataString);
 
-} // namespace legacy
+} // namespace parsers
 
-#endif // LEGACYCHARTRULES_H
+#endif // CHARTRULES_H

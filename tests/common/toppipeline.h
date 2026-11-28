@@ -1,4 +1,4 @@
-/* Drives the legacy top monitor the way adbViewer does:
+/* Drives the top monitor the way adbViewer does:
  * headers (startProcessTopStat) then chunks (processTopStatUpdateText) then csv row (modelRowToCsv)
  */
 #ifndef TOPPIPELINE_H
@@ -7,7 +7,7 @@
 #include <QStandardItemModel>
 #include <QStringList>
 #include "fakerunner.h"
-#include "legacyparsers.h"
+#include "parsers.h"
 #include "testutil.h"
 
 namespace toppipeline {
@@ -32,7 +32,7 @@ inline Result run(const QString &headerOut, const QString &totalCpuOut, const QS
 {
     Result result;
     QStandardItemModel model;
-    int totalCPUcolumnCounter = legacy::buildTopMonitorHeaders(headerOut, totalCpuOut, topVersion, &model);
+    int totalCPUcolumnCounter = parsers::buildTopMonitorHeaders(headerOut, totalCpuOut, topVersion, &model);
     QString totalCPUBuffer = "";
     QStringList log;
     log << QString("topVersion=[%1] filter=[%2]").arg(testutil::esc(topVersion), filter);
@@ -41,14 +41,14 @@ inline Result run(const QString &headerOut, const QString &totalCpuOut, const QS
     for (int i = 0; i < chunks.size(); i++)
         {
             const QString dt = QString("28/11/2026_19:40:%1").arg(i, 2, 10, QChar('0'));
-            int rowj = legacy::parseTopMonitorChunk(chunks[i], dt, topVersion, filter, serial, policyList,
+            int rowj = parsers::parseTopMonitorChunk(chunks[i], dt, topVersion, filter, serial, policyList,
                                                     totalCPUcolumnCounter, totalCPUBuffer, &model, fake.runner());
             log << QString("chunk %1: rowj=%2 totalCPUBuffer=[%3]").arg(i).arg(rowj).arg(testutil::esc(totalCPUBuffer));
             if (rowj >= 0)
                 {
                     CsvRow row;
                     QString pidcur, namecur;
-                    legacy::modelRowToCsv(&model, rowj, row.headersList, row.logLine, pidcur, namecur);
+                    parsers::modelRowToCsv(&model, rowj, row.headersList, row.logLine, pidcur, namecur);
                     log << "  csv headers: " + testutil::esc(row.headersList);
                     log << "  csv line:    " + testutil::esc(row.logLine);
                     log << "  file: " + testutil::esc(namecur + "_" + pidcur + "_top");

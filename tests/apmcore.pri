@@ -6,7 +6,7 @@ QT -= widgets
 CONFIG += console testcase c++17
 CONFIG -= app_bundle
 
-INCLUDEPATH += $$PWD/../src/core/legacy $$PWD/common
+INCLUDEPATH += $$PWD/../src/core/parsers $$PWD/common
 
 LIBS += -L$$OUT_PWD/../apmcore -lapmcore
 PRE_TARGETDEPS += $$OUT_PWD/../apmcore/libapmcore.a

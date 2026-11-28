@@ -1,6 +1,6 @@
-/* Pins legacy::parseAdbDevices (adb devices output -> device combobox entries) */
+/* Pins parsers::parseAdbDevices (adb devices output -> device combobox entries) */
 #include <QTest>
-#include "legacyparsers.h"
+#include "parsers.h"
 #include "testutil.h"
 
 class TestAdbDevices : public QObject
@@ -21,7 +21,7 @@ private slots:
     {
         QFETCH(QString, fixture);
         QFETCH(QString, golden);
-        const QStringList devices = legacy::parseAdbDevices(testutil::fixture(fixture));
+        const QStringList devices = parsers::parseAdbDevices(testutil::fixture(fixture));
         QStringList lines;
         lines << QString("count=%1").arg(devices.size());
         for (const QString &d : devices)
@@ -32,7 +32,7 @@ private slots:
     // known bug: unauthorized/offline devices are silently dropped, user gets no hint
     void bug_unauthorizedDeviceIsHidden()
     {
-        const QStringList devices = legacy::parseAdbDevices(testutil::fixture("synthetic/adb_devices_states.txt"));
+        const QStringList devices = parsers::parseAdbDevices(testutil::fixture("synthetic/adb_devices_states.txt"));
         QEXPECT_FAIL("", "unauthorized devices are not listed (Phase 3 adb error detection)", Continue);
         QVERIFY(devices.contains("R58M12ABCDE"));
     }

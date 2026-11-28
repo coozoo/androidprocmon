@@ -1,7 +1,7 @@
-/* Pins legacy::detectTop (which top binary and options adbViewer uses for a device) */
+/* Pins parsers::detectTop (which top binary and options adbViewer uses for a device) */
 #include <QTest>
 #include "fakerunner.h"
-#include "legacyparsers.h"
+#include "parsers.h"
 #include "testutil.h"
 #include "topversions.h"
 
@@ -20,7 +20,7 @@ private:
     {
         FakeRunner fake;
         fake.answers = answers;
-        legacy::TopDetection d = legacy::detectTop(S, sdk, currentTopCommand, fake.runner());
+        parsers::TopDetection d = parsers::detectTop(S, sdk, currentTopCommand, fake.runner());
         QStringList lines;
         lines << "sdk=" + sdk << "currentTopCommand=[" + currentTopCommand + "]";
         lines << "topVersion=[" + testutil::esc(d.topVersion) + "]";
@@ -71,7 +71,7 @@ private slots:
         FakeRunner fake;
         fake.answers[newCmd] = "toybox 0.7.3--android\n";
         fake.answers[busyboxCmd] = "/system/bin/sh: busybox: not found\n";
-        legacy::TopDetection d = legacy::detectTop(S, "26", "", fake.runner());
+        parsers::TopDetection d = parsers::detectTop(S, "26", "", fake.runner());
         QEXPECT_FAIL("", "busybox error text is taken for busybox", Continue);
         QCOMPARE(d.topCommand, QString(" top "));
     }
@@ -82,7 +82,7 @@ private slots:
         FakeRunner fake;
         fake.answers[newCmd] = "toybox 0.7.3--android\n";
         fake.answers[busyboxCmd] = "";   // probe printed nothing: topCommand is not assigned
-        legacy::TopDetection d = legacy::detectTop(S, "26", " busybox top ", fake.runner());
+        parsers::TopDetection d = parsers::detectTop(S, "26", " busybox top ", fake.runner());
         QEXPECT_FAIL("", "previous device's topCommand is kept", Continue);
         QCOMPARE(d.topCommand, QString(" top "));
     }

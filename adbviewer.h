@@ -48,7 +48,7 @@
 #include <QSettings>
 #include "qplaintexteditcursor.h"
 #include "adbexecute.h"
-#include "legacyparsers.h"
+#include "parsers.h"
 
 
 

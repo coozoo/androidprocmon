@@ -1,9 +1,9 @@
 /* Author: Yuriy Kuzin
- * Legacy parsers moved verbatim out of adbViewer (phase 0 of the refactor).
+ * Parsers of adb/top/dumpsys/logcat output, moved verbatim out of adbViewer.
  * Behaviour is pinned by golden tests in tests/; don't change logic here without updating them.
  */
-#ifndef LEGACYPARSERS_H
-#define LEGACYPARSERS_H
+#ifndef PARSERS_H
+#define PARSERS_H
 
 #include <QByteArray>
 #include <QList>
@@ -12,7 +12,7 @@
 #include <QStringList>
 #include <functional>
 
-namespace legacy {
+namespace parsers {
 
 //executes adb command (arguments string like "-s serial shell ...") and returns merged output
 using CommandRunner = std::function<QString(const QString &adbCommand)>;
@@ -52,6 +52,6 @@ void appendDumpsysRow(const QString &headerLine, const QString &dataLine, QStand
 void modelRowToCsv(const QStandardItemModel *model, int rowj, QString &headersList, QString &logLine, QString &pidcur, QString &namecur);
 TopDetection detectTop(const QString &serial, const QString &resultSDKVersion, const QString &currentTopCommand, const CommandRunner &run);
 
-} // namespace legacy
+} // namespace parsers
 
-#endif // LEGACYPARSERS_H
+#endif // PARSERS_H

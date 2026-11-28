@@ -1,7 +1,7 @@
-/* Pins legacy::parseDumpsysMeminfo / appendDumpsysRow (Dumpsys Proc meminfo section) */
+/* Pins parsers::parseDumpsysMeminfo / appendDumpsysRow (Dumpsys Proc meminfo section) */
 #include <QStandardItemModel>
 #include <QTest>
-#include "legacyparsers.h"
+#include "parsers.h"
 #include "testutil.h"
 
 namespace {
@@ -10,16 +10,16 @@ const QString dt = "28/11/2026_19:40:00";
 QString runOne(const QString &output, const QString &appName, QStandardItemModel *model)
 {
     QStringList log;
-    legacy::DumpsysLines parsed = legacy::parseDumpsysMeminfo(output, appName, dt);
+    parsers::DumpsysLines parsed = parsers::parseDumpsysMeminfo(output, appName, dt);
     log << QString("valid=%1").arg(parsed.valid);
     log << "headerLine: " + testutil::esc(parsed.headerLine);
     log << "dataLine:   " + testutil::esc(parsed.dataLine);
     log << QString("headerCount=%1 dataCount=%2").arg(parsed.headerLine.split(",").count()).arg(parsed.dataLine.split(",").count());
     if (parsed.valid)
         {
-            legacy::appendDumpsysRow(parsed.headerLine, parsed.dataLine, model);
+            parsers::appendDumpsysRow(parsed.headerLine, parsed.dataLine, model);
             QString headersList, logLine, pidcur, namecur;
-            legacy::modelRowToCsv(model, model->rowCount() - 1, headersList, logLine, pidcur, namecur);
+            parsers::modelRowToCsv(model, model->rowCount() - 1, headersList, logLine, pidcur, namecur);
             log << "csv headers: " + testutil::esc(headersList);
             log << "csv line:    " + testutil::esc(logLine);
             log << "file: " + testutil::esc(namecur + "_" + pidcur + "_dumpsys");
@@ -55,7 +55,7 @@ private slots:
 
     void emptyOutputIsInvalid()
     {
-        QVERIFY(!legacy::parseDumpsysMeminfo("", "com.example.app", dt).valid);
+        QVERIFY(!parsers::parseDumpsysMeminfo("", "com.example.app", dt).valid);
     }
 
     // several samples into one table, like the running monitor (columns are matched by name)
