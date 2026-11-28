@@ -2,6 +2,76 @@
 <!DOCTYPE TS>
 <TS version="2.1" language="uk_UA">
 <context>
+    <name>DumpsysMonitorView</name>
+    <message>
+        <source>Clear</source>
+        <translation>Очистити</translation>
+    </message>
+    <message>
+        <source>Start</source>
+        <translation>Старт</translation>
+    </message>
+    <message>
+        <source>Enter app name</source>
+        <translation>Введіть назву застосунку</translation>
+    </message>
+    <message>
+        <source>Log</source>
+        <translation>Лог</translation>
+    </message>
+    <message>
+        <source>Enable/disable writing to file</source>
+        <translation>Включити/виключити запис до файлу</translation>
+    </message>
+    <message>
+        <source>Timeout</source>
+        <translation>Інтервал</translation>
+    </message>
+    <message>
+        <source>Stop</source>
+        <translation>Зупинити</translation>
+    </message>
+</context>
+<context>
+    <name>LogcatView</name>
+    <message>
+        <source>Enable</source>
+        <translation>Увімкнути</translation>
+    </message>
+    <message>
+        <source>Start/Stop logcat</source>
+        <translation>Запустити/припинити logcat</translation>
+    </message>
+    <message>
+        <source>Hide filter section</source>
+        <translation>Сховати секцію фільтра</translation>
+    </message>
+    <message>
+        <source>Start match monitoring</source>
+        <translation>Почати моніторинг наявності співпадінь</translation>
+    </message>
+    <message>
+        <source>RegExp</source>
+        <translation>RegExp</translation>
+    </message>
+    <message>
+        <source>Use regexp</source>
+        <translation>Використовувати регулярний вираз</translation>
+    </message>
+    <message>
+        <source>Save filter</source>
+        <translation>Зберегти фільтр</translation>
+    </message>
+    <message>
+        <source>Delete current filter from saved</source>
+        <translation>Видалити обраний фільтр зі збережених</translation>
+    </message>
+    <message>
+        <source>Show filter section</source>
+        <translation>Показати секцію фільтра</translation>
+    </message>
+</context>
+<context>
     <name>MainWindow</name>
     <message>
         <source>MainWindow</source>
@@ -10,6 +80,34 @@
     <message>
         <source>Show about info</source>
         <translation>Показати інформацію про</translation>
+    </message>
+    <message>
+        <source>&amp;Help</source>
+        <translation>&amp;Довідка</translation>
+    </message>
+    <message>
+        <source>User &amp;manual</source>
+        <translation>&amp;Посібник користувача</translation>
+    </message>
+    <message>
+        <source>&amp;About</source>
+        <translation>&amp;Про програму</translation>
+    </message>
+    <message>
+        <source>&amp;Contributing</source>
+        <translation>&amp;Участь у розробці</translation>
+    </message>
+    <message>
+        <source>Report a &amp;problem</source>
+        <translation>Повідомити про &amp;проблему</translation>
+    </message>
+    <message>
+        <source>Support &amp;Ukraine</source>
+        <translation>Підтримати &amp;Україну</translation>
+    </message>
+    <message>
+        <source>About &amp;Qt</source>
+        <translation>Про &amp;Qt</translation>
     </message>
     <message>
         <source>About</source>
@@ -56,8 +154,19 @@
         <translation>Сирці проекта: </translation>
     </message>
     <message>
+        <source>&lt;a href=&quot;%1&quot;&gt;Support Ukraine&lt;/a&gt; in its fight for independence against the empire.</source>
+        <translation>&lt;a href=&quot;%1&quot;&gt;Підтримайте Україну&lt;/a&gt; у боротьбі за незалежність проти імперії.</translation>
+    </message>
+    <message>
         <source>Settings</source>
         <translation>Налаштування</translation>
+    </message>
+</context>
+<context>
+    <name>ProcessListView</name>
+    <message>
+        <source>Refresh</source>
+        <translation>Оновити</translation>
     </message>
 </context>
 <context>
@@ -78,8 +187,16 @@
         <translation>Діалог</translation>
     </message>
     <message>
+        <source>Stats Dir:</source>
+        <translation>Тека статистики:</translation>
+    </message>
+    <message>
+        <source>adb Path</source>
+        <translation>Шлях до adb</translation>
+    </message>
+    <message>
         <source>Custom Path to ADB</source>
-        <translation>Вказати шлях до ADB</translation>
+        <translation type="vanished">Вказати шлях до ADB</translation>
     </message>
     <message>
         <source>...</source>
@@ -100,6 +217,37 @@
     <message>
         <source>Files (adb*);;All Files (*)</source>
         <translation>Файли (adb*);;Всі файли (*)</translation>
+    </message>
+</context>
+<context>
+    <name>TopMonitorView</name>
+    <message>
+        <source>Clear</source>
+        <translation>Очистити</translation>
+    </message>
+    <message>
+        <source>Start</source>
+        <translation>Старт</translation>
+    </message>
+    <message>
+        <source>Enter part of app name</source>
+        <translation>Введіть частину імені застосунку</translation>
+    </message>
+    <message>
+        <source>Log</source>
+        <translation>Лог</translation>
+    </message>
+    <message>
+        <source>Enable/disable writing to file</source>
+        <translation>Включити/виключити запис до файлу</translation>
+    </message>
+    <message>
+        <source>Timeout</source>
+        <translation>Інтервал</translation>
+    </message>
+    <message>
+        <source>Stop</source>
+        <translation>Зупинити</translation>
     </message>
 </context>
 <context>
@@ -141,35 +289,35 @@
     <name>adbViewer</name>
     <message>
         <source>Enable</source>
-        <translation>Увімкнути</translation>
+        <translation type="vanished">Увімкнути</translation>
     </message>
     <message>
         <source>Start/Stop logcat</source>
-        <translation>Запустити/припинити logcat</translation>
+        <translation type="vanished">Запустити/припинити logcat</translation>
     </message>
     <message>
         <source>Hide filter section</source>
-        <translation>Сховати секцію фільтра</translation>
+        <translation type="vanished">Сховати секцію фільтра</translation>
     </message>
     <message>
         <source>Start match monitoring</source>
-        <translation>Почати моніторинг наявності співпадінь</translation>
+        <translation type="vanished">Почати моніторинг наявності співпадінь</translation>
     </message>
     <message>
         <source>Save filter</source>
-        <translation>Зберегти фільтр</translation>
+        <translation type="vanished">Зберегти фільтр</translation>
     </message>
     <message>
         <source>Delete current filter from saved</source>
-        <translation>Видалити обраний фільтр зі збережених</translation>
+        <translation type="vanished">Видалити обраний фільтр зі збережених</translation>
     </message>
     <message>
         <source>RegExp</source>
-        <translation>RegExp</translation>
+        <translation type="vanished">RegExp</translation>
     </message>
     <message>
         <source>Use regexp</source>
-        <translation>Використовувати регулярний вираз</translation>
+        <translation type="vanished">Використовувати регулярний вираз</translation>
     </message>
     <message>
         <source>Refresh</source>
@@ -177,31 +325,39 @@
     </message>
     <message>
         <source>Clear</source>
-        <translation>Очистити</translation>
+        <translation type="vanished">Очистити</translation>
     </message>
     <message>
         <source>Start</source>
-        <translation>Старт</translation>
+        <translation type="vanished">Старт</translation>
     </message>
     <message>
         <source>Enter part of app name</source>
-        <translation>Введіть частину імені застосунку</translation>
+        <translation type="vanished">Введіть частину імені застосунку</translation>
     </message>
     <message>
         <source>Log</source>
-        <translation>Лог</translation>
+        <translation type="vanished">Лог</translation>
     </message>
     <message>
         <source>Enable/disable writing to file</source>
-        <translation>Включити/виключити запис до файлу</translation>
+        <translation type="vanished">Включити/виключити запис до файлу</translation>
     </message>
     <message>
         <source>Timeout</source>
-        <translation>Інтервал</translation>
+        <translation type="vanished">Інтервал</translation>
     </message>
     <message>
         <source>Enter app name</source>
-        <translation>Введіть назву застосунку</translation>
+        <translation type="vanished">Введіть назву застосунку</translation>
+    </message>
+    <message>
+        <source> Android: - </source>
+        <translation> Android: - </translation>
+    </message>
+    <message>
+        <source> SDK: - </source>
+        <translation> SDK: - </translation>
     </message>
     <message>
         <source>Refresh Devices (All activities will be stopped)</source>
@@ -229,11 +385,11 @@
     </message>
     <message>
         <source>Stop</source>
-        <translation>Зупинити</translation>
+        <translation type="vanished">Зупинити</translation>
     </message>
     <message>
         <source>Show filter section</source>
-        <translation>Показати секцію фільтра</translation>
+        <translation type="vanished">Показати секцію фільтра</translation>
     </message>
 </context>
 <context>
@@ -298,12 +454,16 @@
 <context>
     <name>mainContainerForm</name>
     <message>
+        <source>mainContainerForm</source>
+        <translation>mainContainerForm</translation>
+    </message>
+    <message>
         <source>ADB manager</source>
-        <translation type="obsolete">ADB менеджер</translation>
+        <translation>ADB менеджер</translation>
     </message>
     <message>
         <source>Charts Manager</source>
-        <translation type="obsolete">Менеджер графіків</translation>
+        <translation>Менеджер графіків</translation>
     </message>
 </context>
 </TS>
