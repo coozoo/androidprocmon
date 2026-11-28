@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>io.github.coozoo.androidprocmon</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>GPL-3.0-or-later</project_license>
+  <name>Android Process Monitor</name>
+  <summary>Monitor Android apps over ADB</summary>
+  <developer id="io.github.coozoo">
+    <name>Yuriy Kuzin</name>
+  </developer>
+  <description>
+    <p>
+      A graphical front end for adb and the tools on an Android device, for testing an
+      application and watching the resources it uses.
+    </p>
+    <ul>
+      <li>Logcat with saved plain or regular expression filters</li>
+      <li>A console to run shell commands on the device</li>
+      <li>The process list, and CPU and memory of a process from top and dumpsys meminfo</li>
+      <li>Live charts of the collected data, saved as CSV logs and images</li>
+    </ul>
+  </description>
+  <launchable type="desktop-id">androidprocmon.desktop</launchable>
+  <url type="homepage">https://github.com/coozoo/androidprocmon</url>
+  <url type="bugtracker">https://github.com/coozoo/androidprocmon/issues</url>
+  <screenshots>
+    <screenshot type="default">
+      <image>https://cloud.githubusercontent.com/assets/25594311/23156611/5b34452a-f820-11e6-9ba3-07fba869ef3c.png</image>
+    </screenshot>
+  </screenshots>
+  <categories>
+    <category>Development</category>
+    <category>Debugger</category>
+  </categories>
+  <content_rating type="oars-1.1"/>
+  <releases>
+    <release version="0.92" date="2025-09-07"/>
+  </releases>
+</component>
