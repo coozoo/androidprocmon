@@ -16,20 +16,15 @@ if [ ! -x "$MAC_DEPLOY_TOOL" ]; then
     exit 1
 fi
 
+cd "$(dirname "$0")" || exit 1
+
 appget="$(cat *.pro |grep '^TARGET ='|awk -F\= '{print $2;}'| tr -d ' ')"
 
-# BIN_DIR="./build-$appget-Release/"
 APP_NAME=$appget
 BUNDLE_NAME=$APP_NAME.app
-VOL_NAME="$appget"
-
-#DMG_DIR=${APP_NAME}_dmg
-#DMG_PATH=./$APP_NAME.dmg
-
-PROJECT_FILE=$(basename -- "*.pro")
+PROJECT_FILE=$APP_NAME.pro
 
 main(){
-    cd "${0/*}";
     compileProject
 
     RESULT=$?
@@ -44,7 +39,7 @@ main(){
         echo Failed to Prepare bundle
         return $RESULT
     fi
-    
+
     app_ver=$(cat main.cpp |grep 'const QString APP'|awk -F\" '{print $2;}')
     makeDMG
     RESULT=$?
@@ -65,16 +60,16 @@ main(){
 
 compileProject(){
     echo Compiling...
-    
+
     $QMAKE $PROJECT_FILE -config release
-    
+
     RESULT=$?
     if [ $RESULT -ne 0 ] ; then
         echo qmake failed, error code $RESULT
         return $RESULT
     fi
 
-    make CXX="clang"
+    make -j"$(sysctl -n hw.ncpu)"
     RESULT=$?
     if [ $RESULT -ne 0 ] ; then
         echo make failed, error code $RESULT
@@ -86,70 +81,34 @@ compileProject(){
 }
 
 prepareBundle(){
-    CURRENT_DIR=$PWD
-    echo $CURRENT_DIR
     echo Preparing Bundle...
-    ls -l
-    # cd $BIN_DIR
     if [[ ! -d $BUNDLE_NAME ]]
     then
         echo "$BUNDLE_NAME bundle doesn't exist."
         return 1
     fi
-    ls -l
 
-    
-    # cd to Resources folder
-    cd $BUNDLE_NAME
-    ls -l
-    cd Contents
-    ls -l
-    cd MacOS
-    ls -l
-    # copy appconfig to resources  
-    mkdir ./lang
-    cp ../../../*.qm ./lang/
-    #cp ../../../chart_rules.json .
-    #cp ../../../exec_history .
-    #cp ../../../filters_list .
-    #path to adb in my case installed by: $ brew install android-platform-tools
-    #cp /usr/local/Cellar/android-platform-tools/25.0.3/bin/adb .
-    #cd ..
-    #cd Contents
-    #cd Resources
-
-    cd ../../../
-    ls -l
+    # Translations are embedded in the binary (embed_translations), nothing to copy.
     # Add QtFramework libraries and required plugins into .app bundle. Update dependencies of binary files.
-    $MAC_DEPLOY_TOOL $BUNDLE_NAME -verbose=3
+    $MAC_DEPLOY_TOOL $BUNDLE_NAME -verbose=2
 
     RESULT=$?
     if [ $RESULT -ne 0 ] ; then
         echo macdeployqt failed, error code $RESULT
         return $RESULT
     fi
-    cd $CURRENT_DIR
-    
-    curl -L https://dl.google.com/android/repository/platform-tools-latest-darwin.zip --output platform-tools-latest-darwin.zip
-    if [ $? -ne 0 ]; then
-	echo "unable to download adb"
-    else
-	unzip platform-tools-latest-darwin.zip
-	if [ $? -ne 0 ]; then
-	    echo "unable unpack adb"
-	else
-	    cp platform-tools/adb $BUNDLE_NAME/Contents/MacOS/
-	    if [ $? -eq 0 ]; then
-		echo "adb included"
-	    else
-		echo "package packed without adb"
-	    fi
-	fi
-    fi
-    
+
+    # adb next to the binary, where the program looks for it first (whereAdbExists)
+    curl -fsSL https://dl.google.com/android/repository/platform-tools-latest-darwin.zip --output platform-tools-latest-darwin.zip \
+        && unzip -q -o platform-tools-latest-darwin.zip \
+        && cp platform-tools/adb $BUNDLE_NAME/Contents/MacOS/ \
+        && echo "adb included" \
+        || echo "package packed without adb"
+
     echo Done.
+
     otool -L $BUNDLE_NAME/Contents/MacOS/$APP_NAME
-     
+
     return 0
 }
 
@@ -161,11 +120,15 @@ makeDMG(){
         echo "$BUNDLE_NAME bundle doesn't exist."
         return 1
     fi
-    
+
     rm -f "$APP_NAME"_"$app_ver".dmg
 
     hdiutil create -format UDZO -srcfolder "$BUNDLE_NAME" "$APP_NAME"_"$app_ver".dmg
-    
+    RESULT=$?
+    if [ $RESULT -ne 0 ] ; then
+        return $RESULT
+    fi
+
     echo Done.
     return 0
 }
@@ -178,15 +141,18 @@ makeZIP(){
         echo "$BUNDLE_NAME bundle doesn't exist."
         return 1
     fi
-    
+
     rm -f "$APP_NAME"_"$app_ver".zip
 
     zip -r -X "$APP_NAME"_"$app_ver".zip "$BUNDLE_NAME"
-    
+    RESULT=$?
+    if [ $RESULT -ne 0 ] ; then
+        return $RESULT
+    fi
+
     echo Done.
     return 0
 }
 
 main
 exit $?
-

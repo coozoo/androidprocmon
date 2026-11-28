@@ -6,7 +6,7 @@
 %define version %(echo "$(curl --silent 'https://raw.githubusercontent.com/coozoo/androidprocmon/main/main.cpp'|grep 'QString APP_VERSION'| tr -d ' '|grep -oP '(?<=constQStringAPP_VERSION=").*(?=\";)')")
 %define build_timestamp %{lua: print(os.date("%Y%m%d"))}
 
-Summary: Android Process Monitor some  kind of GUI for adb command. That allows monitor process perfomance using dumpsys and top.
+Summary: GUI for adb to monitor Android app performance with top and dumpsys
 Name: %{name}
 Version: %{version}
 Release: %{build_timestamp}%{?dist}
@@ -19,19 +19,15 @@ Url: https://github.com/coozoo/androidprocmon
 %if 0%{?fedora} || 0%{?rhel_version} || 0%{?centos_version}
 BuildRequires: qt6-qtbase-devel >= 6.2
 BuildRequires: qt6-linguist >= 6.2
-BuildRequires: qt6-qtserialport-devel >= 6.2
-BuildRequires: qt6-qtcharts-devel >= 6.2
 BuildRequires: desktop-file-utils
 Requires:      desktop-file-utils
 %endif
 %if 0%{?suse_version} || 0%{?sle_version}
-Group:          Electronics
+Group:          Development/Tools/Debuggers
 BuildRequires:  pkgconfig(Qt6Widgets)
 BuildRequires:  qt6-tools-linguist
 BuildRequires:  qt6-base-devel
 BuildRequires:  qt6-tools-devel
-BuildRequires:  qt6-serialport-devel
-BuildRequires:  qt6-charts-devel
 BuildRequires:  update-desktop-files
 Requires(post): update-desktop-files
 Requires(postun): update-desktop-files
@@ -39,9 +35,6 @@ Requires(postun): update-desktop-files
 %if 0%{?mageia} || 0%{?mdkversion}
 BuildRequires: qtbase6-common-devel >= 6.2
 BuildRequires: lib64qt6base6-devel >= 6.2
-BuildRequires: lib64qt6help-devel >= 6.2
-BuildRequires: lib64qt6serialport-devel >= 6.2
-BuildRequires: lib64qt6charts-devel >= 6.2
 %endif
 
 # Requires: qt6 >= 6.2

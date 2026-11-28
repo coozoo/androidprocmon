@@ -1,3 +1,5 @@
-androidprocmon (0.90) UNRELEASED; urgency=low
+androidprocmon (0.92) unstable; urgency=low
 
-  * Initial release
+  * Qt 6 build, packaged for the PPA
+
+ -- Yuriy Kuzin <yuriykuzin@yahoo.com>  Sun, 07 Sep 2025 12:00:00 +0300

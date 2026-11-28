@@ -4,9 +4,9 @@
 #
 #-------------------------------------------------
 
-QT       += core gui charts printsupport
+QT       += core gui printsupport
 
-greaterThan(QT_MAJOR_VERSION, 4): QT += widgets printsupport
+greaterThan(QT_MAJOR_VERSION, 4): QT += widgets
 
 TARGET = androidprocmon
 
@@ -16,6 +16,9 @@ TEMPLATE = app
 
 CONFIG += c++17
 CONFIG += lrelease
+CONFIG += embed_translations
+# do not show qDebug() messages in release builds
+CONFIG(release, debug|release):DEFINES += QT_NO_DEBUG_OUTPUT
 
 INCLUDEPATH += $$PWD/3rdparty/qcustomplot
 
@@ -50,22 +53,24 @@ FORMS    += mainwindow.ui \
 
 
 win32:RC_FILE = myapp.rc
-macx:RC_FILE = computer.icns
+macx:ICON = computer.icns
 
 RESOURCES += \
     resources.qrc
 
 DISTFILES +=
 
-binary.files += $$TARGET
-binary.path = /usr/bin
-translations.files += ./translations/$$files(*.qm/*.qm,true)
-translations.path = /usr/share/$$TARGET
-icon.files += images/computer.png
-icon.path += /usr/share/icons/hicolor/scalable/apps
+# the built binary, wherever the build folder is (shadow builds too)
+target.path = /usr/bin
+# translations are embedded (embed_translations), nothing to install for them
+# the icon gets the program's name, a generic "computer" clashes with icon themes
+icon.path = /usr/share/icons/hicolor/256x256/apps
+icon.extra = install -D -m 644 $$PWD/images/computer.png $(INSTALL_ROOT)/usr/share/icons/hicolor/256x256/apps/$${TARGET}.png
 desktop.files += $${TARGET}.desktop
 desktop.path += /usr/share/applications/
-INSTALLS += binary translations icon desktop
+metainfo.files += io.github.coozoo.androidprocmon.metainfo.xml
+metainfo.path = /usr/share/metainfo
+INSTALLS += target icon desktop metainfo
 
 # Tests are opt-in: pass `CONFIG+=tests` to qmake to add the `check`
 # target. Release builds (build_all.yml) never set it.

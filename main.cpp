@@ -50,33 +50,17 @@ int main(int argc, char *argv[])
     qInstallMessageHandler(qtLogger);
     QApplication a(argc, argv);
     cout << QLocale::system().name() << Qt::endl;
-    QStringList translations;
-    QDir dir(a.applicationDirPath());
-    if (dir.cdUp() && dir.cd("share"))
-        {
-            translations.append(dir.absolutePath() + "/" + a.applicationName());
-        }
-    translations.append(QStandardPaths::standardLocations(QStandardPaths::AppDataLocation));
-    translations.append(QCoreApplication::applicationDirPath());
-    translations.append(a.applicationDirPath() + "/.qm");
-    translations.append(a.applicationDirPath() + "/lang");
-    QString translationFilePath = "";
-    cout << "Search for translations" << Qt::endl;
-    foreach (const QString &str, translations)
-        {
-            QFileInfo fileinfo(str + "/" + a.applicationName() + "_" + QLocale::system().name() + ".qm");
-            cout << fileinfo.filePath() << Qt::endl;
-            if (fileinfo.exists() && fileinfo.isFile())
-                {
-                    translationFilePath = fileinfo.filePath();
-                    cout << "Translation found in: " + translationFilePath << Qt::endl;
-                    break;
-                }
-        }
-
+    // .qm files are embedded by CONFIG += embed_translations under :/i18n
     QTranslator translator;
-    cout << translator.load(translationFilePath) << Qt::endl;
-    a.installTranslator(&translator);
+    if (translator.load(QLocale(), "androidprocmon", "_", ":/i18n"))
+        {
+            a.installTranslator(&translator);
+            cout << "Translation loaded: " << translator.filePath() << Qt::endl;
+        }
+    else
+        {
+            cout << "No translation for " << QLocale().name() << " - using built-in English" << Qt::endl;
+        }
     QString platform = "";
     Q_UNUSED(platform)
 #if __GNUC__
