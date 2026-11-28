@@ -1,7 +1,7 @@
 sdk=26
 currentTopCommand=[]
-topVersion=[/system/bin/sh: busybox: not found]
-topCommand=[ busybox top ]
+topVersion=[toybox 0.7.3--android]
+topCommand=[ top ]
 adb calls:
 -s 0123456789abcdef shell top --version 2>&1|grep -iv unrecognized|head -1
 -s 0123456789abcdef shell busybox top --version 2>&1|grep -iv unrecognized|head -1

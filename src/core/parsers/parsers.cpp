@@ -1060,10 +1060,18 @@ TopDetection detectTop(const QString &serial, const QString &resultSDKVersion, c
             if (resultTopVersion.toLower().contains("toybox") && resultTopVersion.contains("0.7."))
                 {
                     //try maybe we have busybox
-                    resultTopVersion = run(commandTopVersion + " shell busybox top --version 2>&1|grep -iv unrecognized|head -1").simplified();
-                    if (resultTopVersion.toLower().contains("busybox"))
+                    QString resultBusyboxVersion = run(commandTopVersion + " shell busybox top --version 2>&1|grep -iv unrecognized|head -1").simplified();
+                    //a real busybox answers with its banner "BusyBox v1.xx ...", the shell's
+                    //"busybox: not found" is no busybox
+                    if (resultBusyboxVersion.toLower().contains("busybox v"))
                         {
+                            resultTopVersion = resultBusyboxVersion;
                             topCommand = " busybox top ";
+                        }
+                    else
+                        {
+                            //no busybox: toybox top it is, with its batch mode bug
+                            topCommand = " top ";
                         }
                 }
             else

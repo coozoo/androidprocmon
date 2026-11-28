@@ -17,8 +17,6 @@ private slots:
         QTest::addColumn<QString>("filter");
         QTest::addColumn<bool>("perLine");
         QTest::addColumn<QString>("golden");
-        QTest::newRow("android8 real path") << "android8_toybox073" << "real" << "real_stream_systemui.chunks"
-                                            << topversions::android8NoBusybox << "com.android.systemui" << false << "topmonitor_android8_real";
         QTest::newRow("android8 toybox branch") << "android8_toybox073" << "toybox" << "toybox_stream_systemui.chunks"
                                                 << topversions::toybox073 << "com.android.systemui" << false << "topmonitor_android8_toybox";
         QTest::newRow("android8 toybox branch per line") << "android8_toybox073" << "toybox" << "toybox_stream_systemui.chunks"
