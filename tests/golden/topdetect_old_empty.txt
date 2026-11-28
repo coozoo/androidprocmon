@@ -1,0 +1,6 @@
+sdk=23
+currentTopCommand=[]
+topVersion=[]
+topCommand=[ top ]
+adb calls:
+-s 0123456789abcdef shell top --version

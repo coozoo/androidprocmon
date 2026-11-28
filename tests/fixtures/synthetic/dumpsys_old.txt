@@ -1,0 +1,31 @@
+Applications Memory Usage (kB):
+Uptime: 12345678 Realtime: 12345678
+
+** MEMINFO in pid 2345 [com.example.app] **
+                   Pss  Private  Private  Swapped     Heap     Heap     Heap
+                 Total    Dirty    Clean    Dirty     Size    Alloc     Free
+                ------   ------   ------   ------   ------   ------   ------
+  Native Heap     5120     5084        0        0     8192     6100     2091
+  Dalvik Heap     9824     9744        0        0    18440    12000     6440
+ Dalvik Other     1100     1100        0        0
+        Stack      200      200        0        0
+    Other dev        4        0        4        0
+     .so mmap      900      300       80        0
+    .apk mmap      150        0       20        0
+    .dex mmap     1500        0     1400        0
+   Other mmap       10        4        0        0
+      Unknown     2900     2900        0        0
+        TOTAL    21708    19332     1504        0    26632    18100     8531
+
+ Objects
+               Views:       85         ViewRootImpl:        1
+         AppContexts:        3           Activities:        1
+              Assets:        3        AssetManagers:        3
+       Local Binders:       11        Proxy Binders:       20
+    Death Recipients:        0
+     OpenSSL Sockets:        0
+
+ SQL
+         MEMORY_USED:      250
+  PAGECACHE_OVERFLOW:       60          MALLOC_SIZE:       62
+

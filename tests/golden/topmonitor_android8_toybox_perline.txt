@@ -1,0 +1,60 @@
+topVersion=[toybox 0.7.3--android] filter=[com.android.systemui]
+totalCPUcolumnCounter=9
+headers:
+columns=23 rows=0
+H | [Time] | [CPU(cpu)] | [CPU(user)] | [CPU(nice)] | [CPU(sys)] | [CPU(idle)] | [CPU(iow)] | [CPU(irq)] | [CPU(sirq)] | [CPU(host)] | [PID] | [USER] | [PR] | [NI] | [VIRT] | [RES] | [SHR] | [S] | [%CPU] | [%MEM] | [PCY] | [NAME] | [#THR]
+
+chunk 0: rowj=-1 totalCPUBuffer=[800 34 0 31 734 0 0 0 0 ]
+chunk 1: rowj=0 totalCPUBuffer=[800 34 0 31 734 0 0 0 0 ]
+  csv headers: Time,CPU(cpu),CPU(user),CPU(nice),CPU(sys),CPU(idle),CPU(iow),CPU(irq),CPU(sirq),CPU(host),PID,USER,PR,NI,VIRT,RES,SHR,S,%CPU,%MEM,PCY,NAME,#THR
+  csv line:    28/11/2026 19:40:01,800,34,0,31,734,0,0,0,0,4076,u0_a38,10,-10,3145728,135168,114688,S,0,4,ta,com.android.systemui,61
+  file: com.android.systemui_4076_top
+chunk 2: rowj=-1 totalCPUBuffer=[800 34 0 31 734 0 0 0 0 ]
+chunk 3: rowj=1 totalCPUBuffer=[800 34 0 31 734 0 0 0 0 ]
+  csv headers: Time,CPU(cpu),CPU(user),CPU(nice),CPU(sys),CPU(idle),CPU(iow),CPU(irq),CPU(sirq),CPU(host),PID,USER,PR,NI,VIRT,RES,SHR,S,%CPU,%MEM,PCY,NAME,#THR
+  csv line:    28/11/2026 19:40:03,800,34,0,31,734,0,0,0,0,4076,u0_a38,10,-10,3145728,135168,114688,S,0,4,ta,com.android.systemui,61
+  file: com.android.systemui_4076_top
+chunk 4: rowj=-1 totalCPUBuffer=[800 34 0 31 734 0 0 0 0 ]
+chunk 5: rowj=2 totalCPUBuffer=[800 34 0 31 734 0 0 0 0 ]
+  csv headers: Time,CPU(cpu),CPU(user),CPU(nice),CPU(sys),CPU(idle),CPU(iow),CPU(irq),CPU(sirq),CPU(host),PID,USER,PR,NI,VIRT,RES,SHR,S,%CPU,%MEM,PCY,NAME,#THR
+  csv line:    28/11/2026 19:40:05,800,34,0,31,734,0,0,0,0,4076,u0_a38,10,-10,3145728,135168,114688,S,0,4,ta,com.android.systemui,61
+  file: com.android.systemui_4076_top
+chunk 6: rowj=-1 totalCPUBuffer=[800 34 0 31 734 0 0 0 0 ]
+chunk 7: rowj=3 totalCPUBuffer=[800 34 0 31 734 0 0 0 0 ]
+  csv headers: Time,CPU(cpu),CPU(user),CPU(nice),CPU(sys),CPU(idle),CPU(iow),CPU(irq),CPU(sirq),CPU(host),PID,USER,PR,NI,VIRT,RES,SHR,S,%CPU,%MEM,PCY,NAME,#THR
+  csv line:    28/11/2026 19:40:07,800,34,0,31,734,0,0,0,0,4076,u0_a38,10,-10,3145728,135168,114688,S,0,4,ta,com.android.systemui,61
+  file: com.android.systemui_4076_top
+chunk 8: rowj=-1 totalCPUBuffer=[800 34 0 31 734 0 0 0 0 ]
+chunk 9: rowj=4 totalCPUBuffer=[800 34 0 31 734 0 0 0 0 ]
+  csv headers: Time,CPU(cpu),CPU(user),CPU(nice),CPU(sys),CPU(idle),CPU(iow),CPU(irq),CPU(sirq),CPU(host),PID,USER,PR,NI,VIRT,RES,SHR,S,%CPU,%MEM,PCY,NAME,#THR
+  csv line:    28/11/2026 19:40:09,800,34,0,31,734,0,0,0,0,4076,u0_a38,10,-10,3145728,135168,114688,S,0,4,ta,com.android.systemui,61
+  file: com.android.systemui_4076_top
+chunk 10: rowj=-1 totalCPUBuffer=[800 34 0 31 734 0 0 0 0 ]
+chunk 11: rowj=5 totalCPUBuffer=[800 34 0 31 734 0 0 0 0 ]
+  csv headers: Time,CPU(cpu),CPU(user),CPU(nice),CPU(sys),CPU(idle),CPU(iow),CPU(irq),CPU(sirq),CPU(host),PID,USER,PR,NI,VIRT,RES,SHR,S,%CPU,%MEM,PCY,NAME,#THR
+  csv line:    28/11/2026 19:40:11,800,34,0,31,734,0,0,0,0,4076,u0_a38,10,-10,3145728,135168,114688,S,0,4,ta,com.android.systemui,61
+  file: com.android.systemui_4076_top
+chunk 12: rowj=-1 totalCPUBuffer=[800 34 0 31 734 0 0 0 0 ]
+chunk 13: rowj=6 totalCPUBuffer=[800 34 0 31 734 0 0 0 0 ]
+  csv headers: Time,CPU(cpu),CPU(user),CPU(nice),CPU(sys),CPU(idle),CPU(iow),CPU(irq),CPU(sirq),CPU(host),PID,USER,PR,NI,VIRT,RES,SHR,S,%CPU,%MEM,PCY,NAME,#THR
+  csv line:    28/11/2026 19:40:13,800,34,0,31,734,0,0,0,0,4076,u0_a38,10,-10,3145728,135168,114688,S,0,4,ta,com.android.systemui,61
+  file: com.android.systemui_4076_top
+final model:
+columns=23 rows=7
+H | [Time] | [CPU(cpu)] | [CPU(user)] | [CPU(nice)] | [CPU(sys)] | [CPU(idle)] | [CPU(iow)] | [CPU(irq)] | [CPU(sirq)] | [CPU(host)] | [PID] | [USER] | [PR] | [NI] | [VIRT] | [RES] | [SHR] | [S] | [%CPU] | [%MEM] | [PCY] | [NAME] | [#THR]
+0 | s:28/11/2026 19:40:01 | i:800 | i:34 | i:0 | i:31 | i:734 | i:0 | i:0 | i:0 | i:0 | i:4076 | s:u0_a38 | i:10 | i:-10 | i:3145728 | i:135168 | i:114688 | s:S | i:0 | i:4 | s:ta | s:com.android.systemui | s:61
+1 | s:28/11/2026 19:40:03 | i:800 | i:34 | i:0 | i:31 | i:734 | i:0 | i:0 | i:0 | i:0 | i:4076 | s:u0_a38 | i:10 | i:-10 | i:3145728 | i:135168 | i:114688 | s:S | i:0 | i:4 | s:ta | s:com.android.systemui | s:61
+2 | s:28/11/2026 19:40:05 | i:800 | i:34 | i:0 | i:31 | i:734 | i:0 | i:0 | i:0 | i:0 | i:4076 | s:u0_a38 | i:10 | i:-10 | i:3145728 | i:135168 | i:114688 | s:S | i:0 | i:4 | s:ta | s:com.android.systemui | s:61
+3 | s:28/11/2026 19:40:07 | i:800 | i:34 | i:0 | i:31 | i:734 | i:0 | i:0 | i:0 | i:0 | i:4076 | s:u0_a38 | i:10 | i:-10 | i:3145728 | i:135168 | i:114688 | s:S | i:0 | i:4 | s:ta | s:com.android.systemui | s:61
+4 | s:28/11/2026 19:40:09 | i:800 | i:34 | i:0 | i:31 | i:734 | i:0 | i:0 | i:0 | i:0 | i:4076 | s:u0_a38 | i:10 | i:-10 | i:3145728 | i:135168 | i:114688 | s:S | i:0 | i:4 | s:ta | s:com.android.systemui | s:61
+5 | s:28/11/2026 19:40:11 | i:800 | i:34 | i:0 | i:31 | i:734 | i:0 | i:0 | i:0 | i:0 | i:4076 | s:u0_a38 | i:10 | i:-10 | i:3145728 | i:135168 | i:114688 | s:S | i:0 | i:4 | s:ta | s:com.android.systemui | s:61
+6 | s:28/11/2026 19:40:13 | i:800 | i:34 | i:0 | i:31 | i:734 | i:0 | i:0 | i:0 | i:0 | i:4076 | s:u0_a38 | i:10 | i:-10 | i:3145728 | i:135168 | i:114688 | s:S | i:0 | i:4 | s:ta | s:com.android.systemui | s:61
+
+adb calls:
+-s 0123456789abcdef shell ls /proc/4076/task|wc -l
+-s 0123456789abcdef shell ls /proc/4076/task|wc -l
+-s 0123456789abcdef shell ls /proc/4076/task|wc -l
+-s 0123456789abcdef shell ls /proc/4076/task|wc -l
+-s 0123456789abcdef shell ls /proc/4076/task|wc -l
+-s 0123456789abcdef shell ls /proc/4076/task|wc -l
+-s 0123456789abcdef shell ls /proc/4076/task|wc -l

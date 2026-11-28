@@ -1,6 +1,7 @@
 /* Author: Yuriy Kuzin
  */
 #include "chartmanager.h"
+#include "legacychartrules.h"
 
 chartManager::chartManager(QWidget *parent) : QWidget(parent)
 {
@@ -137,89 +138,7 @@ void chartManager::dataIncome(QString headersString, QString dataString)
         {
             qDebug()<<"graphItem"<<graphItem;
             QString graphrule=graphItem.toObject()["rule"].toString();
-            if(graphrule.contains("\\/") || graphrule.contains("\\+"))
-            {
-                int calcresult=0;
-                if(graphrule.contains("\\/"))
-                {
-                QStringList divPartsList=graphrule.split("\\/");
-                 foreach (QString divstr, divPartsList)
-                {
-                    bool ok;
-                    int divel = divstr.toInt(&ok);
-                    if (ok)
-                    {
-                        if(calcresult!=0)
-                        {
-                            calcresult=calcresult/divel;
-                        }
-                        else
-                        {
-                            calcresult=divel;
-                        }
-                    }
-                    else
-                    {
-                        int sumresult=0;
-                        if(divstr.contains("\\+"))
-                        {
-                            QStringList sumPartsList=graphrule.split("\\+");
-                            foreach (QString sumstr, sumPartsList)
-                            {
-                                bool ok;
-                                int sumel = sumstr.toInt(&ok);
-                                if (ok)
-                                {
-                                    sumresult=sumresult+sumel;
-                                }
-                                else
-                                {
-                                    sumresult=sumresult+getValueByHeader(sumstr,headersString,dataString);
-                                }
-                            }
-
-                        }
-                        else
-                        {
-                            if(calcresult!=0)
-                            {
-                            calcresult=calcresult/getValueByHeader(divstr,headersString,dataString);
-                            }
-                            else
-                            {
-                                calcresult=getValueByHeader(divstr,headersString,dataString);
-                            }
-                        }
-                    }
-
-
-                }
-                }
-                else if(!graphrule.contains("\\/") && graphrule.contains("\\+"))
-                {
-                    QStringList sumPartsList=graphrule.split("\\+");
-                    foreach (QString sumstr, sumPartsList)
-                    {
-                        bool ok;
-                        int sumel = sumstr.toInt(&ok);
-                        if (ok)
-                        {
-                            calcresult=calcresult+sumel;
-                        }
-                        else
-                        {
-                            calcresult=calcresult+getValueByHeader(sumstr,headersString,dataString);
-                        }
-                    }
-                }
-
-                dataset.append(calcresult);
-            }
-
-            else
-            {
-                dataset.append(getValueByHeader(graphrule,headersString,dataString));
-            }
+            dataset.append(legacy::evaluateChartRule(graphrule,headersString,dataString));
         }
         for(int i=0;i<listCharts.count();i++)
         {
@@ -241,42 +160,7 @@ void chartManager::dataIncome(QString headersString, QString dataString)
  */
 double chartManager::getValueByHeader(QString header, QString headersString, QString dataString)
 {
-    QStringList headersStringList=headersString.split(",");
-    QStringList dataStringList=dataString.split(",");
-    if(header.contains("\\|"))
-    {
-        foreach (QString str, header.split("\\|"))
-        {
-            if(headersStringList.contains(str))
-            {
-                header=str;
-                break;
-            }
-        }
-
-    }
-    qDebug()<<"IIIIIIIIIIIIIIIIIIIIIII";
-    qDebug()<<header;
-    qDebug()<<headersStringList;
-    qDebug()<<dataStringList;
-    qDebug()<<headersStringList.count()<<"  "<<dataStringList.count();
-    qDebug()<<"IIIIIIIIIIIIIIIIIIIIIII";
-    if(headersStringList.count()==dataStringList.count())
-    {
-    for(int i=0;i<headersStringList.count();i++)
-    {
-        if(headersStringList[i]==header)
-        {
-            return dataStringList[i].toDouble();
-        }
-    }
-    }
-        else
-    {
-        qDebug()<<"impossible to find: length does not matched";
-        return -1;}
-        qDebug()<<"not Found";
-        return -1;
+    return legacy::getValueByHeader(header, headersString, dataString);
 }
 
 /* function to reset all charts

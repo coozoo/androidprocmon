@@ -1,0 +1,2 @@
+appendText: 11-28 19:40:01.123  4076  4076 I ActivityManager: Start proc 4321:com.example.app/u0a77 for activity\n11-28 19:40:01.200  4321  4321 D FirebaseRemoteConfig: fetch ok\n11-28 19:40:01.300  4321  4400 I libEGL  : loaded /vendor/lib64/egl/libGLES_mali.so (x)\n11-28 19:40:01.310  4321  4400 W Layout  : width <0> exceeds parent & clipped "a"\n11-28 19:40:01.320  4321  4321 I GCM     : received message bundle Bundle[{payload=1}]\n11-28 19:40:01.330  4321  4321 E AndroidRuntime: FATAL EXCEPTION: main\n
+simpleMatchesHtml: 

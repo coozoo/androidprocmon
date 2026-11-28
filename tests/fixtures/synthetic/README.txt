@@ -1,0 +1,9 @@
+Hand-written fixtures for flavors the test device (Android 8, toybox 0.7.3) can't produce.
+They follow the real output layouts but were not captured from a device; replace them with
+real captures when such a device/emulator is available (keep the file names).
+
+old_*      : pre-Android 8 toolbox top (topVersion "" path) and old dumpsys meminfo layout
+busybox_*  : busybox top on a toybox 0.7.x device (topCommand " busybox top ")
+dumpsys_android10.txt : Android 10+ meminfo with Rss column, App Summary with Rss(KB), TOTAL PSS/RSS line
+adb_devices_states.txt : every device state adb prints, plus daemon start lines
+logcat_threadtime.txt  : logcat lines incl. html special chars and default filter matches

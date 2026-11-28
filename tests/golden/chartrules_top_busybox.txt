@@ -1,0 +1,14 @@
+row 0
+  CPU / [CPU User+System] = 6
+  CPU / [CPU User] = 4
+  CPU / CPU process = 1
+  CPU Process / CPU process = 1
+  Threads / Threads = 45
+  RSS / RSS = 95000
+row 1
+  CPU / [CPU User+System] = 16
+  CPU / [CPU User] = 10
+  CPU / CPU process = 3
+  CPU Process / CPU process = 3
+  Threads / Threads = 45
+  RSS / RSS = 95000

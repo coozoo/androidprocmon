@@ -1,0 +1,5 @@
+adb server version (41) doesn't match this client (39); killing...
+* daemon started successfully
+List of devices attached
+0123456789abcdef	device
+

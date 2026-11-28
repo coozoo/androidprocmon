@@ -1,0 +1,1 @@
+User 7%, System 3%, IOW 0%, IRQ 0%

@@ -53,3 +53,9 @@ compile_commands.json
 *creator.user*
 
 *_qmlcache.qrc
+
+# test and shadow builds
+tests-shadow/
+build/
+tests/*/tst_*
+!tests/*/tst_*.cpp

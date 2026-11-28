@@ -1,0 +1,7 @@
+topVersion=[BusyBox v1.29.3 (2018-11-24 22:10:24 CET) multi-call binary.]
+columns=9 rows=4
+H | [PID] | [PPID] | [USER] | [STAT] | [VSZ] | [%VSZ] | [CPU] | [%CPU] | [Name]
+0 | i:2345 | i:612 | s:u0_a77 | s:S | i:1556480 | s:82.1 | i:2 | s:1.2 | s:com.example.app
+1 | i:890 | i:1 | s:root | s:S | i:9876 | s:0.5 | i:0 | s:0.0 | s:/system/bin/surfaceflinger
+2 | i:3 | i:2 | s:root | s:SW | i:0 | s:0.0 | i:0 | s:0.0 | s:ksoftirqd/0
+3 | i:3001 | i:2999 | s:shell | s:R | i:2120 | s:0.1 | i:3 | s:0.0 | s:busybox
