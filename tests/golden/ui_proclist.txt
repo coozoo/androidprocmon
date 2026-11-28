@@ -1,0 +1,9 @@
+columns=12 rows=5
+H | [PID] | [USER] | [PR] | [NI] | [VIRT] | [RES] | [SHR] | [S] | [%CPU] | [%MEM] | [PCY] | [NAME]
+0 | i:8210 | s:shell | i:20 | i:0 | i:11264 | s:3993.6 | s:3379.2 | s:R | s:31.4 | s:0.1 | s:fg | s:top
+1 | i:3631 | s:system | i:1 | i:-19 | s:3460300.8 | i:195584 | i:115712 | s:S | s:2.8 | s:5.4 | s:fg | s:system_server
+2 | i:860 | s:root | i:20 | i:0 | i:0 | i:0 | i:0 | s:S | s:2.8 | s:0.0 | s:fg | s:[cfinteractive]
+3 | i:8196 | s:root | i:20 | i:0 | i:0 | i:0 | i:0 | s:S | s:0.0 | s:0.0 | s:fg | s:[kworker/u16:2]
+4 | i:8189 | s:root | i:0 | i:-20 | i:0 | i:0 | i:0 | s:S | s:0.0 | s:0.0 | s:fg | s:[kworker/u17:2]
+adb calls:
+-s 0123456789abcdef shell  top  -n 1 -d 1 -b -o Pid,User,PR,NI,VIRT,RES,SHR,S,%CPU,%MEM,pcy,Name

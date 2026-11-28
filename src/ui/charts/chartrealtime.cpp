@@ -54,9 +54,9 @@ chartRealTime::chartRealTime(QMainWindow *parent) : QMainWindow(parent)
     parent->setLayout(main_gridlayout);
 
     //connect visibility signal for replotting
-    connect(chart_dockwidget,SIGNAL(visibilityChanged(bool)),this,SLOT(on_visibilityChanged(bool)));
+    connect(chart_dockwidget, &QDockWidget::visibilityChanged, this, &chartRealTime::on_visibilityChanged);
     //connect when dock undocked
-    connect(chart_dockwidget,SIGNAL(topLevelChanged(bool)),this,SLOT(on_dockLocationChanged(bool)));
+    connect(chart_dockwidget, &QDockWidget::topLevelChanged, this, &chartRealTime::on_dockLocationChanged);
 
 
 }
@@ -136,13 +136,13 @@ void chartRealTime::setupRealtimeDataDemo(QCustomPlot *customPlot)
     customPlot->yAxis->setRange(0, 30);
 
     // make left and bottom axes transfer their ranges to right and top axes:
-    connect(customPlot->xAxis, SIGNAL(rangeChanged(QCPRange)), customPlot->xAxis2, SLOT(setRange(QCPRange)));
-    connect(customPlot->yAxis, SIGNAL(rangeChanged(QCPRange)), customPlot->yAxis2, SLOT(setRange(QCPRange)));
+    connect(customPlot->xAxis, qOverload<const QCPRange &>(&QCPAxis::rangeChanged), customPlot->xAxis2, qOverload<const QCPRange &>(&QCPAxis::setRange));
+    connect(customPlot->yAxis, qOverload<const QCPRange &>(&QCPAxis::rangeChanged), customPlot->yAxis2, qOverload<const QCPRange &>(&QCPAxis::setRange));
 
     //show lable for mouse position
-    connect(customPlot, SIGNAL(mouseMove(QMouseEvent*)), this,SLOT(showPointToolTip(QMouseEvent*)));
+    connect(customPlot, &QCustomPlot::mouseMove, this, &chartRealTime::showPointToolTip);
     // datacoming signal to the slot
-    connect(this,SIGNAL(datacoming(QDateTime,QList<double>)),this,SLOT(on_datacoming(QDateTime,QList<double>)));
+    connect(this, &chartRealTime::datacoming, this, &chartRealTime::on_datacoming);
 
 
 

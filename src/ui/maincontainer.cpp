@@ -11,13 +11,7 @@ mainContainer::mainContainer(QWidget *parent) : QWidget(parent), ui(new Ui::main
     datetimefile = QDateTime::fromMSecsSinceEpoch(QDateTime::currentMSecsSinceEpoch()).toString("dd.MM.yyyy_hh.mm.ss.zzz");
 
     //read rules for charts from file
-    QString configpath = "";
-#ifdef Q_OS_WIN
-    configpath = qApp->applicationDirPath();
-#endif
-#if defined(Q_OS_LINUX) || defined(Q_OS_MAC)
-    configpath = QStandardPaths::standardLocations(QStandardPaths::ConfigLocation)[0] + "/" + qAppName();
-#endif
+    QString configpath = AppPaths::configDir();
     QFile file(configpath + "/chart_rules.json");
     QDir().mkpath(configpath) ;
     if (!QFileInfo::exists(configpath + "/chart_rules.json"))
@@ -56,16 +50,18 @@ mainContainer::mainContainer(QWidget *parent) : QWidget(parent), ui(new Ui::main
     ui->adbviewer_groupBox->setSizePolicy(QSizePolicy::Preferred, QSizePolicy::Preferred);
     //create charts manger for top table and connect data slot to signal from adbviwer
     chartsTop = new chartManager(ui->charts_scrollArea->widget());
+    chartsTop->setObjectName("topCharts");
     chartsTop->setstrDateTimeFile(datetimefile);
     chartsTop->setjsonChartRuleObject(jsonTopRuleStr);
     chartsTop->connectTracers();
-    connect(adbViewer_cont, SIGNAL(processTopStatNewData(QString, QString)), chartsTop, SLOT(dataIncome(QString, QString)));
+    connect(adbViewer_cont, &adbViewer::processTopStatNewData, chartsTop, &chartManager::dataIncome);
     //create chart manager for dumpsys table and connect data slot to signal from adbviwer
     chartsDumpsys = new chartManager(ui->chartsDumpsys_scrollArea->widget());
+    chartsDumpsys->setObjectName("dumpsysCharts");
     chartsDumpsys->setstrDateTimeFile(datetimefile);
     chartsDumpsys->setjsonChartRuleObject(jsonDumpsysRuleStr);
     chartsDumpsys->connectTracers();
-    connect(adbViewer_cont, SIGNAL(processDumpsysStatNewData(QString, QString)), chartsDumpsys, SLOT(dataIncome(QString, QString)));
+    connect(adbViewer_cont, &adbViewer::processDumpsysStatNewData, chartsDumpsys, &chartManager::dataIncome);
 
     //QAction* resetAllCharts_toolbutton = new QAction("Reset All Charts",ui->toolbar);
     //resetAllCharts_toolbutton->setToolTip("Reset All Charts");
@@ -127,14 +123,14 @@ mainContainer::mainContainer(QWidget *parent) : QWidget(parent), ui(new Ui::main
 
 
     //make connection for each toolbar element
-    connect(resetAllCharts_toolbutton, SIGNAL(clicked()), chartsTop, SLOT(resetAllCharts()));
-    connect(resetAllCharts_toolbutton, SIGNAL(clicked()), chartsDumpsys, SLOT(resetAllCharts()));
-    connect(showhideTop, SIGNAL(clicked()), this, SLOT(on_showhidebuttons_clicked()));
-    connect(showhideDump, SIGNAL(clicked()), this, SLOT(on_showhidebuttons_clicked()));
-    connect(range_spinbox, SIGNAL(valueChanged(int)), this, SLOT(on_range_spinbox_valueChanged(int)));
-    connect(savechartimages_toolbutton, SIGNAL(clicked()), this, SLOT(on_savechartimages_toolbutton_clicked()));
-    connect(flow_checkbox,&QCheckBox::stateChanged,chartsTop,&chartManager::setisflow);
-    connect(flow_checkbox,&QCheckBox::stateChanged,chartsDumpsys,&chartManager::setisflow);
+    connect(resetAllCharts_toolbutton, &QToolButton::clicked, chartsTop, &chartManager::resetAllCharts);
+    connect(resetAllCharts_toolbutton, &QToolButton::clicked, chartsDumpsys, &chartManager::resetAllCharts);
+    connect(showhideTop, &QToolButton::clicked, this, &mainContainer::on_showhidebuttons_clicked);
+    connect(showhideDump, &QToolButton::clicked, this, &mainContainer::on_showhidebuttons_clicked);
+    connect(range_spinbox, &QSpinBox::valueChanged, this, &mainContainer::on_range_spinbox_valueChanged);
+    connect(savechartimages_toolbutton, &QToolButton::clicked, this, &mainContainer::on_savechartimages_toolbutton_clicked);
+    connect(flow_checkbox,&QCheckBox::toggled,chartsTop,&chartManager::setisflow);
+    connect(flow_checkbox,&QCheckBox::toggled,chartsDumpsys,&chartManager::setisflow);
 
 }
 
@@ -223,17 +219,8 @@ int mainContainer::on_savechartimages_toolbutton_clicked()
     QString chartdatetime = QDateTime::fromMSecsSinceEpoch(QDateTime::currentMSecsSinceEpoch()).toString("dd.MM.yyyy_hh.mm.ss.zzz");
 
     QString chartfoldername = "saved_charts";
-#ifdef Q_OS_WIN
-    QString rootstatsdir = qApp->applicationDirPath();
-    QString statsdirlocation = "/stats/";
-#endif
-#if defined(Q_OS_LINUX) || defined(Q_OS_MAC)
-    QString rootstatsdir = QDir::home().absolutePath();
-    QString statsdirlocation = "/androidprocmon/stats/";
-#endif
 
-
-    QString filepath = rootstatsdir + statsdirlocation + datetimefile + "/" + chartfoldername + "/" + chartdatetime + "/";
+    QString filepath = AppPaths::statsDir() + datetimefile + "/" + chartfoldername + "/" + chartdatetime + "/";
     if (!QDir(filepath).exists())
         {
             cout << "Creating stats dir: " << filepath << Qt::endl;
@@ -280,5 +267,5 @@ void mainContainer::on_setting_changed()
 {
     QTextStream cout(stdout);
     cout<<"maincontainersettings"<<Qt::endl;
-    adbViewer_cont->setadbBinary(adbViewer_cont->whereAdbExists());
+    adbViewer_cont->setadbBinary(AdbClient::locate());
 }

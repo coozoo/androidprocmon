@@ -25,6 +25,13 @@ or build `tests/tests.pro` alone and run `QT_QPA_PLATFORM=offscreen ./<name>/tst
 - `common/`: fixture/golden helpers, fake adb runner, the top monitor pipeline as adbViewer runs it
 - `apmcore/`: `src/core` built once as a static library
 
+## UI smoke test (Linux)
+
+`tests/ui` runs the whole main container (adb viewer, console, charts) against
+`tests/fakeadb/fakeadb.py`, a fake adb that plays a toybox 0.8 device from the fixtures. It pins
+the wiring: the adb commands each action sends, the tables, the csv files and the chart values.
+Widgets are looked up by `objectName`, so keep the names when moving widgets between classes.
+
 ## Golden files
 
 A failing golden test prints the first differing line. If the change is intended:
@@ -60,8 +67,15 @@ Pinned in golden files (no separate test yet):
 - process list: values like `3.9M` become text items (`3993.6`), so sorting by them is textual
 - dumpsys: `static QStringList appSummaryHeaders` is shared between calls
 
-Still in UI code, not reachable by tests until Phase 2:
+In UI code (pinned by the UI smoke test where noted):
 
-- top/dumpsys monitors only build the csv line when the "Log" checkbox is on, but always emit it:
-  with Log off the charts get empty strings and plot -1 for every graph
 - `adbViewer::getandroidVersion()` returns the device serial
+- "Refresh devices" toggles the monitors: stopped ones with a filter start (`golden/ui_refresh.txt`),
+  and it first asks getprop/top with an empty serial (`-s  shell ...`)
+- with "Log" off the charts get -1 for every graph, -2 for the CPU sum (`golden/ui_logoff.txt`)
+- dumpsys "Clear" empties the table but keeps the monitor running, top "Clear" stops it
+  (`golden/ui_clear.txt`)
+- console: the first command after the shell starts is lost (inverted `isOpen()` check in
+  `adbExecute::on_executeCommand_pushbutton_clicked`), pinned in `golden/ui_console.txt`
+- `adbExecute::eventFilter` calls itself for objects other than the input line (endless recursion
+  if it is ever installed on another widget)

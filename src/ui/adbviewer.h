@@ -1,0 +1,188 @@
+/* Author: Yuriy Kuzin
+ * The adb sections in a toolbox, under the device list:
+ * - logcat with regexp posibility (LogcatView);
+ * - execute shell commands using adb (adbExecute);
+ * - get Process list and select one for monitoring (ProcessListView);
+ * - monitor process CPU memory... using top (TopMonitorView);
+ * - monitor process java memory, sql, views.. using dumpsys (DumpsysMonitorView);
+ * Here: the device list and what connects the sections.
+ */
+#ifndef ADBVIEWER_H
+#define ADBVIEWER_H
+
+#include <QApplication>
+#include <QMainWindow>
+#include <QObject>
+#include <QMap>
+#include <QDateTime>
+#include <QWidget>
+#include <QGroupBox>
+#include <QHBoxLayout>
+#include <QGridLayout>
+#include <QProcess>
+#include <QRegularExpression>
+#include <QPlainTextEdit>
+#include <QLineEdit>
+#include <QToolBox>
+#include <QComboBox>
+#include <QLabel>
+#include <QToolButton>
+#include <QPushButton>
+#include <QCheckBox>
+#include <QDebug>
+#include <QTableView>
+#include <QStandardItemModel>
+#include <QHeaderView>
+#include <QLineEdit>
+#include <QScrollBar>
+#include <QSizePolicy>
+#include <QMenu>
+#include <QDir>
+#include <QFile>
+#include <QTimer>
+#include <QStringList>
+#include <QSpinBox>
+#include <QCompleter>
+#include <QStringListModel>
+#include <QSpacerItem>
+#include <QSettings>
+#include "qplaintexteditcursor.h"
+#include "adbexecute.h"
+#include "logcatview.h"
+#include "processlistview.h"
+#include "topmonitorview.h"
+#include "dumpsysmonitorview.h"
+#include "devicesession.h"
+#include "parsers.h"
+#include "adbclient.h"
+#include "apppaths.h"
+#include "textfile.h"
+
+class adbViewer : public QWidget
+{
+    Q_OBJECT
+    Q_PROPERTY(QString strDateTimeFile
+           READ getstrDateTimeFile
+           WRITE setstrDateTimeFile
+        )
+    Q_PROPERTY(QString adbBinary
+           READ getadbBinary
+           WRITE setadbBinary
+        )
+    Q_PROPERTY(QString androidDevice
+           READ getandroidDevice
+           WRITE setandroidDevice
+        )
+    Q_PROPERTY(QString androidSDK
+           READ getandroidSDK
+           WRITE setandroidSDK
+        )
+    Q_PROPERTY(QString androidVersion
+           READ getandroidVersion
+           WRITE setandroidVersion
+        )
+    Q_PROPERTY(QString topVersion
+           READ gettopVersion
+           WRITE settopVersion
+        )
+public:
+    explicit adbViewer(QWidget *parent = nullptr);
+    ~adbViewer();
+
+    QGridLayout *main_gridlayout;
+    QToolBox *main_toolbox;
+    QToolButton *refreshDevices_toolbutton;
+    QHBoxLayout *toolbar_hboxlayout;
+
+    LogcatView *logcatView;
+    adbExecute *execute_dock;
+    ProcessListView *processListView;
+    TopMonitorView *topMonitorView;
+    DumpsysMonitorView *dumpsysMonitorView;
+
+    QComboBox *devicesList_combobox;
+    QLabel *androidVersion_label;
+    QLabel *androidSDK_label;
+
+    QString executeADBCommand(QString adbCommand);
+
+    //string with datetime it used to be folder name of the csv logs
+    void setstrDateTimeFile(QString m_strDateTimeFile)
+    {
+        strDateTimeFile = m_strDateTimeFile;
+        topMonitorView->monitor->setSessionFolder(strDateTimeFile);
+        dumpsysMonitorView->monitor->setSessionFolder(strDateTimeFile);
+    }
+    QString getstrDateTimeFile() const
+    { return strDateTimeFile; }
+
+    void setadbBinary(QString m_adbBinary)
+    {
+        adb->setBinary(m_adbBinary);
+        emit adbPath_changed();
+    }
+    QString getadbBinary() const
+    { return adb->binary(); }
+
+    void setandroidDevice(QString m_androidDevice)
+    {
+        androidDevice = m_androidDevice;
+        emit androidDeviceChanged(androidDevice);
+    }
+    QString getandroidDevice() const
+    { return androidDevice; }
+
+    void setandroidSDK(QString m_androidSDK)
+    {
+        androidSDK = m_androidSDK;
+        emit androidSDKChanged(androidSDK);
+    }
+    QString getandroidSDK() const
+    { return androidSDK; }
+
+    void setandroidVersion(QString m_androidVersion)
+    {
+        androidVersion = m_androidVersion;
+        emit androidVersionChanged(androidVersion);
+    }
+    QString getandroidVersion() const
+    { return androidDevice; }
+
+    void settopVersion(QString m_topVersion)
+    {
+        session.topVersion = m_topVersion;
+        emit topVersionChanged(session.topVersion);
+    }
+    QString gettopVersion() const
+    { return session.topVersion; }
+
+private:
+    AdbClient *adb;
+    DeviceSession session;
+    QString strDateTimeFile;
+    QString androidDevice;
+    QString androidSDK="";
+    QString androidVersion="";
+
+signals:
+    void processTopStatNewData(QString headersList,QString dataList);
+    void processDumpsysStatNewData(QString headersList,QString dataList);
+    void androidDeviceChanged(QString strAndroidDevice);
+    void androidSDKChanged(QString androidSDK);
+    void androidVersionChanged(QString androidVersion);
+    void topVersionChanged(QString topVersion);
+    void adbPath_changed();
+
+private slots:
+    void on_refreshDevices_toolbutton_clicked();
+    void on_devicesList_combobox_currentIndexChanged(int);
+    void on_processTopStatTimeout_spinbox_valueChanged(int value);
+    void on_processDumpsysStatTimeout_spinbox_valueChanged(int value);
+    void on_adbPath_changed();
+    void on_androidSDKChanged(QString androidSDK);
+    void on_androidVersionChanged(QString androidVersion);
+    void getDeviceInfo(int);
+
+};
+
+#endif // ADBVIEWER_H

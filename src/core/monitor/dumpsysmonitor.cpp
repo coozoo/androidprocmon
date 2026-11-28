@@ -1,0 +1,86 @@
+/* Author: Yuriy Kuzin
+ */
+#include "dumpsysmonitor.h"
+
+#include <QDateTime>
+#include <QTextStream>
+#include "parsers.h"
+#include "statscsv.h"
+
+DumpsysMonitor::DumpsysMonitor(AdbClient *adbClient, const DeviceSession *deviceSession, QObject *parent)
+    : QObject(parent), adb(adbClient), session(deviceSession)
+{
+    processDumpsysStat_model = new QStandardItemModel(0, 0, this);
+    //call when timer timeout
+    connect(&dumpsysProcTimer, &QTimer::timeout, this, &DumpsysMonitor::on_dumpsysProcTimer);
+}
+
+/* stop start timer and emit signals for that
+ */
+void DumpsysMonitor::startStop(const QString &appName, int intervalSeconds)
+{
+    if (appName != "")
+        {
+            if (dumpsysProcTimer.isActive())
+                {
+                    dumpsysProcTimer.stop();
+                    processDumpsysAndroidVersion = "";
+                    emit stopped();
+                }
+            else
+                {
+                    filter = appName;
+                    processDumpsysAndroidVersion = adb->execute("-s " + session->serial + " shell getprop ro.build.version.release").trimmed();
+                    QTextStream cout(stdout);
+                    cout << "Android Version: " << processDumpsysAndroidVersion << Qt::endl;
+                    dumpsysProcTimer.start(intervalSeconds * 1000);
+                    emit started();
+                }
+        }
+}
+
+void DumpsysMonitor::clearModel()
+{
+    processDumpsysStat_model->setRowCount(0);
+    processDumpsysStat_model->setColumnCount(0);
+}
+
+/* Slot connected to dumpsys timer
+ * here's launched dumpsys and parse all the data to table
+ */
+void DumpsysMonitor::on_dumpsysProcTimer()
+{
+    QTextStream cout(stdout);
+    cout << "dumpsys triggered" << Qt::endl;
+    QString dt = QDateTime::currentDateTime().toString("dd/MM/yyyy_hh:mm:ss");
+
+    QString result = adb->execute("-s " + session->serial + " shell dumpsys meminfo " + filter);
+
+    //another stupid parsing
+    parsers::DumpsysLines parsed = parsers::parseDumpsysMeminfo(result, filter, dt);
+    if (parsed.valid)
+        {
+            parsers::appendDumpsysRow(parsed.headerLine, parsed.dataLine, processDumpsysStat_model);
+
+            int rowj = processDumpsysStat_model->rowCount() - 1;
+            //write dumpsys stat into file
+            QString headersList = "";
+            QString logLine = "";
+            QString pidcur = "";
+            QString namecur = "";
+            if (logEnabled)
+                {
+                    parsers::modelRowToCsv(processDumpsysStat_model, rowj, headersList, logLine, pidcur, namecur);
+                    QTextStream cout(stdout);
+                    cout << headersList << Qt::endl << logLine << Qt::endl;
+                    StatsCsv::write(sessionFolder, namecur + "_" + pidcur + "_dumpsys", logLine, headersList);
+                }
+            emit newData(headersList, logLine);
+            emit rowAdded();
+        }
+    else
+        {
+            QTextStream cout(stdout);
+            cout << "No such process or incorrect output" << Qt::endl;
+        }
+}

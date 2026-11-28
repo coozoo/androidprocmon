@@ -26,6 +26,8 @@
 #include <QDir>
 #include <algorithm>
 #include "qplaintexteditcursor.h"
+#include "apppaths.h"
+#include "textfile.h"
 
 class adbExecute : public QMainWindow
 {
@@ -58,7 +60,6 @@ public:
     QLineEdit *execute_lineedit;
     QCompleter *completer;
     int modelCursor;
-    QString executeADBCommand(QString adbCommand);
     QToolButton *refreshDevices_toolbutton;
     QPushButton *executeCommand_pushbutton;
     QToolButton *resetConsole_toolbutton;
@@ -101,9 +102,9 @@ signals:
     void RewriteFullFileSignal(QString strPath, QString appendString);
 
 public slots:
+    void on_androidDeviceChanged(QString strAndroidDevice);
 
 private slots:
-    void on_androidDeviceChanged(QString strAndroidDevice);
     void on_executeCommand_pushbutton_clicked();
     void on_resetConsole_toolbutton_clicked();
     void on_procexecGetSU_checkbox_clicked();

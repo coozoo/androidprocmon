@@ -1,0 +1,5 @@
+output:
+ran: echo two
+
+adb calls:
+-s 0123456789abcdef shell

@@ -20,43 +20,12 @@ CONFIG += embed_translations
 # do not show qDebug() messages in release builds
 CONFIG(release, debug|release):DEFINES += QT_NO_DEBUG_OUTPUT
 
-INCLUDEPATH += $$PWD/3rdparty/qcustomplot
+include(app.pri)
 
-include(src/core/core.pri)
-
-SOURCES += \
-    3rdparty/qcustomplot/qcustomplot.cpp \
-    main.cpp\
-    mainwindow.cpp \
-    adbviewer.cpp \
-    qplaintexteditcursor.cpp \
-    chartmanager.cpp \
-    chartrealtime.cpp \
-    maincontainer.cpp \
-    adbexecute.cpp \
-    settingswindow.cpp
-
-HEADERS  += \
-    3rdparty/qcustomplot/qcustomplot.h \
-    mainwindow.h \
-    adbviewer.h \
-    qplaintexteditcursor.h \
-    chartmanager.h \
-    chartrealtime.h \
-    maincontainer.h \
-    maincontainerform.h \
-    adbexecute.h \
-    settingswindow.h
-
-FORMS    += mainwindow.ui \
-    settingswindow.ui
-
+SOURCES += main.cpp
 
 win32:RC_FILE = myapp.rc
 macx:ICON = computer.icns
-
-RESOURCES += \
-    resources.qrc
 
 DISTFILES +=
 
@@ -79,6 +48,7 @@ INSTALLS += target icon desktop metainfo
 # ($$OUT_PWD). Source path comes from $$PWD.
 tests {
     TEST_NAMES = adbdevices topdetect topproclist topmonitor dumpsys logcat statcsv chartrules
+    unix:!macx: TEST_NAMES += ui
     check.commands = \
         mkdir -p $$OUT_PWD/tests-shadow && \
         cd $$OUT_PWD/tests-shadow && \

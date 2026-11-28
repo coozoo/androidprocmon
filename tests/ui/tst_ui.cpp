@@ -1,0 +1,293 @@
+/* UI smoke test: the whole main container (adb viewer, console, charts) against a fake adb.
+ *
+ * Pins the wiring the parser tests can't see: which adb commands each action sends, what ends up
+ * in the tables, the csv files and the charts. Widgets are found by objectName, so moving them
+ * between classes doesn't touch this test; renaming one does.
+ *
+ * tests/fakeadb/fakeadb.py plays a toybox 0.8 device (Android 10) with the recorded fixtures.
+ */
+#include <QApplication>
+#include <QCheckBox>
+#include <QComboBox>
+#include <QDirIterator>
+#include <QLabel>
+#include <QLineEdit>
+#include <QPlainTextEdit>
+#include <QPushButton>
+#include <QRegularExpression>
+#include <QSettings>
+#include <QSpinBox>
+#include <QStandardItemModel>
+#include <QTableView>
+#include <QTemporaryDir>
+#include <QTest>
+#include <QToolButton>
+#include "chartmanager.h"
+#include "chartrealtime.h"
+#include "maincontainer.h"
+#include "testutil.h"
+
+namespace {
+// timestamps of the running clock
+QString normalize(QString s)
+{
+    s.replace(QRegularExpression("\\d\\d/\\d\\d/\\d{4}[ _]\\d\\d:\\d\\d:\\d\\d"), "<dt>");
+    return s;
+}
+}
+
+class TestUi : public QObject
+{
+    Q_OBJECT
+private:
+    QTemporaryDir tmp;
+    QWidget host;
+    mainContainer *container = nullptr;
+
+    template<typename T> T *w(const char *name)
+    {
+        T *widget = container->findChild<T *>(name);
+        if (!widget)
+            qFatal("no widget %s", name);
+        return widget;
+    }
+    QString logPath() const { return tmp.path() + "/adb.log"; }
+    // adb invocations since the last call, in order, duplicates removed
+    QString takeAdbCalls()
+    {
+        QFile f(logPath());
+        QStringList calls;
+        if (f.open(QIODevice::ReadOnly))
+            {
+                for (const QString &line : QString::fromUtf8(f.readAll()).split('\n', Qt::SkipEmptyParts))
+                    if (!calls.contains(line))
+                        calls << line;
+                f.close();
+                f.remove();
+            }
+        return "adb calls:\n" + calls.join('\n') + '\n';
+    }
+    QString dumpTable(const char *name, int maxRows)
+    {
+        auto *model = qobject_cast<QStandardItemModel *>(w<QTableView>(name)->model());
+        QStandardItemModel copy;
+        for (int c = 0; c < model->columnCount(); c++)
+            copy.setHorizontalHeaderItem(c, model->horizontalHeaderItem(c) ? model->horizontalHeaderItem(c)->clone() : nullptr);
+        for (int r = 0; r < qMin(maxRows, model->rowCount()); r++)
+            for (int c = 0; c < model->columnCount(); c++)
+                if (model->item(r, c))
+                    copy.setItem(r, c, model->item(r, c)->clone());
+        return normalize(testutil::dumpModel(&copy));
+    }
+    QString dumpCharts(const char *name)
+    {
+        QStringList out;
+        out << QString("charts=%1").arg(w<chartManager>(name)->listCharts.count());
+        for (chartRealTime *chart : w<chartManager>(name)->listCharts)
+            {
+                out << "chart " + chart->getWindowTitle();
+                for (int g = 0; g < chart->customPlot->graphCount(); g++)
+                    {
+                        QCPGraph *graph = chart->customPlot->graph(g);
+                        out << QString("  %1: points=%2 first=%3").arg(graph->name()).arg(graph->data()->size() > 0 ? "yes" : "no")
+                                   .arg(graph->data()->size() > 0 ? QString::number(graph->data()->begin()->value) : "-");
+                    }
+            }
+        return out.join('\n') + '\n';
+    }
+    QString csvFile(const QString &suffix)
+    {
+        QDirIterator it(tmp.path() + "/home/androidprocmon/stats", QDir::Files, QDirIterator::Subdirectories);
+        while (it.hasNext())
+            {
+                const QString path = it.next();
+                if (path.endsWith(suffix))
+                    {
+                        QFile f(path);
+                        if (!f.open(QIODevice::ReadOnly))
+                            return "<unreadable>";
+                        // first three lines: header and two rows
+                        const QStringList lines = QString::fromUtf8(f.readAll()).split('\n');
+                        return QFileInfo(path).fileName() + ":\n" + normalize(lines.mid(0, 3).join('\n')) + '\n';
+                    }
+            }
+        return "<no csv " + suffix + ">\n";
+    }
+
+private slots:
+    void initTestCase()
+    {
+        QVERIFY(tmp.isValid());
+        qputenv("HOME", (tmp.path() + "/home").toUtf8());
+        qputenv("XDG_CONFIG_HOME", (tmp.path() + "/config").toUtf8());
+        qputenv("FAKEADB_FIXTURES", (testutil::testsDir() + "/fixtures").toUtf8());
+        qputenv("FAKEADB_LOG", logPath().toUtf8());
+        // settings as main.cpp sets them up, in the temporary folder, adb pointing to the fake
+        QSettings::setDefaultFormat(QSettings::IniFormat);
+        QSettings::setPath(QSettings::IniFormat, QSettings::UserScope, tmp.path() + "/settings");
+        QApplication::setOrganizationName("ini");
+        QApplication::setApplicationName("androidprocmon");
+        QSettings().setValue("adbPath", testutil::testsDir() + "/fakeadb/fakeadb.py");
+
+        container = new mainContainer(&host);
+    }
+
+    void startup()
+    {
+        QStringList out;
+        QComboBox *devices = w<QComboBox>("deviceCombo");
+        out << QString("devices=%1 current=[%2]").arg(devices->count()).arg(devices->currentText());
+        out << "version label: " + w<QLabel>("androidVersionLabel")->text();
+        out << "sdk label: " + w<QLabel>("androidSdkLabel")->text();
+        out << "logcat filter: [" + w<QComboBox>("logcatFilterCombo")->currentText() + "] regexp="
+                   + QString::number(w<QCheckBox>("logcatRegexpCheck")->isChecked());
+        APM_COMPARE_GOLDEN("ui_startup", out.join('\n') + '\n' + takeAdbCalls());
+    }
+
+    void processList()
+    {
+        QTest::mouseClick(w<QPushButton>("processListRefreshButton"), Qt::LeftButton);
+        APM_COMPARE_GOLDEN("ui_proclist", dumpTable("processListTable", 5) + takeAdbCalls());
+    }
+
+    void topMonitor()
+    {
+        w<QLineEdit>("topFilterEdit")->setText("com.android.systemui");
+        w<QSpinBox>("topIntervalSpin")->setValue(2);
+        auto *model = w<QTableView>("topTable")->model();
+        QTest::mouseClick(w<QPushButton>("topStartStopButton"), Qt::LeftButton);
+        QTRY_VERIFY_WITH_TIMEOUT(model->rowCount() >= 3, 15000);
+        QTest::mouseClick(w<QPushButton>("topStartStopButton"), Qt::LeftButton);
+        QTRY_COMPARE_WITH_TIMEOUT(w<QPushButton>("topStartStopButton")->text(), QString("Start"), 5000);
+        QString out = "button: " + w<QPushButton>("topStartStopButton")->text() + '\n';
+        out += dumpTable("topTable", 3);
+        out += csvFile("_top.csv");
+        out += dumpCharts("topCharts");
+        APM_COMPARE_GOLDEN("ui_top", out + takeAdbCalls());
+    }
+
+    void dumpsysMonitor()
+    {
+        w<QLineEdit>("dumpsysFilterEdit")->setText("com.android.systemui");
+        auto *model = w<QTableView>("dumpsysTable")->model();
+        QTest::mouseClick(w<QPushButton>("dumpsysStartStopButton"), Qt::LeftButton);
+        QTRY_VERIFY_WITH_TIMEOUT(model->rowCount() >= 1, 10000);
+        QTest::mouseClick(w<QPushButton>("dumpsysStartStopButton"), Qt::LeftButton);
+        QString out = "interval: " + QString::number(w<QSpinBox>("dumpsysIntervalSpin")->value())
+                      + " button: " + w<QPushButton>("dumpsysStartStopButton")->text() + '\n';
+        out += dumpTable("dumpsysTable", 1);
+        out += csvFile("_dumpsys.csv");
+        out += dumpCharts("dumpsysCharts");
+        APM_COMPARE_GOLDEN("ui_dumpsys", out + takeAdbCalls());
+    }
+
+    void logcat()
+    {
+        QComboBox *filter = w<QComboBox>("logcatFilterCombo");
+        filter->setCurrentText("(.+libEGL.+\\))");
+        w<QCheckBox>("logcatRegexpCheck")->setChecked(true);
+        w<QCheckBox>("logcatFilterEnableCheck")->setChecked(true);
+        QTest::mouseClick(w<QCheckBox>("logcatEnableCheck"), Qt::LeftButton);
+        QPlainTextEdit *all = w<QPlainTextEdit>("logcatAllText");
+        QTRY_VERIFY_WITH_TIMEOUT(all->toPlainText().contains("FATAL EXCEPTION"), 10000);
+        QTest::mouseClick(w<QCheckBox>("logcatEnableCheck"), Qt::LeftButton);
+        QTRY_VERIFY_WITH_TIMEOUT(all->toPlainText().contains("Adb closed"), 5000);
+        QString out = "all:\n" + all->toPlainText() + "\nfiltered:\n" + w<QPlainTextEdit>("logcatFilteredText")->toPlainText() + '\n';
+        APM_COMPARE_GOLDEN("ui_logcat", out + takeAdbCalls());
+    }
+
+    void console()
+    {
+        QLineEdit *input = w<QLineEdit>("consoleInput");
+        QPlainTextEdit *output = w<QPlainTextEdit>("consoleOutput");
+        input->setText("echo one");
+        QTest::mouseClick(w<QPushButton>("consoleExecuteButton"), Qt::LeftButton);
+        QTest::qWait(1500);
+        input->setText("echo two");
+        QTest::mouseClick(w<QPushButton>("consoleExecuteButton"), Qt::LeftButton);
+        QTRY_VERIFY_WITH_TIMEOUT(output->toPlainText().contains("echo two"), 5000);
+        APM_COMPARE_GOLDEN("ui_console", "output:\n" + output->toPlainText() + '\n' + takeAdbCalls());
+    }
+
+    // the two monitor intervals follow each other
+    void intervalsLinked()
+    {
+        w<QSpinBox>("topIntervalSpin")->setValue(7);
+        const int dumpsys = w<QSpinBox>("dumpsysIntervalSpin")->value();
+        w<QSpinBox>("dumpsysIntervalSpin")->setValue(3);
+        const int top = w<QSpinBox>("topIntervalSpin")->value();
+        w<QSpinBox>("topIntervalSpin")->setValue(2);
+        APM_COMPARE_GOLDEN("ui_intervals", QString("top 7 -> dumpsys %1\ndumpsys 3 -> top %2\n").arg(dumpsys).arg(top));
+    }
+
+    // "Refresh devices" toggles the monitors: stopped ones with a filter start (known quirk)
+    void refreshDevicesTogglesMonitors()
+    {
+        takeAdbCalls();
+        QTest::mouseClick(w<QToolButton>("refreshDevicesButton"), Qt::LeftButton);
+        QString out = "after first refresh: top " + w<QPushButton>("topStartStopButton")->text()
+                      + ", dumpsys " + w<QPushButton>("dumpsysStartStopButton")->text() + '\n';
+        QTest::mouseClick(w<QToolButton>("refreshDevicesButton"), Qt::LeftButton);
+        QTRY_COMPARE_WITH_TIMEOUT(w<QPushButton>("topStartStopButton")->text(), QString("Start"), 5000);
+        out += "after second refresh: top " + w<QPushButton>("topStartStopButton")->text()
+               + ", dumpsys " + w<QPushButton>("dumpsysStartStopButton")->text() + '\n';
+        APM_COMPARE_GOLDEN("ui_refresh", out + takeAdbCalls());
+    }
+
+    // with Log off no csv line is made, the charts still get a (empty) sample
+    void logOff()
+    {
+        QTest::mouseClick(w<QToolButton>("topClearButton"), Qt::LeftButton);
+        w<QCheckBox>("topLogCheck")->setChecked(false);
+        auto *model = w<QTableView>("topTable")->model();
+        QTest::mouseClick(w<QPushButton>("topStartStopButton"), Qt::LeftButton);
+        QTRY_VERIFY_WITH_TIMEOUT(model->rowCount() >= 2, 15000);
+        QTest::mouseClick(w<QPushButton>("topStartStopButton"), Qt::LeftButton);
+        QTRY_COMPARE_WITH_TIMEOUT(w<QPushButton>("topStartStopButton")->text(), QString("Start"), 5000);
+        w<QCheckBox>("topLogCheck")->setChecked(true);
+        QStringList out;
+        for (chartRealTime *chart : w<chartManager>("topCharts")->listCharts)
+            for (int g = 0; g < chart->customPlot->graphCount(); g++)
+                {
+                    QCPGraph *graph = chart->customPlot->graph(g);
+                    out << QString("%1/%2 last=%3").arg(chart->getWindowTitle(), graph->name())
+                               .arg(graph->data()->size() > 0 ? QString::number((graph->data()->end() - 1)->value) : "-");
+                }
+        APM_COMPARE_GOLDEN("ui_logoff", out.join('\n') + '\n' + dumpTable("topTable", 1) + takeAdbCalls());
+    }
+
+    // Clear: top stops and empties, dumpsys only empties and keeps running
+    void clearButtons()
+    {
+        auto *top = w<QTableView>("topTable")->model();
+        auto *dumpsys = w<QTableView>("dumpsysTable")->model();
+        // both stopped: Clear only empties the tables, so the rows waited for below are new ones
+        QTest::mouseClick(w<QToolButton>("topClearButton"), Qt::LeftButton);
+        QTest::mouseClick(w<QToolButton>("dumpsysClearButton"), Qt::LeftButton);
+        QCOMPARE(top->rowCount() + dumpsys->rowCount(), 0);
+        takeAdbCalls();
+        QTest::mouseClick(w<QPushButton>("topStartStopButton"), Qt::LeftButton);
+        QTRY_VERIFY_WITH_TIMEOUT(top->rowCount() >= 1, 15000);
+        QTest::mouseClick(w<QToolButton>("topClearButton"), Qt::LeftButton);
+        QTRY_COMPARE_WITH_TIMEOUT(w<QPushButton>("topStartStopButton")->text(), QString("Start"), 5000);
+        QString out = QString("top after clear: %1 rows=%2 columns=%3\n").arg(w<QPushButton>("topStartStopButton")->text())
+                          .arg(top->rowCount()).arg(top->columnCount());
+        QTest::mouseClick(w<QPushButton>("dumpsysStartStopButton"), Qt::LeftButton);
+        QTRY_VERIFY_WITH_TIMEOUT(dumpsys->rowCount() >= 1, 15000);
+        QTest::mouseClick(w<QToolButton>("dumpsysClearButton"), Qt::LeftButton);
+        out += QString("dumpsys after clear: %1 rows=%2 columns=%3\n").arg(w<QPushButton>("dumpsysStartStopButton")->text())
+                   .arg(dumpsys->rowCount()).arg(dumpsys->columnCount());
+        QTest::mouseClick(w<QPushButton>("dumpsysStartStopButton"), Qt::LeftButton);
+        out += "dumpsys after stop: " + w<QPushButton>("dumpsysStartStopButton")->text() + '\n';
+        APM_COMPARE_GOLDEN("ui_clear", out + takeAdbCalls());
+    }
+
+    void cleanupTestCase()
+    {
+        delete container;
+        container = nullptr;
+    }
+};
+
+QTEST_MAIN(TestUi)
+#include "tst_ui.moc"
