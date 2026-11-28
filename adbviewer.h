@@ -1,11 +1,11 @@
 /* Author: Yuriy Kuzin
- * Some widget class that provides different adb functions:
- * - logcat with regexp posibility;
- * - execute shell commands using adb;
- * - get Process list and select one for monitoring;
- * - monitor process CPU memory... using top;
- * - monitor process java memory, sql, views.. using dumpsys;
- * it's good to be broke it onto few smaller classes
+ * The adb sections in a toolbox, under the device list:
+ * - logcat with regexp posibility (LogcatView);
+ * - execute shell commands using adb (adbExecute);
+ * - get Process list and select one for monitoring (ProcessListView);
+ * - monitor process CPU memory... using top (TopMonitorView);
+ * - monitor process java memory, sql, views.. using dumpsys (DumpsysMonitorView);
+ * Here: the device list and what connects the sections.
  */
 #ifndef ADBVIEWER_H
 #define ADBVIEWER_H
@@ -49,12 +49,14 @@
 #include "qplaintexteditcursor.h"
 #include "adbexecute.h"
 #include "logcatview.h"
+#include "processlistview.h"
+#include "topmonitorview.h"
+#include "dumpsysmonitorview.h"
+#include "devicesession.h"
 #include "parsers.h"
 #include "adbclient.h"
 #include "apppaths.h"
 #include "textfile.h"
-
-
 
 class adbViewer : public QWidget
 {
@@ -87,100 +89,32 @@ public:
     explicit adbViewer(QWidget *parent = nullptr);
     ~adbViewer();
 
-
-    //yes i know ugly global variables.. but i need it
-    //to handle .csv column changing without readin file every time
-    //and currently no implemented
-    //now columns amount came from csv file
-    //QMap<QString, int> csvFileColums_map;
-
     QGridLayout *main_gridlayout;
-    LogcatView *logcatView;
     QToolBox *main_toolbox;
     QToolButton *refreshDevices_toolbutton;
     QHBoxLayout *toolbar_hboxlayout;
 
-
-//    //execute command section
-//    QPlainTextEditCursor *execresult_plaintextedit;
-//
-//    QProcess *procexec;
-//    QCheckBox *procexecGetSU_checkbox;
-//    QCheckBox *executeUseLoop_checkbox;
-//    QSpinBox *executeUseLoopDelay_spinbox;
-
-//    QLineEdit *execute_lineedit;
-//    QCompleter *completer;
-//    int modelCursor;
-    QString executeADBCommand(QString adbCommand);
-
-//    QPushButton *executeCommand_pushbutton;
-//    QToolButton *resetConsole_toolbutton;
-
-    //process list section
-    QPushButton *refreshProcessList_pushbutton;
-    QTableView *processList_tableview;
-    QStandardItemModel *processList_model;
-    QLineEdit *processListStatus_lineedit;
-
-    //top monitor section
-    QToolButton *processTopStatClear_toolbutton;
-    QPushButton *processTopStatStartStop_pushbutton;
-    QLineEdit * processTopStatFilter_lineedit;
-    QTableView *processTopStat_tableview;
-    QCheckBox *processTopStatEnableLog_checkbox;
-    QStandardItemModel *processTopStat_model;
-    QLineEdit *processTopStatStatus_lineedit;
-    QProcess *processTopStatExec;
-    QSpinBox *processTopStatTimeout_spinbox;
-
-    //dumpsys monitor section
-    QToolButton *processDumpsysStatClear_toolbutton;
-    QPushButton *processDumpsysStatStartStop_pushbutton;
-    QLineEdit * processDumpsysStatFilter_lineedit;
-    QTableView *processDumpsysStat_tableview;
-    QCheckBox *processDumpsysStatEnableLog_checkbox;
-    QStandardItemModel *processDumpsysStat_model;
-    QLineEdit *processDumpsysStatStatus_lineedit;
-    QProcess *processDumpsysStatExec;
-    QSpinBox *processDumpsysStatTimeout_spinbox;
-    QString processDumpsysAndroidVersion;
-
+    LogcatView *logcatView;
     adbExecute *execute_dock;
+    ProcessListView *processListView;
+    TopMonitorView *topMonitorView;
+    DumpsysMonitorView *dumpsysMonitorView;
 
     QComboBox *devicesList_combobox;
     QLabel *androidVersion_label;
     QLabel *androidSDK_label;
 
-    QStringList policyList;
+    QString executeADBCommand(QString adbCommand);
 
-    void getSU();
-
-    //some kind of global buffer which updated from processTopStatUpdateText
-    //don't forget to reset it after/before using (actually stopping/starting top process monitor)
-    //I will change it later maybe to another way (you know what does it mean)
-    int totalCPUcolumnCounter;
-    QString totalCPUBuffer;
-
-    //functions to get column header id inside model for each table by name
-    //yeah I know that it's possible to do one function but for me it's fine
-    int getHeaderIDbyNameOfProcessList(QString columnName);
-    int getHeaderIDbyNameOfProcessTopStat(QString columnName);
-    int getHeaderIDbyNameOfProcessDumpsysStat(QString columnName);
-
-    //append line to csv log file (in dumpsys columns are floating so sometimes file can be little bit jammed i will fix it later)
-    void writeStatCSV(QString appendFileName, QString logLine, QString headersList);
-
-    void startProcessTopStat();
-
-
+    //string with datetime it used to be folder name of the csv logs
     void setstrDateTimeFile(QString m_strDateTimeFile)
     {
         strDateTimeFile = m_strDateTimeFile;
+        topMonitorView->monitor->setSessionFolder(strDateTimeFile);
+        dumpsysMonitorView->monitor->setSessionFolder(strDateTimeFile);
     }
     QString getstrDateTimeFile() const
     { return strDateTimeFile; }
-
 
     void setadbBinary(QString m_adbBinary)
     {
@@ -216,81 +150,39 @@ public:
 
     void settopVersion(QString m_topVersion)
     {
-        topVersion = m_topVersion;
-        emit topVersionChanged(topVersion);
+        session.topVersion = m_topVersion;
+        emit topVersionChanged(session.topVersion);
     }
     QString gettopVersion() const
-    { return topVersion; }
-
-
-
+    { return session.topVersion; }
 
 private:
-    QTimer dumpsysProcTimer;
+    AdbClient *adb;
+    DeviceSession session;
     QString strDateTimeFile;
     QString androidDevice;
-    AdbClient *adb;
     QString androidSDK="";
     QString androidVersion="";
-    QString topVersion="";
-    QString topCommand="";
-    QString cpuArch="";
-
 
 signals:
     void processTopStatNewData(QString headersList,QString dataList);
     void processDumpsysStatNewData(QString headersList,QString dataList);
-    void dumpsysProcStopped();
-    void dumpsysProcStarted();
     void androidDeviceChanged(QString strAndroidDevice);
     void androidSDKChanged(QString androidSDK);
     void androidVersionChanged(QString androidVersion);
     void topVersionChanged(QString topVersion);
     void adbPath_changed();
 
-public slots:
-
 private slots:
     void on_refreshDevices_toolbutton_clicked();
-
     void on_devicesList_combobox_currentIndexChanged(int);
-
-
-
-    void getProcesslist();
-    void getProcesslist_error();
-    void getProcesslist_standard();
-    void on_topProcessExec_closed(int reason);
-    void clearProcesslist();
-
-    void on_processTopStatClear_toolbutton_clicked();
-    void on_processTopStatStartStop_pushbutton_clicked();
-    void clearProcessTopStat();
-    void on_processTopStat_closed(int reason);
-    void processTopStatUpdateText();
-    void on_processTopStat_rowsInserted(const QModelIndex, int, int);
-
-    void ShowContextMenu_processList_tableview(const QPoint& pos);
-
     void on_processTopStatTimeout_spinbox_valueChanged(int value);
     void on_processDumpsysStatTimeout_spinbox_valueChanged(int value);
-
-    void on_processDumpsysStatClear_toolbutton_clicked();
-    void on_processDumpsysStatStartStop_pushbutton_clicked();
-    void clearProcessDumpsysStat();
-    void on_dumpsysProcTimer();
-    void on_dumpsysProcStopped();
-    void on_dumpsysProcStarted();
-
-
     void on_adbPath_changed();
     void on_androidSDKChanged(QString androidSDK);
     void on_androidVersionChanged(QString androidVersion);
     void getDeviceInfo(int);
 
 };
-
-
-
 
 #endif // ADBVIEWER_H
