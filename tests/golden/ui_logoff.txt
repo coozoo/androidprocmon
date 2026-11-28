@@ -1,0 +1,14 @@
+CPU/[CPU User+System] last=-2
+CPU/[CPU User] last=-1
+CPU/CPU process last=-1
+CPU Process/CPU process last=-1
+Threads/Threads last=-1
+RSS/RSS last=-1
+columns=23 rows=1
+H | [Time] | [CPU(cpu)] | [CPU(user)] | [CPU(nice)] | [CPU(sys)] | [CPU(idle)] | [CPU(iow)] | [CPU(irq)] | [CPU(sirq)] | [CPU(host)] | [PID] | [USER] | [PR] | [NI] | [VIRT] | [RES] | [SHR] | [S] | [%CPU] | [%MEM] | [PCY] | [NAME] | [#THR]
+0 | s:<dt> | i:800 | i:34 | i:0 | i:31 | i:734 | i:0 | i:0 | i:0 | i:0 | i:4076 | s:u0_a38 | i:10 | i:-10 | i:3145728 | i:135168 | i:114688 | s:S | i:0 | i:4 | s:ta | s:com.android.systemui | s:61
+adb calls:
+-s 0123456789abcdef shell  top  -n 1 -d 1 -b -o Pid,User,PR,NI,VIRT,RES,SHR,S,%CPU,%MEM,pcy,Name|grep -v grep|grep -i pid|grep -i cpu
+-s 0123456789abcdef shell  top  -n 1 -d 1 -b -o Pid,User,PR,NI,VIRT,RES,SHR,S,%CPU,%MEM,pcy,Name|grep -v grep|grep user|grep sys
+-s 0123456789abcdef shell  top  -d 2 -b -o Pid,User,PR,NI,VIRT,RES,SHR,S,%CPU,%MEM,pcy,Name  |grep -v grep| grep --line-buffered -E 'com.android.systemui$|user.*sys'| cat
+-s 0123456789abcdef shell ls /proc/4076/task|wc -l

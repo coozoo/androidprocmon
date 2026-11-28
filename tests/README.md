@@ -67,11 +67,14 @@ Pinned in golden files (no separate test yet):
 - process list: values like `3.9M` become text items (`3993.6`), so sorting by them is textual
 - dumpsys: `static QStringList appSummaryHeaders` is shared between calls
 
-Still in UI code, not reachable by tests until Phase 2:
+In UI code (pinned by the UI smoke test where noted):
 
-- top/dumpsys monitors only build the csv line when the "Log" checkbox is on, but always emit it:
-  with Log off the charts get empty strings and plot -1 for every graph
 - `adbViewer::getandroidVersion()` returns the device serial
+- "Refresh devices" toggles the monitors: stopped ones with a filter start (`golden/ui_refresh.txt`),
+  and it first asks getprop/top with an empty serial (`-s  shell ...`)
+- with "Log" off the charts get -1 for every graph, -2 for the CPU sum (`golden/ui_logoff.txt`)
+- dumpsys "Clear" empties the table but keeps the monitor running, top "Clear" stops it
+  (`golden/ui_clear.txt`)
 - console: the first command after the shell starts is lost (inverted `isOpen()` check in
   `adbExecute::on_executeCommand_pushbutton_clicked`), pinned in `golden/ui_console.txt`
 - `adbExecute::eventFilter` calls itself for objects other than the input line (endless recursion

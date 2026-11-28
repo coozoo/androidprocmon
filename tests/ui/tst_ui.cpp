@@ -209,6 +209,79 @@ private slots:
         APM_COMPARE_GOLDEN("ui_console", "output:\n" + output->toPlainText() + '\n' + takeAdbCalls());
     }
 
+    // the two monitor intervals follow each other
+    void intervalsLinked()
+    {
+        w<QSpinBox>("topIntervalSpin")->setValue(7);
+        const int dumpsys = w<QSpinBox>("dumpsysIntervalSpin")->value();
+        w<QSpinBox>("dumpsysIntervalSpin")->setValue(3);
+        const int top = w<QSpinBox>("topIntervalSpin")->value();
+        w<QSpinBox>("topIntervalSpin")->setValue(2);
+        APM_COMPARE_GOLDEN("ui_intervals", QString("top 7 -> dumpsys %1\ndumpsys 3 -> top %2\n").arg(dumpsys).arg(top));
+    }
+
+    // "Refresh devices" toggles the monitors: stopped ones with a filter start (known quirk)
+    void refreshDevicesTogglesMonitors()
+    {
+        takeAdbCalls();
+        QTest::mouseClick(w<QToolButton>("refreshDevicesButton"), Qt::LeftButton);
+        QString out = "after first refresh: top " + w<QPushButton>("topStartStopButton")->text()
+                      + ", dumpsys " + w<QPushButton>("dumpsysStartStopButton")->text() + '\n';
+        QTest::mouseClick(w<QToolButton>("refreshDevicesButton"), Qt::LeftButton);
+        QTRY_COMPARE_WITH_TIMEOUT(w<QPushButton>("topStartStopButton")->text(), QString("Start"), 5000);
+        out += "after second refresh: top " + w<QPushButton>("topStartStopButton")->text()
+               + ", dumpsys " + w<QPushButton>("dumpsysStartStopButton")->text() + '\n';
+        APM_COMPARE_GOLDEN("ui_refresh", out + takeAdbCalls());
+    }
+
+    // with Log off no csv line is made, the charts still get a (empty) sample
+    void logOff()
+    {
+        QTest::mouseClick(w<QToolButton>("topClearButton"), Qt::LeftButton);
+        w<QCheckBox>("topLogCheck")->setChecked(false);
+        auto *model = w<QTableView>("topTable")->model();
+        QTest::mouseClick(w<QPushButton>("topStartStopButton"), Qt::LeftButton);
+        QTRY_VERIFY_WITH_TIMEOUT(model->rowCount() >= 2, 15000);
+        QTest::mouseClick(w<QPushButton>("topStartStopButton"), Qt::LeftButton);
+        QTRY_COMPARE_WITH_TIMEOUT(w<QPushButton>("topStartStopButton")->text(), QString("Start"), 5000);
+        w<QCheckBox>("topLogCheck")->setChecked(true);
+        QStringList out;
+        for (chartRealTime *chart : w<chartManager>("topCharts")->listCharts)
+            for (int g = 0; g < chart->customPlot->graphCount(); g++)
+                {
+                    QCPGraph *graph = chart->customPlot->graph(g);
+                    out << QString("%1/%2 last=%3").arg(chart->getWindowTitle(), graph->name())
+                               .arg(graph->data()->size() > 0 ? QString::number((graph->data()->end() - 1)->value) : "-");
+                }
+        APM_COMPARE_GOLDEN("ui_logoff", out.join('\n') + '\n' + dumpTable("topTable", 1) + takeAdbCalls());
+    }
+
+    // Clear: top stops and empties, dumpsys only empties and keeps running
+    void clearButtons()
+    {
+        auto *top = w<QTableView>("topTable")->model();
+        auto *dumpsys = w<QTableView>("dumpsysTable")->model();
+        // both stopped: Clear only empties the tables, so the rows waited for below are new ones
+        QTest::mouseClick(w<QToolButton>("topClearButton"), Qt::LeftButton);
+        QTest::mouseClick(w<QToolButton>("dumpsysClearButton"), Qt::LeftButton);
+        QCOMPARE(top->rowCount() + dumpsys->rowCount(), 0);
+        takeAdbCalls();
+        QTest::mouseClick(w<QPushButton>("topStartStopButton"), Qt::LeftButton);
+        QTRY_VERIFY_WITH_TIMEOUT(top->rowCount() >= 1, 15000);
+        QTest::mouseClick(w<QToolButton>("topClearButton"), Qt::LeftButton);
+        QTRY_COMPARE_WITH_TIMEOUT(w<QPushButton>("topStartStopButton")->text(), QString("Start"), 5000);
+        QString out = QString("top after clear: %1 rows=%2 columns=%3\n").arg(w<QPushButton>("topStartStopButton")->text())
+                          .arg(top->rowCount()).arg(top->columnCount());
+        QTest::mouseClick(w<QPushButton>("dumpsysStartStopButton"), Qt::LeftButton);
+        QTRY_VERIFY_WITH_TIMEOUT(dumpsys->rowCount() >= 1, 15000);
+        QTest::mouseClick(w<QToolButton>("dumpsysClearButton"), Qt::LeftButton);
+        out += QString("dumpsys after clear: %1 rows=%2 columns=%3\n").arg(w<QPushButton>("dumpsysStartStopButton")->text())
+                   .arg(dumpsys->rowCount()).arg(dumpsys->columnCount());
+        QTest::mouseClick(w<QPushButton>("dumpsysStartStopButton"), Qt::LeftButton);
+        out += "dumpsys after stop: " + w<QPushButton>("dumpsysStartStopButton")->text() + '\n';
+        APM_COMPARE_GOLDEN("ui_clear", out + takeAdbCalls());
+    }
+
     void cleanupTestCase()
     {
         delete container;
