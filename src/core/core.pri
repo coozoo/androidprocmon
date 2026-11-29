@@ -6,6 +6,8 @@ CORE_HEADERS = \
     $$PWD/parsers/parsers.h \
     $$PWD/parsers/chartrules.h \
     $$PWD/adb/adbclient.h \
+    $$PWD/adb/platformtools.h \
+    $$PWD/storage/ziparchive.h \
     $$PWD/storage/apppaths.h \
     $$PWD/storage/textfile.h \
     $$PWD/storage/statscsv.h \
@@ -19,6 +21,8 @@ CORE_SOURCES = \
     $$PWD/parsers/parsers.cpp \
     $$PWD/parsers/chartrules.cpp \
     $$PWD/adb/adbclient.cpp \
+    $$PWD/adb/platformtools.cpp \
+    $$PWD/storage/ziparchive.cpp \
     $$PWD/storage/apppaths.cpp \
     $$PWD/storage/textfile.cpp \
     $$PWD/storage/statscsv.cpp \
@@ -29,3 +33,6 @@ CORE_SOURCES = \
 
 HEADERS += $$CORE_HEADERS
 SOURCES += $$CORE_SOURCES
+
+# zip files are unpacked with zlib (Qt keeps its zip reader private)
+LIBS += -lz

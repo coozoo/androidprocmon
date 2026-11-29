@@ -82,6 +82,16 @@
             </property>
            </widget>
           </item>
+          <item>
+           <widget class="QPushButton" name="downloadadb_pushButton">
+            <property name="text">
+             <string>Download...</string>
+            </property>
+            <property name="toolTip">
+             <string>Download Google's Android platform-tools (adb)</string>
+            </property>
+           </widget>
+          </item>
          </layout>
         </item>
        </layout>

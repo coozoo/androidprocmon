@@ -8,7 +8,7 @@ CONFIG -= app_bundle
 
 INCLUDEPATH += $$PWD/../src/core/parsers $$PWD/../src/core/adb $$PWD/../src/core/storage $$PWD/../src/core/monitor $$PWD/../src/core/update $$PWD/common
 
-LIBS += -L$$OUT_PWD/../apmcore -lapmcore
+LIBS += -L$$OUT_PWD/../apmcore -lapmcore -lz
 PRE_TARGETDEPS += $$OUT_PWD/../apmcore/libapmcore.a
 
 # fixtures and golden files are read from the source tree

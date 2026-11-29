@@ -82,6 +82,14 @@
         <translation></translation>
     </message>
     <message>
+        <source>&amp;Tools</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Get Android &amp;platform-tools (adb)...</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>&amp;Help</source>
         <translation type="unfinished"></translation>
     </message>
@@ -135,6 +143,10 @@
     </message>
     <message>
         <source>What is new, and how to get it</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No adb found: get Android platform-tools</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -239,6 +251,120 @@
     </message>
 </context>
 <context>
+    <name>PlatformTools</name>
+    <message>
+        <source>Google&apos;s list of packages is not readable: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Google has no Platform-Tools %1 for this system</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Google&apos;s list of packages has no terms for Platform-Tools</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Google&apos;s list of packages has no Platform-Tools</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>PlatformToolsDialog</name>
+    <message>
+        <source>Android platform-tools</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>androidprocmon talks to the phone through adb, which is part of Google&apos;s &lt;a href=&quot;%1&quot;&gt;Android SDK Platform-Tools&lt;/a&gt;. Google&apos;s terms do not allow passing adb on together with another program, so it is not included; it can be downloaded from Google here instead.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No adb is found now.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>adb used now: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Your distribution has adb too, and updates it with the rest of the system:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Asking Google which version is the latest...</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>I have read Google&apos;s terms above and agree to them</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Download</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Could not find out from Google which version is the latest: %1&lt;br&gt;Platform-Tools can also be downloaded from &lt;a href=&quot;%2&quot;&gt;Google&apos;s page&lt;/a&gt;, and set in Settings.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Platform-Tools %1 (%2 MB) goes into %3.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>It is there already: downloading it again only replaces it.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Version %1, downloaded before, is replaced.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Its adb is stopped for that, and with it what runs on the phone now (top, logcat).</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Google&apos;s terms for it:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Could not make the folder %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Downloading Platform-Tools %1...</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The download failed: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The downloaded file is not the one Google states (its checksum differs), so it was thrown away. Try again later.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Platform-Tools %1 is ready, and is the adb used from now on:&lt;br&gt;%2&lt;br&gt;&lt;br&gt;Settings &gt; adb Path changes it back.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The downloaded zip has no adb in it</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Could not unpack Platform-Tools: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Could not remove the old %1: is a program still using it?</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Could not put Platform-Tools in %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
     <name>ProcessListView</name>
     <message>
         <source>Refresh</source>
@@ -283,6 +409,14 @@
     </message>
     <message>
         <source>adb Path</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Download...</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Download Google&apos;s Android platform-tools (adb)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -373,6 +507,53 @@
     </message>
     <message>
         <source>Could not put the new version in place of %1.</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>ZipArchive</name>
+    <message>
+        <source>Could not read %1: %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 is not a whole zip file</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 is a Zip64 file, which cannot be unpacked here</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Could not make the folder %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 has an entry outside its folder: %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 is encrypted</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1: %2 does not unpack</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1: %2 is packed in a way that cannot be unpacked here</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1: %2 is damaged (its checksum differs)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1: could not make the link %2 to %3</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Could not write %1: %2</source>
         <translation type="unfinished"></translation>
     </message>
 </context>

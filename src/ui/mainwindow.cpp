@@ -18,6 +18,7 @@
 #include <QTimer>
 #include <QUrl>
 #include <QVBoxLayout>
+#include "platformtoolsdialog.h"
 #include "updater.h"
 
 namespace {
@@ -52,6 +53,11 @@ MainWindow::MainWindow(QWidget *parent) :
     form= new mainContainer(ui->groupBox);
     ui->gridLayout_4->addWidget(form);
     connect(settings_toolbutton,&QToolButton::clicked,this,&MainWindow::settingsWindow);
+
+    QMenu *tools_menu = ui->menuBar->addMenu(tr("&Tools"));
+    QAction *platformtools_action = tools_menu->addAction(QIcon::fromTheme("download", QIcon(":/images/green_connected.png")), tr("Get Android &platform-tools (adb)..."));
+    platformtools_action->setObjectName("platformTools_action");
+    connect(platformtools_action, &QAction::triggered, this, &MainWindow::getPlatformTools);
 
     //Help menu (as in trackrideviz)
     QMenu *help_menu = ui->menuBar->addMenu(tr("&Help"));
@@ -115,6 +121,12 @@ MainWindow::MainWindow(QWidget *parent) :
     m_updateLabel->hide();
     connect(m_updateLabel, &QLabel::linkActivated, this, &MainWindow::showNewRelease);
     ui->statusBar->addPermanentWidget(m_updateLabel);
+    m_adbMissingLabel = new QLabel(QString("<a href=\"#\">%1</a>").arg(tr("No adb found: get Android platform-tools")), this);
+    m_adbMissingLabel->setObjectName("adbMissing_label");
+    m_adbMissingLabel->setTextFormat(Qt::RichText);
+    m_adbMissingLabel->setVisible(PlatformToolsDialog::adbMissing());
+    connect(m_adbMissingLabel, &QLabel::linkActivated, this, &MainWindow::getPlatformTools);
+    ui->statusBar->addPermanentWidget(m_adbMissingLabel);
     // once a day, a while after the start: the window first
     QSettings s;
     const QDateTime lastCheck = s.value(kLastUpdateCheck).toDateTime();
@@ -180,10 +192,19 @@ void MainWindow::settingsWindow()
 {
     SettingsWindow settings_window;
     connect(&settings_window,&SettingsWindow::settings_changed,form,&mainContainer::on_setting_changed);
+    connect(&settings_window,&SettingsWindow::settings_changed,this,[this] { m_adbMissingLabel->setVisible(PlatformToolsDialog::adbMissing()); });
     settings_window.setWindowTitle("Settings");
     settings_window.setWindowIcon(QIcon(":/images/configuration.png"));
     settings_window.exec();
     disconnect(&settings_window);
+}
+
+void MainWindow::getPlatformTools()
+{
+    PlatformToolsDialog dialog(this);
+    connect(&dialog, &PlatformToolsDialog::adbChanged, form, &mainContainer::on_setting_changed);
+    connect(&dialog, &PlatformToolsDialog::adbChanged, m_adbMissingLabel, &QLabel::hide);
+    dialog.exec();
 }
 
 void MainWindow::checkForUpdates(bool asked)

@@ -1,18 +1,14 @@
 /* Author: Yuriy Kuzin
  */
 #include "updater.h"
+#include "download.h"
 
 #include <QCoreApplication>
 #include <QCryptographicHash>
 #include <QDir>
-#include <QEventLoop>
 #include <QFile>
 #include <QFileInfo>
 #include <QMessageBox>
-#include <QNetworkAccessManager>
-#include <QNetworkReply>
-#include <QNetworkRequest>
-#include <QProgressDialog>
 #include <QSettings>
 #include <QWidget>
 
@@ -107,66 +103,17 @@ Updater::Next Updater::prepare(QWidget *parent, const ReleaseCheck::Release &rel
             target = download;
         }
 
-    QFile file(download);
-    if (!file.open(QIODevice::WriteOnly | QIODevice::Truncate))
+    QString error;
+    switch (Download::toFile(parent, title, QCoreApplication::translate("Updater", "Downloading %1...").arg(asset->name),
+                             asset->url, download, asset->size, QCryptographicHash::Sha256, asset->sha256, &error))
         {
-            return fail(QCoreApplication::translate("Updater", "Could not write %1: %2").arg(download, file.errorString()));
-        }
-    QNetworkAccessManager network;
-    QNetworkRequest request(asset->url);
-    request.setHeader(QNetworkRequest::UserAgentHeader, QStringLiteral("androidprocmon"));
-    // GitHub hands the file over from elsewhere
-    request.setAttribute(QNetworkRequest::RedirectPolicyAttribute, QNetworkRequest::NoLessSafeRedirectPolicy);
-    request.setTransferTimeout(60000);
-    QNetworkReply *reply = network.get(request);
-    QCryptographicHash sha256(QCryptographicHash::Sha256);
-    QProgressDialog progress(QCoreApplication::translate("Updater", "Downloading %1...").arg(asset->name),
-                             QCoreApplication::translate("Updater", "Stop"), 0, 1000, parent);
-    progress.setWindowTitle(title);
-    progress.setWindowModality(Qt::WindowModal);
-    progress.setMinimumDuration(0);
-    QObject::connect(reply, &QNetworkReply::readyRead, reply, [&]()
-    {
-        const QByteArray chunk = reply->readAll();
-        sha256.addData(chunk);
-        file.write(chunk);
-    });
-    QObject::connect(reply, &QNetworkReply::downloadProgress, &progress, [&](qint64 received, qint64 total)
-    {
-        const qint64 size = total > 0 ? total : asset->size;
-        progress.setValue(size > 0 ? int(1000 * received / size) : 0);
-    });
-    // Qt 6.2 ends a stalled download with the same error as Stop: told apart by who stopped it
-    bool stoppedByHand = false;
-    QObject::connect(&progress, &QProgressDialog::canceled, reply, [&]()
-    {
-        stoppedByHand = true;
-        reply->abort();
-    });
-    QEventLoop loop;
-    QObject::connect(reply, &QNetworkReply::finished, &loop, &QEventLoop::quit);
-    loop.exec();
-    const QByteArray rest = reply->readAll();
-    sha256.addData(rest);
-    file.write(rest);
-    file.close();
-    progress.reset();
-    const bool stopped = stoppedByHand && reply->error() == QNetworkReply::OperationCanceledError;
-    const QString error = reply->error() == QNetworkReply::NoError ? QString()
-                          : reply->error() == QNetworkReply::OperationCanceledError
-                          ? QCoreApplication::translate("Updater", "nothing came for a minute")
-                          : reply->errorString();
-    reply->deleteLater();
-    if (stopped || !error.isEmpty())
-        {
-            QFile::remove(download);
-            return stopped ? Next() : fail(QCoreApplication::translate("Updater", "The download failed: %1").arg(error));
-        }
-    // the same file as the one GitHub knows, whole
-    const QByteArray sum = sha256.result().toHex();
-    if ((!asset->sha256.isEmpty() && sum != asset->sha256) || (asset->size > 0 && QFileInfo(download).size() != asset->size))
-        {
-            QFile::remove(download);
+        case Download::Done:
+            break;
+        case Download::Stopped:
+            return Next();
+        case Download::Failed:
+            return fail(QCoreApplication::translate("Updater", "The download failed: %1").arg(error));
+        case Download::WrongFile:
             return fail(QCoreApplication::translate("Updater", "The downloaded file is not the one released (its checksum "
                                                     "differs), so it was thrown away. Try again later, or take it from "
                                                     "the release page."));
