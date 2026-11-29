@@ -51,6 +51,16 @@ def main():
         out(fixture("android8_toybox073/adb_devices.txt"))
     elif cmd == "devices -l":
         out(devices_l())
+    elif args[:1] == ["track-devices"]:
+        # adb's protocol: the list's length in 4 hex digits, the list; again on every change
+        last = None
+        while True:
+            lines = [l for l in devices_l().splitlines() if l.strip() and not l.startswith("List of")]
+            payload = "".join(l + "\n" for l in lines)
+            if payload != last:
+                out("%04x" % len(payload.encode()) + payload)
+                last = payload
+            time.sleep(0.2)
     elif args == ["-s", SERIAL, "shell"]:
         # interactive console: one answer per line written to stdin
         for line in sys.stdin:

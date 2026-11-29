@@ -745,6 +745,10 @@ Shift+click (or Ctrl+click) to sort by one more column.</source>
         <source>No device found: connect one with USB debugging on (Settings &gt; Developer options), or over Wi-Fi.</source>
         <translation type="unfinished"></translation>
     </message>
+    <message>
+        <source>The monitors stopped with %1 and start again when it is back.</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>mainContainer</name>

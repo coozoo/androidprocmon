@@ -7,6 +7,7 @@ CORE_HEADERS = \
     $$PWD/parsers/chartrules.h \
     $$PWD/adb/adbclient.h \
     $$PWD/adb/adberror.h \
+    $$PWD/adb/devicewatcher.h \
     $$PWD/adb/platformtools.h \
     $$PWD/storage/ziparchive.h \
     $$PWD/storage/apppaths.h \
@@ -24,6 +25,7 @@ CORE_SOURCES = \
     $$PWD/parsers/chartrules.cpp \
     $$PWD/adb/adbclient.cpp \
     $$PWD/adb/adberror.cpp \
+    $$PWD/adb/devicewatcher.cpp \
     $$PWD/adb/platformtools.cpp \
     $$PWD/storage/ziparchive.cpp \
     $$PWD/storage/apppaths.cpp \

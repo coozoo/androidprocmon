@@ -746,6 +746,10 @@ Shift+клац (або Ctrl+клац) — сортувати ще й за цим
         <source>No device found: connect one with USB debugging on (Settings &gt; Developer options), or over Wi-Fi.</source>
         <translation>Пристроїв не знайдено: під&apos;єднайте пристрій з увімкненим налагодженням USB (Налаштування &gt; Параметри розробника) або через Wi-Fi.</translation>
     </message>
+    <message>
+        <source>The monitors stopped with %1 and start again when it is back.</source>
+        <translation>Монітори зупинилися разом з %1 і запустяться знову, коли він повернеться.</translation>
+    </message>
 </context>
 <context>
     <name>mainContainer</name>

@@ -69,7 +69,8 @@ private:
         if (f.open(QIODevice::ReadOnly))
             {
                 for (const QString &line : QString::fromUtf8(f.readAll()).split('\n', Qt::SkipEmptyParts))
-                    if (!calls.contains(line))
+                    // the device watcher runs all the time, started when it suits the event loop
+                    if (!calls.contains(line) && !line.startsWith("track-devices"))
                         calls << line;
                 f.close();
                 f.remove();
@@ -401,6 +402,39 @@ private slots:
         out << "back: " + w<QComboBox>("deviceCombo")->currentText() + " status visible: "
                + QString::number(w<QLabel>("deviceStatusLabel")->isVisibleTo(container));
         APM_COMPARE_GOLDEN("ui_unauthorized", out.join('\n') + '\n' + takeAdbCalls());
+    }
+
+    // unplugged while the top monitor runs: it stops, says it waits, and runs again when the phone is back
+    void hotPlug()
+    {
+        // the filter the tests after this one go on with
+        const QString filter = w<QLineEdit>("topFilterEdit")->text();
+        w<QLineEdit>("topFilterEdit")->setText("com.android.systemui");
+        auto *top = w<QTableView>("topTable")->model();
+        QTest::mouseClick(w<QPushButton>("topStartStopButton"), Qt::LeftButton);
+        QTRY_VERIFY_WITH_TIMEOUT(top->rowCount() >= 1, 15000);
+        takeAdbCalls();
+        QStringList out;
+        QFile list(devicesPath());
+        QVERIFY(list.open(QIODevice::WriteOnly));
+        list.write("List of devices attached\n\n");
+        list.close();
+        // no Refresh: the watcher sees it
+        QTRY_COMPARE_WITH_TIMEOUT(w<QComboBox>("deviceCombo")->count(), 0, 5000);
+        out << "unplugged: top " + w<QPushButton>("topStartStopButton")->text();
+        out << "status: " + QTextDocumentFragment::fromHtml(w<QLabel>("deviceStatusLabel")->text()).toPlainText().remove(QChar(0xFFFC)).trimmed();
+        list.remove();
+        QTRY_COMPARE_WITH_TIMEOUT(w<QComboBox>("deviceCombo")->count(), 1, 5000);
+        QTRY_COMPARE_WITH_TIMEOUT(w<QPushButton>("topStartStopButton")->text(), QString("Stop"), 5000);
+        out << "back: " + w<QComboBox>("deviceCombo")->currentText() + ", top " + w<QPushButton>("topStartStopButton")->text()
+               + ", status visible " + QString::number(w<QLabel>("deviceStatusLabel")->isVisibleTo(container));
+        QTest::mouseClick(w<QPushButton>("topStartStopButton"), Qt::LeftButton);
+        QTRY_COMPARE_WITH_TIMEOUT(w<QPushButton>("topStartStopButton")->text(), QString("Start"), 5000);
+        w<QLineEdit>("topFilterEdit")->setText(filter);
+        // the monitor starting again and the device asked again run side by side: sorted, not in order
+        QStringList calls = takeAdbCalls().split('\n', Qt::SkipEmptyParts).mid(1);
+        calls.sort();
+        APM_COMPARE_GOLDEN("ui_hotplug", out.join('\n') + "\nadb calls (sorted):\n" + calls.join('\n') + '\n');
     }
 
     void refreshDevicesKeepsMonitors()

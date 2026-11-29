@@ -55,6 +55,7 @@
 #include "devicesession.h"
 #include "parsers.h"
 #include "adbclient.h"
+#include "devicewatcher.h"
 #include "apppaths.h"
 #include "textfile.h"
 
@@ -173,6 +174,14 @@ private:
     void updateDeviceStatus();
     //top and dumpsys monitors stopped (when running)
     void stopMonitors();
+    //the list of devices shown (from Refresh or the watcher); askAgain - the chosen device asked
+    //again (version, top) even when it did not change
+    void showDevices(const QList<Adb::Device> &list, bool askAgain);
+    DeviceWatcher *deviceWatcher;
+    //the monitors that stopped when their device went away, to start again when it is back
+    QString resumeSerial;
+    bool resumeTop = false;
+    bool resumeDumpsys = false;
 
 signals:
     void processTopStatNewData(QString headersList,QString dataList);

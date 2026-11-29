@@ -1,6 +1,10 @@
 /* Adb::parseDevices (adb devices -> the device list) and Adb::classify (what went wrong) */
+#include <QFile>
+#include <QSignalSpy>
+#include <QTemporaryDir>
 #include <QTest>
 #include "adberror.h"
+#include "devicewatcher.h"
 #include "testutil.h"
 
 class TestAdbDevices : public QObject
@@ -112,6 +116,73 @@ private slots:
         QVERIFY(!(Adb::Error{Adb::PermissionDenied, ""}.isDeviceProblem()));
         QVERIFY(Adb::describe(Adb::fromState("recovery")).contains("recovery"));
     }
+
+    // adb track-devices -l: the list's length in 4 hex digits, the list (real capture, serial replaced)
+    void trackedLists()
+    {
+        const QByteArray real = "0067" "0123456789abcdef       device usb:2-1.4 product:heroltexx model:SM_G930F device:herolte transport_id:1\n";
+        QCOMPARE(real.size(), 4 + 0x67);
+        const QByteArray stream = real + "0000" + real;
+        for (int size : {1, 3, 50, 1000})
+            {
+                QByteArray buffer;
+                QStringList lists;
+                for (int at = 0; at < stream.size(); at += size)
+                    {
+                        buffer += stream.mid(at, size);
+                        lists += DeviceWatcher::takeLists(buffer);
+                    }
+                QCOMPARE(lists.size(), 3);
+                QVERIFY(buffer.isEmpty());
+                QCOMPARE(Adb::parseDevices(lists[0]).first().model(), QString("SM G930F"));
+                QVERIFY(lists[1].isEmpty());   // unplugged: an empty list
+            }
+        // a message of adb's in between is skipped
+        QByteArray buffer = "* daemon not running; starting now at tcp:5037\n" + real;
+        QCOMPARE(DeviceWatcher::takeLists(buffer).size(), 1);
+    }
+
+#ifdef Q_OS_UNIX
+    void watcher()
+    {
+        QTemporaryDir dir;
+        const auto fakeAdb = [&dir](const QString &name, const QString &body)
+        {
+            const QString path = dir.filePath(name);
+            QFile script(path);
+            if (!script.open(QIODevice::WriteOnly))
+                return QString();
+            script.write(("#!/bin/sh\n" + body).toUtf8());
+            script.close();
+            script.setPermissions(script.permissions() | QFile::ExeOwner);
+            return path;
+        };
+        DeviceWatcher watcher;
+        QSignalSpy changed(&watcher, &DeviceWatcher::devicesChanged);
+        // plugged in, unplugged
+        watcher.start(fakeAdb("adb", "printf '0019R58M12ABCDE\\tunauthorized\\n'\nsleep 0.3\nprintf '0000'\nexec sleep 30\n"));
+        QTRY_COMPARE(changed.count(), 2);
+        const auto first = changed[0][0].value<QList<Adb::Device>>();
+        QCOMPARE(first.size(), 1);
+        QCOMPARE(first[0].state, QString("unauthorized"));
+        QVERIFY(changed[1][0].value<QList<Adb::Device>>().isEmpty());
+        watcher.stop();
+        QVERIFY(!watcher.isWatching());
+
+        // an old adb without "track-devices -l": the plain form instead
+        changed.clear();
+        watcher.start(fakeAdb("adb-old", "if [ \"$2\" = \"-l\" ]; then echo 'Usage: adb track-devices' >&2; exit 1; fi\n"
+                                         "printf '00180123456789abcdef\\tdevice\\n'\nexec sleep 30\n"));
+        QTRY_COMPARE_WITH_TIMEOUT(changed.count(), 1, 5000);
+        QCOMPARE(changed[0][0].value<QList<Adb::Device>>().first().serial, QString("0123456789abcdef"));
+
+        // adb ended (its server restarted): started again by itself
+        changed.clear();
+        watcher.start(fakeAdb("adb-ends", "printf '0000'\n"));
+        QTRY_VERIFY_WITH_TIMEOUT(changed.count() >= 2, 8000);
+        watcher.stop();
+    }
+#endif
 };
 
 QTEST_GUILESS_MAIN(TestAdbDevices)

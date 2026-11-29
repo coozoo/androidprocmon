@@ -68,6 +68,9 @@ adbViewer::adbViewer(QWidget *parent) : QWidget(parent)
     //and add toolbox to main layout
     main_gridlayout->addWidget(main_toolbox, 2, 0);
     connect(adb, &AdbClient::problem, this, &adbViewer::updateDeviceStatus);
+    //plugged in and out: the list follows without Refresh
+    deviceWatcher = new DeviceWatcher(this);
+    connect(deviceWatcher, &DeviceWatcher::devicesChanged, this, [this](const QList<Adb::Device> &list) { showDevices(list, false); });
 
 
 
@@ -128,6 +131,7 @@ adbViewer::adbViewer(QWidget *parent) : QWidget(parent)
 
     //update list of devices after app start
     on_refreshDevices_toolbutton_clicked();
+    deviceWatcher->start(getadbBinary());
 
     connect(this, &adbViewer::adbPath_changed, this, &adbViewer::on_adbPath_changed);
 
@@ -169,17 +173,22 @@ void adbViewer::on_devicesList_combobox_currentIndexChanged(int)
  */
 void adbViewer::on_refreshDevices_toolbutton_clicked()
 {
-    //the list is read again: no device in between (which ran commands with an empty serial)
-    const QString selected = devicesList_combobox->currentText();
-    QSignalBlocker blocker(devicesList_combobox);
-    devicesList_combobox->clear();
     QString result;
     result = executeADBCommand("devices -l");
     QTextStream cout(stdout);
     qDebug() << result;
+    showDevices(Adb::parseDevices(result), true);
+}
 
+void adbViewer::showDevices(const QList<Adb::Device> &list, bool askAgain)
+{
+    const Adb::Device before = currentDevice();
+    const QString selected = devicesList_combobox->currentText();
+    //the list is filled again: no device in between (which ran commands with an empty serial)
+    QSignalBlocker blocker(devicesList_combobox);
+    devicesList_combobox->clear();
     //every device, whatever its state: an unauthorized one tells what to do instead of hiding
-    devices = Adb::parseDevices(result);
+    devices = list;
     for (const Adb::Device &device : std::as_const(devices))
         {
             const char *icon = device.isUsable() ? ":/images/green_connected.png"
@@ -192,17 +201,49 @@ void adbViewer::on_refreshDevices_toolbutton_clicked()
                                               model + device.state + (problem.isEmpty() ? QString() : "\n" + problem),
                                               Qt::ToolTipRole);
         }
-    //the device chosen before, when it is still there
-    devicesList_combobox->setCurrentIndex(qMax(0, devicesList_combobox->findText(selected)));
-    blocker.unblock();
-    emit devicesList_combobox->currentIndexChanged(devicesList_combobox->currentIndex());
-    setandroidDevice(devicesList_combobox->currentText());
-    //the monitors watch one device: they stop when it is not the chosen one any more, or cannot be
-    //used; otherwise they go on (Refresh used to toggle them: stopped ones with a filter started)
-    if (devicesList_combobox->currentText() != selected || !currentDevice().isUsable())
+    //the device chosen before when it is still there, else the one the monitors wait for
+    int index = devicesList_combobox->findText(selected);
+    if (index < 0 && !resumeSerial.isEmpty())
         {
+            index = devicesList_combobox->findText(resumeSerial);
+        }
+    devicesList_combobox->setCurrentIndex(index < 0 ? 0 : index);
+    blocker.unblock();
+    const Adb::Device now = currentDevice();
+    //the device itself asked again (version, top) only when it is another one, or changed its state
+    if (askAgain || now.serial != before.serial || now.state != before.state)
+        {
+            emit devicesList_combobox->currentIndexChanged(devicesList_combobox->currentIndex());
+        }
+    setandroidDevice(devicesList_combobox->currentText());
+
+    //the monitors watch one device: they stop when it is not the chosen one any more, or cannot be
+    //used, and start again when it is back (Refresh used to toggle them: stopped ones with a filter started)
+    if (before.isUsable() && (now.serial != before.serial || !now.isUsable()))
+        {
+            const bool top = topMonitorView->monitor->isRunning();
+            const bool dumpsys = dumpsysMonitorView->monitor->isRunning();
+            if (top || dumpsys)
+                {
+                    resumeSerial = before.serial;
+                    resumeTop = top;
+                    resumeDumpsys = dumpsys;
+                }
             stopMonitors();
         }
+    else if (!resumeSerial.isEmpty() && now.serial == resumeSerial && now.isUsable())
+        {
+            resumeSerial.clear();
+            if (resumeTop && !topMonitorView->monitor->isRunning())
+                {
+                    topMonitorView->on_processTopStatStartStop_pushbutton_clicked();
+                }
+            if (resumeDumpsys && !dumpsysMonitorView->monitor->isRunning())
+                {
+                    dumpsysMonitorView->on_processDumpsysStatStartStop_pushbutton_clicked();
+                }
+        }
+    updateDeviceStatus();
 }
 
 void adbViewer::stopMonitors()
@@ -246,6 +287,10 @@ void adbViewer::updateDeviceStatus()
         {
             text = device.serial + ": " + Adb::describe(Adb::fromState(device.state));
         }
+    if (!resumeSerial.isEmpty())
+        {
+            text += (text.isEmpty() ? QString() : " ") + tr("The monitors stopped with %1 and start again when it is back.").arg(resumeSerial);
+        }
     deviceStatus_label->setText("<img src=\":/images/alert.png\" width=\"16\" height=\"16\"> " + text.toHtmlEscaped());
     deviceStatus_label->setVisible(!text.isEmpty());
 }
@@ -261,6 +306,7 @@ QString adbViewer::executeADBCommand(QString adbCommand)
 void adbViewer::on_adbPath_changed()
 {
     on_refreshDevices_toolbutton_clicked();
+    deviceWatcher->start(getadbBinary());
     execute_dock->setadbBinary(getadbBinary());
 }
 
