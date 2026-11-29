@@ -1,0 +1,50 @@
+__APM_FS__ df
+Filesystem                     1K-blocks    Used Available Use% Mounted on
+rootfs                           1660528    9884   1650644   1% /
+tmpfs                            1806116    1008   1805108   1% /dev
+tmpfs                            1811372       0   1811372   0% /mnt
+tmpfs                            1811372       0   1811372   0% /mnt/secure
+/dev/block/dm-0                  4299884 3945812    354072  92% /system
+/dev/block/sda15                  197472    9972    187500   6% /cache
+/dev/block/sda3                    16048    2512     13536  16% /efs
+/dev/block/sda13                    4960     176      4784   4% /persdata/absolute
+/dev/block/sdd1                     1936     556      1380  29% /cpefs
+tmpfs                            1811372       0   1811372   0% /storage
+/dev/block/dm-1                 26018880 9101172  16825548  36% /data
+/data/media                     25998400 9193332  16805068  36% /storage/emulated
+/data/knox/secure_fs/enc_user   26018880 9101172  16825548  36% /data/enc_user
+/data/knox/secure_fs/enc_media  26018880 9101172  16825548  36% /data/knox/secure_fs/enc_media
+/data/knox/secure_fs/enc_media  25998400 9193332  16805068  36% /mnt/shell/enc_emulated
+__APM_FS__ mounts
+rootfs / rootfs ro,seclabel,size=1660528k,nr_inodes=415132 0 0
+tmpfs /dev tmpfs rw,seclabel,nosuid,relatime,size=1806116k,nr_inodes=451529,mode=755 0 0
+devpts /dev/pts devpts rw,seclabel,relatime,mode=600 0 0
+proc /proc proc rw,relatime,gid=3009,hidepid=2 0 0
+sysfs /sys sysfs rw,seclabel,relatime 0 0
+selinuxfs /sys/fs/selinux selinuxfs rw,relatime 0 0
+/sys/kernel/debug /sys/kernel/debug debugfs rw,seclabel,relatime 0 0
+none /acct cgroup rw,relatime,cpuacct 0 0
+tmpfs /mnt tmpfs rw,seclabel,relatime,mode=755,gid=1000 0 0
+none /config configfs rw,relatime 0 0
+tmpfs /mnt/secure tmpfs rw,seclabel,relatime,mode=700 0 0
+tmpfs /mnt/secure/asec tmpfs rw,seclabel,relatime,mode=700 0 0
+none /dev/cpuctl cgroup rw,relatime,cpu 0 0
+none /dev/cpuset cgroup rw,relatime,cpuset,noprefix,release_agent=/sbin/cpuset_release_agent 0 0
+pstore /sys/fs/pstore pstore rw,seclabel,relatime 0 0
+/dev/block/dm-0 /system ext4 ro,seclabel,relatime,norecovery 0 0
+/dev/block/platform/155a0000.ufs/by-name/CACHE /cache ext4 rw,seclabel,nosuid,nodev,noatime,journal_checksum,journal_async_commit,noauto_da_alloc 0 0
+/dev/block/platform/155a0000.ufs/by-name/EFS /efs ext4 rw,seclabel,nosuid,nodev,noatime,discard,journal_checksum,journal_async_commit,noauto_da_alloc,data=ordered 0 0
+/dev/block/platform/155a0000.ufs/by-name/PERSDATA /persdata/absolute ext4 rw,seclabel,nosuid,nodev,noatime,journal_checksum,journal_async_commit,noauto_da_alloc 0 0
+/dev/block/platform/155a0000.ufs/by-name/CPEFS /cpefs ext4 rw,seclabel,nosuid,nodev,noatime,discard,journal_checksum,journal_async_commit,noauto_da_alloc,data=ordered 0 0
+tmpfs /storage tmpfs rw,seclabel,relatime,mode=755,gid=1000 0 0
+tracefs /sys/kernel/debug/tracing tracefs rw,seclabel,relatime 0 0
+adb /dev/usb-ffs/adb functionfs rw,relatime 0 0
+/dev/block/dm-1 /data ext4 rw,seclabel,nosuid,nodev,noatime,journal_checksum,journal_async_commit,noauto_da_alloc,debug_bdinfo,resgid=5555 0 0
+/data/media /mnt/runtime/default/emulated sdcardfs rw,nosuid,nodev,noexec,noatime,fsuid=1023,fsgid=1023,gid=1015,multiuser,mask=6,derive_gid,reserved=20MB 0 0
+/data/media /storage/emulated sdcardfs rw,nosuid,nodev,noexec,noatime,fsuid=1023,fsgid=1023,gid=1015,multiuser,mask=6,derive_gid,reserved=20MB 0 0
+/data/media /mnt/runtime/read/emulated sdcardfs rw,nosuid,nodev,noexec,noatime,fsuid=1023,fsgid=1023,gid=9997,multiuser,mask=23,derive_gid,reserved=20MB 0 0
+/data/media /mnt/runtime/write/emulated sdcardfs rw,nosuid,nodev,noexec,noatime,fsuid=1023,fsgid=1023,gid=9997,multiuser,mask=7,derive_gid,reserved=20MB 0 0
+/data/knox/secure_fs/enc_user /data/enc_user ecryptfs rw,seclabel,nodev,relatime,ecryptfs_fnek_sig=0000000000000000,ecryptfs_sig=0000000000000000,userid=0,sdp_enabled,partition_id=0,ecryptfs_cipher=aes,ecryptfs_key_bytes=32,ecryptfs_enable_cc,ecryptfs_passthrough,ecryptfs_use_fmp,base=,label= 0 0
+/data/knox/secure_fs/enc_media /data/knox/secure_fs/enc_media ecryptfs rw,seclabel,nodev,relatime,ecryptfs_fnek_sig=0000000000000000,ecryptfs_sig=0000000000000000,userid=0,sdp_enabled,partition_id=1,ecryptfs_cipher=aes,ecryptfs_key_bytes=32,ecryptfs_enable_cc,ecryptfs_passthrough,ecryptfs_use_fmp,base=,label= 0 0
+/data/knox/secure_fs/enc_media /mnt/shell/enc_emulated sdcardfs rw,nosuid,nodev,noexec,noatime,fsuid=1000,fsgid=1000,gid=9997,multiuser,derive_gid,reserved=20MB 0 0
+__APM_FS__ end

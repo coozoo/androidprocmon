@@ -22,7 +22,8 @@ SUBDIRS = \
     wifidebug \
     console \
     cpu \
-    sysinfo
+    sysinfo \
+    files
 
 # the fake adb is a Python script with a shebang
 unix:!macx: SUBDIRS += ui

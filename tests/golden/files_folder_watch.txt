@@ -1,0 +1,16 @@
+columns=4 rows=14
+H | [Time] | [Event] | [Path] | [PID]
+0 | s:2026-11-29 10:00:00.000 | s:created | s:/sdcard/Download/apm dir/f 1.txt | s:
+1 | s:2026-11-29 10:00:00.000 | s:closed | s:/sdcard/Download/apm dir | s:
+2 | s:2026-11-29 10:00:00.000 | s:closed | s:/sdcard/Download/apm dir | s:
+3 | s:2026-11-29 10:00:00.000 | s:modified | s:/sdcard/Download/apm dir/f 1.txt | s:
+4 | s:2026-11-29 10:00:00.000 | s:closed after writing | s:/sdcard/Download/apm dir/f 1.txt | s:
+5 | s:2026-11-29 10:00:00.000 | s:closed | s:/sdcard/Download/apm dir | s:
+6 | s:2026-11-29 10:00:00.000 | s:closed | s:/sdcard/Download/apm dir | s:
+7 | s:2026-11-29 10:00:00.000 | s:closed | s:/sdcard/Download/apm dir | s:
+8 | s:2026-11-29 10:00:00.000 | s:closed | s:/sdcard/Download/apm dir | s:
+9 | s:2026-11-29 10:00:00.000 | s:renamed or moved away (old name) | s:/sdcard/Download/apm dir/f 1.txt | s:
+10 | s:2026-11-29 10:00:00.000 | s:renamed or moved here (new name) | s:/sdcard/Download/apm dir/f 2.txt | s:
+11 | s:2026-11-29 10:00:00.000 | s:closed | s:/sdcard/Download/apm dir | s:
+12 | s:2026-11-29 10:00:00.000 | s:closed | s:/sdcard/Download/apm dir | s:
+13 | s:2026-11-29 10:00:00.000 | s:deleted | s:/sdcard/Download/apm dir/f 2.txt | s:

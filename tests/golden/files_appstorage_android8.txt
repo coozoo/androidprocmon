@@ -1,0 +1,18 @@
+Latency: 3ms [512B Data Write]
+Data-Free: 16.0 GiB free of 24.8 GiB (64%)
+Cache-Free: 16.0 GiB free of 24.8 GiB (64%)
+System-Free: 346 MiB free of 4.1 GiB (8%)
+App Size: 8.0 GiB
+App Cache Size: 262 MiB
+Photos Size: 3.5 MiB
+Videos Size: 0 B
+Audio Size: 4.5 MiB
+Downloads Size: 0 B
+System Size: 5.0 GiB
+Other Size: 9.7 MiB
+apps: 330
+com.google.android.gms app=1392484352 data=-1 cache=41123840 total=1433608192
+com.google.android.googlequicksearchbox app=1159856128 data=-1 cache=113610752 total=1273466880
+com.example.app11 app=609255424 data=-1 cache=86016 total=609341440
+com.android.chrome app=503476224 data=-1 cache=60440576 total=563916800
+com.example.app6 app=345452544 data=-1 cache=1847296 total=347299840

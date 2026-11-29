@@ -1,0 +1,24 @@
+first round:
+columns=3 rows=4
+H | [PID] | [FD] | [File]
+0 | s:17102 | i:0 | s:/dev/null
+1 | s:17102 | i:1 | s:/dev/null
+2 | s:17102 | i:2 | s:/dev/null
+3 | s:17102 | i:3 | s:/system/etc/hosts
+status: 17102: read 24.3 kB, written 0 B since it started
+second round:
+columns=3 rows=4
+H | [PID] | [FD] | [File]
+0 | s:17102 | i:0 | s:/dev/null
+1 | s:17102 | i:1 | s:/dev/null
+2 | s:17102 | i:2 | s:/dev/null
+3 | s:17102 | i:4 | s:/data/local/tmp/apm_w.log
+columns=4 rows=2
+H | [Time] | [Event] | [Path] | [PID]
+0 | s:2026-11-29 10:00:03.000 | s:opened | s:/data/local/tmp/apm_w.log | s:17102
+1 | s:2026-11-29 10:00:03.000 | s:closed | s:/system/etc/hosts | s:17102
+status: 17102: reads 8.2 kB/s (from storage 0 B/s), writes 2 B/s (to storage 1.3 kB/s)
+another user's process:
+status: 4076: Permission denied (another user's process: root is needed)
+none running:
+status: No process with that name (it starts to be watched when it runs)
