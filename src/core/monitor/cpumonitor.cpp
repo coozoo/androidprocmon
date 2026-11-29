@@ -28,63 +28,25 @@ CpuMonitor::CpuMonitor(AdbClient *adbClient, const DeviceSession *deviceSession,
                                             tr("MHz"), tr("Min MHz"), tr("Max MHz"), tr("Governor")});
     thermal_model = new QStandardItemModel(0, 0, this);
     thermal_model->setHorizontalHeaderLabels({tr("Sensor"), tr("°C")});
-    stream = new QProcess(this);
-    stream->setProcessChannelMode(QProcess::MergedChannels);
-    connect(stream, &QProcess::readyRead, this, &CpuMonitor::read);
-    connect(stream, &QProcess::finished, this, [this](int exitCode)
-    {
-        const bool asked = stopping;
-        stopping = false;
-        //started again (another interval or target): the old one ending is no stop
-        if (restarting)
-            {
-                buffer.clear();
-                return;
-            }
-        const QString rest = buffer.trimmed();
-        buffer.clear();
-        emit stopped(asked ? QString() : (rest.isEmpty() ? tr("adb ended (exit code %1)").arg(exitCode) : rest.right(300)));
-    });
+    stream = new AdbStream(this);
+    connect(stream, &AdbStream::frame, this, [this](const QString &round) { applyRound(round, Timestamp::now()); });
+    connect(stream, &AdbStream::stopped, this, &CpuMonitor::stopped);
 }
 
-CpuMonitor::~CpuMonitor()
-{
-    stream->disconnect(this);
-}
+CpuMonitor::~CpuMonitor() = default;
 
 void CpuMonitor::start(int seconds)
 {
-    restarting = isRunning();
-    stop();
-    restarting = false;
-    buffer.clear();
     previous.clear();
-    const QStringList arguments{"-s", session->serial, "shell", CpuStats::streamCommand(seconds)};
-    QTextStream(stdout) << "cpu monitor: " << arguments.join(' ') << Qt::endl;
-    stream->start(adb->binary(), arguments);
+    stream->start(adb->binary(), {"-s", session->serial, "shell", CpuStats::streamCommand(seconds)}, CpuStats::marker());
     emit started();
 }
 
 void CpuMonitor::stop()
 {
-    if (stream->state() != QProcess::NotRunning)
-        {
-            stopping = true;
-            //the loop on the device ends at its next write into the closed pipe
-            stream->kill();
-            stream->waitForFinished(3000);
-        }
+    stream->stop();
 }
 
-void CpuMonitor::read()
-{
-    buffer += QString::fromUtf8(stream->readAll());
-    const QStringList rounds = parsers::takeFrames(buffer, CpuStats::marker());
-    for (const QString &round : rounds)
-        {
-            applyRound(round, Timestamp::now());
-        }
-}
 
 void CpuMonitor::applyRound(const QString &text, const QString &time)
 {

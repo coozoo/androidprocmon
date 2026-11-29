@@ -10,50 +10,28 @@ ProcessList::ProcessList(AdbClient *adbClient, const DeviceSession *deviceSessio
     : QObject(parent), adb(adbClient), session(deviceSession)
 {
     processList_model = new QStandardItemModel(0, 0, this);
-    stream = new QProcess(this);
-    connect(stream, &QProcess::readyReadStandardOutput, this, [this]()
+    stream = new AdbStream(this);
+    connect(stream, &AdbStream::frame, this, [this](const QString &frame)
     {
-        streamBuffer += QString::fromUtf8(stream->readAllStandardOutput());
-        const QStringList frames = parsers::takeFrames(streamBuffer, frameMarker());
-        for (const QString &frame : frames)
+        if (!applyFrame(frame) && !frame.trimmed().isEmpty())
             {
-                if (!applyFrame(frame) && !frame.trimmed().isEmpty())
-                    {
-                        //no processes in it: top's own complaint, say it and stop
-                        const QString why = frame.trimmed().split('\n').first().trimmed();
-                        stopStreaming();
-                        emit streamStopped(why);
-                        return;
-                    }
+                //no processes in it: top's own complaint, say it and stop
+                const QString why = frame.trimmed().split('\n').first().trimmed();
+                stopStreaming();
+                emit streamStopped(why);
             }
     });
-    connect(stream, &QProcess::finished, this, [this]()
+    connect(stream, &AdbStream::stopped, this, [this](const QString &why)
     {
-        if (!stopping)
+        //empty: stopped here
+        if (!why.isEmpty())
             {
-                QString why = QString::fromUtf8(stream->readAllStandardError()).trimmed();
-                if (why.isEmpty())
-                    {
-                        why = streamBuffer.trimmed().split('\n').first().trimmed();
-                    }
-                emit streamStopped(why.isEmpty() ? tr("adb ended") : why);
-            }
-        stopping = false;
-    });
-    connect(stream, &QProcess::errorOccurred, this, [this](QProcess::ProcessError error)
-    {
-        if (error == QProcess::FailedToStart)
-            {
-                emit streamStopped(tr("adb did not start: %1").arg(stream->errorString()));
+                emit streamStopped(why.split('\n').first().trimmed());
             }
     });
 }
 
-ProcessList::~ProcessList()
-{
-    //the process is killed with this object, nobody is listening anymore
-    stream->disconnect(this);
-}
+ProcessList::~ProcessList() = default;
 
 QString ProcessList::topOnce() const
 {
@@ -101,22 +79,12 @@ QString ProcessList::streamCommand(int seconds) const
 
 void ProcessList::startStreaming(int seconds)
 {
-    stopStreaming();
-    streamBuffer.clear();
-    const QStringList arguments{"-s", session->serial, "shell", streamCommand(seconds)};
-    QTextStream(stdout) << "process list auto-update: " << arguments.join(' ') << Qt::endl;
-    stream->start(adb->binary(), arguments);
+    stream->start(adb->binary(), {"-s", session->serial, "shell", streamCommand(seconds)}, frameMarker(), AdbStream::Channels::Separate);
 }
 
 void ProcessList::stopStreaming()
 {
-    if (stream->state() != QProcess::NotRunning)
-        {
-            stopping = true;
-            //the loop on the device ends at its next write into the closed pipe
-            stream->kill();
-            stream->waitForFinished(3000);
-        }
+    stream->stop();
 }
 
 bool ProcessList::applyFrame(const QString &text)

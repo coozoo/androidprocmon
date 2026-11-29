@@ -7,9 +7,9 @@
 
 #include <QElapsedTimer>
 #include <QObject>
-#include <QProcess>
 #include <QStandardItemModel>
 #include "adbclient.h"
+#include "adbstream.h"
 #include "apppaths.h"
 #include "devicesession.h"
 #include "filesystem.h"
@@ -23,7 +23,7 @@ public:
 
     //a row per disk: Disk, Read kB/s, Write kB/s, Reads/s, Writes/s, Busy %, Read since boot, Written since boot
     QStandardItemModel *model() const { return disks_model; }
-    bool isRunning() const { return stream->state() != QProcess::NotRunning; }
+    bool isRunning() const { return stream->isRunning(); }
     void start(int seconds);
     void stop();
     void setSessionFolder(const QString &folder) { sessionFolder = folder; }
@@ -41,15 +41,9 @@ signals:
     void updated();
 
 private:
-    void read();
-
     AdbClient *adb;
     const DeviceSession *session;
-    QProcess *stream;
-    QString buffer;
-    bool stopping = false;
-    //stopped to be started again: no stopped() for it
-    bool restarting = false;
+    AdbStream *stream;
     QStandardItemModel *disks_model;
     QList<FileSystem::DiskCounters> previous;
     QStringList disks;

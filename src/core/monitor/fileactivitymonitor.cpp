@@ -14,29 +14,25 @@ FileActivityMonitor::FileActivityMonitor(AdbClient *adbClient, QObject *parent) 
     events_model->setHorizontalHeaderLabels({tr("Time"), tr("Event"), tr("Path"), tr("PID")});
     files_model = new QStandardItemModel(0, 0, this);
     files_model->setHorizontalHeaderLabels({tr("PID"), tr("FD"), tr("File")});
-    stream = new QProcess(this);
-    stream->setProcessChannelMode(QProcess::MergedChannels);
-    connect(stream, &QProcess::readyRead, this, &FileActivityMonitor::read);
-    connect(stream, &QProcess::finished, this, [this](int exitCode)
+    stream = new AdbStream(this);
+    connect(stream, &AdbStream::lines, this, &FileActivityMonitor::applyWatchLines);
+    connect(stream, &AdbStream::frame, this, [this](const QString &round)
     {
-        const bool asked = stopping;
-        stopping = false;
-        //started again (another interval or target): the old one ending is no stop
-        if (restarting)
+        double seconds = 0;
+        if (sinceLast.isValid())
             {
-                buffer.clear();
-                return;
+                seconds = sinceLast.restart() / 1000.0;
             }
-        const QString rest = buffer.trimmed();
-        buffer.clear();
-        emit stopped(asked ? QString() : (rest.isEmpty() ? tr("adb ended (exit code %1)").arg(exitCode) : rest.right(300)));
+        else
+            {
+                sinceLast.start();
+            }
+        applyFilesRound(round, Timestamp::now(), seconds);
     });
+    connect(stream, &AdbStream::stopped, this, &FileActivityMonitor::stopped);
 }
 
-FileActivityMonitor::~FileActivityMonitor()
-{
-    stream->disconnect(this);
-}
+FileActivityMonitor::~FileActivityMonitor() = default;
 
 void FileActivityMonitor::watchFolder(const QString &serial, const QString &folder, bool subfolders, bool asRoot)
 {
@@ -57,24 +53,15 @@ void FileActivityMonitor::watchProcess(const QString &serial, const QString &nam
 
 void FileActivityMonitor::start(const QString &serial, const QString &command, bool asRoot)
 {
-    restarting = isRunning();
-    stop();
-    restarting = false;
-    buffer.clear();
-    const QStringList arguments{"-s", serial, "shell", asRoot ? ProcessActions::asRoot(command) : command};
-    QTextStream(stdout) << "file activity: " << arguments.join(' ') << Qt::endl;
-    stream->start(adb->binary(), arguments);
+    //the folder watch is lines, the process mode rounds
+    stream->start(adb->binary(), {"-s", serial, "shell", asRoot ? ProcessActions::asRoot(command) : command},
+                  current == Mode::Process ? FileSystem::filesMarker() : QString());
     emit started();
 }
 
 void FileActivityMonitor::stop()
 {
-    if (stream->state() != QProcess::NotRunning)
-        {
-            stopping = true;
-            stream->kill();
-            stream->waitForFinished(3000);
-        }
+    stream->stop();
 }
 
 void FileActivityMonitor::clearEvents()
@@ -82,35 +69,9 @@ void FileActivityMonitor::clearEvents()
     events_model->setRowCount(0);
 }
 
-void FileActivityMonitor::read()
+void FileActivityMonitor::applyWatchLines(const QStringList &lines)
 {
-    buffer += QString::fromUtf8(stream->readAll());
     const QString time = Timestamp::now();
-    if (current == Mode::Process)
-        {
-            for (const QString &round : parsers::takeFrames(buffer, FileSystem::filesMarker()))
-                {
-                    double seconds = 0;
-                    if (sinceLast.isValid())
-                        {
-                            seconds = sinceLast.restart() / 1000.0;
-                        }
-                    else
-                        {
-                            sinceLast.start();
-                        }
-                    applyFilesRound(round, time, seconds);
-                }
-            return;
-        }
-    //whole lines only
-    const int end = int(buffer.lastIndexOf('\n'));
-    if (end < 0)
-        {
-            return;
-        }
-    const QStringList lines = buffer.left(end).split('\n');
-    buffer.remove(0, end + 1);
     const qint64 before = eventCount;
     for (const QString &line : lines)
         {

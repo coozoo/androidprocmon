@@ -4,7 +4,9 @@
 #include <QSignalSpy>
 #include <QStandardItemModel>
 #include <QTemporaryDir>
+#include <QSignalSpy>
 #include <QTest>
+#include "adbstream.h"
 #include "devicesession.h"
 #include "parsers.h"
 #include "processlist.h"
@@ -57,6 +59,61 @@ class TestProcessStream : public QObject
 {
     Q_OBJECT
 private slots:
+    // the monitors' stream: frames by a marker, lines, how it ended (sh in place of adb)
+    void adbStreamFrames()
+    {
+#ifdef Q_OS_UNIX
+        AdbStream stream;
+        QStringList frames;
+        connect(&stream, &AdbStream::frame, this, [&frames](const QString &text) { frames << text; });
+        QSignalSpy stopped(&stream, &AdbStream::stopped);
+        // a frame split over two writes, the marker's line ending \r\n (old adb)
+        stream.start("/bin/sh", {"-c", "printf 'a\\nb'; sleep 0.2; printf '\\n__M__\\r\\nc\\n__M__\\nhalf'"}, "__M__");
+        QTRY_COMPARE(stopped.count(), 1);
+        QCOMPARE(frames, QStringList({"a\nb\n", "c\n"}));
+        // ended by itself: its last words
+        QCOMPARE(stopped[0][0].toString(), QString("half"));
+#endif
+    }
+    void adbStreamLinesAndErrors()
+    {
+#ifdef Q_OS_UNIX
+        AdbStream stream;
+        QStringList lines;
+        connect(&stream, &AdbStream::lines, this, [&lines](const QStringList &more) { lines += more; });
+        QSignalSpy stopped(&stream, &AdbStream::stopped);
+        stream.start("/bin/sh", {"-c", "printf 'one\\r\\ntwo\\n'; echo oops >&2; exit 3"}, QString(), AdbStream::Channels::Separate);
+        QTRY_COMPARE(stopped.count(), 1);
+        QCOMPARE(lines, QStringList({"one", "two"}));
+        // separate channels: the complaint tells why
+        QCOMPARE(stopped[0][0].toString(), QString("oops"));
+        stream.start("/bin/sh", {"-c", "exit 4"}, "__M__");
+        QTRY_COMPARE(stopped.count(), 2);
+        QCOMPARE(stopped[1][0].toString(), QString("adb ended (exit code 4)"));
+#endif
+    }
+    void adbStreamStops()
+    {
+#ifdef Q_OS_UNIX
+        AdbStream stream;
+        QSignalSpy stopped(&stream, &AdbStream::stopped);
+        stream.start("/bin/sh", {"-c", "sleep 30"}, "__M__");
+        QTRY_VERIFY(stream.isRunning());
+        // started again: no stop for the old one
+        stream.start("/bin/sh", {"-c", "sleep 30"}, "__M__");
+        QVERIFY(stream.isRunning());
+        QCOMPARE(stopped.count(), 0);
+        // asked: an empty why
+        stream.stop();
+        QCOMPARE(stopped.count(), 1);
+        QCOMPARE(stopped[0][0].toString(), QString());
+        // no such program
+        stream.start("/nonexistent/adb", {}, "__M__");
+        QTRY_COMPARE(stopped.count(), 2);
+        QVERIFY(stopped[1][0].toString().startsWith("adb did not start: "));
+#endif
+    }
+
     void frames()
     {
         QString buffer = realStream();

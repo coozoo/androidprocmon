@@ -5,9 +5,9 @@
 #define PROCESSLIST_H
 
 #include <QObject>
-#include <QProcess>
 #include <QStandardItemModel>
 #include "adbclient.h"
+#include "adbstream.h"
 #include "devicesession.h"
 
 class ProcessList : public QObject
@@ -29,7 +29,7 @@ public:
      */
     void startStreaming(int seconds);
     void stopStreaming();
-    bool isStreaming() const { return stream->state() != QProcess::NotRunning; }
+    bool isStreaming() const { return stream->isRunning(); }
     //a device is chosen (the list of devices is empty while it is read again)
     bool hasDevice() const { return !session->serial.isEmpty(); }
 
@@ -65,9 +65,7 @@ private:
     AdbClient *adb;
     const DeviceSession *session;
     QStandardItemModel *processList_model;
-    QProcess *stream;
-    QString streamBuffer;
-    bool stopping = false;
+    AdbStream *stream;
     //a Refresh is running
     bool refreshing = false;
 };

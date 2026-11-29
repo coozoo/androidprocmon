@@ -7,9 +7,9 @@
 
 #include <QHash>
 #include <QObject>
-#include <QProcess>
 #include <QStandardItemModel>
 #include "adbclient.h"
+#include "adbstream.h"
 #include "cpustats.h"
 
 namespace ThreadStats {
@@ -54,7 +54,7 @@ public:
 
     //TID, Name, State, CPU %, CPU time s, Priority, Nice, Core
     QStandardItemModel *model() const { return threads_model; }
-    bool isRunning() const { return stream->state() != QProcess::NotRunning; }
+    bool isRunning() const { return stream->isRunning(); }
     void start(const QString &serial, qint64 pid, int seconds);
     void stop();
     //one round of the output (without the marker): the threads updated in place, ended ones removed
@@ -66,14 +66,8 @@ signals:
     void updated();
 
 private:
-    void read();
-
     AdbClient *adb;
-    QProcess *stream;
-    QString buffer;
-    bool stopping = false;
-    //stopped to be started again: no stopped() for it
-    bool restarting = false;
+    AdbStream *stream;
     QStandardItemModel *threads_model;
     ThreadStats::Round previous;
 };
