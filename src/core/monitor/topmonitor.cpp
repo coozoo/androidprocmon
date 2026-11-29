@@ -9,6 +9,8 @@
 #include "timestamp.h"
 #include "statscsv.h"
 #include "cpustats.h"
+#include "shellquote.h"
+#include <QRegularExpression>
 
 TopMonitor::TopMonitor(AdbClient *adbClient, const DeviceSession *deviceSession, QObject *parent)
     : QObject(parent), adb(adbClient), session(deviceSession)
@@ -34,6 +36,8 @@ bool TopMonitor::needsRoundLoop(const QString &topVersion)
 
 QString TopMonitor::streamCommand(const QString &topCommand, const QString &topVersion, const QString &filter, const QString &interval)
 {
+    //the name as it is (the parser matches it as text), one word for sh: it can come from the device
+    const QString name = Shell::escapeEre(filter);
     //actually here is the start top with delay parameter
     //tried a lot of devices looks like this way should work
     //to get system and process data
@@ -42,20 +46,20 @@ QString TopMonitor::streamCommand(const QString &topCommand, const QString &topV
         {
             //one frame a round (it is measured over a moment, then the pause), the thread count of the rows with it
             const QString fields = " -b -o Pid,User,PR,NI,VIRT,RES,SHR,S,%CPU,%MEM,pcy,Name";
-            command = "while true; do o=$(" + topCommand + " -n 1 -d 1" + fields + " |grep -v grep| grep -E '" + filter + "$|user.*sys'); "
-                      "echo \"$o\"; echo \"$o\" | grep -E '" + filter + "$' | while read p r; do "
+            command = "while true; do o=$(" + topCommand + " -n 1 -d 1" + fields + " |grep -v grep| grep -E " + Shell::quote(name + "$|user.*sys") + "); "
+                      "echo \"$o\"; echo \"$o\" | grep -E " + Shell::quote(name + "$") + " | while read p r; do "
                       "echo \"__APM_THR__ $p $(ls /proc/$p/task 2>/dev/null | wc -l)\"; done; "
                       "echo " + roundMarker() + "; sleep " + interval + "; done";
         }
     else if (topVersion.toLower().contains("toybox"))
         {
             command += " -b -o Pid,User,PR,NI,VIRT,RES,SHR,S,%CPU,%MEM,pcy,Name ";
-            command += " |grep -v grep| grep --line-buffered -E '" + filter + "$|user.*sys'| cat";
+            command += " |grep -v grep| grep --line-buffered -E " + Shell::quote(name + "$|user.*sys") + "| cat";
         }
     else if (topVersion.toLower().contains("busybox"))
         {
             command += " -b";
-            command += " |grep -v grep| grep --line-buffered -E '" + filter + "$|usr.*sys'| cat";
+            command += " |grep -v grep| grep --line-buffered -E " + Shell::quote(name + "$|usr.*sys") + "| cat";
         }
     return command;
 }
@@ -239,12 +243,23 @@ int TopMonitor::applyChunk(const QString &text, const QString &dt)
     return rowj;
 }
 
+bool TopMonitor::isKnownQuestion(const QString &command)
+{
+    //the PID is a cell of the parsed row (device output): nothing but the two known commands, for a number
+    static const QRegularExpression known("^-s \\S+ shell (ls /proc/\\d+/task\\|wc -l|cat /proc/\\d+/status\\|grep RSS\\|grep -Eo '\\[0-9\\]\\{1,50\\}')$");
+    return known.match(command).hasMatch();
+}
+
 QString TopMonitor::cachedAnswer(const QString &command)
 {
     const auto found = answers.constFind(command);
     const QString cached = found != answers.constEnd() ? *found : QString();
     //the round loop brings the thread count with every round; streaming top: asked again for the next row
     const bool fromStream = found != answers.constEnd() && needsRoundLoop(session->topVersion);
+    if (!isKnownQuestion(command))
+        {
+            return cached;
+        }
     if (!fromStream && !asked.contains(command))
         {
             asked.insert(command);

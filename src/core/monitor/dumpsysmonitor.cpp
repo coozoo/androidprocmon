@@ -1,6 +1,7 @@
 /* Author: Yuriy Kuzin
  */
 #include "dumpsysmonitor.h"
+#include "shellquote.h"
 
 #include <QDateTime>
 #include <QTextStream>
@@ -61,7 +62,7 @@ void DumpsysMonitor::on_dumpsysProcTimer()
     QString dt = Timestamp::now();
     waiting = true;
     //without blocking the window: dumpsys can take seconds
-    adb->executeAsync("-s " + session->serial + " shell dumpsys meminfo " + filter, this, [this, dt](const QString &result)
+    adb->executeAsync("-s " + session->serial + " shell dumpsys meminfo " + Shell::quote(filter), this, [this, dt](const QString &result)
     {
         waiting = false;
         if (dumpsysProcTimer.isActive())

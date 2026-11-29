@@ -1,11 +1,14 @@
 /* CPU monitoring: /proc/stat load, cores, temperatures, the CPU monitor's rows and csv,
  * the thread view, the process actions and the top monitor's round loop (toybox 0.7)
  */
+#include <QProcess>
 #include <QSignalSpy>
+#include <QTemporaryDir>
 #include <QTest>
 #include "cpumonitor.h"
 #include "cpustats.h"
 #include "processactions.h"
+#include "shellquote.h"
 #include "parsers.h"
 #include "testutil.h"
 #include "threadmonitor.h"
@@ -228,6 +231,8 @@ private slots:
         QVERIFY(niceCommand(1, -50).startsWith("renice -n $(( -20 "));
         QCOMPARE(forceStopCommand("com.example.app"), QString("am force-stop com.example.app"));
         QCOMPARE(asRoot("kill -KILL 1"), QString("if su -c true >/dev/null 2>&1; then su -c 'kill -KILL 1'; else su 0 sh -c 'kill -KILL 1'; fi"));
+        // a ' inside (a folder's name) does not end su's quotes
+        QCOMPARE(asRoot("ls \"/sdcard/it's\""), QString("if su -c true >/dev/null 2>&1; then su -c 'ls \"/sdcard/it'\\''s\"'; else su 0 sh -c 'ls \"/sdcard/it'\\''s\"'; fi"));
         QVERIFY(!asRoot(niceCommand(1, 0)).contains("''"));
         QCOMPARE(withExitCode("kill -TERM 1"), QString("kill -TERM 1; echo \"__APM_RC__ $?\""));
 
@@ -237,6 +242,69 @@ private slots:
         QCOMPARE(packageOf("/system/bin/surfaceflinger"), QString());
         QCOMPARE(packageOf("[kworker/0:1]"), QString());
         QCOMPARE(packageOf("android.hardware.audio@2.0-service"), QString());
+    }
+
+    // names from the device or typed go into the device's sh as one word, running nothing
+    void shellQuoting_data()
+    {
+        QTest::addColumn<QString>("text");
+        QTest::newRow("plain") << "com.android.systemui";
+        QTest::newRow("quote breakout") << "x';reboot;'";
+        QTest::newRow("command substitution") << "$(id) `id` ${HOME}";
+        QTest::newRow("separators") << "a; b && c | d > /dev/null";
+        QTest::newRow("spaces and quotes") << "it's a \"name\" with\\backslash";
+        QTest::newRow("empty") << "";
+    }
+    void shellQuoting()
+    {
+#ifdef Q_OS_UNIX
+        QFETCH(QString, text);
+        QProcess sh;
+        sh.start("/bin/sh", {"-c", "printf '%s' " + Shell::quote(text)});
+        QVERIFY(sh.waitForFinished(5000));
+        QCOMPARE(QString::fromUtf8(sh.readAllStandardOutput()), text);
+#else
+        QSKIP("needs a POSIX sh");
+#endif
+    }
+
+    // the whole su command, with a stand-in su (runs sh -c), as the device's sh would run it
+    void asRootRunsTheCommandAsGiven()
+    {
+#ifdef Q_OS_UNIX
+        QTemporaryDir bin;
+        QFile su(bin.path() + "/su");
+        QVERIFY(su.open(QIODevice::WriteOnly));
+        su.write("#!/bin/sh\n[ \"$1\" = -c ] && shift && exec /bin/sh -c \"$1\"\nexit 1\n");
+        su.close();
+        su.setPermissions(QFile::ReadOwner | QFile::WriteOwner | QFile::ExeOwner);
+        const QString inner = "printf '%s|' \"it's\" \"$(echo ok)\"";
+        QProcess sh;
+        QProcessEnvironment env = QProcessEnvironment::systemEnvironment();
+        env.insert("PATH", bin.path() + ":/usr/bin:/bin");
+        sh.setProcessEnvironment(env);
+        sh.start("/bin/sh", {"-c", ProcessActions::asRoot(inner)});
+        QVERIFY(sh.waitForFinished(5000));
+        QCOMPARE(QString::fromUtf8(sh.readAllStandardOutput()), QString("it's|ok|"));
+#else
+        QSKIP("needs a POSIX sh");
+#endif
+    }
+
+    void ereEscape()
+    {
+        QCOMPARE(Shell::escapeEre("com.android.systemui"), QString("com\\.android\\.systemui"));
+        QCOMPARE(Shell::escapeEre("a(b)|c[d]*+?{}^$\\"), QString("a\\(b\\)\\|c\\[d\\]\\*\\+\\?\\{\\}\\^\\$\\\\"));
+    }
+
+    // the parser asks for a row's thread count or RSS by its PID cell: only for a number
+    void topQuestions()
+    {
+        QVERIFY(TopMonitor::isKnownQuestion("-s 0123456789abcdef shell ls /proc/4076/task|wc -l"));
+        QVERIFY(TopMonitor::isKnownQuestion("-s 0123456789abcdef shell cat /proc/2345/status|grep RSS|grep -Eo '[0-9]{1,50}'"));
+        QVERIFY(!TopMonitor::isKnownQuestion("-s 0123456789abcdef shell ls /proc/x;reboot/task|wc -l"));
+        QVERIFY(!TopMonitor::isKnownQuestion("-s 0123456789abcdef shell ls /proc//task|wc -l"));
+        QVERIFY(!TopMonitor::isKnownQuestion("-s 0123456789abcdef shell rm -rf /sdcard"));
     }
 
     void processActionOutcome_data()

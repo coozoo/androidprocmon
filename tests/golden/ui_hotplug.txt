@@ -2,7 +2,7 @@ unplugged: top Start
 status: No device found: connect one with USB debugging on (Settings > Developer options), or over Wi-Fi. The monitors stopped with 0123456789abcdef and start again when it is back.
 back: 0123456789abcdef, top Stop, status visible 0
 adb calls (sorted):
--s 0123456789abcdef shell  top  -d 2 -b -o Pid,User,PR,NI,VIRT,RES,SHR,S,%CPU,%MEM,pcy,Name  |grep -v grep| grep --line-buffered -E 'com.android.systemui$|user.*sys'| cat
+-s 0123456789abcdef shell  top  -d 2 -b -o Pid,User,PR,NI,VIRT,RES,SHR,S,%CPU,%MEM,pcy,Name  |grep -v grep| grep --line-buffered -E 'com\.android\.systemui$|user.*sys'| cat
 -s 0123456789abcdef shell  top  -n 1 -d 1 -b -o Pid,User,PR,NI,VIRT,RES,SHR,S,%CPU,%MEM,pcy,Name|grep -v grep|grep -i pid|grep -i cpu
 -s 0123456789abcdef shell  top  -n 1 -d 1 -b -o Pid,User,PR,NI,VIRT,RES,SHR,S,%CPU,%MEM,pcy,Name|grep -v grep|grep user|grep sys
 -s 0123456789abcdef shell getprop ro.build.version.release

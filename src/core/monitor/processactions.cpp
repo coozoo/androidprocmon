@@ -1,6 +1,7 @@
 /* Author: Yuriy Kuzin
  */
 #include "processactions.h"
+#include "shellquote.h"
 
 #include <QRegularExpression>
 #include <QStringList>
@@ -45,8 +46,9 @@ QString forceStopCommand(const QString &package)
 
 QString asRoot(const QString &command)
 {
-    //no single quotes in the commands above: they go into su's quotes as they are
-    return QString("if su -c true >/dev/null 2>&1; then su -c '%1'; else su 0 sh -c '%1'; fi").arg(command);
+    //into su's single quotes: a ' of the command (a folder's or a process's name) must not end them
+    const QString quoted = Shell::quote(command);
+    return QString("if su -c true >/dev/null 2>&1; then su -c %1; else su 0 sh -c %1; fi").arg(quoted);
 }
 
 QString withExitCode(const QString &command)

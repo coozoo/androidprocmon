@@ -14,6 +14,7 @@ CORE_HEADERS = \
     $$PWD/adb/devicewatcher.h \
     $$PWD/adb/wifidebug.h \
     $$PWD/adb/consolesession.h \
+    $$PWD/adb/shellquote.h \
     $$PWD/adb/platformtools.h \
     $$PWD/storage/ziparchive.h \
     $$PWD/storage/apppaths.h \

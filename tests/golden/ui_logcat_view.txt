@@ -15,4 +15,4 @@ adb calls (sorted):
 -s 0123456789abcdef logcat -c
 -s 0123456789abcdef logcat -v threadtime
 -s 0123456789abcdef logcat -v threadtime -b crash
--s 0123456789abcdef shell pidof com.example.app || ps
+-s 0123456789abcdef shell pidof 'com.example.app' || ps
