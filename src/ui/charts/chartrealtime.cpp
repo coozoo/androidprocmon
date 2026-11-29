@@ -34,6 +34,9 @@ chartRealTime::chartRealTime(QMainWindow *parent) : QMainWindow(parent)
     cursorLabel->setVisible(false);
     cursorLabel->setPen(QPen(Qt::black));
     cursorLabel->setBrush(QBrush(QColor(255,255,200,200)));
+    //the size of the axes' and the legend's text
+    cursorLabel->setFont(QFont("Helvetica", 8));
+    cursorLabel->setPadding(QMargins(4, 2, 4, 2));
     customPlot->addLayer("overlay", customPlot->layer("main"), QCustomPlot::limAbove);
     cursorLabel->setLayer("overlay");
     cursorLabel->setPositionAlignment(Qt::AlignLeft | Qt::AlignTop);
