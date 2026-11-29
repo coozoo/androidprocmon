@@ -1,0 +1,10 @@
+cpu  1000 0 500 8000 100 0 50 0 0 0
+cpu0 600 0 300 3000 50 0 25 0 0 0
+cpu1 400 0 200 5000 50 0 25 0 0 0
+core 0 1 1804800 300000 1804800 schedutil
+core 1 1 1094400 300000 2419200 schedutil
+zone 41500 battery
+zone 38 skin-therm
+zone 52100 tsens_tz_sensor
+zone 53600 tsens_tz_sensor
+zone 395 pa therm

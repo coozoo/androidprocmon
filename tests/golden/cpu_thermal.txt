@@ -1,0 +1,5 @@
+battery = 41.5 -> column battery
+skin-therm = 38 -> column skin-therm
+tsens_tz_sensor = 52.1 -> column tsens_tz_sensor
+tsens_tz_sensor_2 = 53.6 -> column tsens_tz_sensor_2
+pa therm = 39.5 -> column pa_therm

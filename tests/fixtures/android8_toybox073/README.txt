@@ -12,3 +12,9 @@ toybox_proclist_stream.txt : two rounds of the process list's auto-update loop
   (`while true; do top -n 1 -d 1 -b -o ...; echo __APM_FRAME__; sleep N; done`), as adb returns it
 adb_devices_l.txt : adb devices -l (serial replaced)
 dumpsys_system_server.txt : dumpsys meminfo system_server (no "** MEMINFO in pid" line)
+cpu_rounds.txt : two rounds of the CPU monitor's loop (CpuStats::streamCommand), 2 s apart;
+  cpu6 and cpu7 offline (no /proc/stat line, no cpufreq), the thermal zones need root (none listed)
+threads_system_server.txt : two rounds of the thread view's loop for system_server, 2 s apart
+  (dumpsys meminfo running meanwhile: one binder thread busy)
+toybox_loop_systemui.txt : two rounds of the top monitor's round loop (toybox 0.7 repeats its first
+  frame in batch mode, so top -n 1 runs once a round), with the thread count lines

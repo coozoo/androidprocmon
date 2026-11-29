@@ -1,0 +1,7 @@
+columns=23 rows=2
+H | [Time] | [CPU(cpu)] | [CPU(user)] | [CPU(nice)] | [CPU(sys)] | [CPU(idle)] | [CPU(iow)] | [CPU(irq)] | [CPU(sirq)] | [CPU(host)] | [PID] | [USER] | [PR] | [NI] | [VIRT] | [RES] | [SHR] | [S] | [%CPU] | [%MEM] | [PCY] | [NAME] | [#THR]
+0 | s:2026-11-29 10:00:00.000 | i:800 | i:17 | i:0 | i:14 | i:769 | i:0 | i:0 | i:0 | i:0 | i:4076 | s:u0_a38 | i:10 | i:-10 | i:3145728 | i:130048 | i:109568 | s:S | i:0 | i:4 | s:ta | s:com.android.systemui | s:63
+1 | s:2026-11-29 10:00:05.000 | i:800 | i:17 | i:0 | i:17 | i:766 | i:0 | i:0 | i:0 | i:0 | i:4076 | s:u0_a38 | i:10 | i:-10 | i:3145728 | i:130048 | i:109568 | s:S | i:0 | i:4 | s:ta | s:com.android.systemui | s:63
+chart lines (the second normalised):
+2026-11-29 10:00:00.000,800,17,0,14,769,0,0,0,0,4076,u0_a38,10,-10,3145728,130048,109568,S,0,4,ta,com.android.systemui,63
+2026-11-29 10:00:05.000,100,2.1,0,2.1,95.8,0,0,0,0,4076,u0_a38,10,-10,3145728,130048,109568,S,0,4,ta,com.android.systemui,63

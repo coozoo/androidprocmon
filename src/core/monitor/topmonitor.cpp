@@ -3,10 +3,12 @@
 #include "topmonitor.h"
 
 #include <QDateTime>
+#include <algorithm>
 #include <QTextStream>
 #include "parsers.h"
 #include "timestamp.h"
 #include "statscsv.h"
+#include "cpustats.h"
 
 TopMonitor::TopMonitor(AdbClient *adbClient, const DeviceSession *deviceSession, QObject *parent)
     : QObject(parent), adb(adbClient), session(deviceSession)
@@ -25,19 +27,57 @@ TopMonitor::~TopMonitor()
     processTopStatExec->disconnect(this);
 }
 
+bool TopMonitor::needsRoundLoop(const QString &topVersion)
+{
+    return topVersion.toLower().contains("toybox") && topVersion.contains("0.7.");
+}
+
+QString TopMonitor::streamCommand(const QString &topCommand, const QString &topVersion, const QString &filter, const QString &interval)
+{
+    //actually here is the start top with delay parameter
+    //tried a lot of devices looks like this way should work
+    //to get system and process data
+    QString command = topCommand + " -d " + interval;
+    if (needsRoundLoop(topVersion))
+        {
+            //one frame a round (it is measured over a moment, then the pause), the thread count of the rows with it
+            const QString fields = " -b -o Pid,User,PR,NI,VIRT,RES,SHR,S,%CPU,%MEM,pcy,Name";
+            command = "while true; do o=$(" + topCommand + " -n 1 -d 1" + fields + " |grep -v grep| grep -E '" + filter + "$|user.*sys'); "
+                      "echo \"$o\"; echo \"$o\" | grep -E '" + filter + "$' | while read p r; do "
+                      "echo \"__APM_THR__ $p $(ls /proc/$p/task 2>/dev/null | wc -l)\"; done; "
+                      "echo " + roundMarker() + "; sleep " + interval + "; done";
+        }
+    else if (topVersion.toLower().contains("toybox"))
+        {
+            command += " -b -o Pid,User,PR,NI,VIRT,RES,SHR,S,%CPU,%MEM,pcy,Name ";
+            command += " |grep -v grep| grep --line-buffered -E '" + filter + "$|user.*sys'| cat";
+        }
+    else if (topVersion.toLower().contains("busybox"))
+        {
+            command += " -b";
+            command += " |grep -v grep| grep --line-buffered -E '" + filter + "$|usr.*sys'| cat";
+        }
+    return command;
+}
+
 /* function that launching top process with delay
- * yes I know there is code dublication...
+ * the header and the total cpu line are read first (without waiting for them), then top starts
  */
 bool TopMonitor::start(const QString &filterText, const QString &intervalText)
 {
 
     totalCPUcolumnCounter = 0;
     totalCPUBuffer = "";
-    if (processTopStatExec->processId() == 0)
+    if (processTopStatExec->processId() == 0 && !starting)
         {
             if (filterText != "")
                 {
                     filter = filterText;
+                    starting = true;
+                    const int number = ++startNumber;
+                    streamBuffer.clear();
+                    answers.clear();
+                    asked.clear();
                     //get headers
                     QString headercommand = "-s " + session->serial + " shell " + session->topCommand + " -n 1 -d 1";
                     if (session->topVersion.toLower().contains("toybox"))
@@ -51,8 +91,6 @@ bool TopMonitor::start(const QString &filterText, const QString &intervalText)
                     headercommand += "|grep -i pid|grep -i cpu";
                     QTextStream cout(stdout);
                     cout << "headercommand: " << headercommand << Qt::endl;
-                    QString result;
-                    result = adb->execute(headercommand);
                     //get system data and "headers" actually all of this in one row
                     QString totalcpucommand = "-s " + session->serial + " shell " + session->topCommand + " -n 1 -d 1";
                     if (session->topVersion.toLower().contains("toybox"))
@@ -70,39 +108,55 @@ bool TopMonitor::start(const QString &filterText, const QString &intervalText)
                             totalcpucommand += "|grep User|grep System";
                         }
                     cout << "totalcpucommand: " << totalcpucommand << Qt::endl;
-                    // remove all multiple spaces
-                    QString resulttotalcpu;
-                    resulttotalcpu = adb->execute(totalcpucommand);
-                    totalCPUcolumnCounter = parsers::buildTopMonitorHeaders(result, resulttotalcpu, session->topVersion, processTopStat_model);
-                    emit headersReady();
-                    //actually here is the start top with delay parameter
-                    //tried a lot of devices looks like this way should work
-                    //to get system and process data
-                    QString command = session->topCommand + " -d " + intervalText;
-                    if (session->topVersion.toLower().contains("toybox"))
+                    adb->executeAsync(headercommand, this, [this, number, totalcpucommand, intervalText](const QString &result)
+                    {
+                        if (number != startNumber || !starting)
+                            {
+                                return;
+                            }
+                        adb->executeAsync(totalcpucommand, this, [this, number, result, intervalText](const QString &resulttotalcpu)
                         {
-                            command += " -b -o Pid,User,PR,NI,VIRT,RES,SHR,S,%CPU,%MEM,pcy,Name ";
-                            command += " |grep -v grep| grep --line-buffered -E '" + filter + "$|user.*sys'| cat";
-                        }
-                    else if (session->topVersion.toLower().contains("busybox"))
-                        {
-                            command += " -b";
-                            command += " |grep -v grep| grep --line-buffered -E '" + filter + "$|usr.*sys'| cat";
-                        }
-                    cout << command << Qt::endl;
-                    QStringList adbArgs;
-                    adbArgs << "-s" << session->serial << "shell" << command;
-
-                    processTopStatExec->start(adb->binary(), adbArgs);
-                    emit started();
+                            if (number != startNumber || !starting)
+                                {
+                                    return;
+                                }
+                            startStream(result, resulttotalcpu, intervalText);
+                        });
+                    });
                     return true;
                 }
         }
     return false;
 }
 
+void TopMonitor::setHeaders(const QString &header, const QString &totalCpu)
+{
+    totalCPUcolumnCounter = parsers::buildTopMonitorHeaders(header, totalCpu, session->topVersion, processTopStat_model);
+    totalCPUBuffer = "";
+    emit headersReady();
+}
+
+void TopMonitor::startStream(const QString &header, const QString &totalCpu, const QString &intervalText)
+{
+    starting = false;
+    setHeaders(header, totalCpu);
+    const QString command = streamCommand(session->topCommand, session->topVersion, filter, intervalText);
+    QTextStream(stdout) << command << Qt::endl;
+    QStringList adbArgs;
+    adbArgs << "-s" << session->serial << "shell" << command;
+    processTopStatExec->start(adb->binary(), adbArgs);
+    emit started();
+}
+
 void TopMonitor::stop()
 {
+    if (starting)
+        {
+            //the headers are still read: top never starts
+            starting = false;
+            emit stopped(0);
+            return;
+        }
     processTopStatExec->close();
 }
 
@@ -115,14 +169,47 @@ void TopMonitor::clearModel()
 //slot to handle when new data from top process received
 void TopMonitor::processTopStatUpdateText()
 {
-    QTextStream cout(stdout);
     //timestamp date
     //the parser splits top's line at spaces and turns the first column's '_' back into one
-    QString dt = Timestamp::now().replace(' ', '_');
-    QString appendText(processTopStatExec->readAll());
+    const QString dt = Timestamp::now().replace(' ', '_');
+    const QString appendText(processTopStatExec->readAll());
+    if (!needsRoundLoop(session->topVersion))
+        {
+            applyChunk(appendText, dt);
+            return;
+        }
+    //the round loop: whole rounds only
+    streamBuffer += appendText;
+    for (const QString &round : parsers::takeFrames(streamBuffer, roundMarker()))
+        {
+            applyChunk(round, dt);
+        }
+}
+
+int TopMonitor::applyChunk(const QString &text, const QString &dt)
+{
+    //"__APM_THR__ <pid> <threads>" of the round loop: what the parser would ask adb
+    QString appendText;
+    for (const QString &line : text.split('\n'))
+        {
+            if (line.startsWith("__APM_THR__ "))
+                {
+                    const QStringList parts = line.simplified().split(' ');
+                    if (parts.size() == 3)
+                        {
+                            answers.insert("-s " + session->serial + " shell ls /proc/" + parts[1] + "/task|wc -l", parts[2]);
+                        }
+                    continue;
+                }
+            appendText += line + "\n";
+        }
+    if (!text.endsWith('\n'))
+        {
+            appendText.chop(1);
+        }
     int rowj = parsers::parseTopMonitorChunk(appendText, dt, session->topVersion, filter, session->serial,
                                             session->policyList, totalCPUcolumnCounter, totalCPUBuffer, processTopStat_model,
-                                            [this](const QString &command) { return adb->execute(command); });
+                                            [this](const QString &command) { return cachedAnswer(command); });
     if (rowj >= 0)
         {
             //write top process stat into file
@@ -138,7 +225,38 @@ void TopMonitor::processTopStatUpdateText()
                     cout << headersList << Qt::endl << logLine << Qt::endl;
                     StatsCsv::write(sessionFolder, namecur + "_" + pidcur + "_top", logLine, headersList);
                 }
-            emit newData(headersList, logLine);
+            //an empty cell (the thread count not there yet) is unknown to the charts, not 0
+            QStringList cells = logLine.split(',');
+            std::replace(cells.begin(), cells.end(), QString(), QString("-1"));
+            QString chartLine = cells.join(',');
+            if (normalise)
+                {
+                    CpuStats::normaliseTopRow(headersList, chartLine);
+                }
+            emit newData(headersList, chartLine);
             emit rowAdded();
         }
+    return rowj;
+}
+
+QString TopMonitor::cachedAnswer(const QString &command)
+{
+    const auto found = answers.constFind(command);
+    const QString cached = found != answers.constEnd() ? *found : QString();
+    //the round loop brings the thread count with every round; streaming top: asked again for the next row
+    const bool fromStream = found != answers.constEnd() && needsRoundLoop(session->topVersion);
+    if (!fromStream && !asked.contains(command))
+        {
+            asked.insert(command);
+            const int number = startNumber;
+            adb->executeAsync(command, this, [this, command, number](const QString &output)
+            {
+                asked.remove(command);
+                if (number == startNumber)
+                    {
+                        answers.insert(command, output.trimmed());
+                    }
+            });
+        }
+    return cached;
 }
