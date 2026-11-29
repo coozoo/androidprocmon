@@ -470,6 +470,7 @@ QWidget *FilesView::diskPage()
     });
     connect(diskIo, &DiskIoMonitor::layoutChanged, this, [this](const QString &rules)
     {
+        diskResizePending = true;
         auto *holder = new QWidget();
         charts = new chartManager(holder);
         charts->setObjectName("diskCharts");
@@ -486,7 +487,15 @@ QWidget *FilesView::diskPage()
                 charts->dataIncome(headers, line);
             }
     });
-    connect(diskIo, &DiskIoMonitor::updated, disk_tableview, &QTableView::resizeColumnsToContents);
+    //the widths once the rates are there, again for other disks (not every round: they jumped with the numbers)
+    connect(diskIo, &DiskIoMonitor::updated, this, [this]()
+    {
+        if (diskResizePending && diskIo->model()->rowCount() > 0 && !diskIo->model()->index(0, 1).data().toString().isEmpty())
+            {
+                disk_tableview->resizeColumnsToContents();
+                diskResizePending = false;
+            }
+    });
     return page;
 }
 
