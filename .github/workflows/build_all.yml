@@ -167,7 +167,7 @@ jobs:
           mkdir -p ~/apt-cache/partial
           echo "Dir::Cache::Archives \"$HOME/apt-cache\";" | sudo tee /etc/apt/apt.conf.d/99downloads-kept
           sudo apt-get update -qq
-          sudo apt-get -y install debhelper dput devscripts fakeroot zsync qt6-base-dev qt6-qpa-plugins qt6-tools-dev qt6-tools-dev-tools qt6-l10n-tools libgl1-mesa-dev zlib1g-dev libfuse2
+          sudo apt-get -y install debhelper dput devscripts fakeroot zsync qt6-base-dev qt6-qpa-plugins qt6-tools-dev qt6-tools-dev-tools qt6-l10n-tools libgl1-mesa-dev zlib1g-dev libfuse2 xvfb
           # versions no longer on the mirror go; the rest readable for the cache to be saved
           sudo apt-get autoclean -qq
           sudo chown -R "$(id -u):$(id -g)" ~/apt-cache
@@ -229,8 +229,17 @@ jobs:
           # the folder holding Qt's plugins/; not whatever QTDIR the machine has
           QTDIR=/usr/lib/x86_64-linux-gnu/qt6 ./appimagetool-*.AppImage deploy appdir/usr/share/applications/*.desktop
           find appdir -name 'libqxcb.so' | grep -q . || { echo "::error::No xcb platform plugin in the AppImage"; exit 1; }
+          # Qt finds the plugins only when AppRun tells it where they are
+          python3 tools/appimage/patch-apprun.py appdir/AppRun
           VERSION=${{ steps.build.outputs.VER_TAG_NAME }} ./appimagetool-*.AppImage ./appdir
           mv Android_Process_Monitor-*-x86_64.AppImage ./Android_Process_Monitor-x86_64.AppImage
+          # it has to start on a display: still running after 15 s, it did (timeout ends it with 124);
+          # one that cannot load its display plugin aborts at once
+          set +e
+          APPIMAGE_EXTRACT_AND_RUN=1 xvfb-run -a timeout 15 ./Android_Process_Monitor-x86_64.AppImage
+          rc=$?
+          set -e
+          [ "$rc" -eq 124 ] || { echo "::error::The AppImage did not start (exit code $rc)"; exit 1; }
           # AppImage updaters take the .zsync from the latest release and fetch only the changed
           # parts; the embedded information names the file with its version, so the name it has
           # now goes in, and the .zsync is made from the final file
