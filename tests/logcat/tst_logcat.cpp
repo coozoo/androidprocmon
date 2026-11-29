@@ -55,12 +55,14 @@ private slots:
         APM_COMPARE_GOLDEN(golden, out.join('\n') + '\n');
     }
 
-    // known bug: matched lines go into appendHtml without escaping, "<0>" disappears
-    void bug_simpleMatchIsNotHtmlEscaped()
+    // was a known bug: matched lines went into appendHtml unescaped, "<0>" disappeared
+    void simpleMatchIsHtmlEscaped()
     {
         parsers::LogcatChunk c = parsers::filterLogcatLines(rawLines(), true, false, "<0>");
-        QEXPECT_FAIL("", "log text is not html-escaped (Phase 5)", Continue);
         QVERIFY(c.simpleMatchesHtml.contains("&lt;0&gt;"));
+        QVERIFY(c.simpleMatchesHtml.contains("&amp; clipped &quot;a&quot;"));
+        c = parsers::filterLogcatLines(rawLines(), true, true, "(.+<0>.+)");
+        QVERIFY(c.regexpMatchesHtml.value(0).contains("&lt;0&gt;"));
     }
 };
 
