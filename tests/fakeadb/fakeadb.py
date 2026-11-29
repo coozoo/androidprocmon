@@ -61,6 +61,14 @@ def main():
             out("No process found for: " + app + "\n")
     elif "/task|wc -l" in cmd:
         out("61\n")
+    elif "while true" in cmd and "__APM_FRAME__" in cmd:
+        # the process list's auto-update: the two recorded rounds, again and again
+        frames = fixture("android8_toybox073/toybox_proclist_stream.txt").split("__APM_FRAME__\r\n")
+        while True:
+            for frame in frames:
+                if frame:
+                    out(frame + "__APM_FRAME__\r\n")
+                    time.sleep(0.3)
     elif "top" in cmd and "--line-buffered" in cmd:
         chunks = [json.loads(l) for l in fixture("android8_toybox073/toybox_stream_systemui.chunks").splitlines() if l]
         while True:

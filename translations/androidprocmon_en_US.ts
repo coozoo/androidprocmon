@@ -365,6 +365,17 @@
     </message>
 </context>
 <context>
+    <name>ProcessList</name>
+    <message>
+        <source>adb ended</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>adb did not start: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
     <name>ProcessListView</name>
     <message>
         <source>Click to sort by the column, again for the other way round.
@@ -381,6 +392,26 @@ Shift+click (or Ctrl+click) to sort by one more column.</source>
     </message>
     <message>
         <source>Shows the processes where any column contains this text</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Auto</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Update the list again and again, keeping the sort, filter and selection</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source> s</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Pause between updates</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Auto-update stopped: %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>

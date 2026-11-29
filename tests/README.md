@@ -61,7 +61,7 @@ Pinned in golden files (no separate test yet):
 - old top printing usage for `--version`: no total CPU columns, the CPU chart gets -1 + -1 = -2
 - chart `Swapped_Dirty` is always empty (-1) on Android 8+: the column is `SwapPss_Dirty` now
 - chart rule sums are done in int (fractions dropped)
-- process list: values like `3.9M` become text items (`3993.6`), so sorting by them is textual
+- process list: values like `3.9M` become text items (`3993.6`); the table sorts them as numbers anyway (ProcessSortFilter)
 - dumpsys: `static QStringList appSummaryHeaders` is shared between calls
 
 In UI code (pinned by the UI smoke test where noted):
@@ -76,3 +76,9 @@ In UI code (pinned by the UI smoke test where noted):
   `adbExecute::on_executeCommand_pushbutton_clicked`), pinned in `golden/ui_console.txt`
 - `adbExecute::eventFilter` calls itself for objects other than the input line (endless recursion
   if it is ever installed on another widget)
+
+Not pinned (needs a device):
+
+- toybox 0.7 (no busybox, e.g. the SM-G930F): `top -d N` in batch mode repeats its first frame,
+  so the top monitor's values never change. The process list's auto-update runs a top of its own
+  each round (`toybox_proclist_stream.txt`), the top monitor does not yet

@@ -42,6 +42,9 @@ int headerIdByName(const QStandardItemModel *model, const QString &columnName);
 QStringList parseAdbDevices(const QString &result);
 LogcatChunk filterLogcatLines(const QList<QByteArray> &rawLines, bool filterEnabled, bool useRegexp, const QString &condition);
 void parseTopProcessList(QString result, const QString &topVersion, const QStringList &policyList, QStandardItemModel *model);
+//output of a stream that ends every frame with a marker line (the process list's auto-update):
+//takes the whole frames out of buffer, the start of the next one stays there
+QStringList takeFrames(QString &buffer, const QString &marker);
 int buildTopMonitorHeaders(QString result, QString resulttotalcpu, const QString &topVersion, QStandardItemModel *model);
 int parseTopMonitorChunk(QString appendText, const QString &dt, const QString &topVersion, const QString &filter, const QString &serial,
                          const QStringList &policyList, int &totalCPUcolumnCounter, QString &totalCPUBuffer,
