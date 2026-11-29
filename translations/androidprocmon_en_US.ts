@@ -367,7 +367,32 @@
 <context>
     <name>ProcessListView</name>
     <message>
+        <source>Click to sort by the column, again for the other way round.
+Shift+click (or Ctrl+click) to sort by one more column.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Refresh</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Filter: a name, user, PID...</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Shows the processes where any column contains this text</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Monitor Process</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Processes: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Shown: %1 of %2</source>
         <translation type="unfinished"></translation>
     </message>
 </context>

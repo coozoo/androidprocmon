@@ -16,7 +16,8 @@ SUBDIRS = \
     chartrules \
     apppaths \
     releasecheck \
-    platformtools
+    platformtools \
+    processsort
 
 # the fake adb is a Python script with a shebang
 unix:!macx: SUBDIRS += ui

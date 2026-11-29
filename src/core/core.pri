@@ -13,6 +13,7 @@ CORE_HEADERS = \
     $$PWD/storage/statscsv.h \
     $$PWD/adb/devicesession.h \
     $$PWD/monitor/processlist.h \
+    $$PWD/monitor/processsortfilter.h \
     $$PWD/monitor/topmonitor.h \
     $$PWD/monitor/dumpsysmonitor.h \
     $$PWD/update/releasecheck.h
@@ -27,6 +28,7 @@ CORE_SOURCES = \
     $$PWD/storage/textfile.cpp \
     $$PWD/storage/statscsv.cpp \
     $$PWD/monitor/processlist.cpp \
+    $$PWD/monitor/processsortfilter.cpp \
     $$PWD/monitor/topmonitor.cpp \
     $$PWD/monitor/dumpsysmonitor.cpp \
     $$PWD/update/releasecheck.cpp

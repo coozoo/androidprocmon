@@ -277,7 +277,7 @@
     </message>
     <message>
         <source>androidprocmon talks to the phone through adb, which is part of Google&apos;s &lt;a href=&quot;%1&quot;&gt;Android SDK Platform-Tools&lt;/a&gt;. Google&apos;s terms do not allow passing adb on together with another program, so it is not included; it can be downloaded from Google here instead.</source>
-        <translation>androidprocmon спілкується з телефоном через adb, що входить до &lt;a href="%1"&gt;Android SDK Platform-Tools&lt;/a&gt; від Google. Умови Google не дозволяють поширювати adb разом з іншою програмою, тому його не включено; натомість його можна завантажити з Google тут.</translation>
+        <translation>androidprocmon спілкується з телефоном через adb, що входить до &lt;a href=&quot;%1&quot;&gt;Android SDK Platform-Tools&lt;/a&gt; від Google. Умови Google не дозволяють поширювати adb разом з іншою програмою, тому його не включено; натомість його можна завантажити з Google тут.</translation>
     </message>
     <message>
         <source>No adb is found now.</source>
@@ -305,7 +305,7 @@
     </message>
     <message>
         <source>Could not find out from Google which version is the latest: %1&lt;br&gt;Platform-Tools can also be downloaded from &lt;a href=&quot;%2&quot;&gt;Google&apos;s page&lt;/a&gt;, and set in Settings.</source>
-        <translation>Не вдалося дізнатися в Google, яка версія найновіша: %1&lt;br&gt;Platform-Tools також можна завантажити зі &lt;a href="%2"&gt;сторінки Google&lt;/a&gt; і вказати в Налаштуваннях.</translation>
+        <translation>Не вдалося дізнатися в Google, яка версія найновіша: %1&lt;br&gt;Platform-Tools також можна завантажити зі &lt;a href=&quot;%2&quot;&gt;сторінки Google&lt;/a&gt; і вказати в Налаштуваннях.</translation>
     </message>
     <message>
         <source>Platform-Tools %1 (%2 MB) goes into %3.</source>
@@ -367,8 +367,34 @@
 <context>
     <name>ProcessListView</name>
     <message>
+        <source>Click to sort by the column, again for the other way round.
+Shift+click (or Ctrl+click) to sort by one more column.</source>
+        <translation>Клацніть, щоб сортувати за стовпцем, ще раз — у зворотному порядку.
+Shift+клац (або Ctrl+клац) — сортувати ще й за цим стовпцем.</translation>
+    </message>
+    <message>
         <source>Refresh</source>
         <translation>Оновити</translation>
+    </message>
+    <message>
+        <source>Filter: a name, user, PID...</source>
+        <translation>Фільтр: назва, користувач, PID...</translation>
+    </message>
+    <message>
+        <source>Shows the processes where any column contains this text</source>
+        <translation>Показує процеси, у яких будь-який стовпець містить цей текст</translation>
+    </message>
+    <message>
+        <source>Monitor Process</source>
+        <translation>Моніторити процес</translation>
+    </message>
+    <message>
+        <source>Processes: %1</source>
+        <translation>Процесів: %1</translation>
+    </message>
+    <message>
+        <source>Shown: %1 of %2</source>
+        <translation>Показано: %1 з %2</translation>
     </message>
 </context>
 <context>
