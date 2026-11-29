@@ -72,6 +72,60 @@
     </message>
 </context>
 <context>
+    <name>ConsoleSession</name>
+    <message>
+        <source>adb ended</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>adb did not start: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>su is not on this device (it is not rooted)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>su was refused: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>ConsoleTab</name>
+    <message>
+        <source>Command (Up/Down: history, Ctrl+R: search it, Tab: paths, Ctrl+C: stop, Ctrl+L: clear)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Execute</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Execute on device</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Stop the running command (Ctrl+C): the shell starts again in the same folder</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>^C (the shell started again in %1)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>(exit code %1)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>####### Trying to get root privileges #######</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>####### Root left #######</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
     <name>DumpsysMonitorView</name>
     <message>
         <source>Clear</source>
@@ -981,31 +1035,127 @@ Shift+click (or Ctrl+click) to sort by one more column.</source>
         <translation></translation>
     </message>
     <message>
-        <source>Execute as root</source>
-        <translation></translation>
+        <source>Execute as root (su; the device has to be rooted)</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Execute Command in loop</source>
-        <translation></translation>
+        <source>Run the last command again and again</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source> s</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Pause between the runs</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Snippets</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Quick commands (yours: console_snippets in the config folder, &quot;name|command&quot;)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Another console (a shell of its own)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Find in output</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Enter: next, Shift+Enter: previous (Ctrl+F)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Save the output to a file in the data folder</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Clear the output (Ctrl+L)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Shell %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Packages</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Third-party packages</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Path of a package</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Force-stop an app</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Start an app</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Clear an app&apos;s data</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Key: Home</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Key: Back</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Type text</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Screenshot to /sdcard</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Screen size and density</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Battery</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Properties</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Free storage</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Memory</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Running activities</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Not saved: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Saved the output → %1</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Use Loop</source>
-        <translation></translation>
-    </message>
-    <message>
-        <source>Set Timeout to loop command</source>
-        <translation></translation>
-    </message>
-    <message>
-        <source>Execute</source>
-        <translation></translation>
-    </message>
-    <message>
-        <source>Execute on device</source>
-        <translation></translation>
-    </message>
-    <message>
-        <source>Reset console connection</source>
         <translation></translation>
     </message>
 </context>

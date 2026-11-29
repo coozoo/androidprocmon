@@ -68,10 +68,6 @@ In UI code (pinned by the UI smoke test where noted):
 - `adbViewer::getandroidVersion()` returns the device serial
 - dumpsys "Clear" empties the table but keeps the monitor running, top "Clear" stops it
   (`golden/ui_clear.txt`)
-- console: the first command after the shell starts is lost (inverted `isOpen()` check in
-  `adbExecute::on_executeCommand_pushbutton_clicked`), pinned in `golden/ui_console.txt`
-- `adbExecute::eventFilter` calls itself for objects other than the input line (endless recursion
-  if it is ever installed on another widget)
 
 Not pinned (needs a device):
 

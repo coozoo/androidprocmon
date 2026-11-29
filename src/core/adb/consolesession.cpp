@@ -78,6 +78,8 @@ void ConsoleSession::start()
     buffer.clear();
     queue.clear();
     process->start(adb->binary(), {"-s", deviceSerial, "shell"});
+    //where the shell is, for the first prompt already
+    send(":", true);
     if (root)
         {
             send("su", true, true);

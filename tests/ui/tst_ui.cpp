@@ -35,6 +35,8 @@
 #include "maincontainer.h"
 #include "processlistview.h"
 #include "logcatview.h"
+#include "adbexecute.h"
+#include <QMenu>
 #include "logcatentry.h"
 #include <QSplitter>
 #include "wifidialog.h"
@@ -405,6 +407,93 @@ private slots:
         APM_COMPARE_GOLDEN("ui_logcat_view", out.join('\n') + "\nadb calls (sorted):\n" + calls.join('\n') + '\n');
     }
 
+    // console: tabs with shells of their own, history, Tab completion, Ctrl+C, Ctrl+L, snippets, find, save
+    void consoleTools()
+    {
+        auto *console = container->findChild<adbExecute *>();
+        QStringList out;
+        const auto key = [](QWidget *widget, int k, Qt::KeyboardModifiers modifiers = Qt::NoModifier) { QTest::keyClick(widget, Qt::Key(k), modifiers); };
+        // a second tab: its own shell, its own folder
+        console->newTab_toolbutton->click();
+        QCOMPARE(console->tabs->count(), 2);
+        ConsoleTab *second = console->currentTab();
+        second->input_lineedit->setText("cd /tmp");
+        second->execute_pushbutton->click();
+        second->input_lineedit->setText("pwd");
+        second->execute_pushbutton->click();
+        QTRY_VERIFY(second->output_plaintextedit->toPlainText().contains(":/tmp $ pwd\n/tmp"));
+        console->tabs->setCurrentIndex(0);
+        ConsoleTab *first = console->currentTab();
+        first->input_lineedit->setText("pwd");
+        first->execute_pushbutton->click();
+        QTRY_VERIFY(first->output_plaintextedit->toPlainText().contains("$ pwd\n/\n"));
+        out << "tabs: first in / , second in /tmp";
+
+        // history: Up the newest first, Down back to what was being typed
+        first->input_lineedit->setText("typing");
+        key(first->input_lineedit, Qt::Key_Up);
+        out << "up: " + first->input_lineedit->text();
+        key(first->input_lineedit, Qt::Key_Up);
+        out << "up: " + first->input_lineedit->text();
+        key(first->input_lineedit, Qt::Key_Down);
+        key(first->input_lineedit, Qt::Key_Down);
+        out << "down, down: " + first->input_lineedit->text();
+
+        // Tab: paths on the device (the fake one's /sdcard)
+        first->input_lineedit->setText("ls /sdcard/Al");
+        key(first->input_lineedit, Qt::Key_Tab);
+        QTRY_COMPARE(first->input_lineedit->text(), QString("ls /sdcard/Alarms/"));
+        first->input_lineedit->setText("ls /sdcard/D");
+        key(first->input_lineedit, Qt::Key_Tab);
+        QTRY_VERIFY(first->output_plaintextedit->toPlainText().contains("DCIM/  Download/"));
+        out << "tab: " + first->input_lineedit->text() + " (DCIM/  Download/ listed)";
+
+        // Ctrl+C stops a command that does not end; the next one runs
+        first->input_lineedit->setText("echo sleeping; sleep 30");
+        first->execute_pushbutton->click();
+        QTRY_VERIFY(first->output_plaintextedit->toPlainText().contains("sleeping"));
+        key(first->input_lineedit, Qt::Key_C, Qt::ControlModifier);
+        first->input_lineedit->setText("echo awake");
+        first->execute_pushbutton->click();
+        QTRY_VERIFY(first->output_plaintextedit->toPlainText().contains("\nawake"));
+        out << "ctrl+c: " + QString::number(first->output_plaintextedit->toPlainText().contains("^C (the shell started again in /)"));
+
+        // find, then save
+        console->find_lineedit->setText("awake");
+        QMetaObject::invokeMethod(console->find_lineedit, "returnPressed");
+        out << "find awake: [" + first->output_plaintextedit->textCursor().selectedText() + "]";
+        const QString dataFolder = tmp.path() + "/consoledata";
+        QSettings().setValue("statsDir", dataFolder);
+        console->save_toolbutton->click();
+        QDirIterator saved(dataFolder, {"console_*.txt"}, QDir::Files, QDirIterator::Subdirectories);
+        QVERIFY(saved.hasNext());
+        QFile file(saved.next());
+        QVERIFY(file.open(QIODevice::ReadOnly));
+        out << "saved has it: " + QString::number(file.readAll().contains("awake"));
+        QSettings().remove("statsDir");
+
+        // Ctrl+L
+        key(first->input_lineedit, Qt::Key_L, Qt::ControlModifier);
+        out << "ctrl+l: empty " + QString::number(first->output_plaintextedit->toPlainText().isEmpty());
+
+        // a snippet goes into the command line
+        QMenu *menu = console->snippets_toolbutton->menu();
+        QMetaObject::invokeMethod(menu, "aboutToShow");
+        for (QAction *action : menu->actions())
+            if (action->text() == "Force-stop an app")
+                action->trigger();
+        out << "snippet: [" + first->input_lineedit->text() + "] of " + QString::number(menu->actions().size());
+        first->input_lineedit->clear();
+
+        // a tab closed; the last one stays
+        console->tabs->tabCloseRequested(1);
+        console->tabs->tabCloseRequested(0);
+        out << "tabs left: " + QString::number(console->tabs->count());
+        QStringList calls = takeAdbCalls().split('\n', Qt::SkipEmptyParts).mid(1);
+        calls.sort();
+        APM_COMPARE_GOLDEN("ui_console_tools", out.join('\n') + "\nadb calls (sorted):\n" + calls.join('\n') + '\n');
+    }
+
     void topMonitor()
     {
         w<QLineEdit>("topFilterEdit")->setText("com.android.systemui");
@@ -456,12 +545,12 @@ private slots:
     {
         QLineEdit *input = w<QLineEdit>("consoleInput");
         QPlainTextEdit *output = w<QPlainTextEdit>("consoleOutput");
+        // the first command after the shell starts is not lost (it was)
         input->setText("echo one");
         QTest::mouseClick(w<QPushButton>("consoleExecuteButton"), Qt::LeftButton);
-        QTest::qWait(1500);
         input->setText("echo two");
         QTest::mouseClick(w<QPushButton>("consoleExecuteButton"), Qt::LeftButton);
-        QTRY_VERIFY_WITH_TIMEOUT(output->toPlainText().contains("echo two"), 5000);
+        QTRY_VERIFY_WITH_TIMEOUT(output->toPlainText().contains("\ntwo"), 5000);
         APM_COMPARE_GOLDEN("ui_console", "output:\n" + output->toPlainText() + '\n' + takeAdbCalls());
     }
 

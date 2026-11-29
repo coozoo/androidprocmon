@@ -1,0 +1,14 @@
+tabs: first in / , second in /tmp
+up: pwd
+up: cd /tmp
+down, down: typing
+tab: ls /sdcard/D (DCIM/  Download/ listed)
+ctrl+c: 1
+find awake: [awake]
+saved has it: 1
+ctrl+l: empty 1
+snippet: [am force-stop ] of 16
+tabs left: 1
+adb calls (sorted):
+-s 0123456789abcdef shell
+-s 0123456789abcdef shell ls -1ap '/sdcard/'

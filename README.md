@@ -175,6 +175,17 @@ The device list follows plugging in and out by itself (no Refresh needed) and sh
 * Android 11 and newer: on the phone open Developer options > Wireless debugging > "Pair device with pairing code", type the address and the code, Pair. The address to connect to is found by itself when the network allows (mDNS), otherwise type the one shown on the Wireless debugging screen and Connect.
 * Any Android: with the phone on USB and on Wi-Fi, "Switch to Wi-Fi" makes it listen on port 5555 and connects to it; the cable can go. It listens until the phone restarts.
 
+### Console (Execute)
+
+The console keeps a shell open on the device, so `cd` and variables stay between commands; the prompt shows the device, the folder and `$` (`#` as root).
+
+* Up/Down go through the history, Ctrl+R shows the history containing what is typed, Tab completes paths on the device (several matches are listed);
+* Ctrl+C (or the stop button) stops a command that does not end (`logcat`, `top`): the shell starts again in the same folder; Ctrl+L clears;
+* "+" opens another console tab with a shell of its own;
+* "SU" runs as root (it says so when the device has no `su`); "Use Loop" runs the last command again every few seconds;
+* "Snippets" puts a quick command into the command line (packages, force-stop, keys, screenshot, battery...). Your own: a file "console_snippets" in the config folder, a line `name|command` each;
+* find in the output (Ctrl+F), save it into the data folder.
+
 ### Command history
 
 File "exec_history" is created automatically to log commands that executed on "Execute" so it's some kind of ".bash_history". 
