@@ -47,7 +47,8 @@ LogcatChunk filterLogcatLines(const QList<QByteArray> &rawLines, bool filterEnab
                     appendText = appendText + line + "\n";
                     if (simpleMatchesActive && line.contains(condition))
                         {
-                            simpleMatches = simpleMatches + "<html><font color=\"orange\">" + line + "</font></html>" + "<br>";
+                            //the line as text: "<0>", "&" stay what they are
+                            simpleMatches = simpleMatches + "<html><font color=\"orange\">" + line.toHtmlEscaped() + "</font></html>" + "<br>";
                         }
                 }
         }
@@ -69,7 +70,7 @@ LogcatChunk filterLogcatLines(const QList<QByteArray> &rawLines, bool filterEnab
                     while (i.hasNext())
                         {
                             QRegularExpressionMatch match = i.next();
-                            chunk.regexpMatchesHtml.append("<html><font color=\"orange\">" + match.captured(1).trimmed() + "</font></html>");
+                            chunk.regexpMatchesHtml.append("<html><font color=\"orange\">" + match.captured(1).trimmed().toHtmlEscaped() + "</font></html>");
                             chunk.regexpPayloads.append(match.captured(1).right(match.captured(1).size() - match.captured(1).indexOf("bundle", 0, Qt::CaseInsensitive) - 6).trimmed());
                         }
                 }

@@ -124,6 +124,7 @@ public:
     {
         strDateTimeFile = m_strDateTimeFile;
         topMonitorView->monitor->setSessionFolder(strDateTimeFile);
+        logcatView->setSessionFolder(strDateTimeFile);
         dumpsysMonitorView->monitor->setSessionFolder(strDateTimeFile);
     }
     QString getstrDateTimeFile() const

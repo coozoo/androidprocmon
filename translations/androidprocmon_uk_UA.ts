@@ -117,8 +117,124 @@
         <translation>Запустити/припинити logcat</translation>
     </message>
     <message>
+        <source>Which of the device&apos;s logs (logcat -b)</source>
+        <translation>Які журнали пристрою (logcat -b)</translation>
+    </message>
+    <message>
+        <source>Default logs</source>
+        <translation>Типові журнали</translation>
+    </message>
+    <message>
+        <source>All logs</source>
+        <translation>Усі журнали</translation>
+    </message>
+    <message>
+        <source>Lines from this level up</source>
+        <translation>Рядки від цього рівня і вище</translation>
+    </message>
+    <message>
+        <source>Verbose</source>
+        <translation>Детальний</translation>
+    </message>
+    <message>
+        <source>Debug</source>
+        <translation>Налагодження</translation>
+    </message>
+    <message>
+        <source>Info</source>
+        <translation>Інформація</translation>
+    </message>
+    <message>
+        <source>Warning</source>
+        <translation>Попередження</translation>
+    </message>
+    <message>
+        <source>Error</source>
+        <translation>Помилка</translation>
+    </message>
+    <message>
+        <source>Fatal</source>
+        <translation>Критична</translation>
+    </message>
+    <message>
+        <source>Tags</source>
+        <translation>Теги</translation>
+    </message>
+    <message>
+        <source>Only these tags (a part is enough), separated by commas</source>
+        <translation>Лише ці теги (достатньо частини), через кому</translation>
+    </message>
+    <message>
+        <source>App or PID</source>
+        <translation>Застосунок або PID</translation>
+    </message>
+    <message>
+        <source>Only this app (its package name) or these PIDs; Enter</source>
+        <translation>Лише цей застосунок (назва пакета) або ці PID; Enter</translation>
+    </message>
+    <message>
+        <source>Search</source>
+        <translation>Пошук</translation>
+    </message>
+    <message>
+        <source>Marked in the log; Enter: next, Shift+Enter: previous (Ctrl+F)</source>
+        <translation>Позначається в журналі; Enter: наступне, Shift+Enter: попереднє (Ctrl+F)</translation>
+    </message>
+    <message>
+        <source>Previous</source>
+        <translation>Попереднє</translation>
+    </message>
+    <message>
+        <source>Next</source>
+        <translation>Наступне</translation>
+    </message>
+    <message>
+        <source>Pause</source>
+        <translation>Пауза</translation>
+    </message>
+    <message>
+        <source>Pause the view (lines are kept and come when it goes on)</source>
+        <translation>Призупинити перегляд (рядки зберігаються і з&apos;являться, коли він продовжиться)</translation>
+    </message>
+    <message>
+        <source>Clear</source>
+        <translation>Очистити</translation>
+    </message>
+    <message>
+        <source>Clear the view</source>
+        <translation>Очистити перегляд</translation>
+    </message>
+    <message>
+        <source>Clear device log</source>
+        <translation>Очистити журнал пристрою</translation>
+    </message>
+    <message>
+        <source>Clear the device&apos;s log (logcat -c)</source>
+        <translation>Очистити журнал пристрою (logcat -c)</translation>
+    </message>
+    <message>
+        <source>Save</source>
+        <translation>Зберегти</translation>
+    </message>
+    <message>
+        <source>Save the lines shown to a file in the data folder</source>
+        <translation>Зберегти показані рядки у файл у теці даних</translation>
+    </message>
+    <message>
         <source>Hide filter section</source>
         <translation>Сховати секцію фільтра</translation>
+    </message>
+    <message>
+        <source>Focus</source>
+        <translation>Фокус</translation>
+    </message>
+    <message>
+        <source>Only the log: the controls hide (Esc or the button in the corner brings them back)</source>
+        <translation>Лише журнал: елементи керування ховаються (Esc або кнопка в куті повертає їх)</translation>
+    </message>
+    <message>
+        <source>Show the controls again (Esc)</source>
+        <translation>Знову показати елементи керування (Esc)</translation>
     </message>
     <message>
         <source>Start match monitoring</source>
@@ -139,6 +255,26 @@
     <message>
         <source>Delete current filter from saved</source>
         <translation>Видалити обраний фільтр зі збережених</translation>
+    </message>
+    <message>
+        <source>The device&apos;s log is cleared</source>
+        <translation>Журнал пристрою очищено</translation>
+    </message>
+    <message>
+        <source>%1 is not running</source>
+        <translation>%1 не запущено</translation>
+    </message>
+    <message>
+        <source>%1: PID %2</source>
+        <translation>%1: PID %2</translation>
+    </message>
+    <message>
+        <source>Not saved: %1</source>
+        <translation>Не збережено: %1</translation>
+    </message>
+    <message>
+        <source>Saved the log → %1</source>
+        <translation>Журнал збережено → %1</translation>
     </message>
     <message>
         <source>Show filter section</source>
@@ -533,6 +669,14 @@ Shift+клац (або Ctrl+клац) — сортувати ще й за цим
     <message>
         <source>Stats Dir:</source>
         <translation>Тека статистики:</translation>
+    </message>
+    <message>
+        <source>Logcat lines kept:</source>
+        <translation>Рядків logcat зберігати:</translation>
+    </message>
+    <message>
+        <source>The logcat view keeps this many lines (older ones go): more uses more memory</source>
+        <translation>Перегляд logcat зберігає стільки рядків (старіші зникають): більше — більше пам&apos;яті</translation>
     </message>
     <message>
         <source>Look for a newer version once a day</source>

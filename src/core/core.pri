@@ -6,6 +6,7 @@ CORE_HEADERS = \
     $$PWD/parsers/parsers.h \
     $$PWD/parsers/chartrules.h \
     $$PWD/parsers/timestamp.h \
+    $$PWD/parsers/logcatentry.h \
     $$PWD/adb/adbclient.h \
     $$PWD/adb/adberror.h \
     $$PWD/adb/devicewatcher.h \
@@ -26,6 +27,7 @@ CORE_HEADERS = \
 CORE_SOURCES = \
     $$PWD/parsers/parsers.cpp \
     $$PWD/parsers/chartrules.cpp \
+    $$PWD/parsers/logcatentry.cpp \
     $$PWD/adb/adbclient.cpp \
     $$PWD/adb/adberror.cpp \
     $$PWD/adb/devicewatcher.cpp \

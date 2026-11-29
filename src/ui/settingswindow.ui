@@ -46,6 +46,40 @@
           </item>
          </layout>
         </item>
+        <item row="5" column="0" colspan="3">
+         <layout class="QHBoxLayout" name="horizontalLayout_3">
+          <item>
+           <widget class="QLabel" name="logcatLines_label">
+            <property name="text">
+             <string>Logcat lines kept:</string>
+            </property>
+           </widget>
+          </item>
+          <item>
+           <widget class="QSpinBox" name="logcatLines_spinBox">
+            <property name="toolTip">
+             <string>The logcat view keeps this many lines (older ones go): more uses more memory</string>
+            </property>
+            <property name="minimum">
+             <number>1000</number>
+            </property>
+            <property name="maximum">
+             <number>1000000</number>
+            </property>
+            <property name="singleStep">
+             <number>10000</number>
+            </property>
+           </widget>
+          </item>
+          <item>
+           <spacer name="logcatLines_spacer">
+            <property name="orientation">
+             <enum>Qt::Orientation::Horizontal</enum>
+            </property>
+           </spacer>
+          </item>
+         </layout>
+        </item>
         <item row="3" column="0" colspan="3">
          <widget class="QCheckBox" name="checkUpdates_checkBox">
           <property name="text">

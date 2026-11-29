@@ -6,11 +6,17 @@ all:
 11-28 19:40:01.310  4321  4400 W Layout  : width <0> exceeds parent & clipped "a"
 11-28 19:40:01.320  4321  4321 I GCM     : received message bundle Bundle[{payload=1}]
 11-28 19:40:01.330  4321  4321 E AndroidRuntime: FATAL EXCEPTION: main
-
+####### Adb closed 9 #######
+####### New connection established to: 0123456789abcdef #######
 ####### Adb closed 9 #######
 filtered:
 ####### New connection established to: 0123456789abcdef #######
-11-28 19:40:01.300 4321 4400 I libEGL : loaded /vendor/lib64/egl/libGLES_mali.so (x)
+####### Adb closed 9 #######
+####### New connection established to: 0123456789abcdef #######
+####### Adb closed 9 #######
+####### New connection established to: 0123456789abcdef #######
+####### Adb closed 9 #######
+####### New connection established to: 0123456789abcdef #######
 ####### Adb closed 9 #######
 adb calls:
--s 0123456789abcdef logcat
+

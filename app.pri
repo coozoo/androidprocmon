@@ -22,6 +22,7 @@ SOURCES += \
     $$PWD/src/ui/charts/chartmanager.cpp \
     $$PWD/src/ui/charts/chartrealtime.cpp \
     $$PWD/src/ui/logcat/logcatview.cpp \
+    $$PWD/src/ui/logcat/logcathighlighter.cpp \
     $$PWD/src/ui/processes/processlistview.cpp \
     $$PWD/src/ui/monitors/topmonitorview.cpp \
     $$PWD/src/ui/monitors/dumpsysmonitorview.cpp \
@@ -43,6 +44,7 @@ HEADERS += \
     $$PWD/src/ui/charts/chartmanager.h \
     $$PWD/src/ui/charts/chartrealtime.h \
     $$PWD/src/ui/logcat/logcatview.h \
+    $$PWD/src/ui/logcat/logcathighlighter.h \
     $$PWD/src/ui/processes/processlistview.h \
     $$PWD/src/ui/monitors/topmonitorview.h \
     $$PWD/src/ui/monitors/dumpsysmonitorview.h \

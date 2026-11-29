@@ -243,4 +243,5 @@ void mainContainer::on_setting_changed()
     QTextStream cout(stdout);
     cout<<"maincontainersettings"<<Qt::endl;
     adbViewer_cont->setadbBinary(AdbClient::locate());
+    adbViewer_cont->logcatView->applySettings();
 }

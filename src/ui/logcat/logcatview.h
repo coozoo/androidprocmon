@@ -1,5 +1,6 @@
 /* Author: Yuriy Kuzin
- * Logcat section: logcat of the device with plain or regexp filters (saved in filters_list)
+ * Logcat section: logcat of the device, coloured by level, with view filters (level, tag, app),
+ * search, pause, and below it the matches of plain or regexp filters (saved in filters_list).
  */
 #ifndef LOGCATVIEW_H
 #define LOGCATVIEW_H
@@ -8,12 +9,17 @@
 #include <QComboBox>
 #include <QGridLayout>
 #include <QGroupBox>
+#include <QLineEdit>
 #include <QPlainTextEdit>
 #include <QProcess>
-#include <QSpacerItem>
+#include <QSplitter>
+#include <QTimer>
 #include <QToolButton>
 #include "adbclient.h"
 #include "apppaths.h"
+#include "logcatentry.h"
+
+class LogcatHighlighter;
 
 class LogcatView : public QGroupBox
 {
@@ -22,30 +28,55 @@ public:
     explicit LogcatView(AdbClient *adbClient, QWidget *parent = nullptr);
     ~LogcatView();
 
+    //lines kept (and shown at most): the "logcat/maxLines" setting
+    static int maxLines();
+
     //logcat section
     QProcess *proc;
     QCheckBox *logcatEnable_checkbox;
+    QComboBox *buffer_combobox;
+    QComboBox *level_combobox;
+    QLineEdit *tag_lineedit;
+    QLineEdit *app_lineedit;
+    QLineEdit *search_lineedit;
+    QToolButton *searchPrevious_toolbutton;
+    QToolButton *searchNext_toolbutton;
+    QToolButton *pause_toolbutton;
+    QToolButton *clearView_toolbutton;
+    QToolButton *clearDevice_toolbutton;
+    QToolButton *save_toolbutton;
     QCheckBox *showFilterSection_checkbox;
+    QToolButton *focus_toolbutton;
+    //in the corner of the log in focus mode: the controls back
+    QToolButton *unfocus_toolbutton;
+    QWidget *controls_widget;
+    QSplitter *panes_splitter;
     QPlainTextEdit *logcatAllResultADB_plaintextedit;
+    QWidget *filterSection_widget;
     QPlainTextEdit *logcatFiltered_plaintextedit;
     QComboBox *filterCondition_combobox;
     QToolButton *rememberFilter_toolbutton;
     QToolButton *deleteFilter_toolbutton;
     QCheckBox *useRegexp_checkbox;
     QCheckBox *enableFilter_checkbox;
-    QSpacerItem *top_spacer;
-    QSpacerItem *regexp_spacer;
-    QGridLayout *topLogcat_gridlayout;
-    QGridLayout *regexpLogcat_gridlayout;
     void updateFilters();
     void startlogcat();
 
     //functions to write history (commands and regexp) into file
     QString ReadFullFile(QString strPath);
 
+    //the folder of this run (where "Save" puts the log)
+    void setSessionFolder(const QString &folder) { sessionFolder = folder; }
+    //the lines the view has (whatever its filter shows)
+    int bufferedLines() const { return int(lines.size()); }
+    bool isPaused() const;
+
 public slots:
     //device of the device list: logcat closes, and starts again if enabled
     void deviceChanged(const QString &newSerial);
+    //the line limit from the settings
+    void applySettings();
+    void setFocusMode(bool focus);
 
 signals:
     void regexpMessageReceived(QString payLoad);
@@ -61,11 +92,34 @@ private slots:
     void updateText();
     void on_RewriteFullFileSignal(QString strPath, QString appendString);
 
+protected:
+    bool eventFilter(QObject *watched, QEvent *event) override;
+
 private:
+    //a line into the buffer, and into the view when the filter keeps it (not while paused)
+    void addLines(const QStringList &newLines);
+    //the view drawn again from the buffer (after the filter changed, or a pause ended)
+    void redraw();
+    void updateViewFilter();
+    void find(bool backwards);
+    void resolveApp();
+    void restartLogcat();
+    void saveView();
+    void placeUnfocusButton();
+
     AdbClient *adb;
     QString serial;
+    QString sessionFolder;
     QString filters_list_filepath = AppPaths::configDir();
     const QString filter_list_id = "filter_list_id";
+    QStringList lines;
+    Logcat::Filter viewFilter;
+    LogcatHighlighter *highlighter;
+    //the app's processes found again now and then (it can start again with another pid)
+    QTimer appTimer;
+    QTimer searchTimer;
+    //logcat is closed to be started again
+    bool restarting = false;
 };
 
 #endif // LOGCATVIEW_H
