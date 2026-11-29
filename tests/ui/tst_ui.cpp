@@ -1094,6 +1094,8 @@ private slots:
         QTRY_COMPARE_WITH_TIMEOUT(w<QPushButton>("topStartStopButton")->text(), QString("Start"), 5000);
         QString out = QString("top after clear: %1 rows=%2 columns=%3\n").arg(w<QPushButton>("topStartStopButton")->text())
                           .arg(top->rowCount()).arg(top->columnCount());
+        // top's calls now: its thread count question (asked in the background) could reach the log after dumpsys's
+        out += takeAdbCalls();
         QTest::mouseClick(w<QPushButton>("dumpsysStartStopButton"), Qt::LeftButton);
         QTRY_VERIFY_WITH_TIMEOUT(dumpsys->rowCount() >= 1, 15000);
         QTest::mouseClick(w<QToolButton>("dumpsysClearButton"), Qt::LeftButton);
