@@ -3,7 +3,7 @@
 
 QT += core gui network testlib
 QT -= widgets
-CONFIG += console testcase c++17
+CONFIG += console testcase c++20
 CONFIG -= app_bundle
 
 INCLUDEPATH += $$PWD/../src/core/parsers $$PWD/../src/core/adb $$PWD/../src/core/storage $$PWD/../src/core/monitor $$PWD/../src/core/update $$PWD/common
