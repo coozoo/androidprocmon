@@ -8,6 +8,7 @@
 #include <QDebug>
 #include <QDir>
 #include <QFile>
+#include <QSaveFile>
 #include <QRegularExpression>
 #include <QTextStream>
 
@@ -714,31 +715,26 @@ void writeStatCSVFile(QString filepath, QString appendFileName, QString logLine,
                 {
                     //int addcommaamount=inputcolumns-filecolumns;
                     //call rewrite file
-                    QFile newFile(filepath + ".new");
-                    if (!(outFile.open(QIODevice::ReadOnly | QIODevice::Text) && newFile.open(QIODevice::WriteOnly | QIODevice::Append)))return;
+                    //the old rows under the new header, each on its line; the file is replaced only once all is written
+                    QSaveFile newFile(filepath);
+                    if (!(outFile.open(QIODevice::ReadOnly | QIODevice::Text) && newFile.open(QIODevice::WriteOnly | QIODevice::Text)))return;
                     {
                         QTextStream textdata(&outFile);
                         QTextStream textStream(&newFile);
-                        textStream << headersList << Qt::endl;
-                        int linecnt = 0;
+                        textStream << headersList << "\n";
+                        textdata.readLine();
                         while (!textdata.atEnd())
                             {
-                                if (linecnt > 0)
-                                    {
-                                        textStream << textdata.readLine();
-                                    }
-                                else
-                                    {
-                                        textdata.readLine();
-                                    }
-                                linecnt++;
+                                textStream << textdata.readLine() << "\n";
                             }
-                        //replace original with new one
-                        outFile.remove();
-                        newFile.rename(filepath);
-
+                        textStream.flush();
                     }
-
+                    outFile.close();
+                    if (!newFile.commit())
+                        {
+                            cout << "unable to rewrite " << filepath << ": " << newFile.errorString() << Qt::endl;
+                            return;
+                        }
                 }
         }
     if (!outFile.open(QIODevice::WriteOnly | QIODevice::Append))return;

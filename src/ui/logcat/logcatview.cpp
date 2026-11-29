@@ -23,6 +23,7 @@
 #include <QTextStream>
 #include <QVBoxLayout>
 #include "logcathighlighter.h"
+#include "shellquote.h"
 #include "parsers.h"
 #include "savedtoast.h"
 #include "textfile.h"
@@ -558,7 +559,7 @@ void LogcatView::resolveApp()
         {
             return;
         }
-    adb->executeAsync("-s " + serial + " shell pidof " + app + " || ps", this, [this, app](const QString &output)
+    adb->executeAsync("-s " + serial + " shell pidof " + Shell::quote(app) + " || ps", this, [this, app](const QString &output)
     {
         if (app_lineedit->text().trimmed() != app)
             {

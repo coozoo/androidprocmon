@@ -2,7 +2,9 @@
 #include <QFile>
 #include <QTemporaryDir>
 #include <QTest>
+#include <QDir>
 #include "parsers.h"
+#include "statscsv.h"
 #include "testutil.h"
 
 namespace {
@@ -37,17 +39,28 @@ private slots:
         APM_COMPARE_GOLDEN("statcsv_sequence", log.join('\n') + '\n');
     }
 
-    // known bug: rewriting the file on column growth drops the newlines between old rows
-    void bug_columnGrowthJoinsOldRows()
+    // rewriting the file on column growth kept the old rows on one line (fixed): each stays on its own
+    void columnGrowthKeepsRows()
     {
         QTemporaryDir tmp;
         const QString dir = tmp.path() + "/";
         parsers::writeStatCSVFile(dir, "f", "t1,10", "Time,CPU");
         parsers::writeStatCSVFile(dir, "f", "t2,11", "Time,CPU");
         parsers::writeStatCSVFile(dir, "f", "t3,12,99", "Time,CPU,RSS");
-        const QStringList lines = readAll(dir + "f.csv").split('\n', Qt::SkipEmptyParts);
-        QEXPECT_FAIL("", "old rows are concatenated when columns grow", Continue);
-        QCOMPARE(lines.size(), 4);
+        QCOMPARE(readAll(dir + "f.csv"), QString("Time,CPU,RSS\nt1,10\nt2,11\nt3,12,99\n"));
+        // replaced at once (QSaveFile): no leftover beside it
+        QCOMPARE(QDir(dir).entryList(QDir::Files), QStringList{"f.csv"});
+    }
+
+    // process names come from the device: one file in the run's folder whatever they are
+    void fileNames()
+    {
+        QCOMPARE(StatsCsv::fileName("com.android.systemui_4076_top"), QString("com.android.systemui_4076_top"));
+        QCOMPARE(StatsCsv::fileName("com.google.android.gms:persistent_123_top"), QString("com.google.android.gms_persistent_123_top"));
+        QCOMPARE(StatsCsv::fileName("/system/bin/vold_99_top"), QString("_system_bin_vold_99_top"));
+        QCOMPARE(StatsCsv::fileName("../../x"), QString("_.._x"));
+        QCOMPARE(StatsCsv::fileName("..hidden"), QString("hidden"));
+        QCOMPARE(StatsCsv::fileName(""), QString("_"));
     }
 };
 

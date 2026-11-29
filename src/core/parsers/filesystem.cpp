@@ -359,7 +359,8 @@ QString watchMarker()
 
 QString watchCommand(const QString &folder, bool subfolders, int maxFolders)
 {
-    //folders split at line ends only (names have spaces); no single quotes: the command may go into su -c '...'
+    //folders split at line ends only (names have spaces); the folder in double quotes (ProcessActions::asRoot
+    //quotes the whole command again for su)
     const QString folders = subfolders ? QString("$(find %1 -type d 2>/dev/null | head -n %2)").arg(shellQuoted(folder)).arg(maxFolders)
                                        : shellQuoted(folder);
     return QString("trap \"\" PIPE; nl=$(printf \"\\nx\"); IFS=${nl%x}; set -f; d=%1; set --; for x in $d; do set -- \"$@\" \"$x:acewrDMmynd0ux\"; done; "

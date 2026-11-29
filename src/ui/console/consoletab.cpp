@@ -1,6 +1,7 @@
 /* Author: Yuriy Kuzin
  */
 #include "consoletab.h"
+#include "shellquote.h"
 
 #include <QAbstractItemView>
 #include <QApplication>
@@ -257,7 +258,7 @@ void ConsoleTab::complete()
     const int space = int(line.lastIndexOf(' '));
     const QString word = line.mid(space + 1);
     const QString folder = ConsoleSession::folderToList(word, session->cwd());
-    adb->executeAsync("-s " + session->serial() + " shell ls -1ap '" + folder + "'", this,
+    adb->executeAsync("-s " + session->serial() + " shell ls -1ap " + Shell::quote(folder), this,
                       [this, text, position, space, word](const QString &listing)
     {
         //typed on meanwhile: that wins

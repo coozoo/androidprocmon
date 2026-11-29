@@ -83,17 +83,20 @@ SystemInfoView::SystemInfoView(AdbClient *adbClient, const DeviceSession *device
             {
                 return;
             }
+        //the menu runs its own event loop: a refresh meanwhile deletes the item, its texts are taken now
+        const QString key = item->text(0);
+        const QString text = item->text(1);
         QMenu menu;
         QAction *value = menu.addAction(tr("Copy value"));
         QAction *line = menu.addAction(tr("Copy line"));
         QAction *chosen = menu.exec(info_treewidget->viewport()->mapToGlobal(pos));
         if (chosen == value)
             {
-                QApplication::clipboard()->setText(item->text(1));
+                QApplication::clipboard()->setText(text);
             }
         else if (chosen == line)
             {
-                QApplication::clipboard()->setText(item->text(0) + ": " + item->text(1));
+                QApplication::clipboard()->setText(key + ": " + text);
             }
     });
     for (QWidget *widget : {static_cast<QWidget *>(copy_toolbutton), static_cast<QWidget *>(saveText_toolbutton), static_cast<QWidget *>(saveJson_toolbutton)})

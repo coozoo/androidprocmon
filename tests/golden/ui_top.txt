@@ -22,5 +22,5 @@ chart RSS
 adb calls:
 -s 0123456789abcdef shell  top  -n 1 -d 1 -b -o Pid,User,PR,NI,VIRT,RES,SHR,S,%CPU,%MEM,pcy,Name|grep -v grep|grep -i pid|grep -i cpu
 -s 0123456789abcdef shell  top  -n 1 -d 1 -b -o Pid,User,PR,NI,VIRT,RES,SHR,S,%CPU,%MEM,pcy,Name|grep -v grep|grep user|grep sys
--s 0123456789abcdef shell  top  -d 2 -b -o Pid,User,PR,NI,VIRT,RES,SHR,S,%CPU,%MEM,pcy,Name  |grep -v grep| grep --line-buffered -E 'com.android.systemui$|user.*sys'| cat
+-s 0123456789abcdef shell  top  -d 2 -b -o Pid,User,PR,NI,VIRT,RES,SHR,S,%CPU,%MEM,pcy,Name  |grep -v grep| grep --line-buffered -E 'com\.android\.systemui$|user.*sys'| cat
 -s 0123456789abcdef shell ls /proc/4076/task|wc -l

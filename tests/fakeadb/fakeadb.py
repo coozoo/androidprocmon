@@ -11,6 +11,7 @@ Environment:
 """
 import json
 import os
+import shlex
 import sys
 import time
 
@@ -145,13 +146,14 @@ def main():
     elif "logcat -c" in cmd:
         pass
     elif "pidof" in cmd:
-        app = args[args.index("pidof") + 1]
+        # the device's sh takes the quotes off the name
+        app = shlex.split(args[args.index("pidof") + 1])[0]
         out({"com.example.app": "4321\n"}.get(app, ""))
     elif "logcat" in cmd:
         out(fixture("synthetic/logcat_threadtime.txt"))
         forever()
     elif "dumpsys meminfo" in cmd:
-        app = args[-1]
+        app = shlex.split(args[-1])[0]
         if app == "com.android.systemui":
             out(fixture("android8_toybox073/dumpsys_systemui.txt"))
         else:

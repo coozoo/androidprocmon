@@ -52,6 +52,8 @@ public:
     int applyChunk(const QString &text, const QString &dt);
     //the table's columns from top's header line and its total cpu line (what start() reads first)
     void setHeaders(const QString &header, const QString &totalCpu);
+    //what the parser may ask adb: the thread count or RSS of a numeric PID, nothing else
+    static bool isKnownQuestion(const QString &command);
     //thread counts (RSS) asked of adb and not answered yet
     bool hasPendingQuestions() const { return !asked.isEmpty(); }
     //the process the rows are of (start() sets it)
