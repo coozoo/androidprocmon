@@ -34,6 +34,9 @@
 #include "chartrealtime.h"
 #include "maincontainer.h"
 #include "processlistview.h"
+#include "logcatview.h"
+#include "logcatentry.h"
+#include <QSplitter>
 #include "wifidialog.h"
 #include "adbviewer.h"
 #include "processsortfilter.h"
@@ -310,6 +313,98 @@ private slots:
         APM_COMPARE_GOLDEN("ui_proclist_auto", "adb calls:\n" + calls.join('\n') + '\n');
     }
 
+    // the log view: level, tag, app filters, pause, search, buffers, clear, save, focus mode
+    void logcatView()
+    {
+        auto *view = container->findChild<LogcatView *>();
+        QPlainTextEdit *all = w<QPlainTextEdit>("logcatAllText");
+        const auto shown = [all] {
+            QStringList tags;
+            for (const QString &line : all->toPlainText().split('\n'))
+                {
+                    const Logcat::Entry e = Logcat::parse(line);
+                    tags << (e.valid ? QString(e.level) + "/" + e.tag : QString("-"));
+                }
+            return tags.join(' ');
+        };
+        all->clear();
+        takeAdbCalls();
+        // the calls as they come (a fake adb logs itself once it has started)
+        QStringList calls;
+        const auto collect = [&] {
+            for (const QString &line : takeAdbCalls().split('\n', Qt::SkipEmptyParts).mid(1))
+                if (!calls.contains(line))
+                    calls << line;
+            return calls.join('\n');
+        };
+        w<QCheckBox>("logcatEnableCheck")->click();
+        QTRY_VERIFY_WITH_TIMEOUT(all->toPlainText().contains("FATAL EXCEPTION"), 10000);
+        QStringList out;
+        out << "all: " + shown();
+        auto *level = w<QComboBox>("logcatLevelCombo");
+        level->setCurrentIndex(level->findData("W"));
+        out << "warning up: " + shown();
+        level->setCurrentIndex(level->findData("V"));
+        w<QLineEdit>("logcatTagEdit")->setText("gcm, egl");
+        out << "tags gcm, egl: " + shown();
+        w<QLineEdit>("logcatTagEdit")->clear();
+        // an app: its processes asked for (the fake phone runs com.example.app as 4321)
+        w<QLineEdit>("logcatAppEdit")->setText("com.example.app");
+        QMetaObject::invokeMethod(w<QLineEdit>("logcatAppEdit"), "returnPressed");
+        QTRY_VERIFY(!shown().contains("ActivityManager"));
+        out << "app com.example.app: " + shown();
+        w<QLineEdit>("logcatAppEdit")->clear();
+        QTRY_VERIFY(shown().contains("ActivityManager"));
+        // paused: the view stays as it is until it goes on
+        w<QToolButton>("logcatPauseButton")->click();
+        level->setCurrentIndex(level->findData("E"));
+        out << "paused, error up: " + shown();
+        w<QToolButton>("logcatPauseButton")->click();
+        out << "going on: " + shown();
+        level->setCurrentIndex(level->findData("V"));
+        // search
+        w<QLineEdit>("logcatSearchEdit")->setText("BUNDLE");
+        w<QToolButton>("logcatSearchNextButton")->click();
+        out << "search BUNDLE: [" + all->textCursor().selectedText() + "] red=" + QString::number(w<QLineEdit>("logcatSearchEdit")->styleSheet().contains("ffd0d0"));
+        w<QLineEdit>("logcatSearchEdit")->setText("nothing like it");
+        w<QToolButton>("logcatSearchNextButton")->click();
+        out << "search nothing: red=" + QString::number(w<QLineEdit>("logcatSearchEdit")->styleSheet().contains("ffd0d0"));
+        w<QLineEdit>("logcatSearchEdit")->clear();
+        // saved into the data folder
+        const QString dataFolder = tmp.path() + "/logcatdata";
+        QSettings().setValue("statsDir", dataFolder);
+        w<QToolButton>("logcatSaveButton")->click();
+        QDirIterator saved(dataFolder, {"logcat_*.txt"}, QDir::Files, QDirIterator::Subdirectories);
+        QVERIFY(saved.hasNext());
+        QFile file(saved.next());
+        QVERIFY(file.open(QIODevice::ReadOnly));
+        out << "saved has the log: " + QString::number(file.readAll().contains("FATAL EXCEPTION"));
+        QSettings().remove("statsDir");
+        // another buffer: logcat started again, still on
+        auto *buffer = w<QComboBox>("logcatBufferCombo");
+        buffer->setCurrentIndex(buffer->findData("crash"));
+        QTRY_VERIFY(view->proc->state() == QProcess::Running);
+        QTRY_VERIFY(collect().contains("-b crash"));
+        out << "crash buffer: enabled=" + QString::number(w<QCheckBox>("logcatEnableCheck")->isChecked());
+        buffer->setCurrentIndex(0);
+        // the device's log cleared
+        w<QToolButton>("logcatClearDeviceButton")->click();
+        QTRY_VERIFY(collect().contains("logcat -c"));
+        // focus mode: only the log, a button in its corner brings the controls back
+        w<QToolButton>("logcatFocusButton")->click();
+        out << "focus: controls " + QString::number(view->controls_widget->isVisibleTo(view)) + ", filter section "
+               + QString::number(view->filterSection_widget->isVisibleTo(view)) + ", corner button " + QString::number(view->unfocus_toolbutton->isVisibleTo(view));
+        view->unfocus_toolbutton->click();
+        out << "back: controls " + QString::number(view->controls_widget->isVisibleTo(view)) + ", filter section "
+               + QString::number(view->filterSection_widget->isVisibleTo(view));
+        out << "splitter panes: " + QString::number(w<QSplitter>("logcatSplitter")->count());
+        w<QCheckBox>("logcatEnableCheck")->click();
+        QTRY_VERIFY(view->proc->state() == QProcess::NotRunning);
+        collect();
+        calls.sort();
+        APM_COMPARE_GOLDEN("ui_logcat_view", out.join('\n') + "\nadb calls (sorted):\n" + calls.join('\n') + '\n');
+    }
+
     void topMonitor()
     {
         w<QLineEdit>("topFilterEdit")->setText("com.android.systemui");
@@ -347,10 +442,11 @@ private slots:
         filter->setCurrentText("(.+libEGL.+\\))");
         w<QCheckBox>("logcatRegexpCheck")->setChecked(true);
         w<QCheckBox>("logcatFilterEnableCheck")->setChecked(true);
-        QTest::mouseClick(w<QCheckBox>("logcatEnableCheck"), Qt::LeftButton);
+        // click(): the section is laid out only once shown (a mouse click at the middle of a 640x480 box misses it)
+        w<QCheckBox>("logcatEnableCheck")->click();
         QPlainTextEdit *all = w<QPlainTextEdit>("logcatAllText");
         QTRY_VERIFY_WITH_TIMEOUT(all->toPlainText().contains("FATAL EXCEPTION"), 10000);
-        QTest::mouseClick(w<QCheckBox>("logcatEnableCheck"), Qt::LeftButton);
+        w<QCheckBox>("logcatEnableCheck")->click();
         QTRY_VERIFY_WITH_TIMEOUT(all->toPlainText().contains("Adb closed"), 5000);
         QString out = "all:\n" + all->toPlainText() + "\nfiltered:\n" + w<QPlainTextEdit>("logcatFilteredText")->toPlainText() + '\n';
         APM_COMPARE_GOLDEN("ui_logcat", out + takeAdbCalls());
@@ -445,7 +541,6 @@ private slots:
         const int rowsBack = top->rowCount();
         QTRY_VERIFY_WITH_TIMEOUT(top->rowCount() > rowsBack, 15000);
         QTRY_VERIFY_WITH_TIMEOUT(collect().contains("--line-buffered"), 5000);
-        qWarning("DBGCALLS %s", qPrintable(calls.join(" || ")));
         QTest::mouseClick(w<QPushButton>("topStartStopButton"), Qt::LeftButton);
         QTRY_COMPARE_WITH_TIMEOUT(w<QPushButton>("topStartStopButton")->text(), QString("Start"), 5000);
         w<QLineEdit>("topFilterEdit")->setText(filter);

@@ -313,6 +313,14 @@ If everything fine you will see devices list on the top of "ADB manager" tab aft
    Simply mark "Enable" checkbox on the top left corner. And application will start logcat.
    Below there is another "Enable" checkbox related to filter section it will filter all messages by word or regexp.
    It is sometimes very useful to filter just some exceptions.
+
+   The controls are in one row above the log:
+   * which logs (default, all, main, system, crash, events, radio), the lowest level shown, tags (parts, separated by commas), an app (its package name, its processes are found and followed when it starts again) or PIDs;
+   * search: marked in the log, Enter for the next, Shift+Enter for the previous, Ctrl+F to get there;
+   * pause (lines keep coming in and show when it goes on), clear the view, clear the device's log, save the lines shown into the data folder;
+   * focus: only the log, Esc or the button in its corner brings the controls back.
+
+   Lines are coloured by level. The line between the log and the filter section can be dragged, or the filter section hidden. The view keeps the last 50000 lines (Settings > Logcat lines kept).
    
    <img src="https://cloud.githubusercontent.com/assets/25594311/23214289/c106e974-f916-11e6-93e5-3ceb397aee20.png" width="50%"></img>
 

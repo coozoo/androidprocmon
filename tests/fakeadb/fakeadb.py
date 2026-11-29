@@ -102,6 +102,11 @@ def main():
         out("29\n")
     elif "top --version" in cmd:
         out("toybox 0.8.0-android\n")
+    elif "logcat -c" in cmd:
+        pass
+    elif "pidof" in cmd:
+        app = args[args.index("pidof") + 1]
+        out({"com.example.app": "4321\n"}.get(app, ""))
     elif "logcat" in cmd:
         out(fixture("synthetic/logcat_threadtime.txt"))
         forever()

@@ -3,6 +3,7 @@
 #include "platformtoolsdialog.h"
 #include "apppaths.h"
 #include "savedtoast.h"
+#include "logcatview.h"
 
 SettingsWindow::SettingsWindow(QWidget *parent) :
     QDialog(parent),
@@ -45,6 +46,7 @@ SettingsWindow::SettingsWindow(QWidget *parent) :
         dialog.exec();
     });
     ui->checkUpdates_checkBox->setChecked(s.value("updates/check", true).toBool());
+    ui->logcatLines_spinBox->setValue(LogcatView::maxLines());
     //browseadb_toolButton: on_browseadb_toolButton_clicked is connected by name (setupUi)
 
 }
@@ -66,6 +68,7 @@ void SettingsWindow::settingsSave()
         s.remove("adbPath");
     }
     s.setValue("updates/check", ui->checkUpdates_checkBox->isChecked());
+    s.setValue("logcat/maxLines", ui->logcatLines_spinBox->value());
     const QString dataFolder = QDir::fromNativeSeparators(ui->statsdir_lineEdit->text().trimmed());
     if (dataFolder.isEmpty())
         {

@@ -1,41 +1,158 @@
 /* Author: Yuriy Kuzin
- * Logcat section: logcat of the device with plain or regexp filters (saved in filters_list)
+ * Logcat section: logcat of the device with view filters and search, plus plain or regexp filters (saved in filters_list)
  */
 #include "logcatview.h"
 
 #include <QCompleter>
+#include <QDateTime>
 #include <QDebug>
 #include <QDir>
+#include <QEvent>
 #include <QFile>
 #include <QFileInfo>
-#include <QLineEdit>
+#include <QFontDatabase>
+#include <QGuiApplication>
+#include <QRegularExpression>
+#include <QHBoxLayout>
+#include <QKeySequence>
+#include <QLabel>
+#include <QScrollBar>
 #include <QSettings>
+#include <QShortcut>
+#include <QStyle>
 #include <QTextStream>
+#include <QVBoxLayout>
+#include "logcathighlighter.h"
 #include "parsers.h"
+#include "savedtoast.h"
 #include "textfile.h"
+
+namespace {
+const char kMaxLinesSetting[] = "logcat/maxLines";
+const int kDefaultMaxLines = 50000;
+
+QToolButton *toolButton(const QString &objectName, const QIcon &icon, const QString &text, const QString &toolTip)
+{
+    auto *button = new QToolButton();
+    button->setObjectName(objectName);
+    button->setIcon(icon);
+    button->setText(text);
+    button->setToolTip(toolTip);
+    button->setAutoRaise(true);
+    return button;
+}
+}
+
+int LogcatView::maxLines()
+{
+    return qBound(1000, QSettings().value(kMaxLinesSetting, kDefaultMaxLines).toInt(), 1000000);
+}
 
 LogcatView::LogcatView(AdbClient *adbClient, QWidget *parent) : QGroupBox(parent), adb(adbClient)
 {
     QSettings s;
+    QStyle *st = style();
+
+    //one row of controls
     //checkbox to start or stop logcat
     logcatEnable_checkbox = new QCheckBox();
     logcatEnable_checkbox->setObjectName("logcatEnableCheck");
     logcatEnable_checkbox->setText(tr("Enable"));
     logcatEnable_checkbox->setToolTip(tr("Start/Stop logcat"));
+    buffer_combobox = new QComboBox();
+    buffer_combobox->setObjectName("logcatBufferCombo");
+    buffer_combobox->setToolTip(tr("Which of the device's logs (logcat -b)"));
+    buffer_combobox->addItem(tr("Default logs"), QString());
+    buffer_combobox->addItem(tr("All logs"), "all");
+    for (const char *name : {"main", "system", "crash", "events", "radio"})
+        {
+            buffer_combobox->addItem(QString::fromLatin1(name), QString::fromLatin1(name));
+        }
+    level_combobox = new QComboBox();
+    level_combobox->setObjectName("logcatLevelCombo");
+    level_combobox->setToolTip(tr("Lines from this level up"));
+    const QList<QPair<QString, QChar>> levels{{tr("Verbose"), 'V'}, {tr("Debug"), 'D'}, {tr("Info"), 'I'},
+                                               {tr("Warning"), 'W'}, {tr("Error"), 'E'}, {tr("Fatal"), 'F'}};
+    for (const auto &level : levels)
+        {
+            level_combobox->addItem(level.first, QString(level.second));
+        }
+    tag_lineedit = new QLineEdit();
+    tag_lineedit->setObjectName("logcatTagEdit");
+    tag_lineedit->setPlaceholderText(tr("Tags"));
+    tag_lineedit->setToolTip(tr("Only these tags (a part is enough), separated by commas"));
+    tag_lineedit->setClearButtonEnabled(true);
+    tag_lineedit->setMaximumWidth(160);
+    app_lineedit = new QLineEdit();
+    app_lineedit->setObjectName("logcatAppEdit");
+    app_lineedit->setPlaceholderText(tr("App or PID"));
+    app_lineedit->setToolTip(tr("Only this app (its package name) or these PIDs; Enter"));
+    app_lineedit->setClearButtonEnabled(true);
+    app_lineedit->setMaximumWidth(200);
+    search_lineedit = new QLineEdit();
+    search_lineedit->setObjectName("logcatSearchEdit");
+    search_lineedit->setPlaceholderText(tr("Search"));
+    search_lineedit->setToolTip(tr("Marked in the log; Enter: next, Shift+Enter: previous (Ctrl+F)"));
+    search_lineedit->setClearButtonEnabled(true);
+    search_lineedit->setMaximumWidth(200);
+    searchPrevious_toolbutton = toolButton("logcatSearchPrevButton", st->standardIcon(QStyle::SP_ArrowUp), tr("Previous"), tr("Previous"));
+    searchNext_toolbutton = toolButton("logcatSearchNextButton", st->standardIcon(QStyle::SP_ArrowDown), tr("Next"), tr("Next"));
+    pause_toolbutton = toolButton("logcatPauseButton", st->standardIcon(QStyle::SP_MediaPause), tr("Pause"),
+                                  tr("Pause the view (lines are kept and come when it goes on)"));
+    pause_toolbutton->setCheckable(true);
+    clearView_toolbutton = toolButton("logcatClearViewButton", QIcon(QPixmap(":/images/cleaning.png")), tr("Clear"), tr("Clear the view"));
+    clearDevice_toolbutton = toolButton("logcatClearDeviceButton", QIcon::fromTheme("edit-delete", style()->standardIcon(QStyle::SP_TrashIcon)), tr("Clear device log"),
+                                        tr("Clear the device's log (logcat -c)"));
+    save_toolbutton = toolButton("logcatSaveButton", QIcon(QPixmap(":/images/disc-floopy.png")), tr("Save"),
+                                 tr("Save the lines shown to a file in the data folder"));
     //show hide filter selection
     showFilterSection_checkbox = new QCheckBox();
     showFilterSection_checkbox->setObjectName("logcatShowFilterCheck");
     showFilterSection_checkbox->setText(tr("Hide filter section"));
     showFilterSection_checkbox->setToolTip(tr("Hide filter section"));
+    focus_toolbutton = toolButton("logcatFocusButton", st->standardIcon(QStyle::SP_TitleBarMaxButton), tr("Focus"),
+                                  tr("Only the log: the controls hide (Esc or the button in the corner brings them back)"));
+
+    controls_widget = new QWidget();
+    auto *controls = new QHBoxLayout(controls_widget);
+    controls->setContentsMargins(0, 0, 0, 0);
+    controls->setSpacing(4);
+    controls->addWidget(logcatEnable_checkbox);
+    controls->addWidget(buffer_combobox);
+    controls->addWidget(level_combobox);
+    controls->addWidget(tag_lineedit);
+    controls->addWidget(app_lineedit);
+    controls->addSpacing(8);
+    controls->addWidget(search_lineedit);
+    controls->addWidget(searchPrevious_toolbutton);
+    controls->addWidget(searchNext_toolbutton);
+    controls->addSpacing(8);
+    controls->addWidget(pause_toolbutton);
+    controls->addWidget(clearView_toolbutton);
+    controls->addWidget(clearDevice_toolbutton);
+    controls->addWidget(save_toolbutton);
+    controls->addStretch(1);
+    controls->addWidget(showFilterSection_checkbox);
+    controls->addWidget(focus_toolbutton);
+
     //results of logcat
     logcatAllResultADB_plaintextedit = new QPlainTextEdit();
     logcatAllResultADB_plaintextedit->setObjectName("logcatAllText");
+    logcatAllResultADB_plaintextedit->setReadOnly(true);
+    logcatAllResultADB_plaintextedit->setLineWrapMode(QPlainTextEdit::NoWrap);
+    logcatAllResultADB_plaintextedit->setFont(QFontDatabase::systemFont(QFontDatabase::FixedFont));
+    highlighter = new LogcatHighlighter(logcatAllResultADB_plaintextedit->document());
+    unfocus_toolbutton = toolButton("logcatUnfocusButton", st->standardIcon(QStyle::SP_TitleBarNormalButton), QString(),
+                                    tr("Show the controls again (Esc)"));
+    unfocus_toolbutton->setParent(logcatAllResultADB_plaintextedit);
+    unfocus_toolbutton->setAutoRaise(false);
+    unfocus_toolbutton->hide();
+    logcatAllResultADB_plaintextedit->installEventFilter(this);
+
     //results of filtered logcat
     logcatFiltered_plaintextedit = new QPlainTextEdit();
     logcatFiltered_plaintextedit->setObjectName("logcatFilteredText");
-    logcatFiltered_plaintextedit->setVisible(true);
-    top_spacer = new QSpacerItem(10, 10, QSizePolicy::Maximum, QSizePolicy::Minimum);
-    regexp_spacer = new QSpacerItem(10, 10, QSizePolicy::Maximum, QSizePolicy::Minimum);
+    logcatFiltered_plaintextedit->setReadOnly(true);
     //chekcbox to enable filtering
     enableFilter_checkbox = new QCheckBox();
     enableFilter_checkbox->setObjectName("logcatFilterEnableCheck");
@@ -45,6 +162,7 @@ LogcatView::LogcatView(AdbClient *adbClient, QWidget *parent) : QGroupBox(parent
     filterCondition_combobox = new QComboBox();
     filterCondition_combobox->setObjectName("logcatFilterCombo");
     filterCondition_combobox->setEditable(true);
+    filterCondition_combobox->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Preferred);
     QCompleter* completer = new QCompleter(filterCondition_combobox);
     completer->setCompletionMode(QCompleter::PopupCompletion);
     completer->setCaseSensitivity(Qt::CaseInsensitive);
@@ -58,7 +176,6 @@ LogcatView::LogcatView(AdbClient *adbClient, QWidget *parent) : QGroupBox(parent
     useRegexp_checkbox->setText(tr("RegExp"));
     useRegexp_checkbox->setToolTip(tr("Use regexp"));
     //fill out combobox with filters from file
-    QFile file(filters_list_filepath + "/filters_list");
     QDir().mkpath(filters_list_filepath) ;
     if (!QFileInfo::exists(filters_list_filepath + "/filters_list"))
         {
@@ -78,9 +195,8 @@ LogcatView::LogcatView(AdbClient *adbClient, QWidget *parent) : QGroupBox(parent
     if (filter_index_ok)
         {
             filterCondition_combobox->setCurrentIndex(filter_index_id);
-         on_filterCondition_combobox_currentIndexChanged(filterCondition_combobox->currentIndex());
+            on_filterCondition_combobox_currentIndexChanged(filterCondition_combobox->currentIndex());
         }
-
     //button to save current filter
     rememberFilter_toolbutton = new QToolButton();
     rememberFilter_toolbutton->setToolTip(tr("Save filter"));
@@ -90,28 +206,37 @@ LogcatView::LogcatView(AdbClient *adbClient, QWidget *parent) : QGroupBox(parent
     deleteFilter_toolbutton->setToolTip(tr("Delete current filter from saved"));
     deleteFilter_toolbutton->setIcon(QIcon(QPixmap(":/images/remove.png")));
 
+    filterSection_widget = new QWidget();
+    auto *filterSection = new QVBoxLayout(filterSection_widget);
+    filterSection->setContentsMargins(0, 0, 0, 0);
+    auto *filterRow = new QHBoxLayout();
+    filterRow->addWidget(enableFilter_checkbox);
+    filterRow->addWidget(filterCondition_combobox, 1);
+    filterRow->addWidget(rememberFilter_toolbutton);
+    filterRow->addWidget(deleteFilter_toolbutton);
+    filterRow->addWidget(useRegexp_checkbox);
+    filterSection->addLayout(filterRow);
+    filterSection->addWidget(logcatFiltered_plaintextedit, 1);
 
-    //logcat section composing
-    QGridLayout *logcat_gridlayout = new QGridLayout();
-    topLogcat_gridlayout = new QGridLayout();
-    regexpLogcat_gridlayout = new QGridLayout();
-    setLayout(logcat_gridlayout);
-    topLogcat_gridlayout->addWidget(logcatEnable_checkbox, 0, 0);
-    topLogcat_gridlayout->addWidget(showFilterSection_checkbox, 0, 1);
-    topLogcat_gridlayout->addItem(top_spacer, 0, 2, 1, 2);
-    logcat_gridlayout->addLayout(topLogcat_gridlayout, 0, 0);
-    logcat_gridlayout->addWidget(logcatAllResultADB_plaintextedit, 1, 0);
-    regexpLogcat_gridlayout->addWidget(enableFilter_checkbox, 0, 0);
-    regexpLogcat_gridlayout->addWidget(filterCondition_combobox, 0, 1, 1, 2);
-    regexpLogcat_gridlayout->addWidget(rememberFilter_toolbutton, 0, 3);
-    regexpLogcat_gridlayout->addWidget(deleteFilter_toolbutton, 0, 4);
-    regexpLogcat_gridlayout->addWidget(useRegexp_checkbox, 0, 5);
-    logcat_gridlayout->addLayout(regexpLogcat_gridlayout, 2, 0);
-    logcat_gridlayout->addItem(regexp_spacer, 2, 4);
-    logcat_gridlayout->addWidget(logcatFiltered_plaintextedit, 3, 0);
+    //the log and the filter section share the height: drag the line between them, or collapse one
+    panes_splitter = new QSplitter(Qt::Vertical);
+    panes_splitter->setObjectName("logcatSplitter");
+    panes_splitter->addWidget(logcatAllResultADB_plaintextedit);
+    panes_splitter->addWidget(filterSection_widget);
+    panes_splitter->setStretchFactor(0, 3);
+    panes_splitter->setStretchFactor(1, 1);
+    panes_splitter->setChildrenCollapsible(true);
+
+    auto *logcat_layout = new QVBoxLayout();
+    logcat_layout->setContentsMargins(4, 4, 4, 4);
+    logcat_layout->addWidget(controls_widget);
+    logcat_layout->addWidget(panes_splitter, 1);
+    setLayout(logcat_layout);
+
+    applySettings();
 
     //logcat
-    proc = new QProcess();
+    proc = new QProcess(this);
 
     //on logcat stopped and started
     connect(proc, &QProcess::finished, this, &LogcatView::on_proc_closed);
@@ -122,6 +247,71 @@ LogcatView::LogcatView(AdbClient *adbClient, QWidget *parent) : QGroupBox(parent
 
     //enable logcat
     connect(logcatEnable_checkbox, &QCheckBox::clicked, this, &LogcatView::on_logcatEnable_checkbox_clicked);
+    connect(buffer_combobox, &QComboBox::currentIndexChanged, this, &LogcatView::restartLogcat);
+    //the view's filter
+    connect(level_combobox, &QComboBox::currentIndexChanged, this, &LogcatView::updateViewFilter);
+    connect(tag_lineedit, &QLineEdit::textChanged, this, &LogcatView::updateViewFilter);
+    connect(app_lineedit, &QLineEdit::returnPressed, this, &LogcatView::resolveApp);
+    connect(app_lineedit, &QLineEdit::textChanged, this, [this](const QString &text)
+    {
+        if (text.trimmed().isEmpty())
+            {
+                resolveApp();
+            }
+    });
+    appTimer.setInterval(5000);
+    connect(&appTimer, &QTimer::timeout, this, &LogcatView::resolveApp);
+    //search: marked as it is typed, Enter goes to the next
+    searchTimer.setSingleShot(true);
+    searchTimer.setInterval(250);
+    connect(search_lineedit, &QLineEdit::textChanged, &searchTimer, qOverload<>(&QTimer::start));
+    connect(&searchTimer, &QTimer::timeout, this, [this]() { highlighter->setSearch(search_lineedit->text()); });
+    connect(search_lineedit, &QLineEdit::returnPressed, this, [this]()
+    {
+        find(QGuiApplication::keyboardModifiers() & Qt::ShiftModifier);
+    });
+    connect(searchNext_toolbutton, &QToolButton::clicked, this, [this]() { find(false); });
+    connect(searchPrevious_toolbutton, &QToolButton::clicked, this, [this]() { find(true); });
+    auto *searchShortcut = new QShortcut(QKeySequence::Find, this, nullptr, nullptr, Qt::WidgetWithChildrenShortcut);
+    connect(searchShortcut, &QShortcut::activated, this, [this]()
+    {
+        setFocusMode(false);
+        search_lineedit->setFocus();
+        search_lineedit->selectAll();
+    });
+    auto *escapeShortcut = new QShortcut(QKeySequence(Qt::Key_Escape), this, nullptr, nullptr, Qt::WidgetWithChildrenShortcut);
+    connect(escapeShortcut, &QShortcut::activated, this, [this]() { setFocusMode(false); });
+    //pause, clear, save
+    connect(pause_toolbutton, &QToolButton::toggled, this, [this](bool paused)
+    {
+        pause_toolbutton->setIcon(style()->standardIcon(paused ? QStyle::SP_MediaPlay : QStyle::SP_MediaPause));
+        if (!paused)
+            {
+                redraw();
+            }
+    });
+    connect(clearView_toolbutton, &QToolButton::clicked, this, [this]()
+    {
+        lines.clear();
+        logcatAllResultADB_plaintextedit->clear();
+        logcatFiltered_plaintextedit->clear();
+    });
+    connect(clearDevice_toolbutton, &QToolButton::clicked, this, [this]()
+    {
+        if (serial.isEmpty())
+            {
+                return;
+            }
+        adb->executeAsync("-s " + serial + " logcat -c", this, [this](const QString &)
+        {
+            notify::showSavedToast(this, tr("The device's log is cleared"));
+        });
+        lines.clear();
+        logcatAllResultADB_plaintextedit->clear();
+    });
+    connect(save_toolbutton, &QToolButton::clicked, this, &LogcatView::saveView);
+    connect(focus_toolbutton, &QToolButton::clicked, this, [this]() { setFocusMode(true); });
+    connect(unfocus_toolbutton, &QToolButton::clicked, this, [this]() { setFocusMode(false); });
     //show hide filter section
     connect(showFilterSection_checkbox, &QCheckBox::clicked, this, &LogcatView::on_showFilterSection_checkbox_clicked);
     //on save filter action
@@ -137,11 +327,23 @@ LogcatView::LogcatView(AdbClient *adbClient, QWidget *parent) : QGroupBox(parent
 /*everything should be killed hope I didn't miss something*/
 LogcatView::~LogcatView()
 {
-    logcatFiltered_plaintextedit->deleteLater();
-    if (proc->processId() > 0)
+    //the process is killed with this object, nobody is listening anymore
+    proc->disconnect(this);
+}
+
+bool LogcatView::isPaused() const
+{
+    return pause_toolbutton->isChecked();
+}
+
+void LogcatView::applySettings()
+{
+    const int limit = maxLines();
+    logcatAllResultADB_plaintextedit->setMaximumBlockCount(limit);
+    logcatFiltered_plaintextedit->setMaximumBlockCount(limit);
+    if (lines.size() > limit)
         {
-            proc->close();
-            proc->deleteLater();
+            lines.erase(lines.begin(), lines.begin() + (lines.size() - limit));
         }
 }
 
@@ -152,14 +354,8 @@ LogcatView::~LogcatView()
 void LogcatView::deviceChanged(const QString &newSerial)
 {
     serial = newSerial;
-    if (proc->isOpen())
-        {
-            proc->close();
-        }
-    if (logcatEnable_checkbox->isChecked())
-        {
-            startlogcat();
-        }
+    restartLogcat();
+    resolveApp();
 }
 
 /*Slot if logcat checkbox marked call start function if no - close process*/
@@ -173,7 +369,24 @@ void LogcatView::on_logcatEnable_checkbox_clicked()
         {
             proc->close();
         }
+}
 
+/* logcat closed and, when enabled, started again (another device, another buffer):
+ * its closing does not untick Enable then
+ */
+void LogcatView::restartLogcat()
+{
+    restarting = true;
+    if (proc->state() != QProcess::NotRunning)
+        {
+            proc->close();
+            proc->waitForFinished(2000);
+        }
+    restarting = false;
+    if (logcatEnable_checkbox->isChecked())
+        {
+            startlogcat();
+        }
 }
 
 /* Slot on logcat process closed */
@@ -186,8 +399,12 @@ void LogcatView::on_proc_closed(int reason)
             proc->close();
         }
     logcatFiltered_plaintextedit->appendPlainText("####### Adb closed " + QString::number(reason) + " #######");
-    logcatAllResultADB_plaintextedit->appendPlainText("####### Adb closed " + QString::number(reason) + " #######");
-    logcatEnable_checkbox->setChecked(false);
+    addLines({"####### Adb closed " + QString::number(reason) + " #######"});
+    //closed to start again at once: the box stays as the user left it
+    if (!restarting)
+        {
+            logcatEnable_checkbox->setChecked(false);
+        }
 }
 
 /* Slot on logcat started */
@@ -196,35 +413,33 @@ void LogcatView::on_proc_started()
     if (serial != "")
         {
             logcatFiltered_plaintextedit->appendPlainText("####### New connection established to: " + serial + " #######");
-            logcatAllResultADB_plaintextedit->appendPlainText("####### New connection established to: " + serial + " #######");
+            addLines({"####### New connection established to: " + serial + " #######"});
         }
 }
 
-/* simply function to start logcat  */
+/* simply function to start logcat
+ * threadtime (the default of newer Androids, asked for on older ones too): time, pid, tid, level, tag
+ */
 void LogcatView::startlogcat()
 {
-//later i will add this possibility
-//    The priority is one of the following character values, ordered from lowest to highest priority:
-//    V — Verbose (lowest priority)
-//    D — Debug
-//    I — Info (default priority)
-//    W — Warning
-//    E — Error
-//    F — Fatal
-//    S — Silent (highest priority, on which nothing is ever printed)
     if (proc->processId() == 0)
         {
-            qDebug()<<adb->binary()<< "-s" << serial << "logcat";
-            proc->start(adb->binary(), QStringList() << "-s" << serial << "logcat");
+            QStringList arguments{"-s", serial, "logcat", "-v", "threadtime"};
+            const QString buffer = buffer_combobox->currentData().toString();
+            if (!buffer.isEmpty())
+                {
+                    arguments << "-b" << buffer;
+                }
+            qDebug() << adb->binary() << arguments;
+            proc->start(adb->binary(), arguments);
         }
 }
 
 /* function to capture logcat output and handle filters
- * maybe it can be extended later with highlighting
+ * the lines into the buffer (and the view), the filter section's matches below
  */
 void LogcatView::updateText()
 {
-    //QString appendText(proc->readAll());
     QList<QByteArray> rawLines;
     while (proc->canReadLine())
         {
@@ -232,7 +447,12 @@ void LogcatView::updateText()
         }
     parsers::LogcatChunk chunk = parsers::filterLogcatLines(rawLines, enableFilter_checkbox->isChecked(), useRegexp_checkbox->isChecked(), filterCondition_combobox->currentText());
 
-    logcatAllResultADB_plaintextedit->appendPlainText(chunk.appendText);
+    QStringList newLines = chunk.appendText.split('\n');
+    if (!newLines.isEmpty() && newLines.last().isEmpty())
+        {
+            newLines.removeLast();
+        }
+    addLines(newLines);
     if (chunk.simpleMatchesHtml != "")
         {
             logcatFiltered_plaintextedit->appendHtml(chunk.simpleMatchesHtml);
@@ -242,6 +462,198 @@ void LogcatView::updateText()
             logcatFiltered_plaintextedit->appendHtml(chunk.regexpMatchesHtml[i]);
             emit regexpMessageReceived(chunk.regexpPayloads[i]);
         }
+}
+
+void LogcatView::addLines(const QStringList &newLines)
+{
+    if (newLines.isEmpty())
+        {
+            return;
+        }
+    lines += newLines;
+    const int limit = maxLines();
+    if (lines.size() > limit)
+        {
+            lines.erase(lines.begin(), lines.begin() + (lines.size() - limit));
+        }
+    if (isPaused())
+        {
+            return;
+        }
+    QStringList shown;
+    for (const QString &line : newLines)
+        {
+            if (viewFilter.isEmpty() || viewFilter.matches(Logcat::parse(line)))
+                {
+                    shown << line;
+                }
+        }
+    if (!shown.isEmpty())
+        {
+            //one append for the whole chunk; the view stays where it is when scrolled up
+            logcatAllResultADB_plaintextedit->appendPlainText(shown.join('\n'));
+        }
+}
+
+void LogcatView::redraw()
+{
+    QStringList shown;
+    for (const QString &line : std::as_const(lines))
+        {
+            if (viewFilter.isEmpty() || viewFilter.matches(Logcat::parse(line)))
+                {
+                    shown << line;
+                }
+        }
+    logcatAllResultADB_plaintextedit->setPlainText(shown.join('\n'));
+    logcatAllResultADB_plaintextedit->verticalScrollBar()->setValue(logcatAllResultADB_plaintextedit->verticalScrollBar()->maximum());
+}
+
+void LogcatView::updateViewFilter()
+{
+    viewFilter.minLevel = level_combobox->currentData().toString().at(0);
+    viewFilter.tags = Logcat::Filter::splitTags(tag_lineedit->text());
+    if (!isPaused())
+        {
+            redraw();
+        }
+}
+
+/* the app's processes (pidof, ps on old Androids), again every few seconds while asked for:
+ * an app started again has another pid
+ */
+void LogcatView::resolveApp()
+{
+    const QString app = app_lineedit->text().trimmed();
+    if (app.isEmpty())
+        {
+            appTimer.stop();
+            if (!viewFilter.pids.isEmpty())
+                {
+                    viewFilter.pids.clear();
+                    app_lineedit->setToolTip(tr("Only this app (its package name) or these PIDs; Enter"));
+                    updateViewFilter();
+                }
+            return;
+        }
+    appTimer.start();
+    //numbers: these PIDs
+    static const QRegularExpression pidList("^\\d+([ ,]+\\d+)*$");
+    if (pidList.match(app).hasMatch())
+        {
+            QSet<int> pids;
+            for (const QString &pid : app.split(QRegularExpression("[ ,]+"), Qt::SkipEmptyParts))
+                {
+                    pids.insert(pid.toInt());
+                }
+            if (pids != viewFilter.pids)
+                {
+                    viewFilter.pids = pids;
+                    updateViewFilter();
+                }
+            appTimer.stop();
+            return;
+        }
+    if (serial.isEmpty())
+        {
+            return;
+        }
+    adb->executeAsync("-s " + serial + " shell pidof " + app + " || ps", this, [this, app](const QString &output)
+    {
+        if (app_lineedit->text().trimmed() != app)
+            {
+                return;
+            }
+        QSet<int> pids = Logcat::parsePids(output, app);
+        //not running (yet): nothing of it shown rather than everything
+        if (pids.isEmpty())
+            {
+                pids.insert(-2);
+            }
+        QStringList list;
+        for (int pid : pids)
+            {
+                if (pid > 0)
+                    {
+                        list << QString::number(pid);
+                    }
+            }
+        app_lineedit->setToolTip(list.isEmpty() ? tr("%1 is not running").arg(app) : tr("%1: PID %2").arg(app, list.join(", ")));
+        if (pids != viewFilter.pids)
+            {
+                viewFilter.pids = pids;
+                updateViewFilter();
+            }
+    });
+}
+
+void LogcatView::find(bool backwards)
+{
+    const QString text = search_lineedit->text();
+    if (text.isEmpty())
+        {
+            return;
+        }
+    highlighter->setSearch(text);
+    QPlainTextEdit *view = logcatAllResultADB_plaintextedit;
+    const QTextDocument::FindFlags flags = backwards ? QTextDocument::FindBackward : QTextDocument::FindFlags();
+    bool found = view->find(text, flags);
+    if (!found)
+        {
+            //from the other end
+            QTextCursor cursor = view->textCursor();
+            cursor.movePosition(backwards ? QTextCursor::End : QTextCursor::Start);
+            view->setTextCursor(cursor);
+            found = view->find(text, flags);
+        }
+    search_lineedit->setStyleSheet(found ? QString() : QString("QLineEdit { background: #ffd0d0; }"));
+}
+
+void LogcatView::saveView()
+{
+    const QString folder = AppPaths::sessionDir(sessionFolder);
+    QDir().mkpath(folder);
+    const QString path = folder + "logcat_" + QDateTime::currentDateTime().toString("yyyy-MM-dd_hh.mm.ss") + ".txt";
+    QFile file(path);
+    if (!file.open(QIODevice::WriteOnly | QIODevice::Text))
+        {
+            notify::showSavedToast(this, tr("Not saved: %1").arg(file.errorString()));
+            return;
+        }
+    file.write(logcatAllResultADB_plaintextedit->toPlainText().toUtf8());
+    file.write("\n");
+    file.close();
+    notify::showSavedToast(this, tr("Saved the log \u2192 %1").arg(QDir::toNativeSeparators(path)), path);
+}
+
+void LogcatView::setFocusMode(bool focus)
+{
+    controls_widget->setVisible(!focus);
+    filterSection_widget->setVisible(!focus && !showFilterSection_checkbox->isChecked());
+    unfocus_toolbutton->setVisible(focus);
+    if (focus)
+        {
+            placeUnfocusButton();
+            unfocus_toolbutton->raise();
+            logcatAllResultADB_plaintextedit->setFocus();
+        }
+}
+
+void LogcatView::placeUnfocusButton()
+{
+    QPlainTextEdit *view = logcatAllResultADB_plaintextedit;
+    const int scrollbar = view->verticalScrollBar()->isVisible() ? view->verticalScrollBar()->width() : 0;
+    unfocus_toolbutton->adjustSize();
+    unfocus_toolbutton->move(view->width() - unfocus_toolbutton->width() - scrollbar - 4, 4);
+}
+
+bool LogcatView::eventFilter(QObject *watched, QEvent *event)
+{
+    if (watched == logcatAllResultADB_plaintextedit && event->type() == QEvent::Resize && unfocus_toolbutton->isVisible())
+        {
+            placeUnfocusButton();
+        }
+    return QGroupBox::eventFilter(watched, event);
 }
 
 /* Function to read full file
@@ -349,32 +761,10 @@ void LogcatView::on_filterCondition_combobox_currentIndexChanged(int index)
     useRegexp_checkbox->setChecked(filterCondition_combobox->currentData().toBool());
 }
 
-/* Hide show filter section
- * yeah I know it would me much more smarter to put all elements onto some widget
- * but i've did as I did
- */
+/* Hide show filter section (the filter row and its matches, below the log) */
 void LogcatView::on_showFilterSection_checkbox_clicked()
 {
-
-    if (showFilterSection_checkbox->isChecked())
-        {
-            logcatFiltered_plaintextedit->setVisible(false);
-            filterCondition_combobox->setVisible(false);
-            rememberFilter_toolbutton->setVisible(false);
-            deleteFilter_toolbutton->setVisible(false);
-            useRegexp_checkbox->setVisible(false);
-            enableFilter_checkbox->setVisible(false);
-            showFilterSection_checkbox->setText(tr("Show filter section"));
-
-        }
-    else
-        {
-            logcatFiltered_plaintextedit->setVisible(true);
-            filterCondition_combobox->setVisible(true);
-            rememberFilter_toolbutton->setVisible(true);
-            deleteFilter_toolbutton->setVisible(true);
-            useRegexp_checkbox->setVisible(true);
-            enableFilter_checkbox->setVisible(true);
-            showFilterSection_checkbox->setText(tr("Hide filter section"));
-        }
+    const bool hide = showFilterSection_checkbox->isChecked();
+    filterSection_widget->setVisible(!hide && controls_widget->isVisible());
+    showFilterSection_checkbox->setText(hide ? tr("Show filter section") : tr("Hide filter section"));
 }

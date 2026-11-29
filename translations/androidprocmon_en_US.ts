@@ -117,7 +117,123 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Which of the device&apos;s logs (logcat -b)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Default logs</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>All logs</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Lines from this level up</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Verbose</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Debug</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Info</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Warning</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Error</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Fatal</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Tags</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Only these tags (a part is enough), separated by commas</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>App or PID</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Only this app (its package name) or these PIDs; Enter</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Search</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Marked in the log; Enter: next, Shift+Enter: previous (Ctrl+F)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Previous</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Next</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Pause</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Pause the view (lines are kept and come when it goes on)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Clear</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Clear the view</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Clear device log</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Clear the device&apos;s log (logcat -c)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Save</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Save the lines shown to a file in the data folder</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Hide filter section</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Focus</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Only the log: the controls hide (Esc or the button in the corner brings them back)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Show the controls again (Esc)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -138,6 +254,26 @@
     </message>
     <message>
         <source>Delete current filter from saved</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The device&apos;s log is cleared</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 is not running</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1: PID %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Not saved: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Saved the log → %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -531,6 +667,14 @@ Shift+click (or Ctrl+click) to sort by one more column.</source>
     </message>
     <message>
         <source>Stats Dir:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Logcat lines kept:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The logcat view keeps this many lines (older ones go): more uses more memory</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
