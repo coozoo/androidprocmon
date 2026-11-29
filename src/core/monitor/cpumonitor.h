@@ -54,6 +54,8 @@ private:
     QProcess *stream;
     QString buffer;
     bool stopping = false;
+    //stopped to be started again: no stopped() for it
+    bool restarting = false;
     QStandardItemModel *cores_model;
     QStandardItemModel *thermal_model;
     QList<CpuStats::Times> previous;

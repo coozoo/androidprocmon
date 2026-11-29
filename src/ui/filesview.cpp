@@ -206,10 +206,6 @@ QWidget *FilesView::activityPage()
     });
     connect(activity, &FileActivityMonitor::stopped, this, [this](const QString &why)
     {
-        if (activity->isRunning())
-            {
-                return;
-            }
         start_pushbutton->setText(tr("Start"));
         for (QWidget *widget : {static_cast<QWidget *>(mode_combobox), static_cast<QWidget *>(target_combobox),
                                 static_cast<QWidget *>(subfolders_checkbox), static_cast<QWidget *>(interval_spinbox), static_cast<QWidget *>(root_checkbox)})
@@ -461,10 +457,6 @@ QWidget *FilesView::diskPage()
     });
     connect(diskIo, &DiskIoMonitor::stopped, this, [this](const QString &why)
     {
-        if (diskIo->isRunning())
-            {
-                return;
-            }
         diskStart_pushbutton->setText(tr("Start"));
         diskStatus_label->setText(why.isEmpty() ? QString() : tr("Stopped: %1").arg(why));
     });

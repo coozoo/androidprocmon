@@ -33,6 +33,12 @@ DiskIoMonitor::DiskIoMonitor(AdbClient *adbClient, const DeviceSession *deviceSe
     {
         const bool asked = stopping;
         stopping = false;
+        //started again (another interval or target): the old one ending is no stop
+        if (restarting)
+            {
+                buffer.clear();
+                return;
+            }
         const QString rest = buffer.trimmed();
         buffer.clear();
         emit stopped(asked ? QString() : (rest.isEmpty() ? tr("adb ended (exit code %1)").arg(exitCode) : rest.right(300)));
@@ -46,7 +52,9 @@ DiskIoMonitor::~DiskIoMonitor()
 
 void DiskIoMonitor::start(int seconds)
 {
+    restarting = isRunning();
     stop();
+    restarting = false;
     buffer.clear();
     previous.clear();
     sinceLast.invalidate();

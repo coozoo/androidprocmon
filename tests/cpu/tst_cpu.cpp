@@ -322,6 +322,36 @@ private slots:
         QCOMPARE(model.rowCount(), 2);
     }
 
+    // started again with another interval: the old stream ending is no stop (the button flashed "Start")
+    void restartIsNoStop()
+    {
+#ifdef Q_OS_UNIX
+        QTemporaryDir bin;
+        QFile adbScript(bin.path() + "/adb");
+        QVERIFY(adbScript.open(QIODevice::WriteOnly));
+        adbScript.write("#!/bin/sh\nexec sleep 30\n");
+        adbScript.close();
+        adbScript.setPermissions(QFile::ReadOwner | QFile::WriteOwner | QFile::ExeOwner);
+        AdbClient adb;
+        adb.setBinary(bin.path() + "/adb");
+        DeviceSession session;
+        session.serial = "0123456789abcdef";
+        CpuMonitor monitor(&adb, &session);
+        QSignalSpy stopped(&monitor, &CpuMonitor::stopped);
+        monitor.start(2);
+        QTRY_VERIFY(monitor.isRunning());
+        monitor.start(3);
+        monitor.start(4);
+        QVERIFY(monitor.isRunning());
+        QCOMPARE(stopped.count(), 0);
+        monitor.stop();
+        QCOMPARE(stopped.count(), 1);
+        QCOMPARE(stopped[0][0].toString(), QString());
+#else
+        QSKIP("needs a POSIX sh");
+#endif
+    }
+
     void processActionOutcome_data()
     {
         QTest::addColumn<QString>("output");

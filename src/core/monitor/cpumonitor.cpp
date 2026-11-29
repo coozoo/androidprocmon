@@ -35,6 +35,12 @@ CpuMonitor::CpuMonitor(AdbClient *adbClient, const DeviceSession *deviceSession,
     {
         const bool asked = stopping;
         stopping = false;
+        //started again (another interval or target): the old one ending is no stop
+        if (restarting)
+            {
+                buffer.clear();
+                return;
+            }
         const QString rest = buffer.trimmed();
         buffer.clear();
         emit stopped(asked ? QString() : (rest.isEmpty() ? tr("adb ended (exit code %1)").arg(exitCode) : rest.right(300)));
@@ -48,7 +54,9 @@ CpuMonitor::~CpuMonitor()
 
 void CpuMonitor::start(int seconds)
 {
+    restarting = isRunning();
     stop();
+    restarting = false;
     buffer.clear();
     previous.clear();
     const QStringList arguments{"-s", session->serial, "shell", CpuStats::streamCommand(seconds)};

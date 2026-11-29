@@ -59,6 +59,8 @@ private:
     QProcess *stream;
     QString buffer;
     bool stopping = false;
+    //stopped to be started again: no stopped() for it
+    bool restarting = false;
     Mode current = Mode::Folder;
     QStandardItemModel *events_model;
     QStandardItemModel *files_model;

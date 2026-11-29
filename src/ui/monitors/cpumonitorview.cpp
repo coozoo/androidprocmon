@@ -118,11 +118,6 @@ CpuMonitorView::CpuMonitorView(AdbClient *adbClient, const DeviceSession *device
     });
     connect(monitor, &CpuMonitor::stopped, this, [this](const QString &why)
     {
-        //a restart (another interval) stops the old one first: still running
-        if (monitor->isRunning())
-            {
-                return;
-            }
         status_label->setText(why.isEmpty() ? QString() : tr("Stopped: %1").arg(why));
         startStop_pushbutton->setText(tr("Start"));
         emit runningChanged(false);

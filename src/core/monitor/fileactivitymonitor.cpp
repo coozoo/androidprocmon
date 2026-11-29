@@ -21,6 +21,12 @@ FileActivityMonitor::FileActivityMonitor(AdbClient *adbClient, QObject *parent) 
     {
         const bool asked = stopping;
         stopping = false;
+        //started again (another interval or target): the old one ending is no stop
+        if (restarting)
+            {
+                buffer.clear();
+                return;
+            }
         const QString rest = buffer.trimmed();
         buffer.clear();
         emit stopped(asked ? QString() : (rest.isEmpty() ? tr("adb ended (exit code %1)").arg(exitCode) : rest.right(300)));
@@ -51,7 +57,9 @@ void FileActivityMonitor::watchProcess(const QString &serial, const QString &nam
 
 void FileActivityMonitor::start(const QString &serial, const QString &command, bool asRoot)
 {
+    restarting = isRunning();
     stop();
+    restarting = false;
     buffer.clear();
     const QStringList arguments{"-s", serial, "shell", asRoot ? ProcessActions::asRoot(command) : command};
     QTextStream(stdout) << "file activity: " << arguments.join(' ') << Qt::endl;
