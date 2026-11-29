@@ -288,9 +288,8 @@ Now you can run application.
 
 If everything fine you will see devices list on the top of "ADB manager" tab after start, there is refresh button to update list of devices if connected after application start.
 
- 1. Select device what you want a deal with:
+ 1. Select device what you want a deal with (the list at the top of "ADB manager").
  
-    <img src="https://cloud.githubusercontent.com/assets/25594311/23210848/0651a226-f908-11e6-9a68-6a30c58b4293.png" width="50%"></img> 
 
  2. Go to "Process List" section and press refresh button to get the process list from device
    * Note: maybe you will see message on your android device about accept connection. Accept it, mark remember if you want, and press refresh again.
@@ -299,11 +298,10 @@ If everything fine you will see devices list on the top of "ADB manager" tab aft
    * The filter box shows the processes where any column contains the text: a name, a user, a PID.
    * Right click on a process, as in a task manager: "Threads..." (the threads and the CPU each uses), "Open files..." (the Files tab), End (SIGTERM), Kill (SIGKILL), Pause/Resume (SIGSTOP/SIGCONT), Priority (nice -20...19) and, for an app, "Force-stop app" (`am force-stop`). Without root Android allows these only on the shell's own processes: "As root (su)" at the bottom of the menu runs them with su on a rooted device; an app can always be force-stopped. Ending a part of Android (system_server, zygote...) is asked first: the device restarts.
    
-     <img src="https://cloud.githubusercontent.com/assets/25594311/23210845/0650ad6c-f908-11e6-99cb-6434aed82b95.png" width="50%"></img> 
+     <img src="docs/screenshots/processes.png" width="70%"></img>
 
  3. Select the process that you want to monitor, right click on it and select "Monitor Process" from context menu
  
-    <img src="https://cloud.githubusercontent.com/assets/25594311/23210846/0650e930-f908-11e6-90b9-22866ed4cec3.png" width="50%"></img> 
 
  4. This process will be automatically added "Top Process Stat Log" and "Dumpsys Proc meminfo" sections. Arrows on them will be green to indicate that monitoring active.
    * lineedit to enter process name;
@@ -313,7 +311,6 @@ If everything fine you will see devices list on the top of "ADB manager" tab aft
    * "Clear" button to clear stats in table;
    * "100% = device" (top): toybox top counts every core as 100% ("800%cpu" on 8 cores), ticked the charts show CPU as a part of the whole device; the table and the csv keep top's values.
     Exactly the same set of elements for dumpsys section.
-    <img src="https://cloud.githubusercontent.com/assets/25594311/23210847/0651474a-f908-11e6-8201-38e315c20235.png" width="50%"></img>
     
  5. Now you can go to "Chart Manager" tab
     Here you will see online data on charts. 
@@ -323,7 +320,7 @@ If everything fine you will see devices list on the top of "ADB manager" tab aft
 
    * Another possibility it's to save all charts as images by pressing button with floppy icon: a notice at the bottom says where they went (click it to open the folder) and fades by itself
    
-   <img src="https://cloud.githubusercontent.com/assets/25594311/23210849/0653cd80-f908-11e6-984c-6baea369971e.png" width="50%"></img>
+   <img src="docs/screenshots/charts.png" width="70%"></img>
 
  6. All logged data and images are saved to "stats" folder
  
@@ -351,12 +348,16 @@ If everything fine you will see devices list on the top of "ADB manager" tab aft
    * the temperatures, when the device lets them be read (most need root);
    * charts of all that (made for the device's cores), `cpu.csv` in the run's folder when "Log" is ticked (-1: a core switched off).
 
+   <img src="docs/screenshots/cpu.png" width="70%"></img>
+
    ### Device
    The "Device" tab tells what the device is, read when the tab is opened for a device (again with Refresh):
    * the model, serial, Android and its security patch, the build and its fingerprint, baseband, bootloader, kernel, uptime, encryption;
    * the chip, its cores (switched off ones too) in clusters with their types (Cortex-A53, Samsung M1...) and frequencies, the governor, the GPU and OpenGL ES;
    * memory, swap, battery (level, status, health, temperature, voltage), display (resolution, density, both also as overridden, refresh rate), the network interfaces that are up, the main storage;
    * copy all as text, a single value or line from the right click menu, save as text or JSON into the run's folder.
+
+   <img src="docs/screenshots/device.png" width="70%"></img>
 
    ### Files
    The "Files" tab:
@@ -366,6 +367,8 @@ If everything fine you will see devices list on the top of "ADB manager" tab aft
    * **Partitions**: every mounted one with its type, read-only or not, size, used, free and a usage bar ("All" also shows the ones in memory).
    * **Disk I/O**: read and write rate and busy time of each disk, charts and `diskio.csv`.
    * **App storage**: the size of every app (code, data on Android 9+, cache) as Android counted it last, sortable and filterable, and the totals.
+
+   <img src="docs/screenshots/files.png" width="49%"></img> <img src="docs/screenshots/partitions.png" width="49%"></img>
 
    ### ADB logcat viewer
    There is possibility to view logcat.
@@ -381,7 +384,7 @@ If everything fine you will see devices list on the top of "ADB manager" tab aft
 
    Lines are coloured by level. The line between the log and the filter section can be dragged, or the filter section hidden. The view keeps the last 50000 lines (Settings > Logcat lines kept).
    
-   <img src="https://cloud.githubusercontent.com/assets/25594311/23214289/c106e974-f916-11e6-93e5-3ceb397aee20.png" width="50%"></img>
+   <img src="docs/screenshots/logcat.png" width="70%"></img>
 
 ## Contributing
 
@@ -459,7 +462,7 @@ For `qDebug()` output while working on something, build in debug mode instead
 ### Text and translations
 
 Text in the program and the repository is in American English. New strings go through `tr()`;
-update the `.ts` files with Qt 6's lupdate (`lupdate-qt6 -locations none androidprocmon.pro`, see
+update the `.ts` files with Qt 6's lupdate (`lupdate-qt6 -locations none -no-obsolete androidprocmon.pro`, see
 [Translations](#translations)). The Ukrainian translation is kept complete: translate your
 strings, or say in the PR that you could not.
 
