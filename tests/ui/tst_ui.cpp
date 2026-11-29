@@ -37,6 +37,11 @@
 #include "logcatview.h"
 #include "adbexecute.h"
 #include <QMenu>
+#include <QClipboard>
+#include <QJsonDocument>
+#include <QJsonObject>
+#include <QTabWidget>
+#include <QTreeWidget>
 #include <QMessageBox>
 #include <QTimer>
 #include "threadsdialog.h"
@@ -604,6 +609,49 @@ private slots:
         out += csvFile("cpu.csv");
         out += dumpCharts("cpuCharts");
         APM_COMPARE_GOLDEN("ui_cpu", out + takeAdbCalls());
+    }
+
+    // the Device tab: read when it is seen, a tree of sections; copy, save as json
+    void systemInfo()
+    {
+        takeAdbCalls();
+        auto *tabs = container->findChild<QTabWidget *>("adbviewer_tabWidget");
+        QTreeWidget *tree = w<QTreeWidget>("sysinfoTree");
+        // not read before it is seen
+        QCOMPARE(tree->topLevelItemCount(), 0);
+        QTRY_COMPARE(w<QComboBox>("deviceCombo")->currentText(), QString("0123456789abcdef"));
+        // seen: the window is on screen for this test only (the others work with it hidden)
+        host.show();
+        const auto hide = qScopeGuard([this] { host.hide(); });
+        QVERIFY(QTest::qWaitForWindowExposed(&host));
+        tabs->setCurrentWidget(container->adbViewer_cont->systemInfoView);
+        QTRY_VERIFY_WITH_TIMEOUT(tree->topLevelItemCount() > 0, 10000);
+        QStringList out;
+        for (int i = 0; i < tree->topLevelItemCount(); ++i)
+            {
+                QTreeWidgetItem *section = tree->topLevelItem(i);
+                out << section->text(0) + QString(" (%1)").arg(section->childCount());
+                if (i < 2)
+                    for (int c = 0; c < qMin(4, section->childCount()); ++c)
+                        out << "  " + section->child(c)->text(0) + " = " + section->child(c)->text(1);
+            }
+        w<QToolButton>("sysinfoCopyButton")->click();
+        out << "copied starts: " + QApplication::clipboard()->text().section('\n', 0, 2).replace('\n', " | ");
+        w<QToolButton>("sysinfoSaveJsonButton")->click();
+        QString json;
+        QDirIterator it(tmp.path() + "/home/androidprocmon/stats", {"device_*.json"}, QDir::Files, QDirIterator::Subdirectories);
+        if (it.hasNext())
+            {
+                QFile f(it.next());
+                QVERIFY(f.open(QIODevice::ReadOnly));
+                const QJsonObject saved = QJsonDocument::fromJson(f.readAll()).object();
+                json = QFileInfo(f).fileName().replace(QRegularExpression("\\d{4}-\\d\\d-\\d\\d_\\d\\d\\.\\d\\d\\.\\d\\d"), "<time>")
+                       + " Device/Model=" + saved["Device"].toObject()["Model"].toString();
+            }
+        out << "json: " + json;
+        out << "status: " + w<QLabel>("sysinfoStatusLabel")->text().replace(QRegularExpression("\\d\\d:\\d\\d:\\d\\d"), "<time>");
+        tabs->setCurrentIndex(0);
+        APM_COMPARE_GOLDEN("ui_sysinfo", out.join('\n') + '\n' + takeAdbCalls());
     }
 
     void topMonitor()

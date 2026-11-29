@@ -98,6 +98,9 @@ def main():
         os.execv("/bin/sh", ["sh"])
     elif "shell ls -1ap" in cmd:
         out("./\n../\n.face/\nAlarms/\nAndroid/\nDCIM/\nDownload/\nnotes.txt\n")
+    elif "__APM_INFO__" in cmd:
+        # the Device tab: everything in one go
+        out(fixture("android8_toybox073/system_info.txt"))
     elif "__APM_CPU__" in cmd:
         # the CPU monitor's loop: the two recorded rounds, then nothing more (one load reading)
         out(fixture("android8_toybox073/cpu_rounds.txt"))

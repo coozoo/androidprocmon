@@ -23,6 +23,8 @@ adbViewer::adbViewer(QWidget *parent) : QWidget(parent)
     cpuMonitorView = new CpuMonitorView(adb, &session, this);
     //until mainContainer puts it into its tab
     cpuMonitorView->hide();
+    systemInfoView = new SystemInfoView(adb, &session, this);
+    systemInfoView->hide();
 
     //the two monitors share one timeout
     connect(topMonitorView->processTopStatTimeout_spinbox, &QSpinBox::valueChanged, this, &adbViewer::on_processTopStatTimeout_spinbox_valueChanged);
@@ -364,6 +366,7 @@ void adbViewer::getDeviceInfo(int)
             setandroidVersion("-");
             setandroidSDK("-");
             processListView->deviceChanged();
+            systemInfoView->deviceChanged(false);
             return;
         }
 
@@ -394,6 +397,7 @@ void adbViewer::getDeviceInfo(int)
     cout << session.topCommand << Qt::endl;
     //the process list's auto-update follows the device
     processListView->deviceChanged();
+    systemInfoView->deviceChanged(true);
 }
 
 void adbViewer::on_androidSDKChanged(QString androidSDK)

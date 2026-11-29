@@ -53,6 +53,7 @@
 #include "topmonitorview.h"
 #include "dumpsysmonitorview.h"
 #include "cpumonitorview.h"
+#include "systeminfoview.h"
 #include "devicesession.h"
 #include "parsers.h"
 #include "adbclient.h"
@@ -113,6 +114,8 @@ public:
     DumpsysMonitorView *dumpsysMonitorView;
     //shown in a tab of its own (mainContainer), next to the charts
     CpuMonitorView *cpuMonitorView;
+    //the Device tab (mainContainer)
+    SystemInfoView *systemInfoView;
 
     QComboBox *devicesList_combobox;
     QLabel *androidVersion_label;
@@ -131,6 +134,7 @@ public:
         execute_dock->setSessionFolder(strDateTimeFile);
         dumpsysMonitorView->monitor->setSessionFolder(strDateTimeFile);
         cpuMonitorView->monitor->setSessionFolder(strDateTimeFile);
+        systemInfoView->setSessionFolder(strDateTimeFile);
     }
     QString getstrDateTimeFile() const
     { return strDateTimeFile; }
