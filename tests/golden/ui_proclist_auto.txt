@@ -1,3 +1,10 @@
 adb calls:
 -s 0123456789abcdef shell while true; do  top  -n 1 -d 1 -b -o Pid,User,PR,NI,VIRT,RES,SHR,S,%CPU,%MEM,pcy,Name; echo __APM_FRAME__; sleep 3; done
 -s 0123456789abcdef shell while true; do  top  -n 1 -d 1 -b -o Pid,User,PR,NI,VIRT,RES,SHR,S,%CPU,%MEM,pcy,Name; echo __APM_FRAME__; sleep 5; done
+-s  shell getprop ro.build.version.release
+-s  shell getprop ro.build.version.sdk
+-s  shell top --version 2>&1|grep -iv unrecognized|head -1
+devices
+-s 0123456789abcdef shell getprop ro.build.version.release
+-s 0123456789abcdef shell getprop ro.build.version.sdk
+-s 0123456789abcdef shell top --version 2>&1|grep -iv unrecognized|head -1

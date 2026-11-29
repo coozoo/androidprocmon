@@ -148,9 +148,18 @@ void ProcessListView::getProcesslist()
 
 void ProcessListView::deviceChanged()
 {
-    if (autoRefresh_checkbox->isChecked())
+    if (!autoRefresh_checkbox->isChecked())
+        {
+            return;
+        }
+    //no device while the list of devices is read again: waits, still on, for the next one
+    if (processList->hasDevice())
         {
             processList->startStreaming(autoRefreshInterval_spinbox->value());
+        }
+    else
+        {
+            processList->stopStreaming();
         }
 }
 

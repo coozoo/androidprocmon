@@ -30,6 +30,8 @@ public:
     void startStreaming(int seconds);
     void stopStreaming();
     bool isStreaming() const { return stream->state() != QProcess::NotRunning; }
+    //a device is chosen (the list of devices is empty while it is read again)
+    bool hasDevice() const { return !session->serial.isEmpty(); }
 
     /* the processes of fresh into model, rows kept by PID: changed cells set, new processes
      * appended, ended ones removed - the table keeps its selection, scroll and sort.

@@ -283,6 +283,13 @@ private slots:
         w<QSpinBox>("processListIntervalSpin")->setValue(5);
         QTRY_VERIFY(view->processList->isStreaming());
         QTRY_VERIFY(moreCalls().contains("sleep 5"));
+        // devices read again (the list empty for a moment, all within the click): paused without
+        // a device - never "-s  shell while..." - and still on, running again for the device
+        QTest::mouseClick(w<QToolButton>("refreshDevicesButton"), Qt::LeftButton);
+        QVERIFY(w<QCheckBox>("processListAutoCheck")->isChecked());
+        QVERIFY(view->processList->isStreaming());
+        QTRY_VERIFY(moreCalls().contains("-s 0123456789abcdef shell top --version"));
+        QVERIFY(!calls.join('\n').contains("-s  shell while"));
         w<QCheckBox>("processListAutoCheck")->setChecked(false);
         QVERIFY(!view->processList->isStreaming());
         QVERIFY(w<QPushButton>("processListRefreshButton")->isEnabled());
