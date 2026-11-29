@@ -1,6 +1,7 @@
 /* Author: Yuriy Kuzin
  */
 #include "adbviewer.h"
+#include "wifidialog.h"
 
 
 adbViewer::adbViewer(QWidget *parent) : QWidget(parent)
@@ -49,17 +50,34 @@ adbViewer::adbViewer(QWidget *parent) : QWidget(parent)
     //refresh button to get sevices from adb
     refreshDevices_toolbutton = new QToolButton;
     refreshDevices_toolbutton->setObjectName("refreshDevicesButton");
-    refreshDevices_toolbutton->setToolTip(tr("Refresh Devices (All activities will be stopped)"));
+    refreshDevices_toolbutton->setToolTip(tr("Read the list of devices again (the monitors stop if their device is gone)"));
     refreshDevices_toolbutton->setText(tr("Refresh"));
+    wifi_toolbutton = new QToolButton;
+    wifi_toolbutton->setObjectName("wifiButton");
+    wifi_toolbutton->setText(tr("Wi-Fi..."));
+    wifi_toolbutton->setToolTip(tr("Connect a phone over Wi-Fi"));
+    connect(wifi_toolbutton, &QToolButton::clicked, this, &adbViewer::openWifiDialog);
     //place devices combobox and refresh button to layout
     toolbar_hboxlayout->addWidget(devicesList_combobox);
     toolbar_hboxlayout->addWidget(androidVersion_label);
     toolbar_hboxlayout->addWidget(androidSDK_label);
     toolbar_hboxlayout->addWidget(refreshDevices_toolbutton);
+    toolbar_hboxlayout->addWidget(wifi_toolbutton);
     //add it to main layout
     main_gridlayout->addLayout(toolbar_hboxlayout, 0, 0);
+    deviceStatus_label = new QLabel();
+    deviceStatus_label->setObjectName("deviceStatusLabel");
+    deviceStatus_label->setWordWrap(true);
+    deviceStatus_label->setTextFormat(Qt::RichText);
+    deviceStatus_label->setStyleSheet("QLabel { background-color : #fff3cd; color : black; padding: 3px; }");
+    deviceStatus_label->setVisible(false);
+    main_gridlayout->addWidget(deviceStatus_label, 1, 0);
     //and add toolbox to main layout
-    main_gridlayout->addWidget(main_toolbox, 1, 0);
+    main_gridlayout->addWidget(main_toolbox, 2, 0);
+    connect(adb, &AdbClient::problem, this, &adbViewer::updateDeviceStatus);
+    //plugged in and out: the list follows without Refresh
+    deviceWatcher = new DeviceWatcher(this);
+    connect(deviceWatcher, &DeviceWatcher::devicesChanged, this, [this](const QList<Adb::Device> &list) { showDevices(list, false); });
 
 
 
@@ -120,6 +138,7 @@ adbViewer::adbViewer(QWidget *parent) : QWidget(parent)
 
     //update list of devices after app start
     on_refreshDevices_toolbutton_clicked();
+    deviceWatcher->start(getadbBinary());
 
     connect(this, &adbViewer::adbPath_changed, this, &adbViewer::on_adbPath_changed);
 
@@ -161,21 +180,150 @@ void adbViewer::on_devicesList_combobox_currentIndexChanged(int)
  */
 void adbViewer::on_refreshDevices_toolbutton_clicked()
 {
-    devicesList_combobox->clear();
     QString result;
-    result = executeADBCommand("devices");
+    result = executeADBCommand("devices -l");
     QTextStream cout(stdout);
     qDebug() << result;
+    showDevices(Adb::parseDevices(result), true);
+}
 
-    foreach (const QString &device, parsers::parseAdbDevices(result))
+void adbViewer::showDevices(const QList<Adb::Device> &list, bool askAgain)
+{
+    const Adb::Device before = currentDevice();
+    const QString selected = devicesList_combobox->currentText();
+    //the list is filled again: no device in between (which ran commands with an empty serial)
+    QSignalBlocker blocker(devicesList_combobox);
+    devicesList_combobox->clear();
+    //every device, whatever its state: an unauthorized one tells what to do instead of hiding
+    devices = list;
+    for (const Adb::Device &device : std::as_const(devices))
         {
-            devicesList_combobox->addItem(device);
+            const char *icon = device.isUsable() ? ":/images/green_connected.png"
+                               : device.state == QLatin1String("unauthorized") ? ":/images/orange_connecting.png"
+                               : ":/images/red_disconnected.png";
+            devicesList_combobox->addItem(QIcon(QPixmap(icon)), device.serial);
+            const QString model = device.model().isEmpty() ? QString() : device.model() + "\n";
+            const QString problem = Adb::describe(Adb::fromState(device.state));
+            devicesList_combobox->setItemData(devicesList_combobox->count() - 1,
+                                              model + device.state + (problem.isEmpty() ? QString() : "\n" + problem),
+                                              Qt::ToolTipRole);
+        }
+    //the device chosen before when it is still there, else the one the monitors wait for
+    int index = devicesList_combobox->findText(pendingChoice);
+    if (index >= 0)
+        {
+            pendingChoice.clear();
+        }
+    else
+        {
+            index = devicesList_combobox->findText(selected);
+        }
+    if (index < 0 && !resumeSerial.isEmpty())
+        {
+            index = devicesList_combobox->findText(resumeSerial);
+        }
+    devicesList_combobox->setCurrentIndex(index < 0 ? 0 : index);
+    blocker.unblock();
+    const Adb::Device now = currentDevice();
+    //the device itself asked again (version, top) only when it is another one, or changed its state
+    if (askAgain || now.serial != before.serial || now.state != before.state)
+        {
+            emit devicesList_combobox->currentIndexChanged(devicesList_combobox->currentIndex());
         }
     setandroidDevice(devicesList_combobox->currentText());
-    //clearProcesslist();
-    dumpsysMonitorView->on_processDumpsysStatStartStop_pushbutton_clicked();
-    topMonitorView->on_processTopStatStartStop_pushbutton_clicked();
 
+    //the monitors watch one device: they stop when it is not the chosen one any more, or cannot be
+    //used, and start again when it is back (Refresh used to toggle them: stopped ones with a filter started)
+    if (before.isUsable() && (now.serial != before.serial || !now.isUsable()))
+        {
+            const bool top = topMonitorView->monitor->isRunning();
+            const bool dumpsys = dumpsysMonitorView->monitor->isRunning();
+            if (top || dumpsys)
+                {
+                    resumeSerial = before.serial;
+                    resumeTop = top;
+                    resumeDumpsys = dumpsys;
+                }
+            stopMonitors();
+        }
+    else if (!resumeSerial.isEmpty() && now.serial == resumeSerial && now.isUsable())
+        {
+            resumeSerial.clear();
+            if (resumeTop && !topMonitorView->monitor->isRunning())
+                {
+                    topMonitorView->on_processTopStatStartStop_pushbutton_clicked();
+                }
+            if (resumeDumpsys && !dumpsysMonitorView->monitor->isRunning())
+                {
+                    dumpsysMonitorView->on_processDumpsysStatStartStop_pushbutton_clicked();
+                }
+        }
+    updateDeviceStatus();
+    emit devicesListed();
+}
+
+void adbViewer::chooseWhenListed(const QString &serial)
+{
+    pendingChoice = serial;
+    if (devicesList_combobox->findText(serial) >= 0)
+        {
+            showDevices(devices, false);
+        }
+}
+
+void adbViewer::openWifiDialog()
+{
+    WifiDialog dialog(this, this);
+    dialog.exec();
+}
+
+void adbViewer::stopMonitors()
+{
+    if (topMonitorView->monitor->isRunning())
+        {
+            topMonitorView->on_processTopStatStartStop_pushbutton_clicked();
+        }
+    if (dumpsysMonitorView->monitor->isRunning())
+        {
+            dumpsysMonitorView->on_processDumpsysStatStartStop_pushbutton_clicked();
+        }
+}
+
+Adb::Device adbViewer::currentDevice() const
+{
+    for (const Adb::Device &device : devices)
+        {
+            if (device.serial == devicesList_combobox->currentText())
+                {
+                    return device;
+                }
+        }
+    return Adb::Device();
+}
+
+void adbViewer::updateDeviceStatus()
+{
+    QString text;
+    const Adb::Device device = currentDevice();
+    if (adb->lastProblem().isDeviceProblem())
+        {
+            text = Adb::describe(adb->lastProblem());
+        }
+    else if (devicesList_combobox->count() == 0)
+        {
+            text = tr("No device found: connect one with USB debugging on (Settings > Developer options), "
+                      "or over Wi-Fi.");
+        }
+    else if (!device.serial.isEmpty() && !device.isUsable())
+        {
+            text = device.serial + ": " + Adb::describe(Adb::fromState(device.state));
+        }
+    if (!resumeSerial.isEmpty())
+        {
+            text += (text.isEmpty() ? QString() : " ") + tr("The monitors stopped with %1 and start again when it is back.").arg(resumeSerial);
+        }
+    deviceStatus_label->setText("<img src=\":/images/alert.png\" width=\"16\" height=\"16\"> " + text.toHtmlEscaped());
+    deviceStatus_label->setVisible(!text.isEmpty());
 }
 
 /* function useful to execute small adb commands in short time
@@ -189,12 +337,22 @@ QString adbViewer::executeADBCommand(QString adbCommand)
 void adbViewer::on_adbPath_changed()
 {
     on_refreshDevices_toolbutton_clicked();
+    deviceWatcher->start(getadbBinary());
     execute_dock->setadbBinary(getadbBinary());
 }
 
 void adbViewer::getDeviceInfo(int)
 {
     QTextStream cout(stdout);
+    updateDeviceStatus();
+    //nothing to ask a device that is not there, or does not answer (unauthorized, offline...)
+    if (!currentDevice().isUsable())
+        {
+            setandroidVersion("-");
+            setandroidSDK("-");
+            processListView->deviceChanged();
+            return;
+        }
 
     QString commandAndroidVersion = "-s " + devicesList_combobox->currentText() + " shell getprop ro.build.version.release";
     QString resultAndroidVersion;

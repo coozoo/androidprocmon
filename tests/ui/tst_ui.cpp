@@ -26,11 +26,14 @@
 #include <QTableView>
 #include <QTemporaryDir>
 #include <QTest>
+#include <QTextDocumentFragment>
 #include <QToolButton>
 #include "chartmanager.h"
 #include "chartrealtime.h"
 #include "maincontainer.h"
 #include "processlistview.h"
+#include "wifidialog.h"
+#include "adbviewer.h"
 #include "processsortfilter.h"
 #include "testutil.h"
 
@@ -60,6 +63,7 @@ private:
     }
     QString logPath() const { return tmp.path() + "/adb.log"; }
     // adb invocations since the last call, in order, duplicates removed
+    QString devicesPath() { return tmp.path() + "/devices.txt"; }
     QString takeAdbCalls()
     {
         QFile f(logPath());
@@ -67,7 +71,8 @@ private:
         if (f.open(QIODevice::ReadOnly))
             {
                 for (const QString &line : QString::fromUtf8(f.readAll()).split('\n', Qt::SkipEmptyParts))
-                    if (!calls.contains(line))
+                    // the device watcher runs all the time, started when it suits the event loop
+                    if (!calls.contains(line) && !line.startsWith("track-devices"))
                         calls << line;
                 f.close();
                 f.remove();
@@ -135,6 +140,7 @@ private slots:
         qputenv("XDG_CONFIG_HOME", (tmp.path() + "/config").toUtf8());
         qputenv("FAKEADB_FIXTURES", (testutil::testsDir() + "/fixtures").toUtf8());
         qputenv("FAKEADB_LOG", logPath().toUtf8());
+        qputenv("FAKEADB_DEVICES", devicesPath().toUtf8());
         // settings as main.cpp sets them up, in the temporary folder, adb pointing to the fake
         QSettings::setDefaultFormat(QSettings::IniFormat);
         QSettings::setPath(QSettings::IniFormat, QSettings::UserScope, tmp.path() + "/settings");
@@ -160,6 +166,8 @@ private slots:
     void processList()
     {
         QTest::mouseClick(w<QPushButton>("processListRefreshButton"), Qt::LeftButton);
+        // Refresh does not block the window: the rows come when top has answered
+        QTRY_VERIFY(w<QTableView>("processListTable")->model()->rowCount() > 0);
         APM_COMPARE_GOLDEN("ui_proclist", dumpTable("processListTable", 5) + takeAdbCalls());
     }
 
@@ -206,8 +214,10 @@ private slots:
         out += state("USER, then Shift+%CPU twice: by user, busiest first in each");
         w<QLineEdit>("processListFilterEdit")->setText("SYSTEM");
         out += state("filter SYSTEM");
+        // the rows stay while top runs again: wait for its answer
+        QSignalSpy refreshed(container->findChild<ProcessListView *>()->processList, &ProcessList::updated);
         QTest::mouseClick(w<QPushButton>("processListRefreshButton"), Qt::LeftButton);
-        QTRY_VERIFY(table->model()->rowCount() > 0);
+        QTRY_COMPARE(refreshed.count(), 1);
         out += state("refreshed: the same sort and filter");
         w<QLineEdit>("processListFilterEdit")->clear();
         click(column("USER"), Qt::ShiftModifier);
@@ -368,14 +378,133 @@ private slots:
     }
 
     // "Refresh devices" toggles the monitors: stopped ones with a filter start (known quirk)
-    void refreshDevicesTogglesMonitors()
+    // a device that cannot be used is listed, with what to do; nothing is asked of it
+    void unauthorizedDevice()
+    {
+        QFile list(devicesPath());
+        QVERIFY(list.open(QIODevice::WriteOnly));
+        list.write("List of devices attached\nR58M12ABCDE            unauthorized usb:1-2 transport_id:4\n\n");
+        list.close();
+        takeAdbCalls();
+        QTest::mouseClick(w<QToolButton>("refreshDevicesButton"), Qt::LeftButton);
+        QStringList out;
+        out << "device: " + w<QComboBox>("deviceCombo")->currentText();
+        out << "status visible: " + QString::number(w<QLabel>("deviceStatusLabel")->isVisibleTo(container));
+        out << "status: " + QTextDocumentFragment::fromHtml(w<QLabel>("deviceStatusLabel")->text()).toPlainText().remove(QChar(0xFFFC)).trimmed();
+        out << "version label: " + w<QLabel>("androidVersionLabel")->text();
+        // no device at all
+        QVERIFY(list.open(QIODevice::WriteOnly));
+        list.write("List of devices attached\n\n");
+        list.close();
+        QTest::mouseClick(w<QToolButton>("refreshDevicesButton"), Qt::LeftButton);
+        out << "no device: " + QTextDocumentFragment::fromHtml(w<QLabel>("deviceStatusLabel")->text()).toPlainText().remove(QChar(0xFFFC)).trimmed();
+        // back: the phone, and the line goes away
+        list.remove();
+        QTest::mouseClick(w<QToolButton>("refreshDevicesButton"), Qt::LeftButton);
+        out << "back: " + w<QComboBox>("deviceCombo")->currentText() + " status visible: "
+               + QString::number(w<QLabel>("deviceStatusLabel")->isVisibleTo(container));
+        APM_COMPARE_GOLDEN("ui_unauthorized", out.join('\n') + '\n' + takeAdbCalls());
+    }
+
+    // unplugged while the top monitor runs: it stops, says it waits, and runs again when the phone is back
+    void hotPlug()
+    {
+        // the filter the tests after this one go on with
+        const QString filter = w<QLineEdit>("topFilterEdit")->text();
+        w<QLineEdit>("topFilterEdit")->setText("com.android.systemui");
+        auto *top = w<QTableView>("topTable")->model();
+        QTest::mouseClick(w<QPushButton>("topStartStopButton"), Qt::LeftButton);
+        QTRY_VERIFY_WITH_TIMEOUT(top->rowCount() >= 1, 15000);
+        takeAdbCalls();
+        QStringList out;
+        QFile list(devicesPath());
+        QVERIFY(list.open(QIODevice::WriteOnly));
+        list.write("List of devices attached\n\n");
+        list.close();
+        // no Refresh: the watcher sees it
+        QTRY_COMPARE_WITH_TIMEOUT(w<QComboBox>("deviceCombo")->count(), 0, 5000);
+        out << "unplugged: top " + w<QPushButton>("topStartStopButton")->text();
+        out << "status: " + QTextDocumentFragment::fromHtml(w<QLabel>("deviceStatusLabel")->text()).toPlainText().remove(QChar(0xFFFC)).trimmed();
+        list.remove();
+        QTRY_COMPARE_WITH_TIMEOUT(w<QComboBox>("deviceCombo")->count(), 1, 5000);
+        QTRY_COMPARE_WITH_TIMEOUT(w<QPushButton>("topStartStopButton")->text(), QString("Stop"), 5000);
+        out << "back: " + w<QComboBox>("deviceCombo")->currentText() + ", top " + w<QPushButton>("topStartStopButton")->text()
+               + ", status visible " + QString::number(w<QLabel>("deviceStatusLabel")->isVisibleTo(container));
+        // the monitor's top started again (in the log once the fake adb is up)
+        QStringList calls;
+        const auto collect = [&] {
+            for (const QString &line : takeAdbCalls().split('\n', Qt::SkipEmptyParts).mid(1))
+                if (!calls.contains(line))
+                    calls << line;
+            return calls.join('\n');
+        };
+        QTRY_VERIFY_WITH_TIMEOUT(collect().contains("top  -d 2"), 5000);
+        QTest::mouseClick(w<QPushButton>("topStartStopButton"), Qt::LeftButton);
+        QTRY_COMPARE_WITH_TIMEOUT(w<QPushButton>("topStartStopButton")->text(), QString("Start"), 5000);
+        w<QLineEdit>("topFilterEdit")->setText(filter);
+        // the monitor starting again and the device asked again run side by side: sorted, not in order
+        collect();
+        calls.sort();
+        APM_COMPARE_GOLDEN("ui_hotplug", out.join('\n') + "\nadb calls (sorted):\n" + calls.join('\n') + '\n');
+    }
+
+    // Wi-Fi: pairing (wrong code, right code, the address found by mDNS), switching from USB, disconnecting
+    void wifi()
+    {
+        auto *viewer = container->findChild<adbViewer *>();
+        WifiDialog dialog(viewer);
+        dialog.show();
+        auto *log = dialog.findChild<QPlainTextEdit *>("wifiLog");
+        auto *pairButton = dialog.findChild<QPushButton *>("wifiPairButton");
+        auto *combo = w<QComboBox>("deviceCombo");
+        const auto idle = [&] { return pairButton->isEnabled(); };
+        takeAdbCalls();
+        // nonsense is not sent
+        dialog.findChild<QLineEdit *>("wifiPairAddressEdit")->setText("192.168.1.20");
+        dialog.findChild<QLineEdit *>("wifiPairCodeEdit")->setText("123456");
+        QTest::mouseClick(pairButton, Qt::LeftButton);
+        dialog.findChild<QLineEdit *>("wifiPairAddressEdit")->setText("192.168.1.20:37099");
+        dialog.findChild<QLineEdit *>("wifiPairCodeEdit")->setText("000000");
+        QTest::mouseClick(pairButton, Qt::LeftButton);
+        QTRY_VERIFY(log->toPlainText().contains("Pairing failed"));
+        QTRY_VERIFY(idle());
+        dialog.findChild<QLineEdit *>("wifiPairCodeEdit")->setText("123456");
+        QTest::mouseClick(pairButton, Qt::LeftButton);
+        // paired, connected by itself to the address mDNS told, chosen in the list once it is there
+        QTRY_VERIFY_WITH_TIMEOUT(combo->currentText() == "192.168.1.20:41027", 5000);
+        QTRY_VERIFY(idle());
+        QCOMPARE(dialog.findChild<QLineEdit *>("wifiConnectAddressEdit")->text(), QString("192.168.1.20:41027"));
+        QCOMPARE(dialog.findChild<QComboBox *>("wifiNetworkDevicesCombo")->count(), 1);
+        // the USB way needs the USB phone chosen
+        QVERIFY(!dialog.findChild<QPushButton *>("wifiSwitchButton")->isEnabled());
+        combo->setCurrentIndex(combo->findText("0123456789abcdef"));
+        QTRY_VERIFY(dialog.findChild<QPushButton *>("wifiSwitchButton")->isEnabled());
+        QTest::mouseClick(dialog.findChild<QPushButton *>("wifiSwitchButton"), Qt::LeftButton);
+        QTRY_VERIFY_WITH_TIMEOUT(combo->currentText() == "192.168.1.20:5555", 8000);
+        QTRY_VERIFY(idle());
+        // disconnect both
+        auto *network = dialog.findChild<QComboBox *>("wifiNetworkDevicesCombo");
+        QTRY_COMPARE(network->count(), 2);
+        while (network->count() > 0)
+            {
+                const int before = network->count();
+                QTest::mouseClick(dialog.findChild<QPushButton *>("wifiDisconnectButton"), Qt::LeftButton);
+                QTRY_COMPARE_WITH_TIMEOUT(network->count(), before - 1, 5000);
+                QTRY_VERIFY(idle());
+            }
+        QTRY_COMPARE(combo->currentText(), QString("0123456789abcdef"));
+        dialog.close();
+        QFile::remove(devicesPath());
+        APM_COMPARE_GOLDEN("ui_wifi", log->toPlainText() + "\n" + takeAdbCalls());
+    }
+
+    void refreshDevicesKeepsMonitors()
     {
         takeAdbCalls();
         QTest::mouseClick(w<QToolButton>("refreshDevicesButton"), Qt::LeftButton);
         QString out = "after first refresh: top " + w<QPushButton>("topStartStopButton")->text()
                       + ", dumpsys " + w<QPushButton>("dumpsysStartStopButton")->text() + '\n';
         QTest::mouseClick(w<QToolButton>("refreshDevicesButton"), Qt::LeftButton);
-        QTRY_COMPARE_WITH_TIMEOUT(w<QPushButton>("topStartStopButton")->text(), QString("Start"), 5000);
         out += "after second refresh: top " + w<QPushButton>("topStartStopButton")->text()
                + ", dumpsys " + w<QPushButton>("dumpsysStartStopButton")->text() + '\n';
         APM_COMPARE_GOLDEN("ui_refresh", out + takeAdbCalls());

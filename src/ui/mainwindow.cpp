@@ -58,6 +58,9 @@ MainWindow::MainWindow(QWidget *parent) :
     QAction *platformtools_action = tools_menu->addAction(QIcon::fromTheme("download", QIcon(":/images/green_connected.png")), tr("Get Android &platform-tools (adb)..."));
     platformtools_action->setObjectName("platformTools_action");
     connect(platformtools_action, &QAction::triggered, this, &MainWindow::getPlatformTools);
+    QAction *wifi_action = tools_menu->addAction(QIcon::fromTheme("network-wireless"), tr("Connect over &Wi-Fi..."));
+    wifi_action->setObjectName("wifi_action");
+    connect(wifi_action, &QAction::triggered, this, [this] { form->adbViewer_cont->openWifiDialog(); });
 
     //Help menu (as in trackrideviz)
     QMenu *help_menu = ui->menuBar->addMenu(tr("&Help"));

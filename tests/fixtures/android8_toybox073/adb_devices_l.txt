@@ -1,0 +1,3 @@
+List of devices attached
+0123456789abcdef       device usb:2-1.4 product:heroltexx model:SM_G930F device:herolte transport_id:1
+

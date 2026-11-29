@@ -28,30 +28,6 @@ int headerIdByName(const QStandardItemModel *model, const QString &columnName)
     return -1;
 }
 
-/* from adbViewer::on_refreshDevices_toolbutton_clicked */
-QStringList parseAdbDevices(const QString &result)
-{
-    QStringList devices;
-    QRegularExpression reg("(.+)device");
-
-    QRegularExpressionMatchIterator i = reg.globalMatch(result);
-    if (i.isValid())
-        {
-            while (i.hasNext())
-                {
-                    QRegularExpressionMatch match = i.next();
-                    if (match.captured(1).contains(" ") == 0)
-                        {
-                            QTextStream cout(stdout);
-                            cout << match.captured(1).trimmed() << Qt::endl;
-                            devices.append(match.captured(1).trimmed());
-                        }
-                }
-
-        }
-    return devices;
-}
-
 /* from adbViewer::updateText
  * rawLines - lines as returned by QProcess::readLine()
  */

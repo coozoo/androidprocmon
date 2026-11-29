@@ -55,6 +55,7 @@
 #include "devicesession.h"
 #include "parsers.h"
 #include "adbclient.h"
+#include "devicewatcher.h"
 #include "apppaths.h"
 #include "textfile.h"
 
@@ -86,12 +87,22 @@ class adbViewer : public QWidget
            WRITE settopVersion
         )
 public:
+    //the device chosen in the list; a default one when none
+    Adb::Device currentDevice() const;
+    //the devices adb listed last, in every state
+    QList<Adb::Device> deviceList() const { return devices; }
+    AdbClient *adbClient() const { return adb; }
+    //serial is chosen in the list as soon as it is listed (a device just connected over Wi-Fi)
+    void chooseWhenListed(const QString &serial);
+    //Connect over Wi-Fi (pairing, or switching over from USB)
+    void openWifiDialog();
     explicit adbViewer(QWidget *parent = nullptr);
     ~adbViewer();
 
     QGridLayout *main_gridlayout;
     QToolBox *main_toolbox;
     QToolButton *refreshDevices_toolbutton;
+    QToolButton *wifi_toolbutton;
     QHBoxLayout *toolbar_hboxlayout;
 
     LogcatView *logcatView;
@@ -103,6 +114,8 @@ public:
     QComboBox *devicesList_combobox;
     QLabel *androidVersion_label;
     QLabel *androidSDK_label;
+    //what is wrong with adb or the device, and what to do (hidden while all is well)
+    QLabel *deviceStatus_label;
 
     QString executeADBCommand(QString adbCommand);
 
@@ -163,6 +176,22 @@ private:
     QString androidDevice;
     QString androidSDK="";
     QString androidVersion="";
+    //the devices adb listed last, in every state
+    QList<Adb::Device> devices;
+    //deviceStatus_label from adb's last problem, the device's state, or no device at all
+    void updateDeviceStatus();
+    //top and dumpsys monitors stopped (when running)
+    void stopMonitors();
+    //the list of devices shown (from Refresh or the watcher); askAgain - the chosen device asked
+    //again (version, top) even when it did not change
+    void showDevices(const QList<Adb::Device> &list, bool askAgain);
+    DeviceWatcher *deviceWatcher;
+    //the monitors that stopped when their device went away, to start again when it is back
+    QString resumeSerial;
+    bool resumeTop = false;
+    bool resumeDumpsys = false;
+    //chooseWhenListed's device
+    QString pendingChoice;
 
 signals:
     void processTopStatNewData(QString headersList,QString dataList);
@@ -172,6 +201,8 @@ signals:
     void androidVersionChanged(QString androidVersion);
     void topVersionChanged(QString topVersion);
     void adbPath_changed();
+    //the list of devices was shown again (Refresh or the watcher)
+    void devicesListed();
 
 private slots:
     void on_refreshDevices_toolbutton_clicked();

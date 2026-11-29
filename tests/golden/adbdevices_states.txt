@@ -1,3 +1,6 @@
-count=2
-[0123456789abcdef]
-[emulator-5554]
+count=5
+[0123456789abcdef] state=[device] model=[] usable=1 network=0
+[emulator-5554] state=[device] model=[] usable=1 network=0
+[R58M12ABCDE] state=[unauthorized] model=[] usable=0 network=0
+[192.168.1.20:5555] state=[offline] model=[] usable=0 network=1
+[ZY22ABCDEF] state=[no permissions (user in plugdev group; are your udev rules wrong?); see [http://developer.android.com/tools/device.html]] model=[] usable=0 network=0

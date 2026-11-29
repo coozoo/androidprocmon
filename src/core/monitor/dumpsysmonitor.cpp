@@ -52,10 +52,26 @@ void DumpsysMonitor::on_dumpsysProcTimer()
 {
     QTextStream cout(stdout);
     cout << "dumpsys triggered" << Qt::endl;
+    //the last dumpsys still running (a slow device): this round is skipped
+    if (waiting)
+        {
+            return;
+        }
     QString dt = QDateTime::currentDateTime().toString("dd/MM/yyyy_hh:mm:ss");
+    waiting = true;
+    //without blocking the window: dumpsys can take seconds
+    adb->executeAsync("-s " + session->serial + " shell dumpsys meminfo " + filter, this, [this, dt](const QString &result)
+    {
+        waiting = false;
+        if (dumpsysProcTimer.isActive())
+            {
+                addResult(result, dt);
+            }
+    });
+}
 
-    QString result = adb->execute("-s " + session->serial + " shell dumpsys meminfo " + filter);
-
+void DumpsysMonitor::addResult(const QString &result, const QString &dt)
+{
     //another stupid parsing
     parsers::DumpsysLines parsed = parsers::parseDumpsysMeminfo(result, filter, dt);
     if (parsed.valid)

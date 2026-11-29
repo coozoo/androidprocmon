@@ -1,0 +1,8 @@
+List of devices attached
+0123456789abcdef       device usb:2-1.4 product:heroltexx model:SM_G930F device:herolte transport_id:1
+R58M12ABCDE            unauthorized usb:1-2 transport_id:4
+192.168.1.20:5555      offline transport_id:5
+adb-R58M12ABCDE-AbCdEf._adb-tls-connect._tcp device product:a52qnsxx model:SM_A525F device:a52q transport_id:6
+ZY22ABCDEF             no permissions (missing udev rules? user is in the plugdev group); see [http://developer.android.com/tools/device.html] usb:1-1 transport_id:3
+emulator-5554          recovery product:sdk_gphone64_x86_64 model:sdk_gphone64_x86_64 device:emu64xa transport_id:7
+

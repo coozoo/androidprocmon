@@ -47,6 +47,10 @@ private:
     QString sessionFolder;
     QString processDumpsysAndroidVersion = "";
     bool logEnabled = true;
+    //a dumpsys is running
+    bool waiting = false;
+    //one dumpsys output into the model, the csv and newData
+    void addResult(const QString &result, const QString &dt);
 };
 
 #endif // DUMPSYSMONITOR_H
