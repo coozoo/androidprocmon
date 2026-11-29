@@ -26,6 +26,7 @@
 #include <QTableView>
 #include <QTemporaryDir>
 #include <QTest>
+#include <QTextDocumentFragment>
 #include <QToolButton>
 #include "chartmanager.h"
 #include "chartrealtime.h"
@@ -60,6 +61,7 @@ private:
     }
     QString logPath() const { return tmp.path() + "/adb.log"; }
     // adb invocations since the last call, in order, duplicates removed
+    QString devicesPath() { return tmp.path() + "/devices.txt"; }
     QString takeAdbCalls()
     {
         QFile f(logPath());
@@ -135,6 +137,7 @@ private slots:
         qputenv("XDG_CONFIG_HOME", (tmp.path() + "/config").toUtf8());
         qputenv("FAKEADB_FIXTURES", (testutil::testsDir() + "/fixtures").toUtf8());
         qputenv("FAKEADB_LOG", logPath().toUtf8());
+        qputenv("FAKEADB_DEVICES", devicesPath().toUtf8());
         // settings as main.cpp sets them up, in the temporary folder, adb pointing to the fake
         QSettings::setDefaultFormat(QSettings::IniFormat);
         QSettings::setPath(QSettings::IniFormat, QSettings::UserScope, tmp.path() + "/settings");
@@ -160,6 +163,8 @@ private slots:
     void processList()
     {
         QTest::mouseClick(w<QPushButton>("processListRefreshButton"), Qt::LeftButton);
+        // Refresh does not block the window: the rows come when top has answered
+        QTRY_VERIFY(w<QTableView>("processListTable")->model()->rowCount() > 0);
         APM_COMPARE_GOLDEN("ui_proclist", dumpTable("processListTable", 5) + takeAdbCalls());
     }
 
@@ -206,8 +211,10 @@ private slots:
         out += state("USER, then Shift+%CPU twice: by user, busiest first in each");
         w<QLineEdit>("processListFilterEdit")->setText("SYSTEM");
         out += state("filter SYSTEM");
+        // the rows stay while top runs again: wait for its answer
+        QSignalSpy refreshed(container->findChild<ProcessListView *>()->processList, &ProcessList::updated);
         QTest::mouseClick(w<QPushButton>("processListRefreshButton"), Qt::LeftButton);
-        QTRY_VERIFY(table->model()->rowCount() > 0);
+        QTRY_COMPARE(refreshed.count(), 1);
         out += state("refreshed: the same sort and filter");
         w<QLineEdit>("processListFilterEdit")->clear();
         click(column("USER"), Qt::ShiftModifier);
@@ -368,14 +375,41 @@ private slots:
     }
 
     // "Refresh devices" toggles the monitors: stopped ones with a filter start (known quirk)
-    void refreshDevicesTogglesMonitors()
+    // a device that cannot be used is listed, with what to do; nothing is asked of it
+    void unauthorizedDevice()
+    {
+        QFile list(devicesPath());
+        QVERIFY(list.open(QIODevice::WriteOnly));
+        list.write("List of devices attached\nR58M12ABCDE            unauthorized usb:1-2 transport_id:4\n\n");
+        list.close();
+        takeAdbCalls();
+        QTest::mouseClick(w<QToolButton>("refreshDevicesButton"), Qt::LeftButton);
+        QStringList out;
+        out << "device: " + w<QComboBox>("deviceCombo")->currentText();
+        out << "status visible: " + QString::number(w<QLabel>("deviceStatusLabel")->isVisibleTo(container));
+        out << "status: " + QTextDocumentFragment::fromHtml(w<QLabel>("deviceStatusLabel")->text()).toPlainText().remove(QChar(0xFFFC)).trimmed();
+        out << "version label: " + w<QLabel>("androidVersionLabel")->text();
+        // no device at all
+        QVERIFY(list.open(QIODevice::WriteOnly));
+        list.write("List of devices attached\n\n");
+        list.close();
+        QTest::mouseClick(w<QToolButton>("refreshDevicesButton"), Qt::LeftButton);
+        out << "no device: " + QTextDocumentFragment::fromHtml(w<QLabel>("deviceStatusLabel")->text()).toPlainText().remove(QChar(0xFFFC)).trimmed();
+        // back: the phone, and the line goes away
+        list.remove();
+        QTest::mouseClick(w<QToolButton>("refreshDevicesButton"), Qt::LeftButton);
+        out << "back: " + w<QComboBox>("deviceCombo")->currentText() + " status visible: "
+               + QString::number(w<QLabel>("deviceStatusLabel")->isVisibleTo(container));
+        APM_COMPARE_GOLDEN("ui_unauthorized", out.join('\n') + '\n' + takeAdbCalls());
+    }
+
+    void refreshDevicesKeepsMonitors()
     {
         takeAdbCalls();
         QTest::mouseClick(w<QToolButton>("refreshDevicesButton"), Qt::LeftButton);
         QString out = "after first refresh: top " + w<QPushButton>("topStartStopButton")->text()
                       + ", dumpsys " + w<QPushButton>("dumpsysStartStopButton")->text() + '\n';
         QTest::mouseClick(w<QToolButton>("refreshDevicesButton"), Qt::LeftButton);
-        QTRY_COMPARE_WITH_TIMEOUT(w<QPushButton>("topStartStopButton")->text(), QString("Start"), 5000);
         out += "after second refresh: top " + w<QPushButton>("topStartStopButton")->text()
                + ", dumpsys " + w<QPushButton>("dumpsysStartStopButton")->text() + '\n';
         APM_COMPARE_GOLDEN("ui_refresh", out + takeAdbCalls());

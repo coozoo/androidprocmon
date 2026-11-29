@@ -50,7 +50,6 @@ remove the QEXPECT_FAIL and update the golden in the same commit.
 
 | Test | Bug |
 |---|---|
-| `tst_adbdevices::bug_unauthorizedDeviceIsHidden` | unauthorized/offline devices are dropped without a hint |
 | `tst_logcat::bug_simpleMatchIsNotHtmlEscaped` | log lines go into appendHtml unescaped (`<0>` disappears) |
 | `tst_statcsv::bug_columnGrowthJoinsOldRows` | rewriting the csv on column growth joins all old rows into one line |
 
@@ -67,8 +66,6 @@ Pinned in golden files (no separate test yet):
 In UI code (pinned by the UI smoke test where noted):
 
 - `adbViewer::getandroidVersion()` returns the device serial
-- "Refresh devices" toggles the monitors: stopped ones with a filter start (`golden/ui_refresh.txt`),
-  and it first asks getprop/top with an empty serial (`-s  shell ...`)
 - with "Log" off the charts get -1 for every graph, -2 for the CPU sum (`golden/ui_logoff.txt`)
 - dumpsys "Clear" empties the table but keeps the monitor running, top "Clear" stops it
   (`golden/ui_clear.txt`)

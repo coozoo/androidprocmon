@@ -2,6 +2,61 @@
 <!DOCTYPE TS>
 <TS version="2.1" language="en">
 <context>
+    <name>AdbError</name>
+    <message>
+        <source>adb could not be started. Get it with Tools &gt; Get Android platform-tools, or set its path in Settings.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The adb server could not start. Another adb (an old one, or another program&apos;s) may hold port 5037: close it, or run &quot;adb kill-server&quot;.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Two different adb versions take turns with the server, which makes every command slow. Use the same adb everywhere (Settings &gt; adb Path).</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The phone has not allowed this computer yet: unlock it and accept &quot;Allow USB debugging?&quot;.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The device is offline: reconnect the cable, or switch USB debugging off and on.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No permission to open the USB device. On Linux install udev rules for Android (the android-udev-rules package) and reconnect it.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>More than one device is connected: choose one in the list.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The device is not connected (anymore).</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The device is in %1 mode: start Android normally to use it.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>adb did not answer in time (%1).</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>This device does not have that command: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Android does not allow this without root: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Could not connect: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
     <name>DumpsysMonitorView</name>
     <message>
         <source>Clear</source>
@@ -663,8 +718,8 @@ Shift+click (or Ctrl+click) to sort by one more column.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Refresh Devices (All activities will be stopped)</source>
-        <translation></translation>
+        <source>Read the list of devices again (the monitors stop if their device is gone)</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Logcat</source>
@@ -685,6 +740,10 @@ Shift+click (or Ctrl+click) to sort by one more column.</source>
     <message>
         <source>Dumpsys Proc meminfo</source>
         <translation></translation>
+    </message>
+    <message>
+        <source>No device found: connect one with USB debugging on (Settings &gt; Developer options), or over Wi-Fi.</source>
+        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>

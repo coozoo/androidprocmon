@@ -2,6 +2,61 @@
 <!DOCTYPE TS>
 <TS version="2.1" language="uk_UA">
 <context>
+    <name>AdbError</name>
+    <message>
+        <source>adb could not be started. Get it with Tools &gt; Get Android platform-tools, or set its path in Settings.</source>
+        <translation>Не вдалося запустити adb. Отримайте його через Інструменти &gt; Отримати Android platform-tools або вкажіть шлях у Налаштуваннях.</translation>
+    </message>
+    <message>
+        <source>The adb server could not start. Another adb (an old one, or another program&apos;s) may hold port 5037: close it, or run &quot;adb kill-server&quot;.</source>
+        <translation>Сервер adb не запустився. Можливо, інший adb (старий або іншої програми) тримає порт 5037: закрийте його або виконайте &quot;adb kill-server&quot;.</translation>
+    </message>
+    <message>
+        <source>Two different adb versions take turns with the server, which makes every command slow. Use the same adb everywhere (Settings &gt; adb Path).</source>
+        <translation>Дві різні версії adb по черзі перезапускають сервер, тому кожна команда повільна. Використовуйте всюди той самий adb (Налаштування &gt; Шлях до adb).</translation>
+    </message>
+    <message>
+        <source>The phone has not allowed this computer yet: unlock it and accept &quot;Allow USB debugging?&quot;.</source>
+        <translation>Телефон ще не дозволив цей комп&apos;ютер: розблокуйте його і підтвердьте &quot;Дозволити налагодження USB?&quot;.</translation>
+    </message>
+    <message>
+        <source>The device is offline: reconnect the cable, or switch USB debugging off and on.</source>
+        <translation>Пристрій не на зв&apos;язку: перепід&apos;єднайте кабель або вимкніть і ввімкніть налагодження USB.</translation>
+    </message>
+    <message>
+        <source>No permission to open the USB device. On Linux install udev rules for Android (the android-udev-rules package) and reconnect it.</source>
+        <translation>Немає дозволу відкрити USB-пристрій. У Linux встановіть правила udev для Android (пакет android-udev-rules) і перепід&apos;єднайте його.</translation>
+    </message>
+    <message>
+        <source>More than one device is connected: choose one in the list.</source>
+        <translation>Під&apos;єднано більше одного пристрою: виберіть один у списку.</translation>
+    </message>
+    <message>
+        <source>The device is not connected (anymore).</source>
+        <translation>Пристрій не під&apos;єднано (вже).</translation>
+    </message>
+    <message>
+        <source>The device is in %1 mode: start Android normally to use it.</source>
+        <translation>Пристрій у режимі %1: запустіть Android звичайним чином, щоб ним користуватися.</translation>
+    </message>
+    <message>
+        <source>adb did not answer in time (%1).</source>
+        <translation>adb не відповів вчасно (%1).</translation>
+    </message>
+    <message>
+        <source>This device does not have that command: %1</source>
+        <translation>На цьому пристрої немає такої команди: %1</translation>
+    </message>
+    <message>
+        <source>Android does not allow this without root: %1</source>
+        <translation>Android не дозволяє цього без root: %1</translation>
+    </message>
+    <message>
+        <source>Could not connect: %1</source>
+        <translation>Не вдалося під&apos;єднатися: %1</translation>
+    </message>
+</context>
+<context>
     <name>DumpsysMonitorView</name>
     <message>
         <source>Clear</source>
@@ -477,10 +532,6 @@ Shift+клац (або Ctrl+клац) — сортувати ще й за цим
         <translation>Завантажити Android platform-tools (adb) від Google</translation>
     </message>
     <message>
-        <source>Custom Path to ADB</source>
-        <translation type="vanished">Вказати шлях до ADB</translation>
-    </message>
-    <message>
         <source>...</source>
         <translation></translation>
     </message>
@@ -656,68 +707,8 @@ Shift+клац (або Ctrl+клац) — сортувати ще й за цим
 <context>
     <name>adbViewer</name>
     <message>
-        <source>Enable</source>
-        <translation type="vanished">Увімкнути</translation>
-    </message>
-    <message>
-        <source>Start/Stop logcat</source>
-        <translation type="vanished">Запустити/припинити logcat</translation>
-    </message>
-    <message>
-        <source>Hide filter section</source>
-        <translation type="vanished">Сховати секцію фільтра</translation>
-    </message>
-    <message>
-        <source>Start match monitoring</source>
-        <translation type="vanished">Почати моніторинг наявності співпадінь</translation>
-    </message>
-    <message>
-        <source>Save filter</source>
-        <translation type="vanished">Зберегти фільтр</translation>
-    </message>
-    <message>
-        <source>Delete current filter from saved</source>
-        <translation type="vanished">Видалити обраний фільтр зі збережених</translation>
-    </message>
-    <message>
-        <source>RegExp</source>
-        <translation type="vanished">RegExp</translation>
-    </message>
-    <message>
-        <source>Use regexp</source>
-        <translation type="vanished">Використовувати регулярний вираз</translation>
-    </message>
-    <message>
         <source>Refresh</source>
         <translation>Оновити</translation>
-    </message>
-    <message>
-        <source>Clear</source>
-        <translation type="vanished">Очистити</translation>
-    </message>
-    <message>
-        <source>Start</source>
-        <translation type="vanished">Старт</translation>
-    </message>
-    <message>
-        <source>Enter part of app name</source>
-        <translation type="vanished">Введіть частину імені застосунку</translation>
-    </message>
-    <message>
-        <source>Log</source>
-        <translation type="vanished">Лог</translation>
-    </message>
-    <message>
-        <source>Enable/disable writing to file</source>
-        <translation type="vanished">Включити/виключити запис до файлу</translation>
-    </message>
-    <message>
-        <source>Timeout</source>
-        <translation type="vanished">Інтервал</translation>
-    </message>
-    <message>
-        <source>Enter app name</source>
-        <translation type="vanished">Введіть назву застосунку</translation>
     </message>
     <message>
         <source> Android: - </source>
@@ -728,8 +719,8 @@ Shift+клац (або Ctrl+клац) — сортувати ще й за цим
         <translation> SDK: - </translation>
     </message>
     <message>
-        <source>Refresh Devices (All activities will be stopped)</source>
-        <translation>Оновити список пристроїв (Всі завдання будуть зупинені)</translation>
+        <source>Read the list of devices again (the monitors stop if their device is gone)</source>
+        <translation>Прочитати список пристроїв знову (монітори зупиняються, якщо їхній пристрій зник)</translation>
     </message>
     <message>
         <source>Logcat</source>
@@ -752,12 +743,8 @@ Shift+клац (або Ctrl+клац) — сортувати ще й за цим
         <translation>Моніторинг процесу dumpsys</translation>
     </message>
     <message>
-        <source>Stop</source>
-        <translation type="vanished">Зупинити</translation>
-    </message>
-    <message>
-        <source>Show filter section</source>
-        <translation type="vanished">Показати секцію фільтра</translation>
+        <source>No device found: connect one with USB debugging on (Settings &gt; Developer options), or over Wi-Fi.</source>
+        <translation>Пристроїв не знайдено: під&apos;єднайте пристрій з увімкненим налагодженням USB (Налаштування &gt; Параметри розробника) або через Wi-Fi.</translation>
     </message>
 </context>
 <context>

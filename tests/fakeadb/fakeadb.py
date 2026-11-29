@@ -7,6 +7,7 @@ the outputs are the real toybox captures of tests/fixtures/android8_toybox073.
 Environment:
   FAKEADB_FIXTURES  tests/fixtures directory
   FAKEADB_LOG       file every invocation is appended to (arguments joined by spaces, as adb does)
+  FAKEADB_DEVICES   optional file: when it exists, "adb devices -l" (and track-devices) answer it
 """
 import json
 import os
@@ -27,6 +28,14 @@ def out(text):
     sys.stdout.flush()
 
 
+def devices_l():
+    path = os.environ.get("FAKEADB_DEVICES", "")
+    if path and os.path.exists(path):
+        with open(path, encoding="utf-8") as f:
+            return f.read()
+    return fixture("android8_toybox073/adb_devices_l.txt")
+
+
 def forever():
     while True:
         time.sleep(1)
@@ -40,6 +49,8 @@ def main():
 
     if cmd == "devices":
         out(fixture("android8_toybox073/adb_devices.txt"))
+    elif cmd == "devices -l":
+        out(devices_l())
     elif args == ["-s", SERIAL, "shell"]:
         # interactive console: one answer per line written to stdin
         for line in sys.stdin:

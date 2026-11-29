@@ -19,7 +19,7 @@ public:
 
     QStandardItemModel *model() const { return processList_model; }
 
-    //top once, its processes merged into the model
+    //top once (without blocking), its processes merged into the model: updated() tells when
     void refresh();
     void clear();
 
@@ -68,6 +68,8 @@ private:
     QProcess *stream;
     QString streamBuffer;
     bool stopping = false;
+    //a Refresh is running
+    bool refreshing = false;
 };
 
 #endif // PROCESSLIST_H

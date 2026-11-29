@@ -3,7 +3,7 @@ version label:  Android: 10
 sdk label:  SDK: 29 
 logcat filter: [FirebaseRemoteConfig] regexp=1
 adb calls:
-devices
+devices -l
 -s 0123456789abcdef shell getprop ro.build.version.release
 -s 0123456789abcdef shell getprop ro.build.version.sdk
 -s 0123456789abcdef shell top --version 2>&1|grep -iv unrecognized|head -1

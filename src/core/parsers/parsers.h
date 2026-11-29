@@ -39,7 +39,6 @@ struct TopDetection
 };
 
 int headerIdByName(const QStandardItemModel *model, const QString &columnName);
-QStringList parseAdbDevices(const QString &result);
 LogcatChunk filterLogcatLines(const QList<QByteArray> &rawLines, bool filterEnabled, bool useRegexp, const QString &condition);
 void parseTopProcessList(QString result, const QString &topVersion, const QStringList &policyList, QStandardItemModel *model);
 //output of a stream that ends every frame with a marker line (the process list's auto-update):

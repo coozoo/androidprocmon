@@ -103,6 +103,8 @@ public:
     QComboBox *devicesList_combobox;
     QLabel *androidVersion_label;
     QLabel *androidSDK_label;
+    //what is wrong with adb or the device, and what to do (hidden while all is well)
+    QLabel *deviceStatus_label;
 
     QString executeADBCommand(QString adbCommand);
 
@@ -163,6 +165,14 @@ private:
     QString androidDevice;
     QString androidSDK="";
     QString androidVersion="";
+    //the devices adb listed last, in every state
+    QList<Adb::Device> devices;
+    //the device chosen in the list; a default one when none
+    Adb::Device currentDevice() const;
+    //deviceStatus_label from adb's last problem, the device's state, or no device at all
+    void updateDeviceStatus();
+    //top and dumpsys monitors stopped (when running)
+    void stopMonitors();
 
 signals:
     void processTopStatNewData(QString headersList,QString dataList);

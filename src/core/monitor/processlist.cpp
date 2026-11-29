@@ -81,7 +81,17 @@ void ProcessList::refresh()
     QString command = "-s " + session->serial + " shell " + topOnce();
     cout << "topversion:" << session->topVersion << ";" << Qt::endl;
     cout << command << Qt::endl;
-    applyFrame(adb->execute(command));
+    //top takes a second or more: without blocking the window
+    if (refreshing)
+        {
+            return;
+        }
+    refreshing = true;
+    adb->executeAsync(command, this, [this](const QString &result)
+    {
+        refreshing = false;
+        applyFrame(result);
+    });
 }
 
 QString ProcessList::streamCommand(int seconds) const

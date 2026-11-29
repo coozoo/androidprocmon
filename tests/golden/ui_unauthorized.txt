@@ -1,0 +1,11 @@
+device: R58M12ABCDE
+status visible: 1
+status: R58M12ABCDE: The phone has not allowed this computer yet: unlock it and accept "Allow USB debugging?".
+version label:  Android: - 
+no device: No device found: connect one with USB debugging on (Settings > Developer options), or over Wi-Fi.
+back: 0123456789abcdef status visible: 0
+adb calls:
+devices -l
+-s 0123456789abcdef shell getprop ro.build.version.release
+-s 0123456789abcdef shell getprop ro.build.version.sdk
+-s 0123456789abcdef shell top --version 2>&1|grep -iv unrecognized|head -1

@@ -1,6 +1,6 @@
-/* Pins parsers::parseAdbDevices (adb devices output -> device combobox entries) */
+/* Adb::parseDevices (adb devices -> the device list) and Adb::classify (what went wrong) */
 #include <QTest>
-#include "parsers.h"
+#include "adberror.h"
 #include "testutil.h"
 
 class TestAdbDevices : public QObject
@@ -12,7 +12,9 @@ private slots:
         QTest::addColumn<QString>("fixture");
         QTest::addColumn<QString>("golden");
         QTest::newRow("android8 real") << "android8_toybox073/adb_devices.txt" << "adbdevices_android8";
+        QTest::newRow("android8 real -l") << "android8_toybox073/adb_devices_l.txt" << "adbdevices_android8_l";
         QTest::newRow("all states") << "synthetic/adb_devices_states.txt" << "adbdevices_states";
+        QTest::newRow("all states -l") << "synthetic/adb_devices_l_states.txt" << "adbdevices_l_states";
         QTest::newRow("daemon start") << "synthetic/adb_devices_daemon_start.txt" << "adbdevices_daemon_start";
         QTest::newRow("empty") << "synthetic/adb_devices_empty.txt" << "adbdevices_empty";
         QTest::newRow("version mismatch") << "synthetic/adb_devices_version_mismatch.txt" << "adbdevices_version_mismatch";
@@ -21,20 +23,94 @@ private slots:
     {
         QFETCH(QString, fixture);
         QFETCH(QString, golden);
-        const QStringList devices = parsers::parseAdbDevices(testutil::fixture(fixture));
+        const QList<Adb::Device> devices = Adb::parseDevices(testutil::fixture(fixture));
         QStringList lines;
         lines << QString("count=%1").arg(devices.size());
-        for (const QString &d : devices)
-            lines << "[" + testutil::esc(d) + "]";
+        for (const Adb::Device &d : devices)
+            lines << "[" + testutil::esc(d.serial) + "] state=[" + testutil::esc(d.state) + "] model=[" + d.model()
+                         + "] usable=" + QString::number(d.isUsable()) + " network=" + QString::number(d.isNetwork());
         APM_COMPARE_GOLDEN(golden, lines.join('\n') + '\n');
     }
 
-    // known bug: unauthorized/offline devices are silently dropped, user gets no hint
-    void bug_unauthorizedDeviceIsHidden()
+    // was a known bug: unauthorized/offline devices were dropped without a hint
+    void unauthorizedDeviceIsListed()
     {
-        const QStringList devices = parsers::parseAdbDevices(testutil::fixture("synthetic/adb_devices_states.txt"));
-        QEXPECT_FAIL("", "unauthorized devices are not listed (Phase 3 adb error detection)", Continue);
-        QVERIFY(devices.contains("R58M12ABCDE"));
+        const QList<Adb::Device> devices = Adb::parseDevices(testutil::fixture("synthetic/adb_devices_states.txt"));
+        QStringList serials;
+        for (const Adb::Device &d : devices)
+            serials << d.serial;
+        QVERIFY(serials.contains("R58M12ABCDE"));
+        QCOMPARE(Adb::fromState(devices[serials.indexOf("R58M12ABCDE")].state).kind, Adb::Unauthorized);
+        QCOMPARE(Adb::fromState(devices[serials.indexOf("ZY22ABCDEF")].state).kind, Adb::NoPermissions);
+        QCOMPARE(Adb::fromState("recovery").kind, Adb::WrongMode);
+        QCOMPARE(Adb::fromState("device").kind, Adb::None);
+    }
+
+    void classify_data()
+    {
+        QTest::addColumn<QString>("output");
+        QTest::addColumn<int>("kind");
+        QTest::addColumn<QString>("detail");
+        // real: adb 37 on Fedora with the SM-G930F (2026-11-29)
+        QTest::newRow("gone (real)") << "adb: device 'nonexist' not found\n" << int(Adb::DeviceNotFound) << "adb: device 'nonexist' not found";
+        QTest::newRow("unauthorized (real)")
+            << "adb: device unauthorized.\nThis adb server's $ADB_VENDOR_KEYS is not set\nTry 'adb kill-server' if that seems wrong.\n"
+               "Otherwise check for a confirmation dialog on your device.\n" << int(Adb::Unauthorized) << "adb: device unauthorized.";
+        QTest::newRow("connect refused (real)") << "failed to connect to '127.0.0.1:1': Connection refused\n" << int(Adb::ConnectFailed)
+            << "failed to connect to '127.0.0.1:1': Connection refused";
+        QTest::newRow("pair fails (real)") << "error: protocol fault (couldn't read status message): Success\n" << int(Adb::ConnectFailed)
+            << "error: protocol fault (couldn't read status message): Success";
+        QTest::newRow("disconnect unknown (real)") << "error: no such device '1.2.3.4:5555'\n" << int(Adb::DeviceNotFound)
+            << "error: no such device '1.2.3.4:5555'";
+        QTest::newRow("no command (real)") << "/system/bin/sh: nosuchcmd_apm: not found\n" << int(Adb::CommandNotFound)
+            << "/system/bin/sh: nosuchcmd_apm: not found";
+        QTest::newRow("no root (real)") << "cat: /data/system/packages.xml: Permission denied\n" << int(Adb::PermissionDenied)
+            << "cat: /data/system/packages.xml: Permission denied";
+        QTest::newRow("daemon start (real)") << "* daemon not running; starting now at tcp:5037\n* daemon started successfully\n"
+            << int(Adb::None) << "";
+        // as adb prints them (older adb said "error: ...")
+        QTest::newRow("offline") << "adb: device offline\n" << int(Adb::Offline) << "adb: device offline";
+        QTest::newRow("old offline") << "error: device offline\r\n" << int(Adb::Offline) << "error: device offline";
+        QTest::newRow("old not found") << "error: device not found\n" << int(Adb::DeviceNotFound) << "error: device not found";
+        QTest::newRow("udev") << "adb: insufficient permissions for device: user in plugdev group; are your udev rules wrong?\n"
+                                 "See [http://developer.android.com/tools/device.html] for more information\n"
+            << int(Adb::NoPermissions) << "adb: insufficient permissions for device: user in plugdev group; are your udev rules wrong?";
+        QTest::newRow("several") << "adb: more than one device/emulator\n" << int(Adb::MoreThanOne) << "adb: more than one device/emulator";
+        QTest::newRow("old several") << "error: more than one device and emulator\n" << int(Adb::MoreThanOne)
+            << "error: more than one device and emulator";
+        QTest::newRow("daemon failed") << "* daemon not running; starting now at tcp:5037\n* failed to start daemon\n"
+                                          "adb: cannot connect to daemon\n" << int(Adb::DaemonFailed) << "* failed to start daemon";
+        QTest::newRow("mismatch") << "adb server version (41) doesn't match this client (39); killing...\n* daemon started successfully\n"
+            << int(Adb::VersionMismatch) << "adb server version (41) doesn't match this client (39); killing...";
+        QTest::newRow("old top missing") << "/system/bin/sh: top: inaccessible or not found\n" << int(Adb::CommandNotFound)
+            << "/system/bin/sh: top: inaccessible or not found";
+        QTest::newRow("pair wrong code") << "Failed: Wrong password or connection was dropped.\n" << int(Adb::ConnectFailed)
+            << "Failed: Wrong password or connection was dropped.";
+        // normal output that only looks alarming stays normal
+        QTest::newRow("dumpsys no process") << "No process found for: com.example.app\n" << int(Adb::None) << "";
+        QTest::newRow("log line") << "11-29 05:20:01.123  1234  1234 E Auth    : error: device unauthorized by policy\n" << int(Adb::None) << "";
+        QTest::newRow("top line") << " 4076 u0_a38  10 -10 3.0G 132M 112M S  0.0   3.7  ta com.example.offline\n" << int(Adb::None) << "";
+        QTest::newRow("connected") << "connected to 192.168.1.20:5555\n" << int(Adb::None) << "";
+    }
+    void classify()
+    {
+        QFETCH(QString, output);
+        QFETCH(int, kind);
+        QFETCH(QString, detail);
+        const Adb::Error error = Adb::classify(output);
+        QCOMPARE(int(error.kind), kind);
+        QCOMPARE(error.detail, detail);
+        QVERIFY(Adb::describe(error).isEmpty() == !error.isError());
+    }
+
+    void deviceProblems()
+    {
+        QVERIFY((Adb::Error{Adb::Unauthorized, ""}.isDeviceProblem()));
+        QVERIFY((Adb::Error{Adb::Timeout, ""}.isDeviceProblem()));
+        // about one command: the console shows it, the device is fine
+        QVERIFY(!(Adb::Error{Adb::CommandNotFound, ""}.isDeviceProblem()));
+        QVERIFY(!(Adb::Error{Adb::PermissionDenied, ""}.isDeviceProblem()));
+        QVERIFY(Adb::describe(Adb::fromState("recovery")).contains("recovery"));
     }
 };
 

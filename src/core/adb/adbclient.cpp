@@ -6,9 +6,12 @@
 #include <QCoreApplication>
 #include <QDebug>
 #include <QFile>
+#include <QPointer>
 #include <QProcess>
 #include <QSettings>
 #include <QTextStream>
+#include <QTimer>
+#include <memory>
 
 AdbClient::AdbClient(QObject *parent) : QObject(parent)
 {
@@ -26,43 +29,105 @@ QString AdbClient::binary() const
 
 /* function useful to execute small adb commands in short time
  * execute any adb command and wait for result to return it
- * (maybe it's the reason of small glitching during dumpsys I will try to replace it later)
+ * (a device that hangs is given up after timeoutMs, and said so)
  */
-QString AdbClient::execute(QString adbCommand) const
+QString AdbClient::execute(QString adbCommand, int timeoutMs)
 {
     QString result;
     QProcess adbexec;
     adbexec.setProcessChannelMode(QProcess::MergedChannels);
-    //adbexec.start(adbBinary + " " + adbCommand);
     adbexec.start(adbBinary, adbCommand.split(' '));
     qDebug()<<"executeADBCommand: "<<adbBinary<<adbCommand.split(' ');
+    bool failedToStart = false;
+    bool timedOut = false;
     if (adbexec.waitForStarted())
         {
-            adbexec.waitForFinished();
+            if (!adbexec.waitForFinished(timeoutMs))
+                {
+                    timedOut = adbexec.state() != QProcess::NotRunning;
+                    adbexec.kill();
+                    adbexec.waitForFinished(1000);
+                }
             result = adbexec.readAllStandardOutput();
             if (result == "")
                 {result = adbexec.readAll();}
         }
- else {
-    qDebug() << "ADB process failed to start:" << adbexec.errorString();
-}
+    else
+        {
+            failedToStart = true;
+            qDebug() << "ADB process failed to start:" << adbexec.errorString();
+        }
     adbexec.close();
+    report(adbCommand, result, failedToStart, timedOut, timeoutMs);
     return result;
+}
 
-// Found in one of forums. I like this implementation of exec but need to test what is better somewhen
-//    QString result;
-//    QEventLoop looper;
-//    QProcess *p = new QProcess(&looper);
-//    p->setProcessChannelMode(QProcess::MergedChannels);
-//    QObject::connect(p,static_cast<void(QProcess::*)(int, QProcess::ExitStatus)>(&QProcess::finished),&looper,&QEventLoop::quit);
-//    QObject::connect(p,&QProcess::errorOccurred,[&result]()->void{qDebug("Error in Process"); result.clear();});
-//    QObject::connect(p,&QProcess::errorOccurred,&looper,&QEventLoop::quit);
-//    QObject::connect(p,&QProcess::readyReadStandardOutput,[p,&result]()->void{result+=p->readAllStandardOutput();});
-//    const QString c = QString(adbBinary + " " + adbCommand);
-//    p->start(c);
-//    looper.exec();
-//    p->deleteLater();
-//    return result;
+void AdbClient::executeAsync(const QString &adbCommand, QObject *context, std::function<void(const QString &)> done, int timeoutMs)
+{
+    auto *adbexec = new QProcess(this);
+    adbexec->setProcessChannelMode(QProcess::MergedChannels);
+    auto *timer = new QTimer(adbexec);
+    timer->setSingleShot(true);
+    QPointer<QObject> receiver(context);
+    auto timedOut = std::make_shared<bool>(false);
+    connect(timer, &QTimer::timeout, adbexec, [adbexec, timedOut]()
+    {
+        *timedOut = true;
+        adbexec->kill();
+    });
+    const auto finish = [this, adbexec, adbCommand, receiver, done, timedOut, timeoutMs](bool failedToStart)
+    {
+        const QString result = QString::fromUtf8(adbexec->readAll());
+        adbexec->deleteLater();
+        report(adbCommand, result, failedToStart, *timedOut, timeoutMs);
+        if (receiver)
+            {
+                done(result);
+            }
+    };
+    connect(adbexec, &QProcess::finished, this, [finish]() { finish(false); });
+    //a program that does not start never finishes
+    connect(adbexec, &QProcess::errorOccurred, this, [finish](QProcess::ProcessError error)
+    {
+        if (error == QProcess::FailedToStart)
+            {
+                finish(true);
+            }
+    });
+    qDebug() << "executeADBCommand (async): " << adbBinary << adbCommand.split(' ');
+    adbexec->start(adbBinary, adbCommand.split(' '));
+    timer->start(timeoutMs);
+}
+
+void AdbClient::report(const QString &adbCommand, const QString &output, bool failedToStart, bool timedOut, int timeoutMs)
+{
+    Adb::Error error;
+    if (failedToStart)
+        {
+            error = Adb::Error{Adb::AdbMissing, adbBinary};
+        }
+    else if (timedOut)
+        {
+            error = Adb::Error{Adb::Timeout, QString("%1 s: adb %2").arg(timeoutMs / 1000).arg(adbCommand)};
+        }
+    else
+        {
+            error = Adb::classify(output);
+        }
+    if (error.isDeviceProblem())
+        {
+            if (!(error == problemNow))
+                {
+                    problemNow = error;
+                    emit problem(error);
+                }
+        }
+    else if (problemNow.isError() && !error.isError())
+        {
+            //went fine again
+            problemNow = Adb::Error();
+            emit problem(problemNow);
+        }
 }
 
 /* I know it's little bit stupid but it does what I want
