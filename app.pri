@@ -29,6 +29,7 @@ SOURCES += \
     $$PWD/src/ui/monitors/dumpsysmonitorview.cpp \
     $$PWD/src/ui/monitors/cpumonitorview.cpp \
     $$PWD/src/ui/systeminfoview.cpp \
+    $$PWD/src/ui/filesview.cpp \
     $$PWD/src/ui/processes/threadsdialog.cpp \
     $$PWD/src/ui/updater.cpp \
     $$PWD/src/ui/download.cpp \
@@ -55,6 +56,8 @@ HEADERS += \
     $$PWD/src/ui/monitors/dumpsysmonitorview.h \
     $$PWD/src/ui/monitors/cpumonitorview.h \
     $$PWD/src/ui/systeminfoview.h \
+    $$PWD/src/ui/filesview.h \
+    $$PWD/src/ui/loadbardelegate.h \
     $$PWD/src/ui/processes/threadsdialog.h \
     $$PWD/src/ui/updater.h \
     $$PWD/src/ui/download.h \
