@@ -1,0 +1,15 @@
+rootfs on / type=rootfs ro size=1660528 used=9884 free=1650644
+tmpfs on /dev type=tmpfs rw size=1806116 used=1008 free=1805108
+tmpfs on /mnt type=tmpfs rw size=1811372 used=0 free=1811372
+tmpfs on /mnt/secure type=tmpfs rw size=1811372 used=0 free=1811372
+/dev/block/dm-0 on /system type=ext4 ro size=4299884 used=3945812 free=354072
+/dev/block/sda15 on /cache type=ext4 rw size=197472 used=9972 free=187500
+/dev/block/sda3 on /efs type=ext4 rw size=16048 used=2512 free=13536
+/dev/block/sda13 on /persdata/absolute type=ext4 rw size=4960 used=176 free=4784
+/dev/block/sdd1 on /cpefs type=ext4 rw size=1936 used=556 free=1380
+tmpfs on /storage type=tmpfs rw size=1811372 used=0 free=1811372
+/dev/block/dm-1 on /data type=ext4 rw size=26018880 used=9101172 free=16825548
+/data/media on /storage/emulated type=sdcardfs rw size=25998400 used=9193332 free=16805068
+/data/knox/secure_fs/enc_user on /data/enc_user type=ecryptfs rw size=26018880 used=9101172 free=16825548
+/data/knox/secure_fs/enc_media on /data/knox/secure_fs/enc_media type=ecryptfs rw size=26018880 used=9101172 free=16825548
+/data/knox/secure_fs/enc_media on /mnt/shell/enc_emulated type=sdcardfs rw size=25998400 used=9193332 free=16805068

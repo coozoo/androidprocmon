@@ -52,6 +52,14 @@ mainContainer::mainContainer(QWidget *parent) : QWidget(parent), ui(new Ui::main
     CpuMonitorView *cpuView = adbViewer_cont->cpuMonitorView;
     ui->adbviewer_tabWidget->addTab(cpuView, tr("CPU"));
     ui->adbviewer_tabWidget->addTab(adbViewer_cont->systemInfoView, tr("Device"));
+    FilesView *filesView = adbViewer_cont->filesView;
+    ui->adbviewer_tabWidget->addTab(filesView, tr("Files"));
+    //"Open files..." in the process list: that process in the Files tab
+    connect(adbViewer_cont->processListView, &ProcessListView::openFilesRequested, this, [this, filesView](const QString &name)
+    {
+        ui->adbviewer_tabWidget->setCurrentWidget(filesView);
+        filesView->monitorProcess(name, adbViewer_cont->processListView->actionsAsRoot());
+    });
 
     //QAction* resetAllCharts_toolbutton = new QAction("Reset All Charts",ui->toolbar);
     //resetAllCharts_toolbutton->setToolTip("Reset All Charts");
@@ -141,6 +149,20 @@ mainContainer::mainContainer(QWidget *parent) : QWidget(parent), ui(new Ui::main
                 cpuView->charts()->fitAllCharts();
             }
     });
+    connect(resetAllCharts_toolbutton, &QToolButton::clicked, this, [filesView]()
+    {
+        if (filesView->diskCharts())
+            {
+                filesView->diskCharts()->resetAllCharts();
+            }
+    });
+    connect(fitAllCharts_toolbutton, &QToolButton::clicked, this, [filesView]()
+    {
+        if (filesView->diskCharts())
+            {
+                filesView->diskCharts()->fitAllCharts();
+            }
+    });
     connect(showhideTop, &QToolButton::clicked, this, &mainContainer::on_showhidebuttons_clicked);
     connect(showhideDump, &QToolButton::clicked, this, &mainContainer::on_showhidebuttons_clicked);
     connect(range_spinbox, &QSpinBox::valueChanged, this, &mainContainer::on_range_spinbox_valueChanged);
@@ -161,6 +183,8 @@ mainContainer::mainContainer(QWidget *parent) : QWidget(parent), ui(new Ui::main
     connect(flow_checkbox,&QCheckBox::toggled,chartsDumpsys,&chartManager::setisflow);
     connect(flow_checkbox, &QCheckBox::toggled, cpuView, &CpuMonitorView::setChartFlow);
     cpuView->setChartRange(range_spinbox->value() * 60);
+    connect(flow_checkbox, &QCheckBox::toggled, filesView, &FilesView::setChartFlow);
+    filesView->setChartRange(range_spinbox->value() * 60);
 
 }
 
@@ -236,6 +260,7 @@ void mainContainer::on_range_spinbox_valueChanged(int range)
     chartsTop->setAllRanges(range * 60);
     chartsDumpsys->setAllRanges(range * 60);
     adbViewer_cont->cpuMonitorView->setChartRange(range * 60);
+    adbViewer_cont->filesView->setChartRange(range * 60);
 }
 
 /* slot to call on image save button
@@ -255,6 +280,10 @@ int mainContainer::on_savechartimages_toolbutton_clicked()
     if (chartManager *cpu = adbViewer_cont->cpuMonitorView->charts())
         {
             cpu->saveAllCharts(filepath + "cpu_", imageformat_combobox->currentText(), imagewidth_spinbox->value(), imageheight_spinbox->value());
+        }
+    if (chartManager *disk = adbViewer_cont->filesView->diskCharts())
+        {
+            disk->saveAllCharts(filepath + "disk_", imageformat_combobox->currentText(), imagewidth_spinbox->value(), imageheight_spinbox->value());
         }
     const int saved = QDir(filepath).entryList(QDir::Files).size();
     notify::showSavedToast(this, saved > 0 ? tr("Saved %1 charts \u2192 %2").arg(saved).arg(QDir::toNativeSeparators(filepath))

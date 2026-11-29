@@ -236,6 +236,45 @@
     </message>
 </context>
 <context>
+    <name>DiskIoMonitor</name>
+    <message>
+        <source>Disk</source>
+        <translation>Диск</translation>
+    </message>
+    <message>
+        <source>Read kB/s</source>
+        <translation>Читання кБ/с</translation>
+    </message>
+    <message>
+        <source>Write kB/s</source>
+        <translation>Запис кБ/с</translation>
+    </message>
+    <message>
+        <source>Reads/s</source>
+        <translation>Читань/с</translation>
+    </message>
+    <message>
+        <source>Writes/s</source>
+        <translation>Записів/с</translation>
+    </message>
+    <message>
+        <source>Busy %</source>
+        <translation>Зайнятість %</translation>
+    </message>
+    <message>
+        <source>Read since boot</source>
+        <translation>Прочитано від завантаження</translation>
+    </message>
+    <message>
+        <source>Written since boot</source>
+        <translation>Записано від завантаження</translation>
+    </message>
+    <message>
+        <source>adb ended (exit code %1)</source>
+        <translation>adb завершився (код виходу %1)</translation>
+    </message>
+</context>
+<context>
     <name>DumpsysMonitorView</name>
     <message>
         <source>Clear</source>
@@ -268,6 +307,341 @@
     <message>
         <source>Stop</source>
         <translation>Зупинити</translation>
+    </message>
+</context>
+<context>
+    <name>FileActivityMonitor</name>
+    <message>
+        <source>Time</source>
+        <translation>Час</translation>
+    </message>
+    <message>
+        <source>Event</source>
+        <translation>Подія</translation>
+    </message>
+    <message>
+        <source>Path</source>
+        <translation>Шлях</translation>
+    </message>
+    <message>
+        <source>PID</source>
+        <translation>PID</translation>
+    </message>
+    <message>
+        <source>FD</source>
+        <translation>FD</translation>
+    </message>
+    <message>
+        <source>File</source>
+        <translation>Файл</translation>
+    </message>
+    <message>
+        <source>adb ended (exit code %1)</source>
+        <translation>adb завершився (код виходу %1)</translation>
+    </message>
+    <message>
+        <source>No such folder (or not readable: root may be needed)</source>
+        <translation>Немає такої теки (або її не прочитати: може знадобитися root)</translation>
+    </message>
+    <message numerus="yes">
+        <source>Watching %n folder(s)</source>
+        <translation>
+            <numerusform>Відстежується %n тека</numerusform>
+            <numerusform>Відстежуються %n теки</numerusform>
+            <numerusform>Відстежується %n тек</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>(another user&apos;s process: root is needed)</source>
+        <translation>(процес іншого користувача: потрібен root)</translation>
+    </message>
+    <message>
+        <source>%1: reads %2 (from storage %3), writes %4 (to storage %5)</source>
+        <translation>%1: читає %2 (зі сховища %3), пише %4 (у сховище %5)</translation>
+    </message>
+    <message>
+        <source>%1: read %2, written %3 since it started</source>
+        <translation>%1: прочитано %2, записано %3 від запуску</translation>
+    </message>
+    <message>
+        <source>No process with that name (it starts to be watched when it runs)</source>
+        <translation>Немає процесу з такою назвою (відстеження почнеться, коли він запуститься)</translation>
+    </message>
+</context>
+<context>
+    <name>FileSystem</name>
+    <message>
+        <source>%1 free of %2 (%3%)</source>
+        <translation>%1 вільно з %2 (%3%)</translation>
+    </message>
+    <message>
+        <source>read</source>
+        <translation>прочитано</translation>
+    </message>
+    <message>
+        <source>modified</source>
+        <translation>змінено</translation>
+    </message>
+    <message>
+        <source>metadata changed</source>
+        <translation>змінено метадані</translation>
+    </message>
+    <message>
+        <source>closed after writing</source>
+        <translation>закрито після запису</translation>
+    </message>
+    <message>
+        <source>opened</source>
+        <translation>відкрито</translation>
+    </message>
+    <message>
+        <source>deleted</source>
+        <translation>видалено</translation>
+    </message>
+    <message>
+        <source>moved</source>
+        <translation>переміщено</translation>
+    </message>
+    <message>
+        <source>closed</source>
+        <translation>закрито</translation>
+    </message>
+    <message>
+        <source>unmounted</source>
+        <translation>відмонтовано</translation>
+    </message>
+    <message>
+        <source>too many events, some lost</source>
+        <translation>забагато подій, частину втрачено</translation>
+    </message>
+    <message>
+        <source>not watched any more</source>
+        <translation>більше не відстежується</translation>
+    </message>
+    <message>
+        <source>renamed or moved away (old name)</source>
+        <translation>перейменовано або переміщено звідси (стара назва)</translation>
+    </message>
+    <message>
+        <source>renamed or moved here (new name)</source>
+        <translation>перейменовано або переміщено сюди (нова назва)</translation>
+    </message>
+    <message>
+        <source>created</source>
+        <translation>створено</translation>
+    </message>
+</context>
+<context>
+    <name>FilesView</name>
+    <message>
+        <source>File activity</source>
+        <translation>Активність файлів</translation>
+    </message>
+    <message>
+        <source>Partitions</source>
+        <translation>Розділи</translation>
+    </message>
+    <message>
+        <source>Disk I/O</source>
+        <translation>Ввід-вивід диска</translation>
+    </message>
+    <message>
+        <source>App storage</source>
+        <translation>Сховище застосунків</translation>
+    </message>
+    <message>
+        <source>Folder</source>
+        <translation>Тека</translation>
+    </message>
+    <message>
+        <source>Process</source>
+        <translation>Процес</translation>
+    </message>
+    <message>
+        <source>Folder: what happens to its files (any app, no root needed for shared storage)
+Process: the files it has open (another app&apos;s needs root)</source>
+        <translation>Тека: що відбувається з її файлами (будь-який застосунок, для спільного сховища root не потрібен)
+Процес: файли, які він відкрив (для іншого застосунку потрібен root)</translation>
+    </message>
+    <message>
+        <source>Subfolders</source>
+        <translation>Підтеки</translation>
+    </message>
+    <message>
+        <source>Its subfolders too (at most 500; the ones made later are not watched)</source>
+        <translation>Також її підтеки (не більше 500; створені пізніше не відстежуються)</translation>
+    </message>
+    <message>
+        <source> s</source>
+        <translation> с</translation>
+    </message>
+    <message>
+        <source>How often the open files are read (a file open for less time may not be seen)</source>
+        <translation>Як часто читати відкриті файли (файл, відкритий на коротший час, може бути не помічений)</translation>
+    </message>
+    <message>
+        <source>As root</source>
+        <translation>Від root</translation>
+    </message>
+    <message>
+        <source>With su (rooted devices): apps&apos; own folders (/data/data/...) and other apps&apos; open files</source>
+        <translation>Через su (пристрої з root): власні теки застосунків (/data/data/...) і відкриті файли інших застосунків</translation>
+    </message>
+    <message>
+        <source>Start</source>
+        <translation>Старт</translation>
+    </message>
+    <message>
+        <source>Filter: a part of the path</source>
+        <translation>Фільтр: частина шляху</translation>
+    </message>
+    <message>
+        <source>Reads and closes</source>
+        <translation>Читання і закриття</translation>
+    </message>
+    <message>
+        <source>Also the events of files only read or closed without writing (there are a lot of them)</source>
+        <translation>Також події файлів, які лише читали або закрили без запису (їх дуже багато)</translation>
+    </message>
+    <message>
+        <source>Clear the events</source>
+        <translation>Очистити події</translation>
+    </message>
+    <message>
+        <source>Save the events shown as csv into this run&apos;s data folder</source>
+        <translation>Зберегти показані події як csv у теку даних цього запуску</translation>
+    </message>
+    <message>
+        <source>Stop</source>
+        <translation>Стоп</translation>
+    </message>
+    <message>
+        <source>Stopped: %1</source>
+        <translation>Зупинено: %1</translation>
+    </message>
+    <message>
+        <source>Folder on the device</source>
+        <translation>Тека на пристрої</translation>
+    </message>
+    <message>
+        <source>An app&apos;s own folder: /sdcard/Android/data/&lt;package&gt; (no root), /data/data/&lt;package&gt; (root)</source>
+        <translation>Власна тека застосунку: /sdcard/Android/data/&lt;пакет&gt; (без root), /data/data/&lt;пакет&gt; (root)</translation>
+    </message>
+    <message>
+        <source>Process name (or &quot;Open files...&quot; in the process list)</source>
+        <translation>Назва процесу (або «Відкриті файли...» у списку процесів)</translation>
+    </message>
+    <message>
+        <source>Every process with this name; a restarted app is found again</source>
+        <translation>Кожен процес з цією назвою; перезапущений застосунок знаходиться знову</translation>
+    </message>
+    <message>
+        <source>What to watch?</source>
+        <translation>Що відстежувати?</translation>
+    </message>
+    <message>
+        <source>No device</source>
+        <translation>Немає пристрою</translation>
+    </message>
+    <message>
+        <source>Not saved: %1</source>
+        <translation>Не збережено: %1</translation>
+    </message>
+    <message numerus="yes">
+        <source>Saved %n event(s) → %1</source>
+        <translation>
+            <numerusform>Збережено %n подію → %1</numerusform>
+            <numerusform>Збережено %n події → %1</numerusform>
+            <numerusform>Збережено %n подій → %1</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Refresh</source>
+        <translation>Оновити</translation>
+    </message>
+    <message>
+        <source>All</source>
+        <translation>Усі</translation>
+    </message>
+    <message>
+        <source>Also the ones in memory (tmpfs, rootfs) and the ones shown twice under other names</source>
+        <translation>Також розділи в пам&apos;яті (tmpfs, rootfs) і ті, що показані двічі під іншими назвами</translation>
+    </message>
+    <message>
+        <source>Mounted on</source>
+        <translation>Точка монтування</translation>
+    </message>
+    <message>
+        <source>Device</source>
+        <translation>Пристрій</translation>
+    </message>
+    <message>
+        <source>Type</source>
+        <translation>Тип</translation>
+    </message>
+    <message>
+        <source>Mode</source>
+        <translation>Режим</translation>
+    </message>
+    <message>
+        <source>Size</source>
+        <translation>Розмір</translation>
+    </message>
+    <message>
+        <source>Used</source>
+        <translation>Зайнято</translation>
+    </message>
+    <message>
+        <source>Free</source>
+        <translation>Вільно</translation>
+    </message>
+    <message>
+        <source>Use %</source>
+        <translation>Зайнято %</translation>
+    </message>
+    <message>
+        <source>Read and write rate of each disk, from /proc/diskstats</source>
+        <translation>Швидкість читання і запису кожного диска, з /proc/diskstats</translation>
+    </message>
+    <message>
+        <source>Log</source>
+        <translation>Журнал</translation>
+    </message>
+    <message>
+        <source>Write diskio.csv into this run&apos;s data folder</source>
+        <translation>Писати diskio.csv у теку даних цього запуску</translation>
+    </message>
+    <message>
+        <source>dumpsys diskstats: the sizes Android counted last (it counts them now and then, not at once)</source>
+        <translation>dumpsys diskstats: розміри, які Android порахував востаннє (він рахує їх час від часу, а не одразу)</translation>
+    </message>
+    <message>
+        <source>Filter: a part of the package</source>
+        <translation>Фільтр: частина назви пакета</translation>
+    </message>
+    <message>
+        <source>Package</source>
+        <translation>Пакет</translation>
+    </message>
+    <message>
+        <source>App</source>
+        <translation>Застосунок</translation>
+    </message>
+    <message>
+        <source>Data</source>
+        <translation>Дані</translation>
+    </message>
+    <message>
+        <source>Cache</source>
+        <translation>Кеш</translation>
+    </message>
+    <message>
+        <source>Total</source>
+        <translation>Усього</translation>
+    </message>
+    <message>
+        <source>No answer: %1</source>
+        <translation>Немає відповіді: %1</translation>
     </message>
 </context>
 <context>
@@ -804,6 +1178,14 @@ Shift+клац (або Ctrl+клац) — сортувати ще й за цим
     <message>
         <source>The threads of the process and the CPU each uses</source>
         <translation>Потоки процесу і скільки процесора використовує кожен</translation>
+    </message>
+    <message>
+        <source>Open files...</source>
+        <translation>Відкриті файли...</translation>
+    </message>
+    <message>
+        <source>The files it opens and closes, how much it reads and writes (Files tab; another app&apos;s needs root)</source>
+        <translation>Файли, які він відкриває і закриває, скільки читає і пише (вкладка «Файли»; для іншого застосунку потрібен root)</translation>
     </message>
     <message>
         <source>End (terminate)</source>
@@ -1874,6 +2256,10 @@ Toybox top рахує кожне ядро як 100% («800%cpu» на 8 ядра
     <message>
         <source>Device</source>
         <translation>Пристрій</translation>
+    </message>
+    <message>
+        <source>Files</source>
+        <translation>Файли</translation>
     </message>
     <message>
         <source>Reset All Charts</source>

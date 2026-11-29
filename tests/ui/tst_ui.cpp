@@ -45,6 +45,7 @@
 #include <QMessageBox>
 #include <QTimer>
 #include "threadsdialog.h"
+#include "filesview.h"
 #include "logcatentry.h"
 #include <QSplitter>
 #include "wifidialog.h"
@@ -652,6 +653,87 @@ private slots:
         out << "status: " + w<QLabel>("sysinfoStatusLabel")->text().replace(QRegularExpression("\\d\\d:\\d\\d:\\d\\d"), "<time>");
         tabs->setCurrentIndex(0);
         APM_COMPARE_GOLDEN("ui_sysinfo", out.join('\n') + '\n' + takeAdbCalls());
+    }
+
+    // the Files tab: partitions, app storage, disk I/O, a folder watched, a process's open files from the process list
+    void filesTab()
+    {
+        takeAdbCalls();
+        auto *mainTabs = container->findChild<QTabWidget *>("adbviewer_tabWidget");
+        FilesView *files = container->adbViewer_cont->filesView;
+        auto *tabs = w<QTabWidget>("filesTabs");
+        host.show();
+        const auto hide = qScopeGuard([this, mainTabs] { mainTabs->setCurrentIndex(0); host.hide(); });
+        QVERIFY(QTest::qWaitForWindowExposed(&host));
+        mainTabs->setCurrentWidget(files);
+        QStringList out;
+        // read when seen
+        tabs->setCurrentIndex(1);
+        QTRY_VERIFY_WITH_TIMEOUT(files->partitions_model->rowCount() > 0, 5000);
+        out << QString("partitions: %1 (memory ones and the same storage twice hidden)").arg(files->partitions_model->rowCount());
+        for (int r = 0; r < files->partitions_model->rowCount(); ++r)
+            out << "  " + files->partitions_model->index(r, 0).data().toString() + " " + files->partitions_model->index(r, 2).data().toString() + " "
+                       + files->partitions_model->index(r, 4).data().toString() + " " + files->partitions_model->index(r, 7).data().toString() + "%";
+        w<QCheckBox>("partitionsAllCheck")->setChecked(true);
+        QTRY_VERIFY_WITH_TIMEOUT(files->partitions_model->rowCount() > 9, 5000);
+        out << QString("all: %1").arg(files->partitions_model->rowCount());
+        w<QCheckBox>("partitionsAllCheck")->setChecked(false);
+        tabs->setCurrentIndex(3);
+        QTRY_VERIFY_WITH_TIMEOUT(files->apps_tableview->model()->rowCount() > 0, 5000);
+        QAbstractItemModel *apps = files->apps_tableview->model();
+        out << QString("apps: %1, data column hidden: %2").arg(apps->rowCount()).arg(files->apps_tableview->isColumnHidden(2));
+        out << "biggest: " + apps->index(0, 0).data().toString() + " " + apps->index(0, 4).data().toString();
+        out << "summary starts: " + w<QLabel>("appsSummaryLabel")->text().section(QChar(0x2022), 0, 1);
+        // disk I/O: the two recorded readings
+        tabs->setCurrentIndex(2);
+        w<QPushButton>("diskStartButton")->click();
+        QTRY_VERIFY_WITH_TIMEOUT(files->diskIo->model()->rowCount() > 0 && !files->diskIo->model()->index(0, 2).data().toString().isEmpty(), 5000);
+        w<QPushButton>("diskStartButton")->click();
+        QTRY_COMPARE(w<QPushButton>("diskStartButton")->text(), QString("Start"));
+        // the rates depend on the time between the readings (the fake gives both at once): the disks and that they have rates
+        QAbstractItemModel *disks = files->diskIo->model();
+        for (int r = 0; r < disks->rowCount(); ++r)
+            out << "disk " + disks->index(r, 0).data().toString() + " rates: " + (disks->index(r, 1).data().isValid() ? "yes" : "no")
+                       + ", read since boot " + disks->index(r, 6).data().toString();
+        out << QString("disk charts: %1").arg(files->diskCharts()->listCharts.size());
+        // a folder: the recorded events; reads and closes hidden until asked
+        tabs->setCurrentIndex(0);
+        w<QComboBox>("filesModeCombo")->setCurrentIndex(0);
+        w<QComboBox>("filesTargetCombo")->setEditText("/sdcard/Download");
+        w<QPushButton>("filesStartButton")->click();
+        QAbstractItemModel *events = w<QTableView>("filesEventsTable")->model();
+        QTRY_VERIFY_WITH_TIMEOUT(events->rowCount() >= 5, 5000);
+        out << "folder: " + w<QLabel>("filesStatusLabel")->text();
+        for (int r = 0; r < events->rowCount(); ++r)
+            out << "  " + events->index(r, 1).data().toString() + " | " + events->index(r, 2).data().toString();
+        w<QCheckBox>("filesNoiseCheck")->setChecked(true);
+        out << QString("with reads and closes: %1").arg(events->rowCount());
+        w<QCheckBox>("filesNoiseCheck")->setChecked(false);
+        w<QLineEdit>("filesFilterEdit")->setText("2.txt");
+        out << QString("filtered \"2.txt\": %1").arg(events->rowCount());
+        w<QLineEdit>("filesFilterEdit")->clear();
+        w<QToolButton>("filesSaveButton")->click();
+        QDirIterator csv(tmp.path() + "/home/androidprocmon/stats", {"file_activity_*.csv"}, QDir::Files, QDirIterator::Subdirectories);
+        QVERIFY(csv.hasNext());
+        QFile saved(csv.next());
+        QVERIFY(saved.open(QIODevice::ReadOnly));
+        out << "csv: " + QString::fromUtf8(saved.readAll()).section('\n', 0, 1).replace(QRegularExpression("\\d{4}-\\d\\d-\\d\\d \\d\\d:\\d\\d:\\d\\d\\.\\d{3}"), "<dt>");
+        w<QPushButton>("filesStartButton")->click();
+        QTRY_VERIFY(!files->activity->isRunning());
+        w<QToolButton>("filesClearButton")->click();
+        // a process from the process list: "Open files..."
+        mainTabs->setCurrentIndex(0);
+        emit container->adbViewer_cont->processListView->openFilesRequested("com.android.systemui");
+        QCOMPARE(mainTabs->currentWidget(), files);
+        QTRY_VERIFY_WITH_TIMEOUT(events->rowCount() >= 2, 5000);
+        out << "process: mode " + w<QComboBox>("filesModeCombo")->currentText() + ", " + w<QComboBox>("filesTargetCombo")->currentText();
+        for (int r = 0; r < events->rowCount(); ++r)
+            out << "  " + events->index(r, 1).data().toString() + " | " + events->index(r, 2).data().toString() + " | " + events->index(r, 3).data().toString();
+        out << "open now: " + QString::number(files->openFiles_tableview->model()->rowCount());
+        out << "status: " + w<QLabel>("filesStatusLabel")->text().replace(QRegularExpression("[0-9.]+ (B|kB|MiB)/s"), "<rate>");
+        w<QPushButton>("filesStartButton")->click();
+        QTRY_VERIFY(!files->activity->isRunning());
+        APM_COMPARE_GOLDEN("ui_files", out.join('\n') + '\n' + takeAdbCalls());
     }
 
     void topMonitor()

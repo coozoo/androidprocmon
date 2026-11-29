@@ -98,6 +98,26 @@ def main():
         os.execv("/bin/sh", ["sh"])
     elif "shell ls -1ap" in cmd:
         out("./\n../\n.face/\nAlarms/\nAndroid/\nDCIM/\nDownload/\nnotes.txt\n")
+    elif "__APM_FS__" in cmd:
+        out(fixture("android8_toybox073/partitions.txt"))
+    elif "dumpsys diskstats" in cmd:
+        out(fixture("android8_toybox073/dumpsys_diskstats.txt"))
+    elif "__APM_DISK__" in cmd:
+        out(fixture("android8_toybox073/diskstats_rounds.txt"))
+        forever()
+    elif "__APM_WATCH__" in cmd:
+        # the folder watch: the recorded events, then the heartbeat
+        out(fixture("android8_toybox073/folder_watch.txt"))
+        while True:
+            out("__APM_WATCH__\n")
+            time.sleep(2)
+    elif "__APM_FILES__" in cmd:
+        # a process's open files: the recorded rounds of the shell that opens and closes files
+        rounds = fixture("android8_toybox073/process_files.txt").split("__APM_FILES__\n")
+        for r in rounds[:2]:
+            out(r + "__APM_FILES__\n")
+            time.sleep(0.3)
+        forever()
     elif "__APM_INFO__" in cmd:
         # the Device tab: everything in one go
         out(fixture("android8_toybox073/system_info.txt"))

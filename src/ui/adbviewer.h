@@ -54,6 +54,7 @@
 #include "dumpsysmonitorview.h"
 #include "cpumonitorview.h"
 #include "systeminfoview.h"
+#include "filesview.h"
 #include "devicesession.h"
 #include "parsers.h"
 #include "adbclient.h"
@@ -116,6 +117,8 @@ public:
     CpuMonitorView *cpuMonitorView;
     //the Device tab (mainContainer)
     SystemInfoView *systemInfoView;
+    //the Files tab (mainContainer)
+    FilesView *filesView;
 
     QComboBox *devicesList_combobox;
     QLabel *androidVersion_label;
@@ -135,6 +138,7 @@ public:
         dumpsysMonitorView->monitor->setSessionFolder(strDateTimeFile);
         cpuMonitorView->monitor->setSessionFolder(strDateTimeFile);
         systemInfoView->setSessionFolder(strDateTimeFile);
+        filesView->setSessionFolder(strDateTimeFile);
     }
     QString getstrDateTimeFile() const
     { return strDateTimeFile; }

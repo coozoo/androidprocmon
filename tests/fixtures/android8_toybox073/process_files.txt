@@ -1,0 +1,35 @@
+__APM_PROC__ 17102
+total 0
+lr-x------ 1 shell shell 64 2026-11-29 14:40 0 -> /dev/null
+l-wx------ 1 shell shell 64 2026-11-29 14:40 1 -> /dev/null
+l-wx------ 1 shell shell 64 2026-11-29 14:40 2 -> /dev/null
+lr-x------ 1 shell shell 64 2026-11-29 14:40 3 -> /system/etc/hosts
+__APM_IO__
+rchar: 24910
+wchar: 0
+syscr: 28
+syscw: 0
+read_bytes: 0
+write_bytes: 0
+cancelled_write_bytes: 0
+__APM_FILES__
+__APM_PROC__ 17102
+total 0
+lr-x------ 1 shell shell 64 2026-11-29 14:40 0 -> /dev/null
+l-wx------ 1 shell shell 64 2026-11-29 14:40 1 -> /dev/null
+l-wx------ 1 shell shell 64 2026-11-29 14:40 2 -> /dev/null
+l-wx------ 1 shell shell 64 2026-11-29 14:40 4 -> /data/local/tmp/apm_w.log
+__APM_IO__
+rchar: 50076
+wchar: 5
+syscr: 60
+syscw: 1
+read_bytes: 0
+write_bytes: 4096
+cancelled_write_bytes: 0
+__APM_FILES__
+__APM_PROC__ 4076
+ls: /proc/4076/fd: Permission denied
+__APM_IO__
+cat: /proc/4076/io: Permission denied
+__APM_FILES__

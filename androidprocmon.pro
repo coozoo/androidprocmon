@@ -51,7 +51,7 @@ INSTALLS += target icon desktop metainfo
 # Tests build into a shadow subdir under the current Makefile dir
 # ($$OUT_PWD). Source path comes from $$PWD.
 tests {
-    TEST_NAMES = adbdevices topdetect topproclist topmonitor dumpsys logcat statcsv chartrules apppaths releasecheck platformtools processsort processstream wifidebug console cpu sysinfo
+    TEST_NAMES = adbdevices topdetect topproclist topmonitor dumpsys logcat statcsv chartrules apppaths releasecheck platformtools processsort processstream wifidebug console cpu sysinfo files
     unix:!macx: TEST_NAMES += ui
     check.commands = \
         mkdir -p $$OUT_PWD/tests-shadow && \

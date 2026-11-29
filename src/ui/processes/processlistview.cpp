@@ -215,6 +215,8 @@ void ProcessListView::ShowContextMenu_processList_tableview(const QPoint &pos)
     QAction *monitor = myMenu.addAction(tr("Monitor Process"));
     QAction *threads = myMenu.addAction(tr("Threads..."));
     threads->setToolTip(tr("The threads of the process and the CPU each uses"));
+    QAction *openFiles = myMenu.addAction(tr("Open files..."));
+    openFiles->setToolTip(tr("The files it opens and closes, how much it reads and writes (Files tab; another app's needs root)"));
     myMenu.addSeparator();
     QAction *terminate = myMenu.addAction(tr("End (terminate)"));
     terminate->setToolTip(tr("SIGTERM: asks the process to end"));
@@ -264,6 +266,10 @@ void ProcessListView::ShowContextMenu_processList_tableview(const QPoint &pos)
             QTextStream cout(stdout);
             cout << name << Qt::endl;
             emit monitorRequested(name);
+        }
+    else if (selectedItem == openFiles)
+        {
+            emit openFilesRequested(name);
         }
     else if (selectedItem == threads)
         {

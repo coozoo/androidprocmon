@@ -38,6 +38,8 @@ public:
 signals:
     //"Monitor Process" of the context menu: name of the selected process
     void monitorRequested(const QString &name);
+    //"Open files...": the files the process has open, in the Files tab
+    void openFilesRequested(const QString &name);
     //a menu action ended: what it did or why it didn't
     void actionDone(const QString &text, bool ok);
 

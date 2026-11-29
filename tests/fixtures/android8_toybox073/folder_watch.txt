@@ -1,0 +1,18 @@
+__APM_WATCH__ 2
+__APM_WATCH__
+n	/sdcard/Download/apm dir	f 1.txt
+0	/sdcard/Download	apm dir
+0	/sdcard/Download/apm dir
+c	/sdcard/Download/apm dir	f 1.txt
+w	/sdcard/Download/apm dir	f 1.txt
+0	/sdcard/Download	apm dir
+0	/sdcard/Download/apm dir
+0	/sdcard/Download	apm dir
+0	/sdcard/Download/apm dir
+m	/sdcard/Download/apm dir	f 1.txt
+y	/sdcard/Download/apm dir	f 2.txt
+0	/sdcard/Download	apm dir
+0	/sdcard/Download/apm dir
+d	/sdcard/Download/apm dir	f 2.txt
+__APM_WATCH__
+__APM_WATCH__

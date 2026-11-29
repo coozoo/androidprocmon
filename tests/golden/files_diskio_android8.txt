@@ -1,0 +1,10 @@
+disks: zram0 sda sdb sdc sdd vnswap0 dm-0 dm-1
+active: sda sdd dm-0 dm-1
+zram0 read=0 kB/s write=0 kB/s reads=0/s writes=0/s busy=0%
+sda read=182 kB/s write=10280 kB/s reads=3/s writes=27/s busy=7%
+sdb read=0 kB/s write=0 kB/s reads=0/s writes=0/s busy=0%
+sdc read=0 kB/s write=0 kB/s reads=0/s writes=0/s busy=0%
+sdd read=0 kB/s write=0 kB/s reads=0/s writes=0.5/s busy=0%
+vnswap0 read=0 kB/s write=0 kB/s reads=0/s writes=0/s busy=0%
+dm-0 read=48 kB/s write=0 kB/s reads=1/s writes=0/s busy=0.5%
+dm-1 read=2 kB/s write=10280 kB/s reads=0.5/s writes=31/s busy=6.5%
