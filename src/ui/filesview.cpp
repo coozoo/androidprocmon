@@ -14,6 +14,7 @@
 #include "apppaths.h"
 #include "filesystem.h"
 #include "loadbardelegate.h"
+#include "tablefit.h"
 #include "savedtoast.h"
 
 namespace {
@@ -340,6 +341,7 @@ QWidget *FilesView::partitionsPage()
     partitions_tableview->setObjectName("partitionsTable");
     partitions_tableview->setModel(sort);
     partitions_tableview->setSortingEnabled(true);
+    partitions_tableview->sortByColumn(0, Qt::AscendingOrder);
     partitions_tableview->setItemDelegateForColumn(7, new LoadBarDelegate(partitions_tableview));
     setUpTable(partitions_tableview);
     auto *toolbar = new QHBoxLayout();
@@ -486,6 +488,10 @@ QWidget *FilesView::diskPage()
             {
                 disk_tableview->resizeColumnsToContents();
                 diskResizePending = false;
+            }
+        else if (!diskResizePending)
+            {
+                TableFit::widenToFit(disk_tableview);
             }
     });
     return page;
