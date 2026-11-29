@@ -7,6 +7,7 @@
 #include <QDockWidget>
 #include <QFile>
 #include <QGroupBox>
+#include <QGuiApplication>
 #include <QHBoxLayout>
 #include <QKeySequence>
 #include <QMenu>
@@ -47,7 +48,6 @@ adbExecute::adbExecute(QMainWindow *parent) : QMainWindow(parent)
     std::reverse(oldestFirst.begin(), oldestFirst.end());
     TextFile::rewrite(historyDir + "/exec_history", oldestFirst.join("\n"));
 
-    QStyle *st = style();
     procexecGetSU_checkbox = new QCheckBox(tr("SU"));
     procexecGetSU_checkbox->setObjectName("consoleSuCheck");
     procexecGetSU_checkbox->setToolTip(tr("Execute as root (su; the device has to be rooted)"));
