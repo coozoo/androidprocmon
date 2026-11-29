@@ -25,9 +25,10 @@ class chartRealTime : public QMainWindow
 {
     Q_OBJECT
     //window(dock) title
-    Q_PROPERTY(QString windowTitle
-           READ getWindowTitle
-           WRITE setWindowTitle
+    //the chart's own title (QWidget's windowTitle is another thing: this hid it)
+    Q_PROPERTY(QString chartTitle
+           READ chartTitle
+           WRITE setChartTitle
         )
     //range how much data range on chart
     Q_PROPERTY(int range
@@ -46,7 +47,6 @@ public:
     //points a graph keeps (about 11 hours at one point every 2 seconds)
     static const int maxPoints = 20000;
 
-    QGridLayout *main_gridlayout;
     void setupRealtimeDataDemo(QCustomPlot *customPlot);
     QCustomPlot *customPlot;
     QDockWidget *chart_dockwidget;
@@ -69,13 +69,13 @@ public:
                           QColor(0,128,64),    QColor(255,200,20),  QColor(0,155,175),
                           QColor(145,0,140),   QColor(205,125,0),   QColor(0,0,0)};
 
-    void setWindowTitle(QString m_windowTitle)
+    void setChartTitle(const QString &title)
     {
-        windowTitle = m_windowTitle;
-        emit on_setWindowTitle();
+        m_chartTitle = title;
+        emit on_setChartTitle();
     }
-    QString getWindowTitle() const
-    { return windowTitle; }
+    QString chartTitle() const
+    { return m_chartTitle; }
 
     void setRange(int m_range)
     {
@@ -85,17 +85,17 @@ public:
     int getRange() const
     { return range; }
 
-    void setisflow(int m_isflow)
+    void setisflow(bool m_isflow)
     {
         isflow = m_isflow;
         emit on_setisflow();
     }
-    int getisflow() const
+    bool getisflow() const
     { return isflow; }
 
 
 private:
-  QString windowTitle;
+  QString m_chartTitle;
   int range = 600;
   bool isflow = false;
 
@@ -136,7 +136,7 @@ public slots:
   void hideTooltipAndTracers();
 
 private slots:
-  void on_setWindowTitle();
+  void on_setChartTitle();
   void on_datacoming(const QDateTime &dateTime, const QList<double> &data);
   void on_visibilityChanged(bool);
   void showPointToolTip(QMouseEvent *event);

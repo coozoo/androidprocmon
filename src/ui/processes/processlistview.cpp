@@ -209,7 +209,7 @@ void ProcessListView::ShowContextMenu_processList_tableview(const QPoint &pos)
     QPoint globalPos = processList_tableview->viewport()->mapToGlobal(pos);
     QMenu myMenu;
     myMenu.setToolTipsVisible(true);
-    QAction *title = myMenu.addAction(QString("%1 (%2)").arg(name).arg(pid));
+    QAction *title = myMenu.addAction(QString("%1 (%2)").arg(name, QString::number(pid)));
     title->setEnabled(false);
     myMenu.addSeparator();
     QAction *monitor = myMenu.addAction(tr("Monitor Process"));
@@ -259,7 +259,7 @@ void ProcessListView::ShowContextMenu_processList_tableview(const QPoint &pos)
     using ProcessActions::Signal;
     const auto send = [this, pid, name](Signal signal, const QString &what)
     {
-        runAction(ProcessActions::signalCommand(pid, signal), what.arg(name).arg(pid));
+        runAction(ProcessActions::signalCommand(pid, signal), what.arg(name, QString::number(pid)));
     };
     if (selectedItem == monitor)
         {
@@ -297,7 +297,7 @@ void ProcessListView::ShowContextMenu_processList_tableview(const QPoint &pos)
     else if (niceOf.contains(selectedItem))
         {
             const int value = niceOf.value(selectedItem);
-            runAction(ProcessActions::niceCommand(pid, value), tr("Priority of %1 (%2) set to nice %3").arg(name).arg(pid).arg(value));
+            runAction(ProcessActions::niceCommand(pid, value), tr("Priority of %1 (%2) set to nice %3").arg(name, QString::number(pid), QString::number(value)));
         }
     else if (selectedItem == forceStop)
         {

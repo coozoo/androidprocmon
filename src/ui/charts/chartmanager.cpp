@@ -69,7 +69,7 @@ void chartManager::on_jsonChartRuleObjectChanged()
         chart_mainwindow->setMinimumWidth(150);
 
         //set chart parameters from json
-        chart->setWindowTitle(chartItem.toObject()["chart"].toString());
+        chart->setChartTitle(chartItem.toObject()["chart"].toString());
         if(!chartItem.toObject()["vaxislabel"].isNull() && chartItem.toObject()["vaxislabel"].isString() && chartItem.toObject()["vaxislabel"].toString()!="")
         {
             chart->setYAxisLabel(chartItem.toObject()["vaxislabel"].toString());
@@ -100,7 +100,7 @@ void chartManager::on_jsonChartRuleObjectChanged()
     for(int i=0;i<listCharts.count();i++)
     {
        chartRealTime *chart=listCharts.at(i);
-        qDebug()<<chart->getWindowTitle();
+        qDebug()<<chart->chartTitle();
     }
 
 }
@@ -134,7 +134,7 @@ void chartManager::dataIncome(QString headersString, QString dataString)
         for(int i=0;i<listCharts.count();i++)
         {
                   chartRealTime *chart=listCharts.at(i);
-                  if(chart->getWindowTitle()==chartItem.toObject()["chart"].toString())
+                  if(chart->chartTitle()==chartItem.toObject()["chart"].toString())
                   {
                     chart->dataSlot(parseTime(dataString.split(",")[0]), dataset);
                   }

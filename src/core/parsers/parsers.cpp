@@ -72,7 +72,10 @@ LogcatChunk filterLogcatLines(const QList<QByteArray> &rawLines, bool filterEnab
                         {
                             QRegularExpressionMatch match = i.next();
                             chunk.regexpMatchesHtml.append("<html><font color=\"orange\">" + match.captured(1).trimmed().toHtmlEscaped() + "</font></html>");
-                            chunk.regexpPayloads.append(match.captured(1).right(match.captured(1).size() - match.captured(1).indexOf("bundle", 0, Qt::CaseInsensitive) - 6).trimmed());
+                            //what follows "bundle" (all of it when there is none: -1 cut off its first 5 characters)
+                            const QString captured = match.captured(1);
+                            const int bundle = int(captured.indexOf("bundle", 0, Qt::CaseInsensitive));
+                            chunk.regexpPayloads.append((bundle < 0 ? captured : captured.mid(bundle + 6)).trimmed());
                         }
                 }
         }
@@ -480,10 +483,6 @@ int parseTopMonitorChunk(QString appendText, const QString &dt, const QString &t
                             totalCPUBuffer = totalCPUdataline;
 
                         }
-                    else if (totalCPULoadString != "" && totalCPUBuffer == "")
-                        {
-                            totalCPUBuffer = QString(" ").repeated(totalCPUcolumnCounter);
-                        }
                 }
             //sometimes I catch some bug when no data columns
             //not sure what's input but suppose this will handle out this
@@ -777,6 +776,9 @@ DumpsysLines parseDumpsysMeminfo(QString result, const QString &appName, const Q
 
             QString currentsection = "";
             QString subcurrentsection = "";
+            //the App Summary's column names, from its header line for the lines below it (it was a function static:
+            //kept between calls, shared by any two callers)
+            QStringList appSummaryHeaders;
             QString customsubheader = "";
             QStringList bigheaderList = QStringList();
             int headerstrflag = 0;
@@ -857,7 +859,6 @@ DumpsysLines parseDumpsysMeminfo(QString result, const QString &appName, const Q
                     else if (currentsection == "aftermemmoryusage")
                         {
                             // --- DYNAMIC APP_SUMMARY PARSING FIXED ---
-                            static QStringList appSummaryHeaders;
 
                             if (subcurrentsection == "" && str.toLower().contains("app_summary"))
                             {
@@ -967,13 +968,14 @@ DumpsysLines parseDumpsysMeminfo(QString result, const QString &appName, const Q
 
                 }
 
-            if (headerLine.lastIndexOf(","))
+            //the comma after the last value (lastIndexOf() was true even without one)
+            if (headerLine.endsWith(','))
                 {
-                    headerLine = headerLine.left(headerLine.length() - 1);
+                    headerLine.chop(1);
                 }
-            if (dataLine.lastIndexOf(","))
+            if (dataLine.endsWith(','))
                 {
-                    dataLine = dataLine.left(dataLine.length() - 1);
+                    dataLine.chop(1);
                 }
 
 
@@ -1000,7 +1002,15 @@ void appendDumpsysRow(const QString &headerLine, const QString &dataLine, QStand
                     int coli = 0;
                     foreach (const QString &headerstr, headerLineList)
                         {
-                            int headerID = headerIdByName(model, headerstr);
+                            //the whole name: by a part of it "GL_mtrack|Pss_Total" went into the "EGL_mtrack|Pss_Total" column
+                            int headerID = -1;
+                            for (int column = 0; column < model->columnCount() && headerID == -1; ++column)
+                                {
+                                    if (model->headerData(column, Qt::Horizontal).toString().compare(headerstr, Qt::CaseInsensitive) == 0)
+                                        {
+                                            headerID = column;
+                                        }
+                                }
                             if (headerID == -1)
                                 {
                                     headerID = model->columnCount();

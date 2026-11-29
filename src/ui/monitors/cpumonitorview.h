@@ -49,6 +49,8 @@ private:
     void makeCharts(const QString &rules);
 
     chartManager *cpuCharts = nullptr;
+    //the table's widths are fitted again (other cores)
+    bool resizePending = true;
     int chartRange = 600;
     bool chartFlow = false;
 };

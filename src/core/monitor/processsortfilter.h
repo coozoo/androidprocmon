@@ -23,7 +23,7 @@ public:
     struct SortKey
     {
         QString column;      // header name, as in the model
-        Qt::SortOrder order;
+        Qt::SortOrder order = Qt::AscendingOrder;
         bool operator==(const SortKey &other) const { return column == other.column && order == other.order; }
     };
 

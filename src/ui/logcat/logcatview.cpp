@@ -251,7 +251,10 @@ LogcatView::LogcatView(AdbClient *adbClient, QWidget *parent) : QGroupBox(parent
     connect(buffer_combobox, &QComboBox::currentIndexChanged, this, &LogcatView::restartLogcat);
     //the view's filter
     connect(level_combobox, &QComboBox::currentIndexChanged, this, &LogcatView::updateViewFilter);
-    connect(tag_lineedit, &QLineEdit::textChanged, this, &LogcatView::updateViewFilter);
+    tagTimer.setSingleShot(true);
+    tagTimer.setInterval(300);
+    connect(tag_lineedit, &QLineEdit::textChanged, &tagTimer, qOverload<>(&QTimer::start));
+    connect(&tagTimer, &QTimer::timeout, this, &LogcatView::updateViewFilter);
     connect(app_lineedit, &QLineEdit::returnPressed, this, &LogcatView::resolveApp);
     connect(app_lineedit, &QLineEdit::textChanged, this, [this](const QString &text)
     {
@@ -286,9 +289,19 @@ LogcatView::LogcatView(AdbClient *adbClient, QWidget *parent) : QGroupBox(parent
     connect(pause_toolbutton, &QToolButton::toggled, this, [this](bool paused)
     {
         pause_toolbutton->setIcon(style()->standardIcon(paused ? QStyle::SP_MediaPlay : QStyle::SP_MediaPause));
-        if (!paused)
+        if (paused)
+            {
+                linesWhilePaused = 0;
+                filterChangedWhilePaused = false;
+            }
+        else if (filterChangedWhilePaused || linesWhilePaused >= lines.size())
             {
                 redraw();
+            }
+        else
+            {
+                //only what came meanwhile
+                showLines(lines.mid(lines.size() - linesWhilePaused));
             }
     });
     connect(clearView_toolbutton, &QToolButton::clicked, this, [this]()
@@ -339,7 +352,8 @@ bool LogcatView::isPaused() const
 
 void LogcatView::applySettings()
 {
-    const int limit = maxLines();
+    lineLimit = maxLines();
+    const int limit = lineLimit;
     logcatAllResultADB_plaintextedit->setMaximumBlockCount(limit);
     logcatFiltered_plaintextedit->setMaximumBlockCount(limit);
     if (lines.size() > limit)
@@ -472,15 +486,20 @@ void LogcatView::addLines(const QStringList &newLines)
             return;
         }
     lines += newLines;
-    const int limit = maxLines();
-    if (lines.size() > limit)
+    if (lines.size() > lineLimit)
         {
-            lines.erase(lines.begin(), lines.begin() + (lines.size() - limit));
+            lines.erase(lines.begin(), lines.begin() + (lines.size() - lineLimit));
         }
     if (isPaused())
         {
+            linesWhilePaused += int(newLines.size());
             return;
         }
+    showLines(newLines);
+}
+
+void LogcatView::showLines(const QStringList &newLines)
+{
     QStringList shown;
     for (const QString &line : newLines)
         {
@@ -498,6 +517,7 @@ void LogcatView::addLines(const QStringList &newLines)
 
 void LogcatView::redraw()
 {
+    drawnFilter = viewFilter;
     QStringList shown;
     for (const QString &line : std::as_const(lines))
         {
@@ -514,7 +534,11 @@ void LogcatView::updateViewFilter()
 {
     viewFilter.minLevel = level_combobox->currentData().toString().at(0);
     viewFilter.tags = Logcat::Filter::splitTags(tag_lineedit->text());
-    if (!isPaused())
+    if (isPaused())
+        {
+            filterChangedWhilePaused = true;
+        }
+    else if (viewFilter != drawnFilter)
         {
             redraw();
         }

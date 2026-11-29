@@ -48,6 +48,8 @@ private:
     QProcess *stream;
     QString buffer;
     bool stopping = false;
+    //stopped to be started again: no stopped() for it
+    bool restarting = false;
     QStandardItemModel *disks_model;
     QList<FileSystem::DiskCounters> previous;
     QStringList disks;

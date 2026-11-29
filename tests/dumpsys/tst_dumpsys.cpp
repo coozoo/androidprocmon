@@ -32,6 +32,19 @@ class TestDumpsys : public QObject
 {
     Q_OBJECT
 private slots:
+    // a column whose name is a part of another's ("GL mtrack" in "EGL mtrack", Pixel phones) has a column of its own
+    void columnNamesMatchedWhole()
+    {
+        QStandardItemModel model;
+        const QString headers = "Time,Name,pid,EGL_mtrack|Pss_Total,GL_mtrack|Pss_Total";
+        parsers::appendDumpsysRow(headers, "t1,com.example.app,4321,1000,2000", &model);
+        parsers::appendDumpsysRow(headers, "t2,com.example.app,4321,1100,2100", &model);
+        QCOMPARE(model.columnCount(), 5);
+        QCOMPARE(model.headerData(4, Qt::Horizontal).toString(), QString("GL_mtrack|Pss_Total"));
+        QCOMPARE(model.index(1, 3).data().toInt(), 1100);
+        QCOMPARE(model.index(1, 4).data().toInt(), 2100);
+    }
+
     void golden_data()
     {
         QTest::addColumn<QString>("fixture");

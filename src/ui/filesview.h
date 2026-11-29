@@ -100,6 +100,7 @@ private:
     QSortFilterProxyModel *eventsFilter;
     QSortFilterProxyModel *appsSort;
     chartManager *charts = nullptr;
+    bool diskResizePending = true;
     int chartRange = 600;
     bool chartFlow = false;
     bool usableDevice = false;

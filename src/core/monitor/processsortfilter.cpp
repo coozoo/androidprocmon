@@ -112,7 +112,11 @@ void ProcessSortFilter::applySort()
     //unsorted (-1) is the model's own order
     invalidate();
     sort(primaryColumn(), Qt::AscendingOrder);
-    emit headerDataChanged(Qt::Horizontal, 0, qMax(0, columnCount() - 1));
+    //the sort indicator's header; no columns yet (an empty list): no section to tell about
+    if (columnCount() > 0)
+        {
+            emit headerDataChanged(Qt::Horizontal, 0, columnCount() - 1);
+        }
 }
 
 int ProcessSortFilter::primaryColumn() const

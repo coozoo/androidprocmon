@@ -8,6 +8,7 @@
 #include "cpumonitor.h"
 #include "cpustats.h"
 #include "processactions.h"
+#include "rowcap.h"
 #include "shellquote.h"
 #include "parsers.h"
 #include "testutil.h"
@@ -305,6 +306,50 @@ private slots:
         QVERIFY(!TopMonitor::isKnownQuestion("-s 0123456789abcdef shell ls /proc/x;reboot/task|wc -l"));
         QVERIFY(!TopMonitor::isKnownQuestion("-s 0123456789abcdef shell ls /proc//task|wc -l"));
         QVERIFY(!TopMonitor::isKnownQuestion("-s 0123456789abcdef shell rm -rf /sdcard"));
+    }
+
+    // the monitors' tables keep the newest rows, also after the user sorted them by another column
+    void rowCap()
+    {
+        QStandardItemModel model;
+        for (const QString &time : {"2026-11-29 10:00:03.000", "2026-11-29 10:00:01.000", "2026-11-29 10:00:04.000", "2026-11-29 10:00:02.000"})
+            model.appendRow({new QStandardItem(time), new QStandardItem("x")});
+        RowCap::trimOldest(&model, 2);
+        QCOMPARE(model.rowCount(), 2);
+        QCOMPARE(model.index(0, 0).data().toString(), QString("2026-11-29 10:00:03.000"));
+        QCOMPARE(model.index(1, 0).data().toString(), QString("2026-11-29 10:00:04.000"));
+        RowCap::trimOldest(&model, 5);
+        QCOMPARE(model.rowCount(), 2);
+    }
+
+    // started again with another interval: the old stream ending is no stop (the button flashed "Start")
+    void restartIsNoStop()
+    {
+#ifdef Q_OS_UNIX
+        QTemporaryDir bin;
+        QFile adbScript(bin.path() + "/adb");
+        QVERIFY(adbScript.open(QIODevice::WriteOnly));
+        adbScript.write("#!/bin/sh\nexec sleep 30\n");
+        adbScript.close();
+        adbScript.setPermissions(QFile::ReadOwner | QFile::WriteOwner | QFile::ExeOwner);
+        AdbClient adb;
+        adb.setBinary(bin.path() + "/adb");
+        DeviceSession session;
+        session.serial = "0123456789abcdef";
+        CpuMonitor monitor(&adb, &session);
+        QSignalSpy stopped(&monitor, &CpuMonitor::stopped);
+        monitor.start(2);
+        QTRY_VERIFY(monitor.isRunning());
+        monitor.start(3);
+        monitor.start(4);
+        QVERIFY(monitor.isRunning());
+        QCOMPARE(stopped.count(), 0);
+        monitor.stop();
+        QCOMPARE(stopped.count(), 1);
+        QCOMPARE(stopped[0][0].toString(), QString());
+#else
+        QSKIP("needs a POSIX sh");
+#endif
     }
 
     void processActionOutcome_data()

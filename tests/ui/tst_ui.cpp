@@ -123,7 +123,7 @@ private:
         out << QString("charts=%1").arg(w<chartManager>(name)->listCharts.count());
         for (chartRealTime *chart : w<chartManager>(name)->listCharts)
             {
-                out << "chart " + chart->getWindowTitle();
+                out << "chart " + chart->chartTitle();
                 for (int g = 0; g < chart->customPlot->graphCount(); g++)
                     {
                         QCPGraph *graph = chart->customPlot->graph(g);
@@ -359,9 +359,14 @@ private slots:
         level->setCurrentIndex(level->findData("W"));
         out << "warning up: " + shown();
         level->setCurrentIndex(level->findData("V"));
+        const QString everything = shown();
+        // the tags apply once the typing stops (each key drew the whole log again)
         w<QLineEdit>("logcatTagEdit")->setText("gcm, egl");
+        out << "tags typed, not applied yet: " + QString::number(shown() == everything);
+        QTRY_VERIFY(shown() != everything);
         out << "tags gcm, egl: " + shown();
         w<QLineEdit>("logcatTagEdit")->clear();
+        QTRY_COMPARE(shown(), everything);
         // an app: its processes asked for (the fake phone runs com.example.app as 4321)
         w<QLineEdit>("logcatAppEdit")->setText("com.example.app");
         QMetaObject::invokeMethod(w<QLineEdit>("logcatAppEdit"), "returnPressed");
@@ -1067,7 +1072,7 @@ private slots:
             for (int g = 0; g < chart->customPlot->graphCount(); g++)
                 {
                     QCPGraph *graph = chart->customPlot->graph(g);
-                    out << QString("%1/%2 last=%3").arg(chart->getWindowTitle(), graph->name())
+                    out << QString("%1/%2 last=%3").arg(chart->chartTitle(), graph->name())
                                .arg(graph->data()->size() > 0 ? QString::number((graph->data()->end() - 1)->value) : "-");
                 }
         APM_COMPARE_GOLDEN("ui_logoff", out.join('\n') + '\n' + dumpTable("topTable", 1) + takeAdbCalls());

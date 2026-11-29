@@ -40,6 +40,7 @@ struct Filter
 
     bool isEmpty() const { return levelRank(minLevel) <= 0 && tags.isEmpty() && pids.isEmpty(); }
     bool matches(const Entry &entry) const;
+    bool operator==(const Filter &other) const = default;
     // "ActivityManager, Gcm" -> tags
     static QStringList splitTags(const QString &text);
 };

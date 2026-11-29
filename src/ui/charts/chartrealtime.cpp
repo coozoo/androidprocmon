@@ -13,7 +13,6 @@ const int kClickDistance = 5;
 
 chartRealTime::chartRealTime(QMainWindow *parent) : QMainWindow(parent)
 {
-    main_gridlayout=new QGridLayout();
     //create dock to place chart over it (the parent window owns it, and it the plot)
     chart_dockwidget=new QDockWidget(parent);
     parent->addDockWidget(Qt::RightDockWidgetArea, chart_dockwidget);
@@ -48,7 +47,6 @@ chartRealTime::chartRealTime(QMainWindow *parent) : QMainWindow(parent)
 
     //set init data of chart
     setupRealtimeDataDemo(customPlot);
-    parent->setLayout(main_gridlayout);
 
     //connect visibility signal for replotting
     connect(chart_dockwidget, &QDockWidget::visibilityChanged, this, &chartRealTime::on_visibilityChanged);
@@ -172,10 +170,10 @@ void chartRealTime::setupRealtimeDataDemo(QCustomPlot *customPlot)
 }
 
 /* slot to set window title */
-void chartRealTime::on_setWindowTitle()
+void chartRealTime::on_setChartTitle()
 {
-    chart_dockwidget->setWindowTitle(getWindowTitle());
-    chart_dockwidget->setObjectName(getWindowTitle());
+    chart_dockwidget->setWindowTitle(chartTitle());
+    chart_dockwidget->setObjectName(chartTitle());
 }
 /* slot to add vertical lable */
 void chartRealTime::setYAxisLabel(const QString &yAxisLabel)

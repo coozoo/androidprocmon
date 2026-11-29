@@ -1,5 +1,6 @@
 all: - I/ActivityManager D/FirebaseRemoteConfig I/libEGL W/Layout I/GCM E/AndroidRuntime
 warning up: - W/Layout E/AndroidRuntime
+tags typed, not applied yet: 1
 tags gcm, egl: I/libEGL I/GCM
 app com.example.app: D/FirebaseRemoteConfig I/libEGL W/Layout I/GCM E/AndroidRuntime
 paused, error up: - I/ActivityManager D/FirebaseRemoteConfig I/libEGL W/Layout I/GCM E/AndroidRuntime

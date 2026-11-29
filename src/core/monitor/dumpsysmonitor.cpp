@@ -1,6 +1,7 @@
 /* Author: Yuriy Kuzin
  */
 #include "dumpsysmonitor.h"
+#include "rowcap.h"
 #include "shellquote.h"
 
 #include <QDateTime>
@@ -102,6 +103,7 @@ void DumpsysMonitor::addResult(const QString &result, const QString &dt)
                     StatsCsv::write(sessionFolder, namecur + "_" + pidcur + "_dumpsys", logLine, headersList);
                 }
             emit newData(headersList, logLine);
+            RowCap::trimOldest(processDumpsysStat_model);
             emit rowAdded();
         }
     else

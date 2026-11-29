@@ -206,10 +206,6 @@ QWidget *FilesView::activityPage()
     });
     connect(activity, &FileActivityMonitor::stopped, this, [this](const QString &why)
     {
-        if (activity->isRunning())
-            {
-                return;
-            }
         start_pushbutton->setText(tr("Start"));
         for (QWidget *widget : {static_cast<QWidget *>(mode_combobox), static_cast<QWidget *>(target_combobox),
                                 static_cast<QWidget *>(subfolders_checkbox), static_cast<QWidget *>(interval_spinbox), static_cast<QWidget *>(root_checkbox)})
@@ -461,15 +457,12 @@ QWidget *FilesView::diskPage()
     });
     connect(diskIo, &DiskIoMonitor::stopped, this, [this](const QString &why)
     {
-        if (diskIo->isRunning())
-            {
-                return;
-            }
         diskStart_pushbutton->setText(tr("Start"));
         diskStatus_label->setText(why.isEmpty() ? QString() : tr("Stopped: %1").arg(why));
     });
     connect(diskIo, &DiskIoMonitor::layoutChanged, this, [this](const QString &rules)
     {
+        diskResizePending = true;
         auto *holder = new QWidget();
         charts = new chartManager(holder);
         charts->setObjectName("diskCharts");
@@ -486,7 +479,15 @@ QWidget *FilesView::diskPage()
                 charts->dataIncome(headers, line);
             }
     });
-    connect(diskIo, &DiskIoMonitor::updated, disk_tableview, &QTableView::resizeColumnsToContents);
+    //the widths once the rates are there, again for other disks (not every round: they jumped with the numbers)
+    connect(diskIo, &DiskIoMonitor::updated, this, [this]()
+    {
+        if (diskResizePending && diskIo->model()->rowCount() > 0 && !diskIo->model()->index(0, 1).data().toString().isEmpty())
+            {
+                disk_tableview->resizeColumnsToContents();
+                diskResizePending = false;
+            }
+    });
     return page;
 }
 

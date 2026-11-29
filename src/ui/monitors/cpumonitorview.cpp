@@ -118,11 +118,6 @@ CpuMonitorView::CpuMonitorView(AdbClient *adbClient, const DeviceSession *device
     });
     connect(monitor, &CpuMonitor::stopped, this, [this](const QString &why)
     {
-        //a restart (another interval) stops the old one first: still running
-        if (monitor->isRunning())
-            {
-                return;
-            }
         status_label->setText(why.isEmpty() ? QString() : tr("Stopped: %1").arg(why));
         startStop_pushbutton->setText(tr("Start"));
         emit runningChanged(false);
@@ -139,7 +134,12 @@ CpuMonitorView::CpuMonitorView(AdbClient *adbClient, const DeviceSession *device
     {
         thermal_label->setVisible(monitor->thermalModel()->rowCount() == 0);
         thermal_tableview->setVisible(monitor->thermalModel()->rowCount() > 0);
-        cores_tableview->resizeColumnsToContents();
+        //the widths once the loads are there (every round they jumped with the numbers)
+        if (resizePending && !monitor->model()->index(0, kLoadColumn).data().toString().isEmpty())
+            {
+                cores_tableview->resizeColumnsToContents();
+                resizePending = false;
+            }
     });
 }
 
@@ -175,6 +175,7 @@ void CpuMonitorView::setChartFlow(bool flow)
 
 void CpuMonitorView::makeCharts(const QString &rules)
 {
+    resizePending = true;
     //the charts of the other cores go with their holder
     auto *holder = new QWidget();
     cpuCharts = new chartManager(holder);

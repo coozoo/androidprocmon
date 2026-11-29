@@ -72,9 +72,14 @@ bool Error::isDeviceProblem() const
         case WrongMode:
         case Timeout:
             return true;
-        default:
+        //every kind listed (no default): a new one is a compiler warning here, not silently "not the device"
+        case None:
+        case CommandNotFound:
+        case PermissionDenied:
+        case ConnectFailed:
             return false;
         }
+    return false;
 }
 
 Error classify(const QString &output)

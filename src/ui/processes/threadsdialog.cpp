@@ -16,7 +16,7 @@ ThreadsDialog::ThreadsDialog(AdbClient *adbClient, const QString &serial, qint64
 {
     setObjectName("threadsDialog");
     setAttribute(Qt::WA_DeleteOnClose);
-    setWindowTitle(tr("Threads of %1 (%2)").arg(name).arg(pid));
+    setWindowTitle(tr("Threads of %1 (%2)").arg(name, QString::number(pid)));
     resize(640, 480);
     monitor = new ThreadMonitor(adbClient, this);
     sort = new QSortFilterProxyModel(this);
