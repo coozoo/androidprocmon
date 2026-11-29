@@ -126,6 +126,116 @@
     </message>
 </context>
 <context>
+    <name>CpuMonitor</name>
+    <message>
+        <source>Core</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Online</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Load %</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>User %</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>System %</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>IO wait %</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>MHz</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Min MHz</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Max MHz</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Governor</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Sensor</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>°C</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>adb ended (exit code %1)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>All</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>yes</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>no</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>CpuMonitorView</name>
+    <message>
+        <source>Start</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Read the load, frequency and temperatures of the device&apos;s CPU</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source> s</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>How often</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Log</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Write cpu.csv into this run&apos;s data folder</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Open the folder of the csv files</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Temperatures: none readable (most devices need root for them)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Stop</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Stopped: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
     <name>DumpsysMonitorView</name>
     <message>
         <source>Clear</source>
@@ -687,6 +797,159 @@ Shift+click (or Ctrl+click) to sort by one more column.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Threads...</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The threads of the process and the CPU each uses</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>End (terminate)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>SIGTERM: asks the process to end</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Kill</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>SIGKILL: ends it at once</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Pause</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>SIGSTOP: the process stops running until resumed</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Resume</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>SIGCONT: a paused process runs again</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Priority</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Highest</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>High</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Above normal</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Normal</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Below normal</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Low</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Lowest</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Without root only the shell&apos;s own processes (the ones it started) can be changed</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Force-stop app</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>am force-stop %1: the app and all its processes end (no root needed)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Copy PID</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Copy name</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>As root (su)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Run the actions above with su (rooted devices): needed for other users&apos; processes</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>End %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 is a part of Android: the device restarts (or misbehaves) when it ends.
+End it anyway?</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Killed %1 (%2)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Asked %1 (%2) to end</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Paused %1 (%2)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Resumed %1 (%2)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Priority of %1 (%2) set to nice %3</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Force-stopped %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Not done: su is not on this device (untick &quot;As root&quot; in the menu)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Not permitted: the process belongs to another user. Root is needed (&quot;As root&quot; in the menu); an app can be ended with Force-stop.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Not done: the process has ended already</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Not done: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>no answer from the device</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Processes: %1</source>
         <translation type="unfinished"></translation>
     </message>
@@ -781,6 +1044,79 @@ Shift+click (or Ctrl+click) to sort by one more column.</source>
     </message>
 </context>
 <context>
+    <name>ThreadMonitor</name>
+    <message>
+        <source>TID</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Name</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>State</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>CPU %</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>CPU time s</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Priority</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Nice</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Core</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>adb ended (exit code %1)</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>ThreadsDialog</name>
+    <message>
+        <source>Threads of %1 (%2)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source> s</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>How often</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Reading the threads...</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>100% is one core busy (as top&apos;s %CPU)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message numerus="yes">
+        <source>%n thread(s); CPU from the last %1 s</source>
+        <translation type="unfinished">
+            <numerusform></numerusform>
+            <numerusform></numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Stopped: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
     <name>TopMonitorView</name>
     <message>
         <source>Clear</source>
@@ -800,6 +1136,17 @@ Shift+click (or Ctrl+click) to sort by one more column.</source>
     </message>
     <message>
         <source>Enable/disable writing to file</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>100% = device</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Charts: CPU as a part of the whole device.
+Toybox top counts every core as 100% (&quot;800%cpu&quot; on 8 cores);
+ticked, its CPU values are divided by the number of cores.
+The table and the csv keep top&apos;s own values.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -1216,6 +1563,10 @@ Shift+click (or Ctrl+click) to sort by one more column.</source>
 </context>
 <context>
     <name>mainContainer</name>
+    <message>
+        <source>CPU</source>
+        <translation type="unfinished"></translation>
+    </message>
     <message>
         <source>Reset All Charts</source>
         <translation></translation>
