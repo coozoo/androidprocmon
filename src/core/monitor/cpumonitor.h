@@ -6,9 +6,9 @@
 #define CPUMONITOR_H
 
 #include <QObject>
-#include <QProcess>
 #include <QStandardItemModel>
 #include "adbclient.h"
+#include "adbstream.h"
 #include "apppaths.h"
 #include "cpustats.h"
 #include "devicesession.h"
@@ -24,7 +24,7 @@ public:
     QStandardItemModel *model() const { return cores_model; }
     //a row per readable sensor: Sensor, °C
     QStandardItemModel *thermalModel() const { return thermal_model; }
-    bool isRunning() const { return stream->state() != QProcess::NotRunning; }
+    bool isRunning() const { return stream->isRunning(); }
 
     void start(int seconds);
     void stop();
@@ -47,15 +47,9 @@ signals:
     void updated();
 
 private:
-    void read();
-
     AdbClient *adb;
     const DeviceSession *session;
-    QProcess *stream;
-    QString buffer;
-    bool stopping = false;
-    //stopped to be started again: no stopped() for it
-    bool restarting = false;
+    AdbStream *stream;
     QStandardItemModel *cores_model;
     QStandardItemModel *thermal_model;
     QList<CpuStats::Times> previous;

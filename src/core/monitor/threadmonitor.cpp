@@ -118,62 +118,25 @@ ThreadMonitor::ThreadMonitor(AdbClient *adbClient, QObject *parent) : QObject(pa
 {
     threads_model = new QStandardItemModel(0, 0, this);
     threads_model->setHorizontalHeaderLabels({tr("TID"), tr("Name"), tr("State"), tr("CPU %"), tr("CPU time s"), tr("Priority"), tr("Nice"), tr("Core")});
-    stream = new QProcess(this);
-    stream->setProcessChannelMode(QProcess::MergedChannels);
-    connect(stream, &QProcess::readyRead, this, &ThreadMonitor::read);
-    connect(stream, &QProcess::finished, this, [this](int exitCode)
-    {
-        const bool asked = stopping;
-        stopping = false;
-        //started again (another interval or target): the old one ending is no stop
-        if (restarting)
-            {
-                buffer.clear();
-                return;
-            }
-        const QString rest = buffer.trimmed();
-        buffer.clear();
-        emit stopped(asked ? QString() : (rest.isEmpty() ? tr("adb ended (exit code %1)").arg(exitCode) : rest.right(300)));
-    });
+    stream = new AdbStream(this);
+    connect(stream, &AdbStream::frame, this, &ThreadMonitor::applyRound);
+    connect(stream, &AdbStream::stopped, this, &ThreadMonitor::stopped);
 }
 
-ThreadMonitor::~ThreadMonitor()
-{
-    stream->disconnect(this);
-}
+ThreadMonitor::~ThreadMonitor() = default;
 
 void ThreadMonitor::start(const QString &serial, qint64 pid, int seconds)
 {
-    restarting = isRunning();
-    stop();
-    restarting = false;
-    buffer.clear();
     previous = ThreadStats::Round();
     threads_model->setRowCount(0);
-    const QStringList arguments{"-s", serial, "shell", ThreadStats::streamCommand(pid, seconds)};
-    QTextStream(stdout) << "threads: " << arguments.join(' ') << Qt::endl;
-    stream->start(adb->binary(), arguments);
+    stream->start(adb->binary(), {"-s", serial, "shell", ThreadStats::streamCommand(pid, seconds)}, ThreadStats::marker());
 }
 
 void ThreadMonitor::stop()
 {
-    if (stream->state() != QProcess::NotRunning)
-        {
-            stopping = true;
-            stream->kill();
-            stream->waitForFinished(3000);
-        }
+    stream->stop();
 }
 
-void ThreadMonitor::read()
-{
-    buffer += QString::fromUtf8(stream->readAll());
-    const QStringList rounds = parsers::takeFrames(buffer, ThreadStats::marker());
-    for (const QString &round : rounds)
-        {
-            applyRound(round);
-        }
-}
 
 void ThreadMonitor::applyRound(const QString &text)
 {

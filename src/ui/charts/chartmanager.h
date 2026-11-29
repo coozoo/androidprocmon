@@ -35,8 +35,9 @@ public:
     QGridLayout *main_gridlayout;
     //all created charts list
     QList<chartRealTime*> listCharts;
+    //the graphs' rules of each chart (as listCharts), read once from the json
+    QList<QStringList> chartRules;
 
-    double getValueByHeader(QString header, QString headersString, QString dataString);
     void saveAllCharts(QString imagePath, QString imageType, int width, int height);
 
     void setjsonChartRuleObject(QString m_jsonChartRuleObject)
@@ -75,8 +76,6 @@ public:
     //the time column of the monitors' data (Timestamp::parse); invalid when it is none
     static QDateTime parseTime(const QString &time);
 
-protected:
-     bool eventFilter(QObject* obj, QEvent *event) override;
 
 };
 

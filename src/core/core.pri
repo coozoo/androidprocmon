@@ -15,6 +15,7 @@ CORE_HEADERS = \
     $$PWD/adb/wifidebug.h \
     $$PWD/adb/consolesession.h \
     $$PWD/adb/shellquote.h \
+    $$PWD/adb/adbstream.h \
     $$PWD/adb/platformtools.h \
     $$PWD/storage/ziparchive.h \
     $$PWD/storage/apppaths.h \
@@ -46,6 +47,7 @@ CORE_SOURCES = \
     $$PWD/adb/devicewatcher.cpp \
     $$PWD/adb/wifidebug.cpp \
     $$PWD/adb/consolesession.cpp \
+    $$PWD/adb/adbstream.cpp \
     $$PWD/adb/platformtools.cpp \
     $$PWD/storage/ziparchive.cpp \
     $$PWD/storage/apppaths.cpp \

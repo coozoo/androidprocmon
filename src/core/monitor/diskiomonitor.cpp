@@ -26,72 +26,39 @@ DiskIoMonitor::DiskIoMonitor(AdbClient *adbClient, const DeviceSession *deviceSe
     disks_model = new QStandardItemModel(0, 0, this);
     disks_model->setHorizontalHeaderLabels({tr("Disk"), tr("Read kB/s"), tr("Write kB/s"), tr("Reads/s"), tr("Writes/s"), tr("Busy %"),
                                             tr("Read since boot"), tr("Written since boot")});
-    stream = new QProcess(this);
-    stream->setProcessChannelMode(QProcess::MergedChannels);
-    connect(stream, &QProcess::readyRead, this, &DiskIoMonitor::read);
-    connect(stream, &QProcess::finished, this, [this](int exitCode)
+    stream = new AdbStream(this);
+    connect(stream, &AdbStream::frame, this, [this](const QString &round)
     {
-        const bool asked = stopping;
-        stopping = false;
-        //started again (another interval or target): the old one ending is no stop
-        if (restarting)
+        //the time between the readings as they arrive (the device's sleep plus its work)
+        double seconds = 0;
+        if (sinceLast.isValid())
             {
-                buffer.clear();
-                return;
+                seconds = sinceLast.restart() / 1000.0;
             }
-        const QString rest = buffer.trimmed();
-        buffer.clear();
-        emit stopped(asked ? QString() : (rest.isEmpty() ? tr("adb ended (exit code %1)").arg(exitCode) : rest.right(300)));
+        else
+            {
+                sinceLast.start();
+            }
+        applyRound(round, Timestamp::now(), seconds);
     });
+    connect(stream, &AdbStream::stopped, this, &DiskIoMonitor::stopped);
 }
 
-DiskIoMonitor::~DiskIoMonitor()
-{
-    stream->disconnect(this);
-}
+DiskIoMonitor::~DiskIoMonitor() = default;
 
 void DiskIoMonitor::start(int seconds)
 {
-    restarting = isRunning();
-    stop();
-    restarting = false;
-    buffer.clear();
     previous.clear();
     sinceLast.invalidate();
-    const QStringList arguments{"-s", session->serial, "shell", FileSystem::diskCommand(seconds)};
-    QTextStream(stdout) << "disk io: " << arguments.join(' ') << Qt::endl;
-    stream->start(adb->binary(), arguments);
+    stream->start(adb->binary(), {"-s", session->serial, "shell", FileSystem::diskCommand(seconds)}, FileSystem::diskMarker());
     emit started();
 }
 
 void DiskIoMonitor::stop()
 {
-    if (stream->state() != QProcess::NotRunning)
-        {
-            stopping = true;
-            stream->kill();
-            stream->waitForFinished(3000);
-        }
+    stream->stop();
 }
 
-void DiskIoMonitor::read()
-{
-    buffer += QString::fromUtf8(stream->readAll());
-    for (const QString &round : parsers::takeFrames(buffer, FileSystem::diskMarker()))
-        {
-            //the time between the readings as they arrive (the device's sleep plus its work)
-            double seconds = 0;
-            if (sinceLast.isValid())
-                {
-                    seconds = sinceLast.restart() / 1000.0;
-                }
-            else
-                {
-                    sinceLast.start();
-                }
-            applyRound(round, Timestamp::now(), seconds);
-        }
-}
 
 void DiskIoMonitor::applyRound(const QString &text, const QString &time, double seconds)
 {

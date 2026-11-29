@@ -7,9 +7,9 @@
 
 #include <QElapsedTimer>
 #include <QObject>
-#include <QProcess>
 #include <QStandardItemModel>
 #include "adbclient.h"
+#include "adbstream.h"
 #include "filesystem.h"
 
 class FileActivityMonitor : public QObject
@@ -29,7 +29,7 @@ public:
     QStandardItemModel *events() const { return events_model; }
     //the process mode: PID, FD, File
     QStandardItemModel *openFiles() const { return files_model; }
-    bool isRunning() const { return stream->state() != QProcess::NotRunning; }
+    bool isRunning() const { return stream->isRunning(); }
     Mode mode() const { return current; }
 
     void watchFolder(const QString &serial, const QString &folder, bool subfolders, bool asRoot);
@@ -39,6 +39,8 @@ public:
 
     //output of the folder watch, a line; of the process mode, a round (without the marker)
     void applyWatchLine(const QString &line, const QString &time);
+    //whole lines of the watch as they came (trimmed to maxEvents once)
+    void applyWatchLines(const QStringList &lines);
     void applyFilesRound(const QString &text, const QString &time, double seconds);
 
 signals:
@@ -50,17 +52,12 @@ signals:
 
 private:
     void start(const QString &serial, const QString &command, bool asRoot);
-    void read();
     void addEvent(const QString &time, const FileSystem::FileEvent &event);
     //the oldest events out down to maxEvents
     void trimEvents();
 
     AdbClient *adb;
-    QProcess *stream;
-    QString buffer;
-    bool stopping = false;
-    //stopped to be started again: no stopped() for it
-    bool restarting = false;
+    AdbStream *stream;
     Mode current = Mode::Folder;
     QStandardItemModel *events_model;
     QStandardItemModel *files_model;
