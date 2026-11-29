@@ -2,6 +2,7 @@
 #include <QCoreApplication>
 #include <QDir>
 #include <QFile>
+#include <QSettings>
 #include <QStandardPaths>
 #include <QTemporaryDir>
 #include <QTest>
@@ -25,7 +26,30 @@ QByteArray readFile(const QString &path)
 class TestAppPaths : public QObject
 {
     Q_OBJECT
+    QTemporaryDir settingsDir;
 private slots:
+    // the settings of this test in a folder of its own, not the user's
+    void initTestCase()
+    {
+        QSettings::setDefaultFormat(QSettings::IniFormat);
+        QSettings::setPath(QSettings::IniFormat, QSettings::UserScope, settingsDir.path());
+        QSettings().remove("statsDir");
+    }
+
+    // the data folder chosen in Settings, else the default; a run's folder in it
+    void statsDirFromSettings()
+    {
+        QCOMPARE(AppPaths::statsDir(), AppPaths::defaultStatsDir());
+        QSettings().setValue("statsDir", "/data/apm/");
+        QCOMPARE(AppPaths::statsDir(), QString("/data/apm/"));
+        QSettings().setValue("statsDir", "/data//apm");
+        QCOMPARE(AppPaths::statsDir(), QString("/data/apm/"));
+        QCOMPARE(AppPaths::sessionDir("29.11.2026_10.00.00.000"), QString("/data/apm/29.11.2026_10.00.00.000/"));
+        QSettings().setValue("statsDir", "  ");
+        QCOMPARE(AppPaths::statsDir(), AppPaths::defaultStatsDir());
+        QSettings().remove("statsDir");
+    }
+
     // Linux and macOS keep the folders older versions used
     void unixPathsUnchanged()
     {

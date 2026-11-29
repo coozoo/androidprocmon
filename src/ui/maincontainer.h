@@ -43,6 +43,7 @@ public:
     QComboBox *imageformat_combobox;
     QSpinBox *imagewidth_spinbox;
     QSpinBox *imageheight_spinbox;
+    QToolButton *openDataFolder_toolbutton;
 
 
 signals:

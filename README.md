@@ -285,14 +285,15 @@ If everything fine you will see devices list on the top of "ADB manager" tab aft
 
    * There is "Range" spinbox. You can set start size in minutes of plot area, as much as more data added it will compress it to fit into plot area. Flow checkbox allow you to left only last data of range, so if range 10 minutes then only last 10 minutes will be on chart.
 
-   * Another possibility it's to save all charts as images by pressing button with floppy icon
+   * Another possibility it's to save all charts as images by pressing button with floppy icon: a notice at the bottom says where they went (click it to open the folder) and fades by itself
    
    <img src="https://cloud.githubusercontent.com/assets/25594311/23210849/0653cd80-f908-11e6-984c-6baea369971e.png" width="50%"></img>
 
  6. All logged data and images are saved to "stats" folder
  
-   * under windows "stats" folder beside exe file
-   * linux and mac "stats" folder is inside the user dir `$ cd ~/androidprocmon/stats`
+   * by default inside the user dir: `~/androidprocmon/stats` (Windows `C:\Users\<user>\androidprocmon\stats`)
+   * another folder can be chosen in Settings > Data folder
+   * the folder buttons next to "Log" (top and dumpsys) and in the charts toolbar open the folder of the current run
    
    Inside "stats" folder you will find folders with dates:
    

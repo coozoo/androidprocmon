@@ -94,6 +94,10 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Open the folder of the csv files</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Timeout</source>
         <translation type="unfinished"></translation>
     </message>
@@ -554,12 +558,20 @@ Shift+click (or Ctrl+click) to sort by one more column.</source>
         <translation></translation>
     </message>
     <message>
-        <source>Info</source>
-        <translation></translation>
+        <source>Data folder:</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Saved</source>
-        <translation></translation>
+        <source>Where csv logs and saved charts go (a folder for each run). Empty: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Data folder</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Settings saved</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Select adb</source>
@@ -590,6 +602,10 @@ Shift+click (or Ctrl+click) to sort by one more column.</source>
     </message>
     <message>
         <source>Enable/disable writing to file</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Open the folder of the csv files</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -952,6 +968,10 @@ Shift+click (or Ctrl+click) to sort by one more column.</source>
         <translation></translation>
     </message>
     <message>
+        <source>Open the folder of this run&apos;s csv files and saved charts</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Show Top</source>
         <translation></translation>
     </message>
@@ -960,12 +980,16 @@ Shift+click (or Ctrl+click) to sort by one more column.</source>
         <translation></translation>
     </message>
     <message>
-        <source>Info</source>
-        <translation></translation>
+        <source>Not saved: could not make %1</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Saved</source>
-        <translation></translation>
+        <source>Saved %1 charts → %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No chart was saved into %1</source>
+        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>
@@ -980,6 +1004,13 @@ Shift+click (or Ctrl+click) to sort by one more column.</source>
     </message>
     <message>
         <source>Charts Manager</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>notify</name>
+    <message>
+        <source>Nothing is saved there yet: %1</source>
         <translation type="unfinished"></translation>
     </message>
 </context>

@@ -3,6 +3,8 @@
 #include "maincontainer.h"
 #include "maincontainerform.h"
 #include "chartrulesfile.h"
+#include "savedtoast.h"
+#include <QTimer>
 
 
 mainContainer::mainContainer(QWidget *parent) : QWidget(parent), ui(new Ui::mainContainerForm)
@@ -109,6 +111,11 @@ mainContainer::mainContainer(QWidget *parent) : QWidget(parent), ui(new Ui::main
     imageheight_spinbox->setAlignment(Qt::AlignRight);
     imageheight_spinbox->setValue(768);
     ui->toolbar->addWidget(imageheight_spinbox);
+    openDataFolder_toolbutton = new QToolButton();
+    openDataFolder_toolbutton->setObjectName("openDataFolderButton");
+    openDataFolder_toolbutton->setIcon(QIcon::fromTheme("folder-open", style()->standardIcon(QStyle::SP_DirOpenIcon)));
+    openDataFolder_toolbutton->setToolTip(tr("Open the folder of this run's csv files and saved charts"));
+    ui->toolbar->addWidget(openDataFolder_toolbutton);
 
 
     //make connection for each toolbar element
@@ -120,6 +127,18 @@ mainContainer::mainContainer(QWidget *parent) : QWidget(parent), ui(new Ui::main
     connect(showhideDump, &QToolButton::clicked, this, &mainContainer::on_showhidebuttons_clicked);
     connect(range_spinbox, &QSpinBox::valueChanged, this, &mainContainer::on_range_spinbox_valueChanged);
     connect(savechartimages_toolbutton, &QToolButton::clicked, this, &mainContainer::on_savechartimages_toolbutton_clicked);
+    connect(openDataFolder_toolbutton, &QToolButton::clicked, this, [this]()
+    {
+        notify::openFolder(this, {AppPaths::sessionDir(datetimefile), AppPaths::statsDir()});
+    });
+    //a force_chart_rules.json that does not read: said once the window is up
+    if (!chartRulesWarning.isEmpty())
+        {
+            QTimer::singleShot(1500, this, [this]()
+            {
+                notify::showSavedToast(this, chartRulesWarning, AppPaths::configDir() + "/" + ChartRulesFile::overrideName(), 10000);
+            });
+        }
     connect(flow_checkbox,&QCheckBox::toggled,chartsTop,&chartManager::setisflow);
     connect(flow_checkbox,&QCheckBox::toggled,chartsDumpsys,&chartManager::setisflow);
 
@@ -198,55 +217,25 @@ void mainContainer::on_range_spinbox_valueChanged(int range)
     chartsDumpsys->setAllRanges(range * 60);
 }
 
-/* slot to call on image save button */
+/* slot to call on image save button
+ * the charts into <this run's folder>/saved_charts/<time>/, said in a toast (a click on it opens the folder)
+ */
 int mainContainer::on_savechartimages_toolbutton_clicked()
 {
-    QTextStream cout(stdout);
-    QString chartdatetime = QDateTime::fromMSecsSinceEpoch(QDateTime::currentMSecsSinceEpoch()).toString("dd.MM.yyyy_hh.mm.ss.zzz");
-
-    QString chartfoldername = "saved_charts";
-
-    QString filepath = AppPaths::statsDir() + datetimefile + "/" + chartfoldername + "/" + chartdatetime + "/";
-    if (!QDir(filepath).exists())
+    const QString chartdatetime = QDateTime::currentDateTime().toString("dd.MM.yyyy_hh.mm.ss.zzz");
+    const QString filepath = AppPaths::sessionDir(datetimefile) + "saved_charts/" + chartdatetime + "/";
+    if (!QDir().mkpath(filepath))
         {
-            cout << "Creating stats dir: " << filepath << Qt::endl;
-            if (QDir().mkpath(filepath))
-                {
-                    cout << "Creating succesfull!" << Qt::endl;
-                }
-            else
-                {
-                    cout << "unable to create: " << filepath << Qt::endl;
-                }
+            notify::showSavedToast(this, tr("Not saved: could not make %1").arg(QDir::toNativeSeparators(filepath)));
+            return 0;
         }
-    else
-        {
-            cout << "Directory alredy exists: " << filepath << Qt::endl;
-        }
-    if (!QFile(filepath).exists())
-        {
-            QTextStream cout(stdout);
-            cout << "imposible to create folder" << Qt::endl;
-        }
-    else
-        {
-            chartsTop->saveAllCharts(filepath + "/top_", imageformat_combobox->currentText(), imagewidth_spinbox->value(), imageheight_spinbox->value());
-            chartsDumpsys->saveAllCharts(filepath + "/dumpsys_", imageformat_combobox->currentText(), imagewidth_spinbox->value(), imageheight_spinbox->value());
-
-        }
-    //show messagebox that saved (really I'm not checking if it's saved or not :) )
-    QMessageBox msgbox;
-
-    msgbox.setIconPixmap(QPixmap(":/images/info.png").scaled(QSize(40, 40)));
-    msgbox.setWindowIcon(QPixmap(":/images/info.png").scaled(QSize(40, 40)));
-    msgbox.setWindowTitle(tr("Info"));
-    msgbox.setText(tr("Saved"));
-    QRect widgetRect = this->geometry();
-    msgbox.move(this->parentWidget()->mapToGlobal(widgetRect.center()));
-    msgbox.exec();
-
+    chartsTop->saveAllCharts(filepath + "top_", imageformat_combobox->currentText(), imagewidth_spinbox->value(), imageheight_spinbox->value());
+    chartsDumpsys->saveAllCharts(filepath + "dumpsys_", imageformat_combobox->currentText(), imagewidth_spinbox->value(), imageheight_spinbox->value());
+    const int saved = QDir(filepath).entryList(QDir::Files).size();
+    notify::showSavedToast(this, saved > 0 ? tr("Saved %1 charts \u2192 %2").arg(saved).arg(QDir::toNativeSeparators(filepath))
+                                           : tr("No chart was saved into %1").arg(QDir::toNativeSeparators(filepath)),
+                           filepath);
     return 0;
-
 }
 
 void mainContainer::on_setting_changed()

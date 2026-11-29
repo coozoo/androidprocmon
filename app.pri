@@ -28,7 +28,8 @@ SOURCES += \
     $$PWD/src/ui/updater.cpp \
     $$PWD/src/ui/download.cpp \
     $$PWD/src/ui/platformtoolsdialog.cpp \
-    $$PWD/src/ui/wifidialog.cpp
+    $$PWD/src/ui/wifidialog.cpp \
+    $$PWD/src/ui/savedtoast.cpp
 
 HEADERS += \
     $$PWD/3rdparty/qcustomplot/qcustomplot.h \
@@ -48,7 +49,8 @@ HEADERS += \
     $$PWD/src/ui/updater.h \
     $$PWD/src/ui/download.h \
     $$PWD/src/ui/platformtoolsdialog.h \
-    $$PWD/src/ui/wifidialog.h
+    $$PWD/src/ui/wifidialog.h \
+    $$PWD/src/ui/savedtoast.h
 
 FORMS += \
     $$PWD/src/ui/mainwindow.ui \

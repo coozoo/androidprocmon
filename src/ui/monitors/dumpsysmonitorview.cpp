@@ -1,5 +1,6 @@
 /* Author: Yuriy Kuzin
  */
+#include "savedtoast.h"
 #include "dumpsysmonitorview.h"
 
 #include <QGridLayout>
@@ -31,6 +32,11 @@ DumpsysMonitorView::DumpsysMonitorView(AdbClient *adbClient, const DeviceSession
     processDumpsysStatEnableLog_checkbox->setChecked(true);
     processDumpsysStatEnableLog_checkbox->setText(tr("Log"));
     processDumpsysStatEnableLog_checkbox->setToolTip(tr("Enable/disable writing to file"));
+    //where the csv files go
+    processDumpsysStatOpenFolder_toolbutton = new QToolButton();
+    processDumpsysStatOpenFolder_toolbutton->setObjectName("dumpsysOpenFolderButton");
+    processDumpsysStatOpenFolder_toolbutton->setIcon(QIcon::fromTheme("folder-open", style()->standardIcon(QStyle::SP_DirOpenIcon)));
+    processDumpsysStatOpenFolder_toolbutton->setToolTip(tr("Open the folder of the csv files"));
     //table for dumpsyss data
     processDumpsysStat_tableview = new QTableView();
     processDumpsysStat_tableview->setObjectName("dumpsysTable");
@@ -60,14 +66,19 @@ DumpsysMonitorView::DumpsysMonitorView(AdbClient *adbClient, const DeviceSession
     processDumpsysStat_gridlayout->addWidget(processDumpsysStatTimeout_spinbox, 0, 1);
     processDumpsysStat_gridlayout->addWidget(processDumpsysStatStartStop_pushbutton, 0, 2);
     processDumpsysStat_gridlayout->addWidget(processDumpsysStatEnableLog_checkbox, 0, 3);
-    processDumpsysStat_gridlayout->addWidget(processDumpsysStatClear_toolbutton, 0, 4);
-    processDumpsysStat_gridlayout->addWidget(processDumpsysStat_tableview, 1, 0, 1, 5);
-    processDumpsysStat_gridlayout->addWidget(processDumpsysStatStatus_lineedit, 2, 0, 1, 5);
+    processDumpsysStat_gridlayout->addWidget(processDumpsysStatOpenFolder_toolbutton, 0, 4);
+    processDumpsysStat_gridlayout->addWidget(processDumpsysStatClear_toolbutton, 0, 5);
+    processDumpsysStat_gridlayout->addWidget(processDumpsysStat_tableview, 1, 0, 1, 6);
+    processDumpsysStat_gridlayout->addWidget(processDumpsysStatStatus_lineedit, 2, 0, 1, 6);
 
     //clear dumpsys button clicked
     connect(processDumpsysStatClear_toolbutton, &QToolButton::clicked, this, &DumpsysMonitorView::clearProcessDumpsysStat);
     //start stop dumpsys monitor
     connect(processDumpsysStatStartStop_pushbutton, &QPushButton::clicked, this, &DumpsysMonitorView::on_processDumpsysStatStartStop_pushbutton_clicked);
+    connect(processDumpsysStatOpenFolder_toolbutton, &QToolButton::clicked, this, [this]()
+    {
+        notify::openFolder(this, {monitor->logFolder(), AppPaths::statsDir()});
+    });
     connect(processDumpsysStatEnableLog_checkbox, &QCheckBox::toggled, monitor, &DumpsysMonitor::setLogEnabled);
     connect(monitor, &DumpsysMonitor::started, this, &DumpsysMonitorView::on_dumpsysProcStarted);
     connect(monitor, &DumpsysMonitor::stopped, this, &DumpsysMonitorView::on_dumpsysProcStopped);

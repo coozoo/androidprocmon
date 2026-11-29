@@ -37,6 +37,7 @@
 #include "wifidialog.h"
 #include "adbviewer.h"
 #include "processsortfilter.h"
+#include "settingswindow.h"
 #include "testutil.h"
 
 namespace {
@@ -440,7 +441,11 @@ private slots:
                     calls << line;
             return calls.join('\n');
         };
-        QTRY_VERIFY_WITH_TIMEOUT(collect().contains("top  -d 2"), 5000);
+        // and a row of it in (with its thread count asked)
+        const int rowsBack = top->rowCount();
+        QTRY_VERIFY_WITH_TIMEOUT(top->rowCount() > rowsBack, 15000);
+        QTRY_VERIFY_WITH_TIMEOUT(collect().contains("--line-buffered"), 5000);
+        qWarning("DBGCALLS %s", qPrintable(calls.join(" || ")));
         QTest::mouseClick(w<QPushButton>("topStartStopButton"), Qt::LeftButton);
         QTRY_COMPARE_WITH_TIMEOUT(w<QPushButton>("topStartStopButton")->text(), QString("Start"), 5000);
         w<QLineEdit>("topFilterEdit")->setText(filter);
@@ -566,6 +571,45 @@ private slots:
         chart.reset();
         QCOMPARE(a->data()->size(), 0);
         QCOMPARE(b->data()->size(), 0);
+    }
+
+    // saving says so in a toast, no window to click away; the data folder is the one set in Settings
+    void savedToasts()
+    {
+        const auto toasts = [] {
+            QStringList texts;
+            for (QWidget *top : QApplication::topLevelWidgets())
+                if (auto *label = qobject_cast<QLabel *>(top); label && label->isVisible() && (label->windowFlags() & Qt::ToolTip))
+                    texts << label->text();
+            return texts;
+        };
+        // an empty data folder of its own: nothing to open yet (a real file manager would start otherwise)
+        const QString dataFolder = tmp.path() + "/data";
+        QSettings().setValue("statsDir", dataFolder);
+        QTest::mouseClick(w<QToolButton>("openDataFolderButton"), Qt::LeftButton);
+        QTRY_VERIFY(toasts().join('|').contains("Nothing is saved there yet"));
+        QTest::mouseClick(w<QToolButton>("topOpenFolderButton"), Qt::LeftButton);
+        QTRY_VERIFY(toasts().join('|').contains("Nothing is saved there yet"));
+
+        // the charts saved into this run's folder in it
+        auto *save = container->savechartimages_toolbutton;
+        QTest::mouseClick(save, Qt::LeftButton);
+        QTRY_VERIFY(toasts().join('|').contains("Saved "));
+        QDirIterator images(dataFolder, {"*.png"}, QDir::Files, QDirIterator::Subdirectories);
+        int count = 0;
+        while (images.hasNext())
+            {
+                images.next();
+                count++;
+            }
+        QVERIFY(count >= 2);
+        QVERIFY(toasts().join('|').contains(QString::number(count) + " charts"));
+
+        // Settings: saved without a message box
+        SettingsWindow settings(&host);
+        settings.accept();
+        QTRY_VERIFY(toasts().join('|').contains("Settings saved"));
+        QSettings().remove("statsDir");
     }
 
     void refreshDevicesKeepsMonitors()

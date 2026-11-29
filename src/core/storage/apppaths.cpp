@@ -6,6 +6,7 @@
 #include <QDir>
 #include <QFile>
 #include <QFileInfo>
+#include <QSettings>
 #include <QStandardPaths>
 
 namespace AppPaths {
@@ -20,9 +21,24 @@ QString dataDir()
     return QStandardPaths::standardLocations(QStandardPaths::GenericDataLocation)[0] + "/" + qAppName();
 }
 
-QString statsDir()
+QString defaultStatsDir()
 {
     return QDir::home().absolutePath() + "/androidprocmon/stats/";
+}
+
+QString statsDir()
+{
+    const QString chosen = QSettings().value("statsDir").toString().trimmed();
+    if (chosen.isEmpty())
+        {
+            return defaultStatsDir();
+        }
+    return QDir::cleanPath(QDir::fromNativeSeparators(chosen)) + "/";
+}
+
+QString sessionDir(const QString &session)
+{
+    return statsDir() + session + "/";
 }
 
 QStringList configFiles()

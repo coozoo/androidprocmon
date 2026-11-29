@@ -1,5 +1,6 @@
 /* Author: Yuriy Kuzin
  */
+#include "savedtoast.h"
 #include "topmonitorview.h"
 
 #include <QGridLayout>
@@ -31,6 +32,11 @@ TopMonitorView::TopMonitorView(AdbClient *adbClient, const DeviceSession *device
     processTopStatEnableLog_checkbox->setChecked(true);
     processTopStatEnableLog_checkbox->setText(tr("Log"));
     processTopStatEnableLog_checkbox->setToolTip(tr("Enable/disable writing to file"));
+    //where the csv files go
+    processTopStatOpenFolder_toolbutton = new QToolButton();
+    processTopStatOpenFolder_toolbutton->setObjectName("topOpenFolderButton");
+    processTopStatOpenFolder_toolbutton->setIcon(QIcon::fromTheme("folder-open", style()->standardIcon(QStyle::SP_DirOpenIcon)));
+    processTopStatOpenFolder_toolbutton->setToolTip(tr("Open the folder of the csv files"));
     //table for data captured from top
     processTopStat_tableview = new QTableView();
     processTopStat_tableview->setObjectName("topTable");
@@ -60,14 +66,19 @@ TopMonitorView::TopMonitorView(AdbClient *adbClient, const DeviceSession *device
     processTopStat_gridlayout->addWidget(processTopStatTimeout_spinbox, 0, 1);
     processTopStat_gridlayout->addWidget(processTopStatStartStop_pushbutton, 0, 2);
     processTopStat_gridlayout->addWidget(processTopStatEnableLog_checkbox, 0, 3);
-    processTopStat_gridlayout->addWidget(processTopStatClear_toolbutton, 0, 4);
-    processTopStat_gridlayout->addWidget(processTopStat_tableview, 1, 0, 1, 5);
-    processTopStat_gridlayout->addWidget(processTopStatStatus_lineedit, 2, 0, 1, 5);
+    processTopStat_gridlayout->addWidget(processTopStatOpenFolder_toolbutton, 0, 4);
+    processTopStat_gridlayout->addWidget(processTopStatClear_toolbutton, 0, 5);
+    processTopStat_gridlayout->addWidget(processTopStat_tableview, 1, 0, 1, 6);
+    processTopStat_gridlayout->addWidget(processTopStatStatus_lineedit, 2, 0, 1, 6);
 
     //clear top table button clicked
     connect(processTopStatClear_toolbutton, &QToolButton::clicked, this, &TopMonitorView::clearProcessTopStat);
     //stopstart monitor button clicked
     connect(processTopStatStartStop_pushbutton, &QPushButton::clicked, this, &TopMonitorView::on_processTopStatStartStop_pushbutton_clicked);
+    connect(processTopStatOpenFolder_toolbutton, &QToolButton::clicked, this, [this]()
+    {
+        notify::openFolder(this, {monitor->logFolder(), AppPaths::statsDir()});
+    });
     connect(processTopStatEnableLog_checkbox, &QCheckBox::toggled, monitor, &TopMonitor::setLogEnabled);
     connect(monitor, &TopMonitor::headersReady, processTopStat_tableview, &QTableView::resizeColumnsToContents);
     connect(monitor, &TopMonitor::started, this, &TopMonitorView::on_started);
