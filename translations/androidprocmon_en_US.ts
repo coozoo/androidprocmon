@@ -145,6 +145,10 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Connect over &amp;Wi-Fi...</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>&amp;Help</source>
         <translation type="unfinished"></translation>
     </message>
@@ -622,6 +626,133 @@ Shift+click (or Ctrl+click) to sort by one more column.</source>
     </message>
 </context>
 <context>
+    <name>WifiDialog</name>
+    <message>
+        <source>Connect over Wi-Fi</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Android 11 and newer: Wireless debugging</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>On the phone: Developer options &gt; Wireless debugging (on) &gt; &quot;Pair device with pairing code&quot;. The phone and this computer must be on the same Wi-Fi. Pairing is needed once.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>192.168.1.20:37099</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>6 digits</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Pair</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>IP address and port:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Pairing code:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Then connect to the IP address and port shown on the Wireless debugging screen (another port than for pairing; found by itself after pairing when it can be):</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>192.168.1.20:41027</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Connect</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Any Android: switch over from USB</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>With the phone connected over USB (chosen in the device list) and on Wi-Fi: it is told to listen on port %1, then connected over Wi-Fi, and the cable can go. It listens until it restarts.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Switch to Wi-Fi</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Connected over the network</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Disconnect</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>USB: %1 %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No phone over USB is chosen in the device list.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>(no answer: it took too long)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Pairing needs the IP address and port (like 192.168.1.20:37099) and the 6-digit code the phone shows.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Pairing failed. Check the code (it changes each time the pairing dialog opens) and that both are on the same Wi-Fi.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Paired. Looking for the address to connect to...</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Type the port shown under &quot;IP address &amp; Port&quot; on the Wireless debugging screen, then Connect.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Connect needs the IP address and port, like 192.168.1.20:41027.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Connected: %1 shows up in the device list.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Not connected. The phone may have another address or port now, or ask to allow this computer.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The phone has no Wi-Fi address: is it connected to Wi-Fi?</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The phone is %1 on Wi-Fi.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The phone did not switch to Wi-Fi.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Disconnected.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Not disconnected.</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
     <name>ZipArchive</name>
     <message>
         <source>Could not read %1: %2</source>
@@ -719,6 +850,14 @@ Shift+click (or Ctrl+click) to sort by one more column.</source>
     </message>
     <message>
         <source>Read the list of devices again (the monitors stop if their device is gone)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Wi-Fi...</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Connect a phone over Wi-Fi</source>
         <translation type="unfinished"></translation>
     </message>
     <message>

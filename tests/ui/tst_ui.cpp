@@ -32,6 +32,8 @@
 #include "chartrealtime.h"
 #include "maincontainer.h"
 #include "processlistview.h"
+#include "wifidialog.h"
+#include "adbviewer.h"
 #include "processsortfilter.h"
 #include "testutil.h"
 
@@ -428,13 +430,72 @@ private slots:
         QTRY_COMPARE_WITH_TIMEOUT(w<QPushButton>("topStartStopButton")->text(), QString("Stop"), 5000);
         out << "back: " + w<QComboBox>("deviceCombo")->currentText() + ", top " + w<QPushButton>("topStartStopButton")->text()
                + ", status visible " + QString::number(w<QLabel>("deviceStatusLabel")->isVisibleTo(container));
+        // the monitor's top started again (in the log once the fake adb is up)
+        QStringList calls;
+        const auto collect = [&] {
+            for (const QString &line : takeAdbCalls().split('\n', Qt::SkipEmptyParts).mid(1))
+                if (!calls.contains(line))
+                    calls << line;
+            return calls.join('\n');
+        };
+        QTRY_VERIFY_WITH_TIMEOUT(collect().contains("top  -d 2"), 5000);
         QTest::mouseClick(w<QPushButton>("topStartStopButton"), Qt::LeftButton);
         QTRY_COMPARE_WITH_TIMEOUT(w<QPushButton>("topStartStopButton")->text(), QString("Start"), 5000);
         w<QLineEdit>("topFilterEdit")->setText(filter);
         // the monitor starting again and the device asked again run side by side: sorted, not in order
-        QStringList calls = takeAdbCalls().split('\n', Qt::SkipEmptyParts).mid(1);
+        collect();
         calls.sort();
         APM_COMPARE_GOLDEN("ui_hotplug", out.join('\n') + "\nadb calls (sorted):\n" + calls.join('\n') + '\n');
+    }
+
+    // Wi-Fi: pairing (wrong code, right code, the address found by mDNS), switching from USB, disconnecting
+    void wifi()
+    {
+        auto *viewer = container->findChild<adbViewer *>();
+        WifiDialog dialog(viewer);
+        dialog.show();
+        auto *log = dialog.findChild<QPlainTextEdit *>("wifiLog");
+        auto *pairButton = dialog.findChild<QPushButton *>("wifiPairButton");
+        auto *combo = w<QComboBox>("deviceCombo");
+        const auto idle = [&] { return pairButton->isEnabled(); };
+        takeAdbCalls();
+        // nonsense is not sent
+        dialog.findChild<QLineEdit *>("wifiPairAddressEdit")->setText("192.168.1.20");
+        dialog.findChild<QLineEdit *>("wifiPairCodeEdit")->setText("123456");
+        QTest::mouseClick(pairButton, Qt::LeftButton);
+        dialog.findChild<QLineEdit *>("wifiPairAddressEdit")->setText("192.168.1.20:37099");
+        dialog.findChild<QLineEdit *>("wifiPairCodeEdit")->setText("000000");
+        QTest::mouseClick(pairButton, Qt::LeftButton);
+        QTRY_VERIFY(log->toPlainText().contains("Pairing failed"));
+        QTRY_VERIFY(idle());
+        dialog.findChild<QLineEdit *>("wifiPairCodeEdit")->setText("123456");
+        QTest::mouseClick(pairButton, Qt::LeftButton);
+        // paired, connected by itself to the address mDNS told, chosen in the list once it is there
+        QTRY_VERIFY_WITH_TIMEOUT(combo->currentText() == "192.168.1.20:41027", 5000);
+        QTRY_VERIFY(idle());
+        QCOMPARE(dialog.findChild<QLineEdit *>("wifiConnectAddressEdit")->text(), QString("192.168.1.20:41027"));
+        QCOMPARE(dialog.findChild<QComboBox *>("wifiNetworkDevicesCombo")->count(), 1);
+        // the USB way needs the USB phone chosen
+        QVERIFY(!dialog.findChild<QPushButton *>("wifiSwitchButton")->isEnabled());
+        combo->setCurrentIndex(combo->findText("0123456789abcdef"));
+        QTRY_VERIFY(dialog.findChild<QPushButton *>("wifiSwitchButton")->isEnabled());
+        QTest::mouseClick(dialog.findChild<QPushButton *>("wifiSwitchButton"), Qt::LeftButton);
+        QTRY_VERIFY_WITH_TIMEOUT(combo->currentText() == "192.168.1.20:5555", 8000);
+        QTRY_VERIFY(idle());
+        // disconnect both
+        auto *network = dialog.findChild<QComboBox *>("wifiNetworkDevicesCombo");
+        QTRY_COMPARE(network->count(), 2);
+        while (network->count() > 0)
+            {
+                const int before = network->count();
+                QTest::mouseClick(dialog.findChild<QPushButton *>("wifiDisconnectButton"), Qt::LeftButton);
+                QTRY_COMPARE_WITH_TIMEOUT(network->count(), before - 1, 5000);
+                QTRY_VERIFY(idle());
+            }
+        QTRY_COMPARE(combo->currentText(), QString("0123456789abcdef"));
+        dialog.close();
+        QFile::remove(devicesPath());
+        APM_COMPARE_GOLDEN("ui_wifi", log->toPlainText() + "\n" + takeAdbCalls());
     }
 
     void refreshDevicesKeepsMonitors()

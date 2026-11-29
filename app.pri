@@ -27,7 +27,8 @@ SOURCES += \
     $$PWD/src/ui/monitors/dumpsysmonitorview.cpp \
     $$PWD/src/ui/updater.cpp \
     $$PWD/src/ui/download.cpp \
-    $$PWD/src/ui/platformtoolsdialog.cpp
+    $$PWD/src/ui/platformtoolsdialog.cpp \
+    $$PWD/src/ui/wifidialog.cpp
 
 HEADERS += \
     $$PWD/3rdparty/qcustomplot/qcustomplot.h \
@@ -46,7 +47,8 @@ HEADERS += \
     $$PWD/src/ui/monitors/dumpsysmonitorview.h \
     $$PWD/src/ui/updater.h \
     $$PWD/src/ui/download.h \
-    $$PWD/src/ui/platformtoolsdialog.h
+    $$PWD/src/ui/platformtoolsdialog.h \
+    $$PWD/src/ui/wifidialog.h
 
 FORMS += \
     $$PWD/src/ui/mainwindow.ui \

@@ -36,6 +36,11 @@ def devices_l():
     return fixture("android8_toybox073/adb_devices_l.txt")
 
 
+def set_devices(text):
+    with open(os.environ["FAKEADB_DEVICES"], "w", encoding="utf-8") as f:
+        f.write(text)
+
+
 def forever():
     while True:
         time.sleep(1)
@@ -51,6 +56,32 @@ def main():
         out(fixture("android8_toybox073/adb_devices.txt"))
     elif cmd == "devices -l":
         out(devices_l())
+    elif args[:1] == ["pair"]:
+        if args[2:] == ["123456"]:
+            out("Successfully paired to " + args[1] + " [guid=adb-R58M12ABCDE-AbCdEf]\n")
+        else:
+            out("Failed: Wrong password or connection was dropped.\n")
+    elif cmd == "mdns services":
+        out("List of discovered mdns services\n"
+            "adb-R58M12ABCDE-AbCdEf\t_adb-tls-connect._tcp\t192.168.1.20:41027\n")
+    elif args[:1] == ["connect"]:
+        if args[1].startswith("192.168.1.20:"):
+            # listed from now on, as adb would (the watcher sees the file change)
+            set_devices(devices_l().rstrip("\n") + "\n" + args[1] + "      device product:a52qnsxx model:SM_A525F transport_id:9\n\n")
+            out("connected to " + args[1] + "\n")
+        else:
+            out("failed to connect to '" + args[1] + "': Connection refused\n")
+    elif args[:1] == ["disconnect"]:
+        lines = devices_l().splitlines()
+        if any(l.startswith(args[1] + " ") for l in lines):
+            set_devices("\n".join(l for l in lines if not l.startswith(args[1] + " ")) + "\n\n")
+            out("disconnected " + args[1] + "\n")
+        else:
+            out("error: no such device '" + args[1] + "'\n")
+    elif "shell ip -f inet addr show wlan0" in cmd:
+        out(fixture("synthetic/ip_addr_wlan0.txt"))
+    elif args[2:] == ["tcpip", "5555"]:
+        out("restarting in TCP mode port: 5555\n")
     elif args[:1] == ["track-devices"]:
         # adb's protocol: the list's length in 4 hex digits, the list; again on every change
         last = None

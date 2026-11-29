@@ -1,6 +1,7 @@
 /* Author: Yuriy Kuzin
  */
 #include "adbviewer.h"
+#include "wifidialog.h"
 
 
 adbViewer::adbViewer(QWidget *parent) : QWidget(parent)
@@ -51,11 +52,17 @@ adbViewer::adbViewer(QWidget *parent) : QWidget(parent)
     refreshDevices_toolbutton->setObjectName("refreshDevicesButton");
     refreshDevices_toolbutton->setToolTip(tr("Read the list of devices again (the monitors stop if their device is gone)"));
     refreshDevices_toolbutton->setText(tr("Refresh"));
+    wifi_toolbutton = new QToolButton;
+    wifi_toolbutton->setObjectName("wifiButton");
+    wifi_toolbutton->setText(tr("Wi-Fi..."));
+    wifi_toolbutton->setToolTip(tr("Connect a phone over Wi-Fi"));
+    connect(wifi_toolbutton, &QToolButton::clicked, this, &adbViewer::openWifiDialog);
     //place devices combobox and refresh button to layout
     toolbar_hboxlayout->addWidget(devicesList_combobox);
     toolbar_hboxlayout->addWidget(androidVersion_label);
     toolbar_hboxlayout->addWidget(androidSDK_label);
     toolbar_hboxlayout->addWidget(refreshDevices_toolbutton);
+    toolbar_hboxlayout->addWidget(wifi_toolbutton);
     //add it to main layout
     main_gridlayout->addLayout(toolbar_hboxlayout, 0, 0);
     deviceStatus_label = new QLabel();
@@ -202,7 +209,15 @@ void adbViewer::showDevices(const QList<Adb::Device> &list, bool askAgain)
                                               Qt::ToolTipRole);
         }
     //the device chosen before when it is still there, else the one the monitors wait for
-    int index = devicesList_combobox->findText(selected);
+    int index = devicesList_combobox->findText(pendingChoice);
+    if (index >= 0)
+        {
+            pendingChoice.clear();
+        }
+    else
+        {
+            index = devicesList_combobox->findText(selected);
+        }
     if (index < 0 && !resumeSerial.isEmpty())
         {
             index = devicesList_combobox->findText(resumeSerial);
@@ -244,6 +259,22 @@ void adbViewer::showDevices(const QList<Adb::Device> &list, bool askAgain)
                 }
         }
     updateDeviceStatus();
+    emit devicesListed();
+}
+
+void adbViewer::chooseWhenListed(const QString &serial)
+{
+    pendingChoice = serial;
+    if (devicesList_combobox->findText(serial) >= 0)
+        {
+            showDevices(devices, false);
+        }
+}
+
+void adbViewer::openWifiDialog()
+{
+    WifiDialog dialog(this, this);
+    dialog.exec();
 }
 
 void adbViewer::stopMonitors()

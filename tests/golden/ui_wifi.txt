@@ -1,0 +1,48 @@
+Pairing needs the IP address and port (like 192.168.1.20:37099) and the 6-digit code the phone shows.
+> adb pair 192.168.1.20:37099 000000
+Failed: Wrong password or connection was dropped.
+Pairing failed. Check the code (it changes each time the pairing dialog opens) and that both are on the same Wi-Fi.
+> adb pair 192.168.1.20:37099 123456
+Successfully paired to 192.168.1.20:37099 [guid=adb-R58M12ABCDE-AbCdEf]
+Paired. Looking for the address to connect to...
+> adb mdns services
+List of discovered mdns services
+adb-R58M12ABCDE-AbCdEf	_adb-tls-connect._tcp	192.168.1.20:41027
+> adb connect 192.168.1.20:41027
+connected to 192.168.1.20:41027
+Connected: 192.168.1.20:41027 shows up in the device list.
+> adb -s 0123456789abcdef shell ip -f inet addr show wlan0
+14: wlan0: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 qdisc pfifo_fast state UP group default qlen 1000
+    inet 192.168.1.20/24 brd 192.168.1.255 scope global wlan0
+       valid_lft forever preferred_lft forever
+The phone is 192.168.1.20 on Wi-Fi.
+> adb -s 0123456789abcdef tcpip 5555
+restarting in TCP mode port: 5555
+> adb connect 192.168.1.20:5555
+connected to 192.168.1.20:5555
+Connected: 192.168.1.20:5555 shows up in the device list.
+> adb disconnect 192.168.1.20:41027
+disconnected 192.168.1.20:41027
+Disconnected.
+> adb disconnect 192.168.1.20:5555
+disconnected 192.168.1.20:5555
+Disconnected.
+adb calls:
+pair 192.168.1.20:37099 000000
+pair 192.168.1.20:37099 123456
+mdns services
+connect 192.168.1.20:41027
+-s 192.168.1.20:41027 shell getprop ro.build.version.release
+-s 192.168.1.20:41027 shell getprop ro.build.version.sdk
+-s 192.168.1.20:41027 shell top --version 2>&1|grep -iv unrecognized|head -1
+-s 0123456789abcdef shell getprop ro.build.version.release
+-s 0123456789abcdef shell getprop ro.build.version.sdk
+-s 0123456789abcdef shell top --version 2>&1|grep -iv unrecognized|head -1
+-s 0123456789abcdef shell ip -f inet addr show wlan0
+-s 0123456789abcdef tcpip 5555
+connect 192.168.1.20:5555
+-s 192.168.1.20:5555 shell getprop ro.build.version.release
+-s 192.168.1.20:5555 shell getprop ro.build.version.sdk
+-s 192.168.1.20:5555 shell top --version 2>&1|grep -iv unrecognized|head -1
+disconnect 192.168.1.20:41027
+disconnect 192.168.1.20:5555

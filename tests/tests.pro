@@ -18,7 +18,8 @@ SUBDIRS = \
     releasecheck \
     platformtools \
     processsort \
-    processstream
+    processstream \
+    wifidebug
 
 # the fake adb is a Python script with a shebang
 unix:!macx: SUBDIRS += ui

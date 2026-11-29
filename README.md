@@ -166,6 +166,15 @@ adb is not included: it is Google's, and the Android SDK terms do not allow pass
 
 On Linux your distribution's package is the better choice, it updates with the system: `sudo apt install adb` (Debian, Ubuntu), `sudo dnf install android-tools` (Fedora), `sudo pacman -S android-tools` (Arch).
 
+### Devices, problems and Wi-Fi
+
+The device list follows plugging in and out by itself (no Refresh needed) and shows every device adb sees, also the ones it cannot use yet: an unauthorized phone, an offline one, one Linux has no USB permission for. A line under the list says what is wrong and what to do (accept "Allow USB debugging?", install udev rules, get adb...). When the phone goes away, the top and dumpsys monitors stop, and start again when it is back.
+
+**Wi-Fi...** next to Refresh (or Tools > Connect over Wi-Fi):
+
+* Android 11 and newer: on the phone open Developer options > Wireless debugging > "Pair device with pairing code", type the address and the code, Pair. The address to connect to is found by itself when the network allows (mDNS), otherwise type the one shown on the Wireless debugging screen and Connect.
+* Any Android: with the phone on USB and on Wi-Fi, "Switch to Wi-Fi" makes it listen on port 5555 and connects to it; the cable can go. It listens until the phone restarts.
+
 ### Command history
 
 File "exec_history" is created automatically to log commands that executed on "Execute" so it's some kind of ".bash_history". 

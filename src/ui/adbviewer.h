@@ -87,12 +87,22 @@ class adbViewer : public QWidget
            WRITE settopVersion
         )
 public:
+    //the device chosen in the list; a default one when none
+    Adb::Device currentDevice() const;
+    //the devices adb listed last, in every state
+    QList<Adb::Device> deviceList() const { return devices; }
+    AdbClient *adbClient() const { return adb; }
+    //serial is chosen in the list as soon as it is listed (a device just connected over Wi-Fi)
+    void chooseWhenListed(const QString &serial);
+    //Connect over Wi-Fi (pairing, or switching over from USB)
+    void openWifiDialog();
     explicit adbViewer(QWidget *parent = nullptr);
     ~adbViewer();
 
     QGridLayout *main_gridlayout;
     QToolBox *main_toolbox;
     QToolButton *refreshDevices_toolbutton;
+    QToolButton *wifi_toolbutton;
     QHBoxLayout *toolbar_hboxlayout;
 
     LogcatView *logcatView;
@@ -168,8 +178,6 @@ private:
     QString androidVersion="";
     //the devices adb listed last, in every state
     QList<Adb::Device> devices;
-    //the device chosen in the list; a default one when none
-    Adb::Device currentDevice() const;
     //deviceStatus_label from adb's last problem, the device's state, or no device at all
     void updateDeviceStatus();
     //top and dumpsys monitors stopped (when running)
@@ -182,6 +190,8 @@ private:
     QString resumeSerial;
     bool resumeTop = false;
     bool resumeDumpsys = false;
+    //chooseWhenListed's device
+    QString pendingChoice;
 
 signals:
     void processTopStatNewData(QString headersList,QString dataList);
@@ -191,6 +201,8 @@ signals:
     void androidVersionChanged(QString androidVersion);
     void topVersionChanged(QString topVersion);
     void adbPath_changed();
+    //the list of devices was shown again (Refresh or the watcher)
+    void devicesListed();
 
 private slots:
     void on_refreshDevices_toolbutton_clicked();
