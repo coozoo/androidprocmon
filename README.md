@@ -64,6 +64,29 @@ And open androidprocmon.pro
    
    `windeployqt androidprocmon.exe`
 
+**Windows build under Wine** (for trying the Windows build on Linux; Windows itself needs none of
+this). Qt reads each screen's color profile with `WcsCreateIccProfile`, which Wine does not have:
+at start Wine prints "unimplemented function mscms.dll.WcsCreateIccProfile", Qt is left without a
+screen, and the program crashes a moment later (a page fault reading address 8). Either:
+
+* move the profile away, Qt then takes sRGB, the same to the eye:
+
+  ```bash
+  mv ~/.wine/drive_c/windows/system32/spool/drivers/color/"srgb color space profile.icm" ~/
+  ```
+
+* or use Windows' own `mscms.dll`, out of the Windows 7 SP1 update (winetricks keeps it in its
+  cache once a verb has needed it; else download it from Microsoft, about 900 MB):
+
+  ```bash
+  SP1=~/.cache/winetricks/win7sp1/windows6.1-KB976932-X64.exe
+  [ -f "$SP1" ] || { mkdir -p "$(dirname "$SP1")" && wget -O "$SP1" http://download.windowsupdate.com/msdownload/update/software/svpk/2011/02/windows6.1-kb976932-x64_74865ef2562006e51d7f9333b4a8d45b7a749dab.exe; }
+  echo "f4d1d418d91b1619688a482680ee032ffd2b65e420c6d2eaecf8aa3762aa64c8  $SP1" | sha256sum -c -
+  cabextract -q -d /tmp/mscms -F "amd64_microsoft-windows-icm-base_31bf3856ad364e35_6.1.7601.17514_none_80edefc3a002c386/mscms.dll" "$SP1"
+  cp /tmp/mscms/amd64_*/mscms.dll path/to/androidprocmon_WIN64/
+  cd path/to/androidprocmon_WIN64 && WINEDLLOVERRIDES="mscms=n,b" wine androidprocmon.exe
+  ```
+
 
 ### Mac OSx
 Suppose you have installed and configured:
