@@ -8,13 +8,6 @@ chartManager::chartManager(QWidget *parent) : QWidget(parent)
 {
     main_gridlayout=new QGridLayout();
     parent->setLayout(main_gridlayout);
-    // just example that will be used here a lot
-    // no loop here because no charts yet :)
-    for(int i=0;i<listCharts.count();i++)
-    {
-       chartRealTime *chart=listCharts.at(i);
-        qDebug()<<chart;
-    }
     //connect if property for json rules changed
     connect(this, &chartManager::jsonChartRuleObjectChanged, this, &chartManager::on_jsonChartRuleObjectChanged);
 }
@@ -34,17 +27,14 @@ void chartManager::on_jsonChartRuleObjectChanged()
     QJsonDocument jsonRuleDoc=QJsonDocument::fromJson(getjsonChartRuleObject().toUtf8());
     QJsonObject jsonRuleObj=jsonRuleDoc.object();
     QJsonArray jsonRuleArr=jsonRuleObj["charts"].toArray();
-    qDebug()<<jsonRuleArr;
     int i=0;
     int startrow=0;
     int numberinrow=2;
     //add charts
     for (const QJsonValue &chartItem : jsonRuleArr)
     {
-        qDebug()<<"chartItem"<<chartItem;
         //place each chart into mainwindow
         QMainWindow *chart_mainwindow=new QMainWindow(this);
-        chart_mainwindow->installEventFilter(this);
         chart_mainwindow->setAnimated(true);
         chart_mainwindow->setDockNestingEnabled(true);
         chartRealTime *chart=new chartRealTime(chart_mainwindow);
@@ -85,24 +75,18 @@ void chartManager::on_jsonChartRuleObjectChanged()
 
         // add graphs (lines) to chart
         QStringList graphs=QStringList();
+        QStringList rules;
         QJsonArray jsonGraphsArr=chartItem.toObject()["graphs"].toArray();
         for (const QJsonValue &graphItem : jsonGraphsArr)
         {
-            qDebug()<<"graphItem"<<graphItem;
             graphs.append(graphItem.toObject()["name"].toString());
+            rules.append(graphItem.toObject()["rule"].toString());
         }
         chart->addGraphs(graphs);
         listCharts.append(chart);
+        chartRules.append(rules);
         i++;
     }
-
-    //just for debug
-    for(int i=0;i<listCharts.count();i++)
-    {
-       chartRealTime *chart=listCharts.at(i);
-        qDebug()<<chart->chartTitle();
-    }
-
 }
 
 /* slot on data come
@@ -112,46 +96,17 @@ void chartManager::on_jsonChartRuleObjectChanged()
  */
 void chartManager::dataIncome(QString headersString, QString dataString)
 {
-
-    QJsonDocument jsonRuleDoc=QJsonDocument::fromJson(getjsonChartRuleObject().toUtf8());
-    QJsonObject jsonRuleObj=jsonRuleDoc.object();
-    QJsonArray jsonRuleArr=jsonRuleObj["charts"].toArray();
-    // very stupid attempt to sum and multiply items
-    // it works on simple conditions but it really should be changed
-    for (const QJsonValue &chartItem : jsonRuleArr)
-    {
-        qDebug()<<"chartItem"<<chartItem;
-        //chartItem.toObject()["chart"].toString()
-        QStringList graphs=QStringList();
-        QJsonArray jsonGraphsArr=chartItem.toObject()["graphs"].toArray();
-        QList<double> dataset;
-        for (const QJsonValue &graphItem : jsonGraphsArr)
+    //the rules were read when they were set (this parsed the json for every row); the time once for the row
+    const QDateTime time = parseTime(dataString.section(',', 0, 0));
+    for (int i = 0; i < listCharts.count(); i++)
         {
-            qDebug()<<"graphItem"<<graphItem;
-            QString graphrule=graphItem.toObject()["rule"].toString();
-            dataset.append(parsers::evaluateChartRule(graphrule,headersString,dataString));
+            QList<double> dataset;
+            for (const QString &graphrule : std::as_const(chartRules[i]))
+                {
+                    dataset.append(parsers::evaluateChartRule(graphrule, headersString, dataString));
+                }
+            listCharts[i]->dataSlot(time, dataset);
         }
-        for(int i=0;i<listCharts.count();i++)
-        {
-                  chartRealTime *chart=listCharts.at(i);
-                  if(chart->chartTitle()==chartItem.toObject()["chart"].toString())
-                  {
-                    chart->dataSlot(parseTime(dataString.split(",")[0]), dataset);
-                  }
-        }
-
-    }
-}
-
-/* Function to get value from commaseparated strings by header from another string
- * header - name of header
- * headersString - string with commaseparated headers
- * dataString - string with commaseparated values
- * return: id  (-1 if not found)
- */
-double chartManager::getValueByHeader(QString header, QString headersString, QString dataString)
-{
-    return parsers::getValueByHeader(header, headersString, dataString);
 }
 
 /* function to reset all charts
@@ -205,18 +160,6 @@ void chartManager::saveAllCharts(QString imagePath, QString imageType, int width
     }
 
 }
-
-bool chartManager::eventFilter(QObject* obj, QEvent *event)
-{
-    Q_UNUSED(obj)
-    if (event->type() == QEvent::MouseMove)
-      {
-        QMouseEvent *mouseEvent = static_cast<QMouseEvent*>(event);
-        qDebug()<<QString("Chart main window mouse move (%1,%2)").arg(mouseEvent->pos().x()).arg(mouseEvent->pos().y());
-      }
-      return false;
-}
-
 
 /* the values shown on one chart are shown at the same time on the others
  * (by time: the charts can hold different points, an index would not match)
