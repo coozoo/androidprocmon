@@ -17,7 +17,8 @@ QString marker()
 QString streamCommand(qint64 pid, int seconds)
 {
     //the process gone: the loop ends, and so does adb
-    return QString("while [ -d /proc/%1 ]; do grep '^cpu' /proc/stat; cat /proc/%1/task/*/stat 2>/dev/null; echo; echo %2; sleep %3; done; "
+    return QString("while [ -d /proc/%1 ]; do grep '^cpu' /proc/stat; cat /proc/%1/task/*/stat 2>/dev/null; echo; grep '^cpu ' /proc/stat; "
+                   "echo %2; sleep %3; done; "
                    "echo 'process %1 ended'")
         .arg(pid)
         .arg(marker())
@@ -54,6 +55,8 @@ Task parseTask(const QString &line)
 Round parseRound(const QString &text)
 {
     Round round;
+    quint64 totals = 0;
+    int readings = 0;
     const QStringList lines = text.split('\n');
     for (const QString &line : lines)
         {
@@ -62,7 +65,8 @@ Round parseRound(const QString &text)
                     const QList<CpuStats::Times> times = CpuStats::parseProcStat(line);
                     if (!times.isEmpty() && times[0].name == "cpu")
                         {
-                            round.cpuTotal = times[0].total();
+                            totals += times[0].total();
+                            readings++;
                         }
                     else if (!times.isEmpty())
                         {
@@ -76,6 +80,7 @@ Round parseRound(const QString &text)
                     round.tasks << task;
                 }
         }
+    round.cpuTotal = readings > 0 ? double(totals) / readings : 0;
     return round;
 }
 
@@ -89,7 +94,7 @@ QHash<qint64, double> load(const Round &before, const Round &after)
         }
     //jiffies of one core in this time
     const double core = after.cpuCount > 0 && after.cpuTotal > before.cpuTotal && before.cpuTotal > 0
-                            ? double(after.cpuTotal - before.cpuTotal) / after.cpuCount
+                            ? (after.cpuTotal - before.cpuTotal) / after.cpuCount
                             : 0;
     for (const Task &task : after.tasks)
         {
@@ -100,6 +105,7 @@ QHash<qint64, double> load(const Round &before, const Round &after)
                 }
             else
                 {
+                    //one thread runs on one core at a time: above 100 is what is left of the timing
                     result.insert(task.tid, qMin(100.0, 100.0 * double(task.ticks - *found) / core));
                 }
         }

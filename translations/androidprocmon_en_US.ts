@@ -1105,11 +1105,15 @@ End it anyway?</source>
         <translation type="unfinished"></translation>
     </message>
     <message numerus="yes">
-        <source>%n thread(s); CPU from the last %1 s</source>
+        <source>%n thread(s)</source>
         <translation type="unfinished">
             <numerusform></numerusform>
             <numerusform></numerusform>
         </translation>
+    </message>
+    <message>
+        <source>%1; the process: %2% (%3 cores) in the last %4 s</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Stopped: %1</source>

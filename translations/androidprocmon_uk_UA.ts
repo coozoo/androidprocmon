@@ -1107,12 +1107,16 @@ End it anyway?</source>
         <translation>100% — одне ядро повністю зайняте (як %CPU у top)</translation>
     </message>
     <message numerus="yes">
-        <source>%n thread(s); CPU from the last %1 s</source>
+        <source>%n thread(s)</source>
         <translation>
-            <numerusform>%n потік; процесор за останні %1 с</numerusform>
-            <numerusform>%n потоки; процесор за останні %1 с</numerusform>
-            <numerusform>%n потоків; процесор за останні %1 с</numerusform>
+            <numerusform>%n потік</numerusform>
+            <numerusform>%n потоки</numerusform>
+            <numerusform>%n потоків</numerusform>
         </translation>
+    </message>
+    <message>
+        <source>%1; the process: %2% (%3 cores) in the last %4 s</source>
+        <translation>%1; процес: %2% (%3 ядра) за останні %4 с</translation>
     </message>
     <message>
         <source>Stopped: %1</source>

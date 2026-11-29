@@ -174,6 +174,26 @@ private slots:
         QCOMPARE(ThreadStats::parseTask("12 (short) S 1 2").tid, qint64(-1));
     }
 
+    // /proc/stat read before and after the threads' files: the middle is their moment
+    void threadLoadTiming()
+    {
+        const auto round = [](quint64 before, quint64 after, quint64 ticks) {
+            return ThreadStats::parseRound(QString("cpu  %1 0 0 0 0 0 0 0 0 0\ncpu0 1 0 0 0 0 0 0 0 0 0\ncpu1 1 0 0 0 0 0 0 0 0 0\n"
+                                                   "7 (busy) R 1 1 0 0 -1 0 0 0 0 0 %3 0 0 0 20 0 1 0 1 1 1\n"
+                                                   "cpu  %2 0 0 0 0 0 0 0 0 0\n").arg(before).arg(after).arg(ticks));
+        };
+        QCOMPARE(round(1000, 1010, 0).cpuTotal, 1005.0);
+        QCOMPARE(round(1000, 1010, 0).cpuCount, 2);
+        //2 cores, 400 jiffies between the middles: one core is 200, the thread used 200 = 100%;
+        //the first readings alone (1000 -> 1380) would make it 105%
+        QCOMPARE(ThreadStats::load(round(1000, 1040, 0), round(1380, 1460, 200)).value(7), 100.0);
+        QCOMPARE(ThreadStats::load(round(1000, 1040, 0), round(1380, 1460, 100)).value(7), 50.0);
+        //one reading a round (an older output): still read
+        QCOMPARE(ThreadStats::parseRound("cpu  500 0 0 0 0 0 0 0 0 0\n").cpuTotal, 500.0);
+        //one thread is on one core at a time: what is above 100 is left of the timing, cut there
+        QCOMPARE(ThreadStats::load(round(1000, 1000, 0), round(1400, 1400, 210)).value(7), 100.0);
+    }
+
     void threadMonitor()
     {
         AdbClient adb;

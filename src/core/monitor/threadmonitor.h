@@ -28,7 +28,9 @@ struct Task
 
 struct Round
 {
-    quint64 cpuTotal = 0;  //the "cpu" line of /proc/stat, jiffies of all online cores
+    //the "cpu" line of /proc/stat, jiffies of all online cores: read before and after the threads' files
+    //(222 of them take a while, the threads run meanwhile), the middle of the two is their moment
+    double cpuTotal = 0;
     int cpuCount = 0;      //online cores (cpuN lines)
     QList<Task> tasks;
 };

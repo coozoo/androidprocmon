@@ -57,7 +57,26 @@ ThreadsDialog::ThreadsDialog(AdbClient *adbClient, const QString &serial, qint64
     });
     connect(monitor, &ThreadMonitor::updated, this, [this]()
     {
-        status_label->setText(tr("%n thread(s); CPU from the last %1 s", "", monitor->model()->rowCount()).arg(interval_spinbox->value()));
+        //the process: its threads together, up to 100% for each core
+        double total = 0;
+        bool known = false;
+        const QStandardItemModel *threads = monitor->model();
+        for (int row = 0; row < threads->rowCount(); ++row)
+            {
+                const QVariant cpu = threads->index(row, kCpuColumn).data();
+                if (cpu.isValid())
+                    {
+                        total += cpu.toDouble();
+                        known = true;
+                    }
+            }
+        const QString count = tr("%n thread(s)", "", threads->rowCount());
+        status_label->setText(known ? tr("%1; the process: %2% (%3 cores) in the last %4 s")
+                                          .arg(count)
+                                          .arg(total, 0, 'f', 1)
+                                          .arg(total / 100.0, 0, 'f', 2)
+                                          .arg(interval_spinbox->value())
+                                    : count);
         if (threads_tableview->horizontalHeader()->sectionSize(1) < 40)
             {
                 threads_tableview->resizeColumnsToContents();
