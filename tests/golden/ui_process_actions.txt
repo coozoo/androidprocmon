@@ -1,0 +1,15 @@
+kill another user's process: Not permitted: the process belongs to another user. Root is needed ("As root" in the menu); an app can be ended with Force-stop.
+force-stop: Force-stopped com.android.systemui
+priority: Priority of com.android.systemui (4076) set to nice 10
+pause as root without su: Not done: su is not on this device (untick "As root" in the menu)
+as root after: 0
+system_server status: []
+threads: Threads of system_server (3631) rows=222
+busiest: 5016 Binder:3631_F 100%
+status: 222 thread(s); CPU from the last 2 s
+adb calls:
+-s 0123456789abcdef shell kill -KILL 4076; echo "__APM_RC__ $?"
+-s 0123456789abcdef shell am force-stop com.android.systemui; echo "__APM_RC__ $?"
+-s 0123456789abcdef shell renice -n $(( 10 - $(sed "s/.*) //" /proc/4076/stat | cut -d" " -f17) )) -p 4076; echo "__APM_RC__ $?"
+-s 0123456789abcdef shell if su -c true >/dev/null 2>&1; then su -c 'kill -STOP 4076'; else su 0 sh -c 'kill -STOP 4076'; fi; echo "__APM_RC__ $?"
+-s 0123456789abcdef shell while [ -d /proc/3631 ]; do grep '^cpu' /proc/stat; cat /proc/3631/task/*/stat 2>/dev/null; echo; echo __APM_THREADS__; sleep 2; done; echo 'process 3631 ended'

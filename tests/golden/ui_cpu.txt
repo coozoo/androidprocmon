@@ -1,0 +1,42 @@
+columns=10 rows=9
+H | [Core] | [Online] | [Load %] | [User %] | [System %] | [IO wait %] | [MHz] | [Min MHz] | [Max MHz] | [Governor]
+0 | s:All | s:6/8 | s:8.1 | s:3.7 | s:4.4 | s:0 | s: | s: | s: | s:
+1 | s:cpu0 | s:yes | s:6.7 | s:0.8 | s:5.9 | s:0 | s:442 | s:442 | s:1586 | s:interactive
+2 | s:cpu1 | s:yes | s:1.7 | s:0.3 | s:1.4 | s:0 | s:442 | s:442 | s:1586 | s:interactive
+3 | s:cpu2 | s:yes | s:1.1 | s:0.6 | s:0.6 | s:0 | s:442 | s:442 | s:1586 | s:interactive
+4 | s:cpu3 | s:yes | s:4.3 | s:1.1 | s:3.1 | s:0 | s:442 | s:442 | s:1586 | s:interactive
+5 | s:cpu4 | s:yes | s:19.2 | s:11.2 | s:8 | s:0 | s:936 | s:728 | s:2600 | s:interactive
+6 | s:cpu5 | s:yes | s:15.8 | s:8.2 | s:7.6 | s:0 | s:936 | s:728 | s:2600 | s:interactive
+7 | s:cpu6 | s:no | s: | s: | s: | s: | s: | s: | s: | s:
+8 | s:cpu7 | s:no | s: | s: | s: | s: | s: | s: | s: | s:
+thermal: label shown=1 status=[]
+cpu.csv:
+Time,CPU %,CPU user %,CPU system %,CPU iowait %,cpu0 %,cpu1 %,cpu2 %,cpu3 %,cpu4 %,cpu5 %,cpu6 %,cpu7 %,cpu0 MHz,cpu1 MHz,cpu2 MHz,cpu3 MHz,cpu4 MHz,cpu5 MHz,cpu6 MHz,cpu7 MHz
+<dt>,8.1,3.7,4.4,0,6.7,1.7,1.1,4.3,19.2,15.8,-1,-1,442,442,442,442,936,936,-1,-1
+
+charts=3
+chart CPU
+  Total: points=yes first=8.1
+  User: points=yes first=3.7
+  System: points=yes first=4.4
+  IO wait: points=yes first=0
+chart Cores
+  cpu0: points=yes first=6.7
+  cpu1: points=yes first=1.7
+  cpu2: points=yes first=1.1
+  cpu3: points=yes first=4.3
+  cpu4: points=yes first=19.2
+  cpu5: points=yes first=15.8
+  cpu6: points=yes first=nan
+  cpu7: points=yes first=nan
+chart Frequency
+  cpu0: points=yes first=442
+  cpu1: points=yes first=442
+  cpu2: points=yes first=442
+  cpu3: points=yes first=442
+  cpu4: points=yes first=936
+  cpu5: points=yes first=936
+  cpu6: points=yes first=nan
+  cpu7: points=yes first=nan
+adb calls:
+-s 0123456789abcdef shell while true; do grep '^cpu' /proc/stat; for c in /sys/devices/system/cpu/cpu[0-9]*; do echo "core ${c##*cpu} $(cat $c/online 2>/dev/null || echo 1) $(cat $c/cpufreq/scaling_cur_freq 2>/dev/null || echo -) $(cat $c/cpufreq/cpuinfo_min_freq 2>/dev/null || echo -) $(cat $c/cpufreq/cpuinfo_max_freq 2>/dev/null || echo -) $(cat $c/cpufreq/scaling_governor 2>/dev/null || echo -)"; done; for z in /sys/class/thermal/thermal_zone*; do t=$(cat $z/temp 2>/dev/null) && echo "zone $t $(cat $z/type 2>/dev/null)"; done; echo __APM_CPU__; sleep 2; done

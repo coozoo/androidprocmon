@@ -3,20 +3,27 @@
 #include "processlistview.h"
 
 #include <QApplication>
+#include <QClipboard>
+#include <QGuiApplication>
+#include <QMessageBox>
 #include <QGridLayout>
 #include <QHBoxLayout>
 #include <QHeaderView>
 #include <QMenu>
 #include <QSettings>
 #include <QTextStream>
+#include "processactions.h"
+#include "threadsdialog.h"
 
 namespace {
 //"NAME:a,%CPU:d"
 const char kSortSetting[] = "processList/sort";
 const char kIntervalSetting[] = "processList/interval";
+const char kAsRootSetting[] = "processList/asRoot";
 }
 
-ProcessListView::ProcessListView(AdbClient *adbClient, const DeviceSession *deviceSession, QWidget *parent) : QGroupBox(parent)
+ProcessListView::ProcessListView(AdbClient *adbClient, const DeviceSession *deviceSession, QWidget *parent)
+    : QGroupBox(parent), adb(adbClient), session(deviceSession)
 {
     processList = new ProcessList(adbClient, deviceSession, this);
     processSort = new ProcessSortFilter(this);
@@ -36,6 +43,8 @@ ProcessListView::ProcessListView(AdbClient *adbClient, const DeviceSession *devi
     //processlist section
     //lineedit to show errors
     processListStatus_lineedit = new QLineEdit();
+    processListStatus_lineedit->setObjectName("processListStatusEdit");
+    processListStatus_lineedit->setReadOnly(true);
     processListStatus_lineedit->setVisible(false);
     //table to store proceses returned by top
     processList_tableview = new QTableView();
@@ -177,25 +186,183 @@ void ProcessListView::onUpdated(bool columnsChanged)
 
 /* show custom menu when right click on process list table
  * monitor - will start dumpsys timer and top process to monitor and collect the data
+ * and what a task manager does: threads, end (TERM/KILL), pause/resume, priority, force-stop of an app
  */
 void ProcessListView::ShowContextMenu_processList_tableview(const QPoint &pos)
 {
-    QPoint globalPos = processList_tableview->viewport()->mapToGlobal(pos);
+    const QModelIndex at = processList_tableview->indexAt(pos);
+    if (at.isValid())
+        {
+            processList_tableview->selectionModel()->setCurrentIndex(at, QItemSelectionModel::ClearAndSelect | QItemSelectionModel::Rows);
+        }
+    const int rowid = processList_tableview->selectionModel()->currentIndex().row();
+    if (rowid < 0)
+        {
+            return;
+        }
+    const QString name = cell(rowid, "name");
+    const qint64 pid = cell(rowid, "pid").toLongLong();
+    const QString package = ProcessActions::packageOf(name);
+    bool hasNice = false;
+    const int nice = cell(rowid, "ni").toInt(&hasNice);
 
+    QPoint globalPos = processList_tableview->viewport()->mapToGlobal(pos);
     QMenu myMenu;
-    QAction *monitor;
-    monitor = myMenu.addAction(tr("Monitor Process"));
+    myMenu.setToolTipsVisible(true);
+    QAction *title = myMenu.addAction(QString("%1 (%2)").arg(name).arg(pid));
+    title->setEnabled(false);
+    myMenu.addSeparator();
+    QAction *monitor = myMenu.addAction(tr("Monitor Process"));
+    QAction *threads = myMenu.addAction(tr("Threads..."));
+    threads->setToolTip(tr("The threads of the process and the CPU each uses"));
+    myMenu.addSeparator();
+    QAction *terminate = myMenu.addAction(tr("End (terminate)"));
+    terminate->setToolTip(tr("SIGTERM: asks the process to end"));
+    QAction *kill = myMenu.addAction(tr("Kill"));
+    kill->setToolTip(tr("SIGKILL: ends it at once"));
+    QAction *pause = myMenu.addAction(tr("Pause"));
+    pause->setToolTip(tr("SIGSTOP: the process stops running until resumed"));
+    QAction *resume = myMenu.addAction(tr("Resume"));
+    resume->setToolTip(tr("SIGCONT: a paused process runs again"));
+    QMenu *priority = myMenu.addMenu(tr("Priority"));
+    const QList<QPair<QString, int>> levels{{tr("Highest"), -20}, {tr("High"), -10}, {tr("Above normal"), -5}, {tr("Normal"), 0},
+                                            {tr("Below normal"), 5}, {tr("Low"), 10}, {tr("Lowest"), 19}};
+    QHash<QAction *, int> niceOf;
+    for (const auto &level : levels)
+        {
+            QAction *action = priority->addAction(QString("%1 (nice %2)").arg(level.first).arg(level.second));
+            action->setCheckable(true);
+            action->setChecked(hasNice && nice == level.second);
+            niceOf.insert(action, level.second);
+        }
+    priority->setToolTipsVisible(true);
+    priority->setToolTip(tr("Without root only the shell's own processes (the ones it started) can be changed"));
+    QAction *forceStop = myMenu.addAction(tr("Force-stop app"));
+    forceStop->setToolTip(tr("am force-stop %1: the app and all its processes end (no root needed)").arg(package));
+    forceStop->setVisible(!package.isEmpty());
+    myMenu.addSeparator();
+    QAction *copyPid = myMenu.addAction(tr("Copy PID"));
+    QAction *copyName = myMenu.addAction(tr("Copy name"));
+    myMenu.addSeparator();
+    QAction *asRoot = myMenu.addAction(tr("As root (su)"));
+    asRoot->setCheckable(true);
+    asRoot->setChecked(actionsAsRoot());
+    asRoot->setToolTip(tr("Run the actions above with su (rooted devices): needed for other users' processes"));
 
     QAction *selectedItem = myMenu.exec(globalPos);
+    if (!selectedItem)
+        {
+            return;
+        }
+    using ProcessActions::Signal;
+    const auto send = [this, pid, name](Signal signal, const QString &what)
+    {
+        runAction(ProcessActions::signalCommand(pid, signal), what.arg(name).arg(pid));
+    };
     if (selectedItem == monitor)
         {
-            int columnid = processList->headerIdByName("name");
-            int rowid = processList_tableview->selectionModel()->currentIndex().row();
-            QString name = processSort->index(rowid, columnid).data().toString();
             QTextStream cout(stdout);
             cout << name << Qt::endl;
             emit monitorRequested(name);
         }
+    else if (selectedItem == threads)
+        {
+            auto *dialog = new ThreadsDialog(adb, session->serial, pid, name, window());
+            dialog->show();
+        }
+    else if (selectedItem == terminate || selectedItem == kill)
+        {
+            if (isCritical(name)
+                && QMessageBox::warning(this, tr("End %1").arg(name), tr("%1 is a part of Android: the device restarts (or misbehaves) when it ends.\nEnd it anyway?").arg(name),
+                                        QMessageBox::Yes | QMessageBox::No, QMessageBox::No) != QMessageBox::Yes)
+                {
+                    return;
+                }
+            send(selectedItem == kill ? Signal::Kill : Signal::Terminate, selectedItem == kill ? tr("Killed %1 (%2)") : tr("Asked %1 (%2) to end"));
+        }
+    else if (selectedItem == pause)
+        {
+            send(Signal::Stop, tr("Paused %1 (%2)"));
+        }
+    else if (selectedItem == resume)
+        {
+            send(Signal::Continue, tr("Resumed %1 (%2)"));
+        }
+    else if (niceOf.contains(selectedItem))
+        {
+            const int value = niceOf.value(selectedItem);
+            runAction(ProcessActions::niceCommand(pid, value), tr("Priority of %1 (%2) set to nice %3").arg(name).arg(pid).arg(value));
+        }
+    else if (selectedItem == forceStop)
+        {
+            runAction(ProcessActions::forceStopCommand(package), tr("Force-stopped %1").arg(package));
+        }
+    else if (selectedItem == copyPid)
+        {
+            QGuiApplication::clipboard()->setText(QString::number(pid));
+        }
+    else if (selectedItem == copyName)
+        {
+            QGuiApplication::clipboard()->setText(name);
+        }
+    else if (selectedItem == asRoot)
+        {
+            QSettings().setValue(kAsRootSetting, asRoot->isChecked());
+        }
+}
+
+bool ProcessListView::actionsAsRoot() const
+{
+    return QSettings().value(kAsRootSetting, false).toBool();
+}
+
+QString ProcessListView::cell(int row, const QString &column) const
+{
+    const int columnid = processList->headerIdByName(column);
+    return columnid < 0 ? QString() : processSort->index(row, columnid).data().toString();
+}
+
+void ProcessListView::runAction(const QString &command, const QString &what)
+{
+    const QString shell = ProcessActions::withExitCode(actionsAsRoot() ? ProcessActions::asRoot(command) : command);
+    QTextStream(stdout) << "process action: " << shell << Qt::endl;
+    adb->executeAsync("-s " + session->serial + " shell " + shell, this, [this, what](const QString &output)
+    {
+        const ProcessActions::Outcome outcome = ProcessActions::interpret(output);
+        QString text = what;
+        if (outcome.noRoot)
+            {
+                text = tr("Not done: su is not on this device (untick \"As root\" in the menu)");
+            }
+        else if (outcome.needsRoot)
+            {
+                text = tr("Not permitted: the process belongs to another user. Root is needed (\"As root\" in the menu); "
+                          "an app can be ended with Force-stop.");
+            }
+        else if (outcome.gone)
+            {
+                text = tr("Not done: the process has ended already");
+            }
+        else if (!outcome.ok)
+            {
+                text = tr("Not done: %1").arg(outcome.message.isEmpty() ? tr("no answer from the device") : outcome.message);
+            }
+        processListStatus_lineedit->setText(text);
+        processListStatus_lineedit->setVisible(true);
+        emit actionDone(text, outcome.ok);
+        //the list shows what changed (auto-update does it by itself)
+        if (!autoRefresh_checkbox->isChecked())
+            {
+                getProcesslist();
+            }
+    });
+}
+
+bool ProcessListView::isCritical(const QString &name)
+{
+    static const QStringList critical{"init", "zygote", "zygote64", "system_server", "surfaceflinger", "servicemanager",
+                                      "hwservicemanager", "vold", "logd", "lmkd", "ueventd", "adbd"};
+    return critical.contains(name) || name == "/init" || name.startsWith("/system/bin/surfaceflinger");
 }
 
 void ProcessListView::showSortIndicator()

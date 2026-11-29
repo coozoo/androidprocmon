@@ -37,6 +37,9 @@
 #include "logcatview.h"
 #include "adbexecute.h"
 #include <QMenu>
+#include <QMessageBox>
+#include <QTimer>
+#include "threadsdialog.h"
 #include "logcatentry.h"
 #include <QSplitter>
 #include "wifidialog.h"
@@ -74,6 +77,9 @@ private:
     QString devicesPath() { return tmp.path() + "/devices.txt"; }
     QString takeAdbCalls()
     {
+        // the top monitor asks for thread counts without waiting: its last questions are in the log once answered
+        if (container)
+            QTest::qWaitFor([this] { return !container->adbViewer_cont->topMonitorView->monitor->hasPendingQuestions(); }, 5000);
         QFile f(logPath());
         QStringList calls;
         if (f.open(QIODevice::ReadOnly))
@@ -492,6 +498,112 @@ private slots:
         QStringList calls = takeAdbCalls().split('\n', Qt::SkipEmptyParts).mid(1);
         calls.sort();
         APM_COMPARE_GOLDEN("ui_console_tools", out.join('\n') + "\nadb calls (sorted):\n" + calls.join('\n') + '\n');
+    }
+
+    // the process list's menu: what a task manager does (the fake device answers as the SM-G930F without root)
+    void processActions()
+    {
+        QTableView *table = w<QTableView>("processListTable");
+        QTest::mouseClick(w<QPushButton>("processListRefreshButton"), Qt::LeftButton);
+        QTRY_VERIFY(table->model()->rowCount() > 0);
+        w<QLineEdit>("processListFilterEdit")->clear();
+        table->resize(800, 600);
+        auto *view = container->findChild<ProcessListView *>();
+        const int nameColumn = view->processList->headerIdByName("name");
+        QLineEdit *status = w<QLineEdit>("processListStatusEdit");
+        takeAdbCalls();
+        QStringList out;
+        // right click on the process, then the menu's entries one after another (a submenu opens with Right)
+        const auto menu = [&](const QString &name, const QStringList &path) {
+            int row = -1;
+            for (int r = 0; r < table->model()->rowCount(); ++r)
+                if (table->model()->index(r, nameColumn).data().toString() == name)
+                    row = r;
+            QVERIFY(row >= 0);
+            table->scrollTo(table->model()->index(row, 0));
+            const QPoint at = table->visualRect(table->model()->index(row, nameColumn)).center();
+            for (int i = 0; i < path.size(); ++i)
+                QTimer::singleShot(300 * (i + 1), this, [path, i]() {
+                    auto *popup = qobject_cast<QMenu *>(QApplication::activePopupWidget());
+                    if (!popup)
+                        return;
+                    for (QAction *action : popup->actions())
+                        if (action->text() == path[i])
+                            {
+                                popup->setActiveAction(action);
+                                QTest::keyClick(popup, i + 1 < path.size() ? Qt::Key_Right : Qt::Key_Return);
+                                return;
+                            }
+                    popup->close();
+                });
+            status->clear();
+            emit table->customContextMenuRequested(at);
+        };
+        const auto said = [&](const QString &what) {
+            QTRY_VERIFY_WITH_TIMEOUT(!status->text().isEmpty(), 5000);
+            out << what + ": " + status->text();
+        };
+        menu("com.android.systemui", {"Kill"});
+        said("kill another user's process");
+        menu("com.android.systemui", {"Force-stop app"});
+        said("force-stop");
+        menu("com.android.systemui", {"Priority", "Low (nice 10)"});
+        said("priority");
+        menu("com.android.systemui", {"As root (su)"});
+        menu("com.android.systemui", {"Pause"});
+        said("pause as root without su");
+        menu("com.android.systemui", {"As root (su)"});
+        out << "as root after: " + QString::number(view->actionsAsRoot());
+        // a part of Android: asked first, nothing done on No
+        QTimer::singleShot(1200, this, []() {
+            if (auto *box = qobject_cast<QMessageBox *>(QApplication::activeModalWidget()))
+                {
+                    box->button(QMessageBox::No)->click();
+                }
+        });
+        menu("system_server", {"End (terminate)"});
+        QTest::qWait(2000);
+        out << "system_server status: [" + status->text() + "]";
+        // Threads...: a window of its own, the busiest first
+        menu("system_server", {"Threads..."});
+        ThreadsDialog *dialog = nullptr;
+        QTRY_VERIFY_WITH_TIMEOUT((dialog = [] {
+            for (QWidget *top : QApplication::topLevelWidgets())
+                if (auto *d = qobject_cast<ThreadsDialog *>(top))
+                    return d;
+            return static_cast<ThreadsDialog *>(nullptr);
+        }()) != nullptr, 3000);
+        QAbstractItemModel *threads = dialog->threads_tableview->model();
+        QTRY_VERIFY_WITH_TIMEOUT(!threads->index(0, 3).data().toString().isEmpty(), 5000);
+        out << "threads: " + dialog->windowTitle() + " rows=" + QString::number(threads->rowCount());
+        out << QString("busiest: %1 %2 %3%").arg(threads->index(0, 0).data().toString(), threads->index(0, 1).data().toString(),
+                                                threads->index(0, 3).data().toString());
+        out << "status: " + dialog->status_label->text();
+        dialog->close();
+        QTRY_VERIFY(!dialog->monitor->isRunning());
+        QStringList calls;
+        for (const QString &line : takeAdbCalls().split('\n', Qt::SkipEmptyParts))
+            // the list is read again after every action
+            if (!line.contains(" top ") && !calls.contains(line))
+                calls << line;
+        APM_COMPARE_GOLDEN("ui_process_actions", out.join('\n') + '\n' + calls.join('\n') + '\n');
+    }
+
+    // the CPU tab: the device's cores, the load from two readings, charts made for its cores, cpu.csv
+    void cpuMonitor()
+    {
+        auto *cores = w<QTableView>("cpuCoresTable")->model();
+        w<QPushButton>("cpuStartStopButton")->click();
+        QTRY_VERIFY_WITH_TIMEOUT(cores->rowCount() > 0 && !cores->index(0, 2).data().toString().isEmpty(), 10000);
+        QCOMPARE(w<QPushButton>("cpuStartStopButton")->text(), QString("Stop"));
+        w<QPushButton>("cpuStartStopButton")->click();
+        QTRY_COMPARE_WITH_TIMEOUT(w<QPushButton>("cpuStartStopButton")->text(), QString("Start"), 5000);
+        QString out = dumpTable("cpuCoresTable", 9);
+        out += "thermal: label shown=" + QString::number(!w<QLabel>("cpuThermalLabel")->isHidden())
+               + " status=[" + w<QLabel>("cpuStatusLabel")->text() + "]\n";
+        out += csvFile("cpu.csv");
+        out += dumpCharts("cpuCharts");
+        APM_COMPARE_GOLDEN("ui_cpu", out + takeAdbCalls());
     }
 
     void topMonitor()

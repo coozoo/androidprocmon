@@ -20,6 +20,9 @@ adbViewer::adbViewer(QWidget *parent) : QWidget(parent)
     processListView = new ProcessListView(adb, &session);
     topMonitorView = new TopMonitorView(adb, &session);
     dumpsysMonitorView = new DumpsysMonitorView(adb, &session);
+    cpuMonitorView = new CpuMonitorView(adb, &session, this);
+    //until mainContainer puts it into its tab
+    cpuMonitorView->hide();
 
     //the two monitors share one timeout
     connect(topMonitorView->processTopStatTimeout_spinbox, &QSpinBox::valueChanged, this, &adbViewer::on_processTopStatTimeout_spinbox_valueChanged);
@@ -238,11 +241,13 @@ void adbViewer::showDevices(const QList<Adb::Device> &list, bool askAgain)
         {
             const bool top = topMonitorView->monitor->isRunning();
             const bool dumpsys = dumpsysMonitorView->monitor->isRunning();
-            if (top || dumpsys)
+            const bool cpu = cpuMonitorView->monitor->isRunning();
+            if (top || dumpsys || cpu)
                 {
                     resumeSerial = before.serial;
                     resumeTop = top;
                     resumeDumpsys = dumpsys;
+                    resumeCpu = cpu;
                 }
             stopMonitors();
         }
@@ -256,6 +261,10 @@ void adbViewer::showDevices(const QList<Adb::Device> &list, bool askAgain)
             if (resumeDumpsys && !dumpsysMonitorView->monitor->isRunning())
                 {
                     dumpsysMonitorView->on_processDumpsysStatStartStop_pushbutton_clicked();
+                }
+            if (resumeCpu && !cpuMonitorView->monitor->isRunning())
+                {
+                    cpuMonitorView->startStop();
                 }
         }
     updateDeviceStatus();
@@ -286,6 +295,10 @@ void adbViewer::stopMonitors()
     if (dumpsysMonitorView->monitor->isRunning())
         {
             dumpsysMonitorView->on_processDumpsysStatStartStop_pushbutton_clicked();
+        }
+    if (cpuMonitorView->monitor->isRunning())
+        {
+            cpuMonitorView->startStop();
         }
 }
 
