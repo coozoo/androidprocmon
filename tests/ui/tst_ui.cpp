@@ -10,12 +10,14 @@
 #include <QCheckBox>
 #include <QComboBox>
 #include <QDirIterator>
+#include <QHeaderView>
 #include <QLabel>
 #include <QLineEdit>
 #include <QPlainTextEdit>
 #include <QPushButton>
 #include <QRegularExpression>
 #include <QSettings>
+#include <QSortFilterProxyModel>
 #include <QSpinBox>
 #include <QStandardItemModel>
 #include <QTableView>
@@ -25,6 +27,7 @@
 #include "chartmanager.h"
 #include "chartrealtime.h"
 #include "maincontainer.h"
+#include "processsortfilter.h"
 #include "testutil.h"
 
 namespace {
@@ -67,16 +70,22 @@ private:
             }
         return "adb calls:\n" + calls.join('\n') + '\n';
     }
+    // the rows as the table shows them (sorted, filtered), the items as the model has them
     QString dumpTable(const char *name, int maxRows)
     {
-        auto *model = qobject_cast<QStandardItemModel *>(w<QTableView>(name)->model());
+        QAbstractItemModel *shown = w<QTableView>(name)->model();
+        auto *proxy = qobject_cast<QSortFilterProxyModel *>(shown);
+        auto *model = qobject_cast<QStandardItemModel *>(proxy ? proxy->sourceModel() : shown);
         QStandardItemModel copy;
         for (int c = 0; c < model->columnCount(); c++)
             copy.setHorizontalHeaderItem(c, model->horizontalHeaderItem(c) ? model->horizontalHeaderItem(c)->clone() : nullptr);
-        for (int r = 0; r < qMin(maxRows, model->rowCount()); r++)
-            for (int c = 0; c < model->columnCount(); c++)
-                if (model->item(r, c))
-                    copy.setItem(r, c, model->item(r, c)->clone());
+        for (int r = 0; r < qMin(maxRows, shown->rowCount()); r++)
+            {
+                const int source = proxy ? proxy->mapToSource(proxy->index(r, 0)).row() : r;
+                for (int c = 0; c < model->columnCount(); c++)
+                    if (model->item(source, c))
+                        copy.setItem(r, c, model->item(source, c)->clone());
+            }
         return normalize(testutil::dumpModel(&copy));
     }
     QString dumpCharts(const char *name)
@@ -148,6 +157,65 @@ private slots:
     {
         QTest::mouseClick(w<QPushButton>("processListRefreshButton"), Qt::LeftButton);
         APM_COMPARE_GOLDEN("ui_proclist", dumpTable("processListTable", 5) + takeAdbCalls());
+    }
+
+    // numbers sort as numbers, Shift+click adds a column, the filter, a refresh keeps it all
+    void processListSortFilter()
+    {
+        auto *table = w<QTableView>("processListTable");
+        QHeaderView *header = table->horizontalHeader();
+        // a header never shown takes its first press for the start of moving a column:
+        // moving is not what is tested here
+        header->setSectionsMovable(false);
+        const auto click = [header](int column, Qt::KeyboardModifiers modifiers = Qt::NoModifier)
+        {
+            // two clicks on one place in a double-click's time are a double-click
+            QTest::qWait(QApplication::doubleClickInterval() + 50);
+            const int x = header->sectionViewportPosition(column) + header->sectionSize(column) / 2;
+            QTest::mouseClick(header->viewport(), Qt::LeftButton, modifiers, QPoint(x, header->height() / 2));
+        };
+        const auto column = [table](const QString &name)
+        {
+            for (int c = 0; c < table->model()->columnCount(); c++)
+                if (table->model()->headerData(c, Qt::Horizontal).toString().startsWith(name))
+                    return c;
+            return -1;
+        };
+        const auto state = [&](const QString &step)
+        {
+            QStringList headers;
+            for (int c = 0; c < table->model()->columnCount(); c++)
+                headers << table->model()->headerData(c, Qt::Horizontal).toString();
+            return "--- " + step + "\nheaders: " + headers.join(" | ") + "\nindicator: "
+                   + QString::number(header->sortIndicatorSection()) + (header->sortIndicatorOrder() == Qt::AscendingOrder ? " up" : " down")
+                   + "\ncount: " + w<QLabel>("processListCountLabel")->text() + "\n" + dumpTable("processListTable", 6);
+        };
+        QString out;
+        click(column("RES"));
+        click(column("RES"));
+        out += state("RES, twice: largest first");
+        click(column("%CPU"));
+        out += state("%CPU");
+        click(column("USER"));
+        click(column("%CPU"), Qt::ShiftModifier);
+        click(column("%CPU"), Qt::ShiftModifier);
+        out += state("USER, then Shift+%CPU twice: by user, busiest first in each");
+        w<QLineEdit>("processListFilterEdit")->setText("SYSTEM");
+        out += state("filter SYSTEM");
+        QTest::mouseClick(w<QPushButton>("processListRefreshButton"), Qt::LeftButton);
+        QTRY_VERIFY(table->model()->rowCount() > 0);
+        out += state("refreshed: the same sort and filter");
+        w<QLineEdit>("processListFilterEdit")->clear();
+        click(column("USER"), Qt::ShiftModifier);
+        click(column("USER"), Qt::ShiftModifier);
+        out += state("Shift+USER twice: down, then left out");
+        out += "saved: " + QSettings().value("processList/sort").toString() + "\n";
+        // back to the device's order for the next tests
+        QSettings().remove("processList/sort");
+        qobject_cast<ProcessSortFilter *>(table->model())->setSortKeys({});
+        header->setSortIndicator(-1, Qt::AscendingOrder);
+        header->setSectionsMovable(true);
+        APM_COMPARE_GOLDEN("ui_proclist_sort", out + takeAdbCalls());
     }
 
     void topMonitor()
