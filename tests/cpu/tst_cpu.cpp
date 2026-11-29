@@ -8,6 +8,7 @@
 #include "cpumonitor.h"
 #include "cpustats.h"
 #include "processactions.h"
+#include "rowcap.h"
 #include "shellquote.h"
 #include "parsers.h"
 #include "testutil.h"
@@ -305,6 +306,20 @@ private slots:
         QVERIFY(!TopMonitor::isKnownQuestion("-s 0123456789abcdef shell ls /proc/x;reboot/task|wc -l"));
         QVERIFY(!TopMonitor::isKnownQuestion("-s 0123456789abcdef shell ls /proc//task|wc -l"));
         QVERIFY(!TopMonitor::isKnownQuestion("-s 0123456789abcdef shell rm -rf /sdcard"));
+    }
+
+    // the monitors' tables keep the newest rows, also after the user sorted them by another column
+    void rowCap()
+    {
+        QStandardItemModel model;
+        for (const QString &time : {"2026-11-29 10:00:03.000", "2026-11-29 10:00:01.000", "2026-11-29 10:00:04.000", "2026-11-29 10:00:02.000"})
+            model.appendRow({new QStandardItem(time), new QStandardItem("x")});
+        RowCap::trimOldest(&model, 2);
+        QCOMPARE(model.rowCount(), 2);
+        QCOMPARE(model.index(0, 0).data().toString(), QString("2026-11-29 10:00:03.000"));
+        QCOMPARE(model.index(1, 0).data().toString(), QString("2026-11-29 10:00:04.000"));
+        RowCap::trimOldest(&model, 5);
+        QCOMPARE(model.rowCount(), 2);
     }
 
     void processActionOutcome_data()

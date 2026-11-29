@@ -30,6 +30,7 @@ CORE_HEADERS = \
     $$PWD/monitor/cpumonitor.h \
     $$PWD/monitor/threadmonitor.h \
     $$PWD/monitor/processactions.h \
+    $$PWD/monitor/rowcap.h \
     $$PWD/monitor/diskiomonitor.h \
     $$PWD/monitor/fileactivitymonitor.h \
     $$PWD/update/releasecheck.h

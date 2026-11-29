@@ -159,7 +159,11 @@ void TopMonitorView::on_processTopStat_closed(int reason)
 
 void TopMonitorView::on_rowAdded()
 {
-    processTopStat_tableview->resizeColumnsToContents();
+    //the widths from the first rows (on every row it measured up to a thousand rows each time)
+    if (monitor->model()->rowCount() < 3)
+        {
+            processTopStat_tableview->resizeColumnsToContents();
+        }
     //scrolltable on new row if it's bottom position
     if (processTopStat_tableview->verticalScrollBar()->value() == processTopStat_tableview->verticalScrollBar()->maximum())
         {

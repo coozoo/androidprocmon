@@ -9,6 +9,7 @@
 #include "timestamp.h"
 #include "statscsv.h"
 #include "cpustats.h"
+#include "rowcap.h"
 #include "shellquote.h"
 #include <QRegularExpression>
 
@@ -238,6 +239,7 @@ int TopMonitor::applyChunk(const QString &text, const QString &dt)
                     CpuStats::normaliseTopRow(headersList, chartLine);
                 }
             emit newData(headersList, chartLine);
+            RowCap::trimOldest(processTopStat_model);
             emit rowAdded();
         }
     return rowj;
