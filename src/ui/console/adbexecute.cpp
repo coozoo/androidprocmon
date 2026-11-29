@@ -2,488 +2,281 @@
  */
 #include "adbexecute.h"
 
+#include <QDateTime>
+#include <QDir>
+#include <QDockWidget>
+#include <QFile>
+#include <QGroupBox>
+#include <QHBoxLayout>
+#include <QKeySequence>
+#include <QMenu>
+#include <QShortcut>
+#include <QStyle>
+#include <QVBoxLayout>
+#include "apppaths.h"
+#include "savedtoast.h"
+#include "textfile.h"
+
+namespace {
+const int kHistorySize = 500;
+}
+
 adbExecute::adbExecute(QMainWindow *parent) : QMainWindow(parent)
 {
-    modelCursor = -1;
-    sethistoryDir(AppPaths::configDir());
-    QTextStream cout(stdout);
-    cout<<gethistoryDir()<<Qt::endl;
-    QDir().mkpath(gethistoryDir()) ;
-    //read history from file
-    QStringList wordList = ReadFullFile("exec_history").split("\n");
-    //QSet<QString> wordset=wordList.toSet();
-    //wordList=wordset.toList();
-
-    //inverse strings from history file to make appear latest on top of completer (got this oneliner somwhere from stackowerflow)
-    for (int k = 0; k < (wordList.size() / 2); k++) std::swap(wordList[k], wordList[wordList.size() - (1 + k)]);
-    //leave only unique strings to update history file later
-    QStringList wordListUnique;
-    for (int k = 0; k < wordList.count(); k++)
+    adb = new AdbClient(this);
+    historyDir = AppPaths::configDir();
+    QDir().mkpath(historyDir);
+    //history from file: oldest first there, newest first here, each command once
+    QStringList history;
+    const QStringList lines = TextFile::read(historyDir + "/exec_history").split("\n");
+    for (auto it = lines.crbegin(); it != lines.crend(); ++it)
         {
-            if (wordList[k] != "" && !wordListUnique.contains(wordList[k], Qt::CaseSensitive))
+            if (!it->isEmpty() && !history.contains(*it))
                 {
-                    wordListUnique.append(wordList[k]);
+                    history << *it;
                 }
         }
-    //set completer to suggest commands when you typing into execute field
-    completer = new QCompleter(wordListUnique);
+    history = history.mid(0, kHistorySize);
+    historyModel = new QStringListModel(history, this);
+    completer = new QCompleter(historyModel, this);
     completer->setMaxVisibleItems(10);
     completer->setCompletionMode(QCompleter::PopupCompletion);
+    completer->setCaseSensitivity(Qt::CaseInsensitive);
+    //the file again with each command once
+    QStringList oldestFirst = history;
+    std::reverse(oldestFirst.begin(), oldestFirst.end());
+    TextFile::rewrite(historyDir + "/exec_history", oldestFirst.join("\n"));
 
-    //execute field with history commands
-    execute_lineedit = new QLineEdit();
-    execute_lineedit->setObjectName("consoleInput");
-    execute_lineedit->setCompleter(completer);
-    execute_lineedit->installEventFilter(this);
-    //connect completer with command history when you selecting somethig to slot
-    connect(completer, qOverload<const QString &>(&QCompleter::activated), this, &adbExecute::on_completer_activated, Qt::QueuedConnection);
-
-    //execute section
-    //try to get su while executing commands
-    procexecGetSU_checkbox = new QCheckBox();
+    QStyle *st = style();
+    procexecGetSU_checkbox = new QCheckBox(tr("SU"));
     procexecGetSU_checkbox->setObjectName("consoleSuCheck");
-    procexecGetSU_checkbox->setText(tr("SU"));
-    procexecGetSU_checkbox->setToolTip(tr("Execute as root"));
-    //plaintextedit to show it like command line style
-    execresult_plaintextedit = new QPlainTextEditCursor();
-    execresult_plaintextedit->setObjectName("consoleOutput");
-    //QFont font("unexistent");
-    QFont font("Courier New");
-    font.setStyleHint(QFont::Monospace);
-    execresult_plaintextedit->setFont(font);
-    QPalette palette = execresult_plaintextedit->palette();
-    palette.setColor(QPalette::Base, Qt::black);
-    palette.setColor(QPalette::Text, Qt::green);
-    execresult_plaintextedit->setPalette(palette);
-    execresult_plaintextedit->setReadOnly(true);
-    //execresult_plaintextedit->setCursorWidth(8);
-    execresult_plaintextedit->setTextInteractionFlags(execresult_plaintextedit->textInteractionFlags() | Qt::TextSelectableByKeyboard);
-
-    //execute section composing
-    QGridLayout *execute_gridlayout = new QGridLayout();
-    QGroupBox *execute_groupbox = new QGroupBox();
-    executeUseLoop_checkbox = new QCheckBox();
+    procexecGetSU_checkbox->setToolTip(tr("Execute as root (su; the device has to be rooted)"));
+    executeUseLoop_checkbox = new QCheckBox(tr("Use Loop"));
     executeUseLoop_checkbox->setObjectName("consoleLoopCheck");
-    executeUseLoop_checkbox->setToolTip(tr("Execute Command in loop"));
-    executeUseLoop_checkbox->setText(tr("Use Loop"));
+    executeUseLoop_checkbox->setToolTip(tr("Run the last command again and again"));
     executeUseLoopDelay_spinbox = new QSpinBox();
     executeUseLoopDelay_spinbox->setMinimum(1);
     executeUseLoopDelay_spinbox->setValue(5);
-    executeUseLoopDelay_spinbox->setToolTip(tr("Set Timeout to loop command"));
-    executeCommand_pushbutton = new QPushButton();
-    executeCommand_pushbutton->setObjectName("consoleExecuteButton");
-    executeCommand_pushbutton->setText(tr("Execute"));
-    executeCommand_pushbutton->setToolTip(tr("Execute on device"));
-    resetConsole_toolbutton = new QToolButton;
-    resetConsole_toolbutton->setObjectName("consoleResetButton");
-    resetConsole_toolbutton->setToolTip(tr("Reset console connection"));
-    resetConsole_toolbutton->setIcon(QIcon(QPixmap(":/images/error.png")));
-    execute_groupbox->setLayout(execute_gridlayout);
-    execute_gridlayout->addWidget(procexecGetSU_checkbox, 0, 0);
-    execute_gridlayout->addWidget(executeUseLoop_checkbox, 0, 1);
-    execute_gridlayout->addWidget(executeUseLoopDelay_spinbox, 0, 2);
-    execute_gridlayout->addWidget(execresult_plaintextedit, 1, 0, 1, 3);
-    execute_gridlayout->addWidget(execute_lineedit, 2, 0);
-    execute_gridlayout->addWidget(executeCommand_pushbutton, 2, 1);
-    execute_gridlayout->addWidget(resetConsole_toolbutton, 2, 2);
+    executeUseLoopDelay_spinbox->setSuffix(tr(" s"));
+    executeUseLoopDelay_spinbox->setToolTip(tr("Pause between the runs"));
+    snippets_toolbutton = new QToolButton();
+    snippets_toolbutton->setObjectName("consoleSnippetsButton");
+    snippets_toolbutton->setText(tr("Snippets"));
+    snippets_toolbutton->setToolTip(tr("Quick commands (yours: console_snippets in the config folder, \"name|command\")"));
+    snippets_toolbutton->setPopupMode(QToolButton::InstantPopup);
+    snippets_toolbutton->setToolButtonStyle(Qt::ToolButtonTextOnly);
+    auto *snippetMenu = new QMenu(snippets_toolbutton);
+    snippets_toolbutton->setMenu(snippetMenu);
+    //filled when opened: the user's file can change meanwhile
+    connect(snippetMenu, &QMenu::aboutToShow, this, [this, snippetMenu]()
+    {
+        snippetMenu->clear();
+        for (const auto &snippet : snippets(historyDir))
+            {
+                QAction *action = snippetMenu->addAction(snippet.first);
+                action->setToolTip(snippet.second);
+                const QString command = snippet.second;
+                connect(action, &QAction::triggered, this, [this, command]() { currentTab()->insertCommand(command); });
+            }
+    });
+    newTab_toolbutton = new QToolButton();
+    newTab_toolbutton->setObjectName("consoleNewTabButton");
+    newTab_toolbutton->setText("+");
+    newTab_toolbutton->setToolTip(tr("Another console (a shell of its own)"));
+    find_lineedit = new QLineEdit();
+    find_lineedit->setObjectName("consoleFindEdit");
+    find_lineedit->setPlaceholderText(tr("Find in output"));
+    find_lineedit->setToolTip(tr("Enter: next, Shift+Enter: previous (Ctrl+F)"));
+    find_lineedit->setClearButtonEnabled(true);
+    find_lineedit->setMaximumWidth(180);
+    save_toolbutton = new QToolButton();
+    save_toolbutton->setObjectName("consoleSaveButton");
+    save_toolbutton->setIcon(QIcon(QPixmap(":/images/disc-floopy.png")));
+    save_toolbutton->setToolTip(tr("Save the output to a file in the data folder"));
+    clear_toolbutton = new QToolButton();
+    clear_toolbutton->setObjectName("consoleClearButton");
+    clear_toolbutton->setIcon(QIcon(QPixmap(":/images/cleaning.png")));
+    clear_toolbutton->setToolTip(tr("Clear the output (Ctrl+L)"));
 
+    auto *toolbar = new QHBoxLayout();
+    toolbar->addWidget(procexecGetSU_checkbox);
+    toolbar->addWidget(executeUseLoop_checkbox);
+    toolbar->addWidget(executeUseLoopDelay_spinbox);
+    toolbar->addWidget(snippets_toolbutton);
+    toolbar->addStretch(1);
+    toolbar->addWidget(find_lineedit);
+    toolbar->addWidget(save_toolbutton);
+    toolbar->addWidget(clear_toolbutton);
+    toolbar->addWidget(newTab_toolbutton);
+
+    tabs = new QTabWidget();
+    tabs->setObjectName("consoleTabs");
+    tabs->setTabsClosable(true);
+    tabs->setDocumentMode(true);
+
+    auto *group = new QGroupBox();
+    auto *layout = new QVBoxLayout(group);
+    layout->setContentsMargins(4, 4, 4, 4);
+    layout->addLayout(toolbar);
+    layout->addWidget(tabs, 1);
 
     QDockWidget *execute_dockwidget = new QDockWidget("ADB shell", parent);
-    //QDockWidget *execute_dockwidget = qobject_cast<QDockWidget*>(execute_titledockwidget);
-    //execute_dockwidget->setFloating( !execute_dockwidget->isFloating () );
-    //execute_dockwidget->showMaximized();
-    //execute_dockwidget->setTitleBarWidget();
     parent->addDockWidget(Qt::RightDockWidgetArea, execute_dockwidget);
     execute_dockwidget->setFeatures(QDockWidget::DockWidgetMovable | QDockWidget::DockWidgetFloatable);
     execute_dockwidget->setAllowedAreas(Qt::AllDockWidgetAreas);
-    execute_dockwidget->setWidget(execute_groupbox);
+    execute_dockwidget->setWidget(group);
 
+    addTab();
 
-
-    //command line process
-    procexec = new QProcess();
-
-    //append string to file by emitted signal
-    connect(this, &adbExecute::AppendStringToFileSignal, this, &adbExecute::on_AppendStringToFile);
-
-    // execute command button and enter in command line calls the same slot
-    connect(executeCommand_pushbutton, &QPushButton::clicked, this, &adbExecute::on_executeCommand_pushbutton_clicked);
-    connect(execute_lineedit, &QLineEdit::returnPressed, this, &adbExecute::on_executeCommand_pushbutton_clicked);
-    //get su checkbox to get root access
-    connect(procexecGetSU_checkbox, &QCheckBox::clicked, this, &adbExecute::on_procexecGetSU_checkbox_clicked);
-
-    //execute command line lost connection
-    connect(procexec, &QProcess::finished, this, &adbExecute::on_procexec_closed);
-
-    //catches keypresses over plaintextedit area
-    connect(execresult_plaintextedit, &QPlainTextEditCursor::keyPressed, this, &adbExecute::on_execresult_plaintextedit_keyPress);
-    //reset console it will on button to replace ctrl+c functio in console it will kill process
-    connect(resetConsole_toolbutton, &QToolButton::clicked, this, &adbExecute::on_resetConsole_toolbutton_clicked);
-
-    //read all outputs from command line executor
-    connect(procexec, &QProcess::readyReadStandardError, this, &adbExecute::cmdUpdateError);
-    connect(procexec, &QProcess::readyReadStandardOutput, this, &adbExecute::cmdUpdateText);
-
-    connect(&executeUseLoopTimer, &QTimer::timeout, this, &adbExecute::on_executeUseLoopTimer);
-
-    //emitted siganl to override file
-    connect(this, &adbExecute::RewriteFullFileSignal, this, &adbExecute::on_RewriteFullFileSignal);
-
-    //yeah I know it's a stupid to swap, traverse, inverse, blablabla.. but I'm generating stupid things
-    //traverse back and update history file with unique only
-    for (int k = 0; k < (wordListUnique.size() / 2); k++) std::swap(wordListUnique[k], wordListUnique[wordListUnique.size() - (1 + k)]);
-    emit RewriteFullFileSignal("exec_history", wordListUnique.join("\n"));
-
-
+    connect(newTab_toolbutton, &QToolButton::clicked, this, [this]()
+    {
+        tabs->setCurrentWidget(addTab());
+    });
+    connect(tabs, &QTabWidget::tabCloseRequested, this, [this](int index)
+    {
+        //one stays
+        if (tabs->count() > 1)
+            {
+                QWidget *tab = tabs->widget(index);
+                tabs->removeTab(index);
+                tab->deleteLater();
+                tabs->setTabsClosable(tabs->count() > 1);
+            }
+    });
+    connect(tabs, &QTabWidget::currentChanged, this, [this]()
+    {
+        if (ConsoleTab *tab = currentTab())
+            {
+                const QSignalBlocker blocker(procexecGetSU_checkbox);
+                procexecGetSU_checkbox->setChecked(tab->session->isRoot());
+            }
+    });
+    connect(procexecGetSU_checkbox, &QCheckBox::toggled, this, [this](bool root) { currentTab()->setRoot(root); });
+    const auto updateLoop = [this]()
+    {
+        currentTab()->setLoop(executeUseLoop_checkbox->isChecked() ? executeUseLoopDelay_spinbox->value() : 0);
+    };
+    connect(executeUseLoop_checkbox, &QCheckBox::toggled, this, updateLoop);
+    connect(executeUseLoopDelay_spinbox, &QSpinBox::valueChanged, this, updateLoop);
+    connect(find_lineedit, &QLineEdit::returnPressed, this, [this]()
+    {
+        const bool found = currentTab()->find(find_lineedit->text(), QGuiApplication::keyboardModifiers() & Qt::ShiftModifier);
+        find_lineedit->setStyleSheet(found ? QString() : QString("QLineEdit { background: #ffd0d0; }"));
+    });
+    auto *findShortcut = new QShortcut(QKeySequence::Find, group, nullptr, nullptr, Qt::WidgetWithChildrenShortcut);
+    connect(findShortcut, &QShortcut::activated, this, [this]()
+    {
+        find_lineedit->setFocus();
+        find_lineedit->selectAll();
+    });
+    connect(save_toolbutton, &QToolButton::clicked, this, &adbExecute::saveOutput);
+    connect(clear_toolbutton, &QToolButton::clicked, this, [this]() { currentTab()->clearOutput(); });
 }
 
-/*everything should be killed hope I didn't miss something*/
 adbExecute::~adbExecute()
 {
-    execresult_plaintextedit->deleteLater();
-    execute_lineedit->deleteLater();
-    if (procexec->processId() > 0)
-        {
-            procexec->close();
-            procexec->deleteLater();
-        }
 }
 
-/* Slot to execute command */
-void adbExecute::on_executeCommand_pushbutton_clicked()
+ConsoleTab *adbExecute::currentTab() const
 {
-    QTextStream cout(stdout);
-
-    /* movecursor everytime to the end of plaintext */
-    QTextCursor cursor(execresult_plaintextedit->textCursor());
-    cursor.movePosition(QTextCursor::End);
-    execresult_plaintextedit->setTextCursor(cursor);
-
-    if (executeUseLoop_checkbox->isChecked() && execute_lineedit->text() != "")
-        {
-            if (!executeUseLoopTimer.isActive())
-                {
-                    executeUseLoopTimer.setSingleShot(true);
-                    executeUseLoopTimer.start(executeUseLoopDelay_spinbox->value() * 1000);
-                    execute_lineedit->setEnabled(false);
-                    executeCommand_pushbutton->setEnabled(false);
-                }
-        }
-
-    if (!procexec->isOpen())
-        {
-            //procexec->start(adbBinary + " -s " + androidDevice + " shell");
-            procexec->start(adbBinary, QStringList() << "-s" << androidDevice << "shell");
-            if (!procexec->isOpen() && procexecGetSU_checkbox->isChecked())
-                {
-                    getSU();
-                }
-            //interesting that I'm getting crash here only under linux under windows works fine...
-            //if in some reson process doesn't exists anymore, for example device disconnected
-            if (!procexec->isOpen())
-                {
-                    procexec->write(QString(execute_lineedit->text() + "\n").toStdString().c_str());
-                }
-            else
-                {
-                    cout << "Something weird no such device:" << androidDevice << ", maybe it was disconnected." << Qt::endl;
-                }
-
-
-        }
-    else
-        {
-            procexec->write((execute_lineedit->text() + "\n").toStdString().c_str());
-        }
-    if (execute_lineedit->text() == "clear")
-        {
-            execresult_plaintextedit->clear();
-        }
-    //update completer and history with entered command
-    if (execute_lineedit->text() != "")
-        {
-            completer->model()->insertRow(0);
-            completer->model()->setData(completer->model()->index(0, 0), execute_lineedit->text());
-            emit AppendStringToFileSignal("exec_history", execute_lineedit->text());
-        }
-    modelCursor = -1;
-    if (!executeUseLoop_checkbox->isChecked())
-        {
-            execute_lineedit->setText("");
-            execute_lineedit->clear();
-        }
-    execute_lineedit->setFocus();
+    return qobject_cast<ConsoleTab *>(tabs->currentWidget());
 }
 
-void adbExecute::on_executeUseLoopTimer()
+ConsoleTab *adbExecute::addTab()
 {
-    on_executeCommand_pushbutton_clicked();
-    if (!executeUseLoop_checkbox->isChecked())
+    auto *tab = new ConsoleTab(adb, completer);
+    tab->setSerial(androidDevice);
+    const int number = tabs->count() + 1;
+    tabs->addTab(tab, tr("Shell %1").arg(number));
+    //the last tab stays: no close button on it alone
+    tabs->setTabsClosable(tabs->count() > 1);
+    connect(tab, &ConsoleTab::commandRun, this, &adbExecute::remember);
+    connect(tab, &ConsoleTab::rootFailed, this, [this, tab]()
+    {
+        if (tab == currentTab())
+            {
+                const QSignalBlocker blocker(procexecGetSU_checkbox);
+                procexecGetSU_checkbox->setChecked(false);
+            }
+    });
+    return tab;
+}
+
+/* the command on top of the history (once), and at the end of exec_history */
+void adbExecute::remember(const QString &command)
+{
+    if (command.isEmpty())
         {
-            execute_lineedit->setEnabled(true);
-            executeCommand_pushbutton->setEnabled(true);
+            return;
         }
+    QStringList history = historyModel->stringList();
+    history.removeAll(command);
+    history.prepend(command);
+    historyModel->setStringList(history.mid(0, kHistorySize));
+    TextFile::appendLine(historyDir + "/exec_history", command);
 }
 
-/* on su checkbox checked try to start process as su
- * if unchecked then closeprocess
-*/
-void adbExecute::on_procexecGetSU_checkbox_clicked()
+void adbExecute::setadbBinary(const QString &binary)
 {
-    if (procexecGetSU_checkbox->isChecked())
-        {
-            getSU();
-        }
-    else
-        {
-            if (procexec->isOpen())
-                {
-                    procexec->close();
-                }
-        }
-}
-/* Function to get su on rooted device
- * if connection already opened then close
- *  and try to get in the same way when closed
- */
-void adbExecute::getSU()
-{
-    if (!procexec->isOpen())
-        {
-            //procexec->start(adbBinary + " -s " + androidDevice + " shell\n");
-        procexec->start(adbBinary, QStringList() << "-s" << androidDevice << "shell");
-        procexec->write("\n");
-            execresult_plaintextedit->appendPlainText("####### Trying to get root privileges #######");
-            if (procexec->isOpen())
-                {
-                    procexec->write(QString("su\n").toStdString().c_str());
-                    if (execute_lineedit->text() != "")
-                        {
-                            procexec->write(QString(execute_lineedit->text() + "\n").toStdString().c_str());
-                        }
-                }
-//            else
-//            {
-//            }
-
-        }
-    else
-        {
-            execresult_plaintextedit->appendPlainText("####### Trying to get root privileges #######");
-            procexec->write(QString("su\n").toStdString().c_str());
-            procexec->write(QString(execute_lineedit->text() + "\n").toStdString().c_str());
-        }
-}
-
-
-/* slot called by reset button
- * to close process launched by execute command line
- */
-void adbExecute::on_resetConsole_toolbutton_clicked()
-{
-    if (procexec->isOpen())
-        {
-            procexec->close();
-        }
-}
-
-/* slot when completer activated
- */
-void adbExecute::on_completer_activated(QString)
-{
-    if (!executeUseLoop_checkbox->isChecked() && execute_lineedit->text() != "")
-        {
-            execute_lineedit->clear();
-            execute_lineedit->setText("");
-        }
-    execute_lineedit->setFocus();
-}
-
-/* Slot to execute on command line process closed */
-void adbExecute::on_procexec_closed(int reason)
-{
-    QTextStream cout(stdout);
-    cout << reason << Qt::endl;
-    execresult_plaintextedit->appendPlainText("####### Adb closed " + QString::number(reason) + " ####### device: " + getandroidDevice());
-    if (procexec->isOpen())
-        {
-            procexec->close();
-        }
-    executeUseLoop_checkbox->setChecked(false);
-}
-
-/* Slot to catch keypresses over plaintext "terminal"
- * set focus linedit for executing command
- * and enter already typed keys to linedit
- */
-
-void adbExecute::on_execresult_plaintextedit_keyPress(QKeyEvent *e)
-{
-    execute_lineedit->setFocus();
-    execute_lineedit->setText(e->text().toUtf8());
-}
-
-//on error stream after excute command
-void adbExecute::cmdUpdateError()
-{
-    QString appendText(procexec->readAll());
-    execresult_plaintextedit->appendPlainText(appendText.toUtf8().replace("\r", "\n").replace("\n\n", "\n"));
-    QTextStream cout(stdout);
-    cout << appendText << Qt::endl;
-}
-
-/* on standard stream after excute command
- * it's not elegant way but at least it works
- * and looks close to terminal but accidentaly
- * platform dependent :(
- */
-void adbExecute::cmdUpdateText()
-{
-//    QTextStream cout(stdout);
-//    QString appendText(procexec->readAll());
-//    cout<<appendText<<Qt::endl;
-
-//    QStringList wholeStringList;
-//    //wholeStringList=QString(appendText.toUtf8().replace("\r\n","\n")).split(QRegExp("[\n]"),QString::SkipEmptyParts);
-//    wholeStringList=QString(appendText.toUtf8().replace("\r","\n").replace("\n\n","\n")).split(QRegExp("[\n]"),QString::SkipEmptyParts);
-//    qDebug()<<wholeStringList;
-//    foreach (QString str, wholeStringList)
-//        {
-//            if(str.contains("@") && str.contains(":/") && (str.contains("$") || str.contains("#")))
-//                {
-//                    execresult_plaintextedit->appendPlainText("\n"+str);
-//                }
-//            else
-//                {
-//                    execresult_plaintextedit->insertPlainText(str+"\n");
-//                }
-//        }
-
-    QString appendText = "";
-    while (procexec->canReadLine())
-        {
-            QString line = procexec->readLine().trimmed();
-            if (!line.isNull() && line != "" && !line.isEmpty())
-                {
-                    if (line.contains("@") && line.contains(":/") && (line.contains("$") || line.contains("#")))
-                        {
-                            appendText = "\n" + appendText + line + "\n";
-                        }
-                    else
-                        {
-                            appendText = appendText + line + "\n";
-                        }
-                }
-        }
-    execresult_plaintextedit->insertPlainText(appendText);
-
-    appendText = procexec->readAll();
-    QStringList wholeStringList;
-    //wholeStringList=QString(appendText.toUtf8().replace("\r\n","\n")).split(QRegExp("[\n]"),QString::SkipEmptyParts);
-    wholeStringList = QString(appendText.toUtf8().replace("\r", "\n").replace("\n\n", "\n")).split(QRegularExpression("[\n]"), Qt::SkipEmptyParts);
-    qDebug() << wholeStringList;
-    foreach (QString str, wholeStringList)
-        {
-            if (!str.isNull() && str != "" && !str.isEmpty())
-                {
-                    if (str.contains(":/") && (str.contains("$") || str.contains("#")))
-                        {
-                            execresult_plaintextedit->appendPlainText("\n" + str);
-                        }
-                }
-        }
-
-
-    QTextCursor cursor(execresult_plaintextedit->textCursor());
-    cursor.movePosition(QTextCursor::End);
-    execresult_plaintextedit->setTextCursor(cursor);
-}
-
-/* Function to read full file
- * strPath - path start from application dir
- * return: file contents or empty
- */
-QString adbExecute::ReadFullFile(QString strPath)
-{
-    return TextFile::read(gethistoryDir() + "/" + strPath);
-}
-
-/* slot to append custom string to custom file
- * strPath - file path
- * appendString - string to append (can contain multiline)
- */
-void adbExecute::on_AppendStringToFile(QString strPath, QString appendString)
-{
-    TextFile::appendLine(gethistoryDir() + "/" + strPath, appendString);
-}
-
-/* slot to write custom string into custom file (file wil be overrided)
- * strPath - file path
- * appendString - string to append (can contain multiline)
- */
-void adbExecute::on_RewriteFullFileSignal(QString strPath, QString appendString)
-{
-    TextFile::rewrite(gethistoryDir() + "/" + strPath, appendString);
-}
-
-/* Slot universal event filter actually here for execute command linedit
- * obj - some object for example here for linedit
- * event - some event for example keypreses
- */
-bool adbExecute::eventFilter(QObject *obj, QEvent *event)
-{
-    if (obj == execute_lineedit)
-        {
-            if (event->type() == QEvent::KeyPress)
-                {
-                    QKeyEvent *keyEvent = static_cast<QKeyEvent *>(event);
-                    if (keyEvent->key() == Qt::Key_Up)
-                        {
-                            QTextStream cout(stdout);
-                            cout << "lineEdit -> Qt::Key_Up " << modelCursor << Qt::endl;
-                            if (modelCursor > -1)
-                                {
-                                    modelCursor--;
-                                    execute_lineedit->setText(completer->model()->data(completer->model()->index(modelCursor, 0)).toString());
-
-                                }
-                            return true;
-                        }
-                    else if (keyEvent->key() == Qt::Key_Down)
-                        {
-                            QTextStream cout(stdout);
-                            cout << "lineEdit -> Qt::Key_Down " << modelCursor << Qt::endl;
-                            if (modelCursor >= -1 && modelCursor < completer->model()->rowCount() - 1)
-                                {
-                                    modelCursor++;
-                                    execute_lineedit->setText(completer->model()->data(completer->model()->index(modelCursor, 0)).toString());
-
-                                }
-                            return true;
-                        }
-                    else if (keyEvent->key() == Qt::Key_Tab)
-                        {
-                            QTextStream cout(stdout);
-                            cout << "lineEdit -> Qt::Key_Tab " << Qt::endl;
-//                if(modelCursor>=-1 && modelCursor<completer->model()->rowCount()-1)
-//                {
-//                    modelCursor++;
-//                    execute_lineedit->setText(completer->model()->data(completer->model()->index(modelCursor,0)).toString());
-
-//                }
-                            return true;
-                        }
-                }
-            return false;
-        }
-    return adbExecute::eventFilter(obj, event);
+    adb->setBinary(binary);
 }
 
 void adbExecute::on_androidDeviceChanged(QString strAndroidDevice)
 {
-    if (procexec->isOpen())
+    androidDevice = strAndroidDevice;
+    for (int i = 0; i < tabs->count(); ++i)
         {
-            procexec->close();
+            if (auto *tab = qobject_cast<ConsoleTab *>(tabs->widget(i)))
+                {
+                    tab->setSerial(strAndroidDevice);
+                }
         }
-    setandroidDevice(strAndroidDevice);
+}
+
+QList<QPair<QString, QString>> adbExecute::snippets(const QString &configDir)
+{
+    QList<QPair<QString, QString>> list{
+        {tr("Packages"), "pm list packages"},
+        {tr("Third-party packages"), "pm list packages -3"},
+        {tr("Path of a package"), "pm path "},
+        {tr("Force-stop an app"), "am force-stop "},
+        {tr("Start an app"), "monkey -c android.intent.category.LAUNCHER 1 -p "},
+        {tr("Clear an app's data"), "pm clear "},
+        {tr("Key: Home"), "input keyevent 3"},
+        {tr("Key: Back"), "input keyevent 4"},
+        {tr("Type text"), "input text "},
+        {tr("Screenshot to /sdcard"), "screencap -p /sdcard/screen.png"},
+        {tr("Screen size and density"), "wm size; wm density"},
+        {tr("Battery"), "dumpsys battery"},
+        {tr("Properties"), "getprop"},
+        {tr("Free storage"), "df -h"},
+        {tr("Memory"), "cat /proc/meminfo"},
+        {tr("Running activities"), "dumpsys activity activities | grep -i -E 'mResumedActivity|topResumedActivity'"},
+    };
+    const QStringList own = TextFile::read(configDir + "/console_snippets").split('\n');
+    for (const QString &line : own)
+        {
+            const int bar = int(line.indexOf('|'));
+            if (bar > 0 && !line.trimmed().startsWith('#'))
+                {
+                    list.append({line.left(bar).trimmed(), line.mid(bar + 1).trimmed()});
+                }
+        }
+    return list;
+}
+
+void adbExecute::saveOutput()
+{
+    const QString folder = AppPaths::sessionDir(sessionFolder);
+    QDir().mkpath(folder);
+    const QString path = folder + "console_" + QDateTime::currentDateTime().toString("yyyy-MM-dd_hh.mm.ss") + ".txt";
+    QFile file(path);
+    if (!file.open(QIODevice::WriteOnly | QIODevice::Text))
+        {
+            notify::showSavedToast(this, tr("Not saved: %1").arg(file.errorString()));
+            return;
+        }
+    file.write(currentTab()->output_plaintextedit->toPlainText().toUtf8());
+    file.close();
+    notify::showSavedToast(this, tr("Saved the output → %1").arg(QDir::toNativeSeparators(path)), path);
 }

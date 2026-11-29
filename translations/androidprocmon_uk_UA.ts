@@ -72,6 +72,60 @@
     </message>
 </context>
 <context>
+    <name>ConsoleSession</name>
+    <message>
+        <source>adb ended</source>
+        <translation>adb завершився</translation>
+    </message>
+    <message>
+        <source>adb did not start: %1</source>
+        <translation>adb не запустився: %1</translation>
+    </message>
+    <message>
+        <source>su is not on this device (it is not rooted)</source>
+        <translation>su на цьому пристрої немає (він без root)</translation>
+    </message>
+    <message>
+        <source>su was refused: %1</source>
+        <translation>su відмовлено: %1</translation>
+    </message>
+</context>
+<context>
+    <name>ConsoleTab</name>
+    <message>
+        <source>Command (Up/Down: history, Ctrl+R: search it, Tab: paths, Ctrl+C: stop, Ctrl+L: clear)</source>
+        <translation>Команда (Вгору/Вниз: історія, Ctrl+R: пошук у ній, Tab: шляхи, Ctrl+C: зупинити, Ctrl+L: очистити)</translation>
+    </message>
+    <message>
+        <source>Execute</source>
+        <translation>Виконати</translation>
+    </message>
+    <message>
+        <source>Execute on device</source>
+        <translation>Виконати на пристрої</translation>
+    </message>
+    <message>
+        <source>Stop the running command (Ctrl+C): the shell starts again in the same folder</source>
+        <translation>Зупинити команду (Ctrl+C): оболонка запуститься знову в тій самій теці</translation>
+    </message>
+    <message>
+        <source>^C (the shell started again in %1)</source>
+        <translation>^C (оболонку запущено знову в %1)</translation>
+    </message>
+    <message>
+        <source>(exit code %1)</source>
+        <translation>(код виходу %1)</translation>
+    </message>
+    <message>
+        <source>####### Trying to get root privileges #######</source>
+        <translation>####### Спроба отримати права root #######</translation>
+    </message>
+    <message>
+        <source>####### Root left #######</source>
+        <translation>####### Вихід з root #######</translation>
+    </message>
+</context>
+<context>
     <name>DumpsysMonitorView</name>
     <message>
         <source>Clear</source>
@@ -982,32 +1036,128 @@ Shift+клац (або Ctrl+клац) — сортувати ще й за цим
         <translation>SU</translation>
     </message>
     <message>
-        <source>Execute as root</source>
-        <translation>Виконати як root</translation>
+        <source>Execute as root (su; the device has to be rooted)</source>
+        <translation>Виконувати як root (su; пристрій має бути з root)</translation>
     </message>
     <message>
-        <source>Execute Command in loop</source>
-        <translation>Виконувати команду в циклі</translation>
+        <source>Run the last command again and again</source>
+        <translation>Виконувати останню команду знову і знову</translation>
+    </message>
+    <message>
+        <source> s</source>
+        <translation> с</translation>
+    </message>
+    <message>
+        <source>Pause between the runs</source>
+        <translation>Пауза між запусками</translation>
+    </message>
+    <message>
+        <source>Snippets</source>
+        <translation>Шаблони</translation>
+    </message>
+    <message>
+        <source>Quick commands (yours: console_snippets in the config folder, &quot;name|command&quot;)</source>
+        <translation>Швидкі команди (свої: console_snippets у теці налаштувань, &quot;назва|команда&quot;)</translation>
+    </message>
+    <message>
+        <source>Another console (a shell of its own)</source>
+        <translation>Ще одна консоль (зі своєю оболонкою)</translation>
+    </message>
+    <message>
+        <source>Find in output</source>
+        <translation>Знайти у виводі</translation>
+    </message>
+    <message>
+        <source>Enter: next, Shift+Enter: previous (Ctrl+F)</source>
+        <translation>Enter: наступне, Shift+Enter: попереднє (Ctrl+F)</translation>
+    </message>
+    <message>
+        <source>Save the output to a file in the data folder</source>
+        <translation>Зберегти вивід у файл у теці даних</translation>
+    </message>
+    <message>
+        <source>Clear the output (Ctrl+L)</source>
+        <translation>Очистити вивід (Ctrl+L)</translation>
+    </message>
+    <message>
+        <source>Shell %1</source>
+        <translation>Оболонка %1</translation>
+    </message>
+    <message>
+        <source>Packages</source>
+        <translation>Пакети</translation>
+    </message>
+    <message>
+        <source>Third-party packages</source>
+        <translation>Сторонні пакети</translation>
+    </message>
+    <message>
+        <source>Path of a package</source>
+        <translation>Шлях пакета</translation>
+    </message>
+    <message>
+        <source>Force-stop an app</source>
+        <translation>Примусово зупинити застосунок</translation>
+    </message>
+    <message>
+        <source>Start an app</source>
+        <translation>Запустити застосунок</translation>
+    </message>
+    <message>
+        <source>Clear an app&apos;s data</source>
+        <translation>Очистити дані застосунку</translation>
+    </message>
+    <message>
+        <source>Key: Home</source>
+        <translation>Клавіша: Додому</translation>
+    </message>
+    <message>
+        <source>Key: Back</source>
+        <translation>Клавіша: Назад</translation>
+    </message>
+    <message>
+        <source>Type text</source>
+        <translation>Ввести текст</translation>
+    </message>
+    <message>
+        <source>Screenshot to /sdcard</source>
+        <translation>Знімок екрана в /sdcard</translation>
+    </message>
+    <message>
+        <source>Screen size and density</source>
+        <translation>Розмір і щільність екрана</translation>
+    </message>
+    <message>
+        <source>Battery</source>
+        <translation>Батарея</translation>
+    </message>
+    <message>
+        <source>Properties</source>
+        <translation>Властивості</translation>
+    </message>
+    <message>
+        <source>Free storage</source>
+        <translation>Вільне місце</translation>
+    </message>
+    <message>
+        <source>Memory</source>
+        <translation>Пам&apos;ять</translation>
+    </message>
+    <message>
+        <source>Running activities</source>
+        <translation>Запущені активності</translation>
+    </message>
+    <message>
+        <source>Not saved: %1</source>
+        <translation>Не збережено: %1</translation>
+    </message>
+    <message>
+        <source>Saved the output → %1</source>
+        <translation>Вивід збережено → %1</translation>
     </message>
     <message>
         <source>Use Loop</source>
         <translation>Зациклити команду</translation>
-    </message>
-    <message>
-        <source>Set Timeout to loop command</source>
-        <translation>Інтервал для циклу</translation>
-    </message>
-    <message>
-        <source>Execute</source>
-        <translation>Виконати</translation>
-    </message>
-    <message>
-        <source>Execute on device</source>
-        <translation>Виконати команду на пристрої</translation>
-    </message>
-    <message>
-        <source>Reset console connection</source>
-        <translation>Скинути консоль</translation>
     </message>
 </context>
 <context>

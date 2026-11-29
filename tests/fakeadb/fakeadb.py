@@ -93,9 +93,11 @@ def main():
                 last = payload
             time.sleep(0.2)
     elif args == ["-s", SERIAL, "shell"]:
-        # interactive console: one answer per line written to stdin
-        for line in sys.stdin:
-            out("ran: " + line.strip() + "\n")
+        # interactive console: a shell of the test machine stands in (the tests only echo and cd)
+        os.chdir("/")
+        os.execv("/bin/sh", ["sh"])
+    elif "shell ls -1ap" in cmd:
+        out("./\n../\n.face/\nAlarms/\nAndroid/\nDCIM/\nDownload/\nnotes.txt\n")
     elif "getprop ro.build.version.release" in cmd:
         out("10\n")
     elif "getprop ro.build.version.sdk" in cmd:

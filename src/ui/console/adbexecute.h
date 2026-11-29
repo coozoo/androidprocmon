@@ -1,127 +1,62 @@
 /* Author: Yuriy Kuzin
+ * Execute section: console tabs (a shell on the device each), with history, snippets, su, loop.
  */
 #ifndef ADBEXECUTE_H
 #define ADBEXECUTE_H
 
-#include <QObject>
-#include <QMainWindow>
-#include <QDebug>
-#include <QDockWidget>
-#include <QWidget>
-#include <QApplication>
-#include <QHBoxLayout>
-#include <QGroupBox>
-#include <QGridLayout>
-#include <QLineEdit>
-#include <QProcess>
 #include <QCheckBox>
-#include <QSpinBox>
-#include <QToolBox>
 #include <QCompleter>
+#include <QLineEdit>
+#include <QMainWindow>
+#include <QSpinBox>
+#include <QStringListModel>
+#include <QTabWidget>
 #include <QToolButton>
-#include <QPushButton>
-#include <QTimer>
-#include <QTextStream>
-#include <QStandardPaths>
-#include <QDir>
-#include <algorithm>
-#include "qplaintexteditcursor.h"
-#include "apppaths.h"
-#include "textfile.h"
+#include "adbclient.h"
+#include "consoletab.h"
 
 class adbExecute : public QMainWindow
 {
     Q_OBJECT
-    Q_PROPERTY(QString adbBinary
-           READ getadbBinary
-           WRITE setadbBinary
-        )
-    Q_PROPERTY(QString androidDevice
-           READ getandroidDevice
-           WRITE setandroidDevice
-        )
-    Q_PROPERTY(QString historyDir
-           READ gethistoryDir
-           WRITE sethistoryDir
-        )
-
-
 public:
     explicit adbExecute(QMainWindow *parent = nullptr);
     ~adbExecute();
 
-    //execute command section
-    QPlainTextEditCursor *execresult_plaintextedit;
-    QHBoxLayout *toolbar_hboxlayout;
-    QProcess *procexec;
     QCheckBox *procexecGetSU_checkbox;
     QCheckBox *executeUseLoop_checkbox;
     QSpinBox *executeUseLoopDelay_spinbox;
-    QLineEdit *execute_lineedit;
+    QToolButton *snippets_toolbutton;
+    QToolButton *newTab_toolbutton;
+    QLineEdit *find_lineedit;
+    QToolButton *save_toolbutton;
+    QToolButton *clear_toolbutton;
+    QTabWidget *tabs;
+    //the commands run, newest first (shared by the tabs, kept in exec_history)
+    QStringListModel *historyModel;
     QCompleter *completer;
-    int modelCursor;
-    QToolButton *refreshDevices_toolbutton;
-    QPushButton *executeCommand_pushbutton;
-    QToolButton *resetConsole_toolbutton;
 
-    void getSU();
+    ConsoleTab *currentTab() const;
+    ConsoleTab *addTab();
 
-    //functions to write history (commands and regexp) into file
-    QString ReadFullFile(QString strPath);
-
-    void setadbBinary(QString m_adbBinary)
-    {
-        adbBinary = m_adbBinary;
-    }
-    QString getadbBinary() const
-    { return adbBinary; }
-
-    void setandroidDevice(QString m_androidDevice)
-    {
-        androidDevice = m_androidDevice;
-    }
-    QString getandroidDevice() const
-    { return androidDevice; }
-    void sethistoryDir(QString m_historyDir)
-    {
-        historyDir = m_historyDir;
-    }
-    QString gethistoryDir() const
-    { return historyDir; }
-
-
-private:
-    QTimer executeUseLoopTimer;
-    QString adbBinary;
-    QString androidDevice;
-    QString historyDir;
-    QStringList tabSuggest_stringlist;
-
-signals:
-    void AppendStringToFileSignal(QString strPath, QString appendString);
-    void RewriteFullFileSignal(QString strPath, QString appendString);
+    void setadbBinary(const QString &binary);
+    QString getadbBinary() const { return adb->binary(); }
+    QString getandroidDevice() const { return androidDevice; }
+    //the folder of this run (where "Save" puts the output)
+    void setSessionFolder(const QString &folder) { sessionFolder = folder; }
+    //the quick commands: built in, and the user's own (console_snippets in the config folder: "name|command")
+    static QList<QPair<QString, QString>> snippets(const QString &configDir);
 
 public slots:
     void on_androidDeviceChanged(QString strAndroidDevice);
 
-private slots:
-    void on_executeCommand_pushbutton_clicked();
-    void on_resetConsole_toolbutton_clicked();
-    void on_procexecGetSU_checkbox_clicked();
-    void on_executeUseLoopTimer();
-    void on_procexec_closed(int reason);
-    void on_execresult_plaintextedit_keyPress(QKeyEvent *e);
+private:
+    void remember(const QString &command);
+    void saveOutput();
 
-    void cmdUpdateText();
-    void cmdUpdateError();
-
-    void on_AppendStringToFile(QString strPath, QString appendString);
-    void on_RewriteFullFileSignal(QString strPath, QString appendString);
-    void on_completer_activated(QString);
-
-protected:
-     bool eventFilter(QObject* obj, QEvent *event);
-
+    AdbClient *adb;
+    QString androidDevice;
+    QString historyDir;
+    QString sessionFolder;
 };
 
 #endif // ADBEXECUTE_H

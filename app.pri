@@ -18,6 +18,7 @@ SOURCES += \
     $$PWD/src/ui/settingswindow.cpp \
     $$PWD/src/ui/adbviewer.cpp \
     $$PWD/src/ui/console/adbexecute.cpp \
+    $$PWD/src/ui/console/consoletab.cpp \
     $$PWD/src/ui/console/qplaintexteditcursor.cpp \
     $$PWD/src/ui/charts/chartmanager.cpp \
     $$PWD/src/ui/charts/chartrealtime.cpp \
@@ -40,6 +41,7 @@ HEADERS += \
     $$PWD/src/ui/settingswindow.h \
     $$PWD/src/ui/adbviewer.h \
     $$PWD/src/ui/console/adbexecute.h \
+    $$PWD/src/ui/console/consoletab.h \
     $$PWD/src/ui/console/qplaintexteditcursor.h \
     $$PWD/src/ui/charts/chartmanager.h \
     $$PWD/src/ui/charts/chartrealtime.h \

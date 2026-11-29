@@ -19,7 +19,8 @@ SUBDIRS = \
     platformtools \
     processsort \
     processstream \
-    wifidebug
+    wifidebug \
+    console
 
 # the fake adb is a Python script with a shebang
 unix:!macx: SUBDIRS += ui
