@@ -98,6 +98,8 @@ protected:
 private:
     //a line into the buffer, and into the view when the filter keeps it (not while paused)
     void addLines(const QStringList &newLines);
+    //lines appended to the view, the ones the filter keeps
+    void showLines(const QStringList &newLines);
     //the view drawn again from the buffer (after the filter changed, or a pause ended)
     void redraw();
     void updateViewFilter();
@@ -118,6 +120,15 @@ private:
     //the app's processes found again now and then (it can start again with another pid)
     QTimer appTimer;
     QTimer searchTimer;
+    //the tag filter is applied once the typing stops (every key drew the whole buffer again)
+    QTimer tagTimer;
+    //the filter the view was drawn with: the same again draws nothing
+    Logcat::Filter drawnFilter;
+    //lines that came while paused (shown when it goes on), and whether the filter changed meanwhile
+    int linesWhilePaused = 0;
+    bool filterChangedWhilePaused = false;
+    //maxLines(), read when the settings change (not on every chunk)
+    int lineLimit = maxLines();
     //logcat is closed to be started again
     bool restarting = false;
 };
