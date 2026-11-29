@@ -12,6 +12,20 @@
 #include <QRegularExpression>
 #include <QTextStream>
 
+
+//compiled once (they were built again for every column, chunk or line); const, so shared safely
+namespace {
+const QRegularExpression kBusyboxMemUnit("(\\d)m(\\d)");
+const QRegularExpression kBusyboxBraces("\\{.+\\} (.+)");
+const QRegularExpression kBusyboxBrackets("\\[(.+)\\]");
+const QRegularExpression kBusyboxAt("(.+)@.+");
+const QRegularExpression kBusyboxCommandTail("(\\d+\\s+\\d+\\s+\\d+\\.\\d+\\s+[^\\s]+\\s).+");
+const QRegularExpression kDecimal("\\d+\\.\\d+");
+const QRegularExpression kDumpsysUnknown("Unknown\\W\\s{10,}");
+const QRegularExpression kDumpsysInnerSpace("(\\S)\\s(\\S)");
+const QRegularExpression kSpaces("\\s+");
+}
+
 namespace parsers {
 
 /* same logic as adbViewer::getHeaderIDbyNameOf*: case-insensitive *contains* match
@@ -61,8 +75,6 @@ LogcatChunk filterLogcatLines(const QList<QByteArray> &rawLines, bool filterEnab
     if (filterEnabled && useRegexp && condition != "" && appendText != "")
         {
 
-            QTextStream cout(stdout);
-            cout << appendText << Qt::endl;
             QRegularExpression reg(condition);
 
             QRegularExpressionMatchIterator i = reg.globalMatch(appendText);
@@ -93,15 +105,15 @@ void parseTopProcessList(QString result, const QString &topVersion, const QStrin
     //another stupid thing for busybox only
     if (topVersion.toLower().contains("busybox"))
         {
-            result.replace(QRegularExpression("(\\d)m(\\d)"), "\\1m \\2");
+            result.replace(kBusyboxMemUnit, "\\1m \\2");
             //busybox shows command instead names so this attempt to get names from command
             //change column name
             result.replace(" COMMAND", " Name");
             //set of shitty rules to remove shit
-            result.replace(QRegularExpression("\\{.+\\} (.+)"), "\\1");
-            result.replace(QRegularExpression("\\[(.+)\\]"), "\\1");
-            result.replace(QRegularExpression("(.+)@.+"), "\\1");
-            result.replace(QRegularExpression("(\\d+\\s+\\d+\\s+\\d+\\.\\d+\\s+[^\\s]+\\s).+"), "\\1");
+            result.replace(kBusyboxBraces, "\\1");
+            result.replace(kBusyboxBrackets, "\\1");
+            result.replace(kBusyboxAt, "\\1");
+            result.replace(kBusyboxCommandTail, "\\1");
         }
     QStringList allprocesses;
     allprocesses.append(result.split("\n"));
@@ -415,15 +427,15 @@ int parseTopMonitorChunk(QString appendText, const QString &dt, const QString &t
     int vszColID = headerIdByName(model, "VSZ");
     if (topVersion.toLower().contains("busybox"))
         {
-            appendText.replace(QRegularExpression("(\\d)m(\\d)"), "\\1m \\2");
+            appendText.replace(kBusyboxMemUnit, "\\1m \\2");
             //busybox shows command instead names so this attempt to get names from command
             //change column name
             appendText.replace(" COMMAND", " Name");
             //set of shitty rules to remove shit
-            appendText.replace(QRegularExpression("\\{.+\\} (.+)"), "\\1");
-            appendText.replace(QRegularExpression("\\[(.+)\\]"), "\\1");
-            appendText.replace(QRegularExpression("(.+)@.+"), "\\1");
-            appendText.replace(QRegularExpression("(\\d+\\s+\\d+\\s+\\d+\\.\\d+\\s+[^\\s]+\\s).+"), "\\1");
+            appendText.replace(kBusyboxBraces, "\\1");
+            appendText.replace(kBusyboxBrackets, "\\1");
+            appendText.replace(kBusyboxAt, "\\1");
+            appendText.replace(kBusyboxCommandTail, "\\1");
         }
 
     if (!appendText.contains(serial))
@@ -586,7 +598,7 @@ int parseTopMonitorChunk(QString appendText, const QString &dt, const QString &t
                                                 }
 
                                         }
-                                    if (columnvalue.contains(QRegularExpression("\\d+\\.\\d+")))
+                                    if (columnvalue.contains(kDecimal))
                                         {
                                             //int floatplaces=0;
                                             bool OK;
@@ -758,8 +770,8 @@ DumpsysLines parseDumpsysMeminfo(QString result, const QString &appName, const Q
     QTextStream cout(stdout);
     if (!result.toLower().contains("no process found") && result != "")
         {
-            result.replace(QRegularExpression("Unknown\\W\\s{10,}"), "Unknown:    0   ");
-            result.replace(QRegularExpression("(\\S)\\s(\\S)"), "\\1_\\2");
+            result.replace(kDumpsysUnknown, "Unknown:    0   ");
+            result.replace(kDumpsysInnerSpace, "\\1_\\2");
             //result=result.trimmed();
             while (result.contains("  "))
                 {
@@ -868,7 +880,7 @@ DumpsysLines parseDumpsysMeminfo(QString result, const QString &appName, const Q
                             else if (subcurrentsection == "appsummary" && appSummaryHeaders.isEmpty())
                             {
                                 // This is the header line, e.g. "Pss(KB) Rss(KB)"
-                                appSummaryHeaders = str.simplified().split(QRegularExpression("\\s+"));
+                                appSummaryHeaders = str.simplified().split(kSpaces);
                             }
                             else if (subcurrentsection == "appsummary" && str.contains("------"))
                             {
@@ -880,7 +892,7 @@ DumpsysLines parseDumpsysMeminfo(QString result, const QString &appName, const Q
                                 if (str.contains("TOTAL"))
                                 {
                                     // Example: TOTAL_PSS: 699389 TOTAL_RSS: 619779 TOTAL_SWAP_PSS: 322743
-                                    QStringList totalTokens = str.simplified().split(QRegularExpression("\\s+"));
+                                    QStringList totalTokens = str.simplified().split(kSpaces);
                                     for (int i = 0; i < totalTokens.size(); ++i)
                                     {
                                         if (totalTokens[i].contains(":"))
@@ -897,7 +909,7 @@ DumpsysLines parseDumpsysMeminfo(QString result, const QString &appName, const Q
                                 // Handle regular App_Summary rows
                                 else
                                 {
-                                    QStringList tokens = str.simplified().split(QRegularExpression("\\s+"));
+                                    QStringList tokens = str.simplified().split(kSpaces);
                                     if (!tokens.isEmpty())
                                     {
                                         QString rowLabel = tokens[0];
