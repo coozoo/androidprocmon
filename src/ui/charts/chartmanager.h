@@ -72,7 +72,7 @@ public slots:
     void fitAllCharts();
 
 public:
-    //the time column of the monitors' data: ISO with ms, or the older dd/MM/yyyy_hh:mm:ss; invalid when neither
+    //the time column of the monitors' data (Timestamp::parse); invalid when it is none
     static QDateTime parseTime(const QString &time);
 
 protected:

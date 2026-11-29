@@ -44,7 +44,7 @@ namespace {
 // timestamps of the running clock
 QString normalize(QString s)
 {
-    s.replace(QRegularExpression("\\d\\d/\\d\\d/\\d{4}[ _]\\d\\d:\\d\\d:\\d\\d"), "<dt>");
+    s.replace(QRegularExpression("\\d{4}-\\d\\d-\\d\\d \\d\\d:\\d\\d:\\d\\d\\.\\d{3}"), "<dt>");
     return s;
 }
 }
@@ -526,6 +526,7 @@ private slots:
         QCOMPARE(chart.customPlot->yAxis->range().lower, 0.0);
         QVERIFY(chart.customPlot->yAxis->range().upper >= 55);
         // the time in the parsed form of both of the monitors' formats
+        QCOMPARE(chartManager::parseTime("2026-11-29 10:00:00.000"), start);
         QCOMPARE(chartManager::parseTime("2026-11-29T10:00:00.000"), start);
         QCOMPARE(chartManager::parseTime("29/11/2026_10:00:00"), start);
         QVERIFY(!chartManager::parseTime("yesterday").isValid());

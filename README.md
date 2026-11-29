@@ -303,6 +303,8 @@ If everything fine you will see devices list on the top of "ADB manager" tab aft
    
    NameOfProcess_pid_top.csv
    NameOfProcess_pid_dumpsys.csv
+
+   The first column is the time of the row, ISO 8601 with milliseconds: `2026-11-29 10:00:00.123` (up to 0.92 it was `29/11/2026_10:00:00`). The tables show it the same way, the charts use it for their time axis.
    
    Images are saved here in the "saved_charts" folder and arranged by folders with date when save button has been pressed.
    

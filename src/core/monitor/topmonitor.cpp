@@ -5,6 +5,7 @@
 #include <QDateTime>
 #include <QTextStream>
 #include "parsers.h"
+#include "timestamp.h"
 #include "statscsv.h"
 
 TopMonitor::TopMonitor(AdbClient *adbClient, const DeviceSession *deviceSession, QObject *parent)
@@ -116,7 +117,8 @@ void TopMonitor::processTopStatUpdateText()
 {
     QTextStream cout(stdout);
     //timestamp date
-    QString dt = QDateTime::currentDateTime().toString("dd/MM/yyyy_hh:mm:ss");
+    //the parser splits top's line at spaces and turns the first column's '_' back into one
+    QString dt = Timestamp::now().replace(' ', '_');
     QString appendText(processTopStatExec->readAll());
     int rowj = parsers::parseTopMonitorChunk(appendText, dt, session->topVersion, filter, session->serial,
                                             session->policyList, totalCPUcolumnCounter, totalCPUBuffer, processTopStat_model,

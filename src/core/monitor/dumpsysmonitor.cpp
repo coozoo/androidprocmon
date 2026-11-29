@@ -5,6 +5,7 @@
 #include <QDateTime>
 #include <QTextStream>
 #include "parsers.h"
+#include "timestamp.h"
 #include "statscsv.h"
 
 DumpsysMonitor::DumpsysMonitor(AdbClient *adbClient, const DeviceSession *deviceSession, QObject *parent)
@@ -57,7 +58,7 @@ void DumpsysMonitor::on_dumpsysProcTimer()
         {
             return;
         }
-    QString dt = QDateTime::currentDateTime().toString("dd/MM/yyyy_hh:mm:ss");
+    QString dt = Timestamp::now();
     waiting = true;
     //without blocking the window: dumpsys can take seconds
     adb->executeAsync("-s " + session->serial + " shell dumpsys meminfo " + filter, this, [this, dt](const QString &result)

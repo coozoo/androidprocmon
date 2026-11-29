@@ -5,6 +5,7 @@ INCLUDEPATH += $$PWD/parsers $$PWD/adb $$PWD/storage $$PWD/monitor $$PWD/update
 CORE_HEADERS = \
     $$PWD/parsers/parsers.h \
     $$PWD/parsers/chartrules.h \
+    $$PWD/parsers/timestamp.h \
     $$PWD/adb/adbclient.h \
     $$PWD/adb/adberror.h \
     $$PWD/adb/devicewatcher.h \

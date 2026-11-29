@@ -396,7 +396,7 @@ int buildTopMonitorHeaders(QString result, QString resulttotalcpu, const QString
 }
 
 /* from adbViewer::processTopStatUpdateText
- * appendText - chunk read from streaming top, dt - timestamp dd/MM/yyyy_hh:mm:ss
+ * appendText - chunk read from streaming top, dt - timestamp (Timestamp::now())
  * return: row index appended to model or -1 if chunk produced no row
  */
 int parseTopMonitorChunk(QString appendText, const QString &dt, const QString &topVersion, const QString &filter, const QString &serial,
@@ -754,7 +754,7 @@ void writeStatCSVFile(QString filepath, QString appendFileName, QString logLine,
 }
 
 /* from adbViewer::on_dumpsysProcTimer
- * result - output of dumpsys meminfo <appName>, dt - timestamp dd/MM/yyyy_hh:mm:ss
+ * result - output of dumpsys meminfo <appName>, dt - timestamp (Timestamp::now())
  */
 DumpsysLines parseDumpsysMeminfo(QString result, const QString &appName, const QString &dt)
 {

@@ -2,6 +2,7 @@
  */
 #include "chartmanager.h"
 #include "chartrules.h"
+#include "timestamp.h"
 
 chartManager::chartManager(QWidget *parent) : QWidget(parent)
 {
@@ -241,12 +242,5 @@ void chartManager::fitAllCharts()
 
 QDateTime chartManager::parseTime(const QString &time)
 {
-    //ISO with milliseconds ("2026-11-29T05:20:01.123"), or the older "29/11/2026_05:20:01"
-    QDateTime parsed = QDateTime::fromString(time, Qt::ISODateWithMs);
-    if (!parsed.isValid())
-        {
-            parsed = QDateTime::fromString(time, "dd/MM/yyyy_hh:mm:ss");
-        }
-    return parsed;
+    return Timestamp::parse(time);
 }
-
