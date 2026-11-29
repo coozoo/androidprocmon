@@ -46,7 +46,6 @@ public:
     //points a graph keeps (about 11 hours at one point every 2 seconds)
     static const int maxPoints = 20000;
 
-    QGridLayout *main_gridlayout;
     void setupRealtimeDataDemo(QCustomPlot *customPlot);
     QCustomPlot *customPlot;
     QDockWidget *chart_dockwidget;

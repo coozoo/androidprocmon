@@ -13,7 +13,6 @@ const int kClickDistance = 5;
 
 chartRealTime::chartRealTime(QMainWindow *parent) : QMainWindow(parent)
 {
-    main_gridlayout=new QGridLayout();
     //create dock to place chart over it (the parent window owns it, and it the plot)
     chart_dockwidget=new QDockWidget(parent);
     parent->addDockWidget(Qt::RightDockWidgetArea, chart_dockwidget);
@@ -48,7 +47,6 @@ chartRealTime::chartRealTime(QMainWindow *parent) : QMainWindow(parent)
 
     //set init data of chart
     setupRealtimeDataDemo(customPlot);
-    parent->setLayout(main_gridlayout);
 
     //connect visibility signal for replotting
     connect(chart_dockwidget, &QDockWidget::visibilityChanged, this, &chartRealTime::on_visibilityChanged);
