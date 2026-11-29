@@ -173,7 +173,7 @@ public:
         emit androidVersionChanged(androidVersion);
     }
     QString getandroidVersion() const
-    { return androidDevice; }
+    { return androidVersion; }
 
     void settopVersion(QString m_topVersion)
     {

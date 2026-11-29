@@ -64,7 +64,6 @@ Pinned in golden files (no separate test yet):
 
 In UI code (pinned by the UI smoke test where noted):
 
-- `adbViewer::getandroidVersion()` returns the device serial
 - dumpsys "Clear" empties the table but keeps the monitor running, top "Clear" stops it
   (`golden/ui_clear.txt`)
 
