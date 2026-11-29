@@ -52,6 +52,7 @@
 #include "processlistview.h"
 #include "topmonitorview.h"
 #include "dumpsysmonitorview.h"
+#include "cpumonitorview.h"
 #include "devicesession.h"
 #include "parsers.h"
 #include "adbclient.h"
@@ -110,6 +111,8 @@ public:
     ProcessListView *processListView;
     TopMonitorView *topMonitorView;
     DumpsysMonitorView *dumpsysMonitorView;
+    //shown in a tab of its own (mainContainer), next to the charts
+    CpuMonitorView *cpuMonitorView;
 
     QComboBox *devicesList_combobox;
     QLabel *androidVersion_label;
@@ -127,6 +130,7 @@ public:
         logcatView->setSessionFolder(strDateTimeFile);
         execute_dock->setSessionFolder(strDateTimeFile);
         dumpsysMonitorView->monitor->setSessionFolder(strDateTimeFile);
+        cpuMonitorView->monitor->setSessionFolder(strDateTimeFile);
     }
     QString getstrDateTimeFile() const
     { return strDateTimeFile; }
@@ -192,6 +196,7 @@ private:
     QString resumeSerial;
     bool resumeTop = false;
     bool resumeDumpsys = false;
+    bool resumeCpu = false;
     //chooseWhenListed's device
     QString pendingChoice;
 

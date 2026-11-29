@@ -23,6 +23,10 @@ CORE_HEADERS = \
     $$PWD/monitor/processsortfilter.h \
     $$PWD/monitor/topmonitor.h \
     $$PWD/monitor/dumpsysmonitor.h \
+    $$PWD/monitor/cpustats.h \
+    $$PWD/monitor/cpumonitor.h \
+    $$PWD/monitor/threadmonitor.h \
+    $$PWD/monitor/processactions.h \
     $$PWD/update/releasecheck.h
 
 CORE_SOURCES = \
@@ -44,6 +48,10 @@ CORE_SOURCES = \
     $$PWD/monitor/processsortfilter.cpp \
     $$PWD/monitor/topmonitor.cpp \
     $$PWD/monitor/dumpsysmonitor.cpp \
+    $$PWD/monitor/cpustats.cpp \
+    $$PWD/monitor/cpumonitor.cpp \
+    $$PWD/monitor/threadmonitor.cpp \
+    $$PWD/monitor/processactions.cpp \
     $$PWD/update/releasecheck.cpp
 
 HEADERS += $$CORE_HEADERS

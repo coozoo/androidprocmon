@@ -5,7 +5,9 @@
 #ifndef TOPMONITOR_H
 #define TOPMONITOR_H
 
+#include <QHash>
 #include <QObject>
+#include <QSet>
 #include <QProcess>
 #include <QStandardItemModel>
 #include "adbclient.h"
@@ -20,9 +22,11 @@ public:
     ~TopMonitor();
 
     QStandardItemModel *model() const { return processTopStat_model; }
-    bool isRunning() const { return processTopStatExec->processId() != 0; }
+    //also while the headers are read, before top runs
+    bool isRunning() const { return starting || processTopStatExec->processId() != 0; }
 
     //starts when not running and filter isn't empty; return: started
+    //(the headers are read without blocking, top starts after them: started() then)
     //filter - process name (end of the line), interval - top delay in seconds as text
     bool start(const QString &filterText, const QString &intervalText);
     void stop();
@@ -33,6 +37,25 @@ public:
     //where the csv logs go
     QString logFolder() const { return AppPaths::sessionDir(sessionFolder); }
     void setLogEnabled(bool enabled) { logEnabled = enabled; }
+    //the charts get CPU of the whole device as 100% (toybox counts each core as 100%); the csv keeps top's values
+    void setNormalised(bool normalised) { normalise = normalised; }
+    bool isNormalised() const { return normalise; }
+
+    //toybox 0.7 repeats its first frame forever in batch mode: top runs once per round instead
+    static bool needsRoundLoop(const QString &topVersion);
+    //the command of the running top on the device
+    static QString streamCommand(const QString &topCommand, const QString &topVersion, const QString &filter, const QString &interval);
+    //the end of every round of the round loop
+    static QString roundMarker() { return "__APM_TOP__"; }
+    //output of top (a chunk, or a whole round of the loop): the thread counts it carries taken out, a row parsed
+    //return: the row added, -1 when none
+    int applyChunk(const QString &text, const QString &dt);
+    //the table's columns from top's header line and its total cpu line (what start() reads first)
+    void setHeaders(const QString &header, const QString &totalCpu);
+    //thread counts (RSS) asked of adb and not answered yet
+    bool hasPendingQuestions() const { return !asked.isEmpty(); }
+    //the process the rows are of (start() sets it)
+    void setFilter(const QString &filterText) { filter = filterText; }
 
 signals:
     void headersReady();
@@ -46,6 +69,13 @@ private slots:
     void processTopStatUpdateText();
 
 private:
+    //the headers read: top starts
+    void startStream(const QString &header, const QString &totalCpu, const QString &intervalText);
+    //what the parser asks adb (thread count, RSS of the row's pid): from the stream or from the last answer,
+    //never waited for (an answer not there yet is asked for, the next row gets it)
+    QString cachedAnswer(const QString &command);
+
+private:
     AdbClient *adb;
     const DeviceSession *session;
     QProcess *processTopStatExec;
@@ -53,6 +83,13 @@ private:
     QString filter;
     QString sessionFolder;
     bool logEnabled = true;
+    bool normalise = false;
+    bool starting = false;
+    //a start asked again while the headers were read: the old answers are dropped
+    int startNumber = 0;
+    QString streamBuffer;
+    QHash<QString, QString> answers;
+    QSet<QString> asked;
 
     //some kind of global buffer which updated from processTopStatUpdateText
     //don't forget to reset it after/before using (actually stopping/starting top process monitor)

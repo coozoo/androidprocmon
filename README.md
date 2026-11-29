@@ -274,6 +274,7 @@ If everything fine you will see devices list on the top of "ADB manager" tab aft
    * "Auto" keeps the list up to date (every few seconds, the pause is next to it); the sort, the filter, the selected process and the scroll position stay while it updates.
    * Click a column to sort by it (again - the other way round), Shift+click (or Ctrl+click) to sort by one more column; numbers sort as numbers.
    * The filter box shows the processes where any column contains the text: a name, a user, a PID.
+   * Right click on a process, as in a task manager: "Threads..." (the threads and the CPU each uses), End (SIGTERM), Kill (SIGKILL), Pause/Resume (SIGSTOP/SIGCONT), Priority (nice -20...19) and, for an app, "Force-stop app" (`am force-stop`). Without root Android allows these only on the shell's own processes: "As root (su)" at the bottom of the menu runs them with su on a rooted device; an app can always be force-stopped. Ending a part of Android (system_server, zygote...) is asked first: the device restarts.
    
      <img src="https://cloud.githubusercontent.com/assets/25594311/23210845/0650ad6c-f908-11e6-99cb-6434aed82b95.png" width="50%"></img> 
 
@@ -286,7 +287,8 @@ If everything fine you will see devices list on the top of "ADB manager" tab aft
    * delay how often request data, default is 5 seconds;
    * "Stop" button to stop monitoring;
    * "Log" checkbox if marked then write to file (marked by default);
-   * "Clear" button to clear stats in table.
+   * "Clear" button to clear stats in table;
+   * "100% = device" (top): toybox top counts every core as 100% ("800%cpu" on 8 cores), ticked the charts show CPU as a part of the whole device; the table and the csv keep top's values.
     Exactly the same set of elements for dumpsys section.
     <img src="https://cloud.githubusercontent.com/assets/25594311/23210847/0651474a-f908-11e6-8201-38e315c20235.png" width="50%"></img>
     
@@ -319,6 +321,13 @@ If everything fine you will see devices list on the top of "ADB manager" tab aft
    
    Images are saved here in the "saved_charts" folder and arranged by folders with date when save button has been pressed.
    
+   ### CPU
+   The "CPU" tab next to the charts reads the device's CPU every few seconds (Start, the pause next to it):
+   * the load of the device and of every core (user, system, IO wait), from `/proc/stat`;
+   * each core's frequency, its range and governor; cores switched off are shown as such;
+   * the temperatures, when the device lets them be read (most need root);
+   * charts of all that (made for the device's cores), `cpu.csv` in the run's folder when "Log" is ticked (-1: a core switched off).
+
    ### ADB logcat viewer
    There is possibility to view logcat.
    Simply mark "Enable" checkbox on the top left corner. And application will start logcat.
@@ -380,7 +389,7 @@ only some:
 
 The Linux packages are built on Ubuntu 22.04 with its own Qt 6.2, so that they run on every
 system still in use and on all newer ones. Use nothing newer than Qt 6.2's API (for example
-`QCheckBox::checkStateChanged` is Qt 6.7: use `toggled`).
+`QCheckBox::checkStateChanged` is Qt 6.7: use `toggled`). The code is C++20 (gcc 11 there).
 
 ### Don't break the parsers
 

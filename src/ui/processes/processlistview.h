@@ -32,9 +32,14 @@ public:
     QTableView *processList_tableview;
     QLineEdit *processListStatus_lineedit;
 
+    //the menu's actions run as root (su)
+    bool actionsAsRoot() const;
+
 signals:
     //"Monitor Process" of the context menu: name of the selected process
     void monitorRequested(const QString &name);
+    //a menu action ended: what it did or why it didn't
+    void actionDone(const QString &text, bool ok);
 
 public slots:
     void getProcesslist();
@@ -51,6 +56,15 @@ private:
     void showCount();
     //the sort keys, kept in the settings between runs
     void saveSortKeys() const;
+    //a cell of the row under the menu, by its column's name
+    QString cell(int row, const QString &column) const;
+    //runs a command of the menu on the process, says how it went, and reads the list again
+    void runAction(const QString &command, const QString &what);
+    //system_server, zygote...: the device restarts when they end
+    static bool isCritical(const QString &name);
+
+    AdbClient *adb;
+    const DeviceSession *session;
 };
 
 #endif // PROCESSLISTVIEW_H

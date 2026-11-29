@@ -98,6 +98,21 @@ def main():
         os.execv("/bin/sh", ["sh"])
     elif "shell ls -1ap" in cmd:
         out("./\n../\n.face/\nAlarms/\nAndroid/\nDCIM/\nDownload/\nnotes.txt\n")
+    elif "__APM_CPU__" in cmd:
+        # the CPU monitor's loop: the two recorded rounds, then nothing more (one load reading)
+        out(fixture("android8_toybox073/cpu_rounds.txt"))
+        forever()
+    elif "__APM_THREADS__" in cmd:
+        out(fixture("android8_toybox073/threads_system_server.txt"))
+        forever()
+    elif "__APM_RC__" in cmd:
+        # the process list's menu: another user's process without root, as the SM-G930F answers
+        if "kill -" in cmd and " 4076" in cmd and "su " not in cmd:
+            out("__APM_RC__ 1\n/system/bin/sh: kill: 4076: Operation not permitted\n")
+        elif "su " in cmd:
+            out("/system/bin/sh: su: not found\n__APM_RC__ 127\n")
+        else:
+            out("__APM_RC__ 0\n")
     elif "getprop ro.build.version.release" in cmd:
         out("10\n")
     elif "getprop ro.build.version.sdk" in cmd:

@@ -48,6 +48,9 @@ mainContainer::mainContainer(QWidget *parent) : QWidget(parent), ui(new Ui::main
     chartsDumpsys->setjsonChartRuleObject(jsonDumpsysRuleStr);
     chartsDumpsys->connectTracers();
     connect(adbViewer_cont, &adbViewer::processDumpsysStatNewData, chartsDumpsys, &chartManager::dataIncome);
+    //the CPU monitor: a tab with its table and charts (made for the device's cores)
+    CpuMonitorView *cpuView = adbViewer_cont->cpuMonitorView;
+    ui->adbviewer_tabWidget->addTab(cpuView, tr("CPU"));
 
     //QAction* resetAllCharts_toolbutton = new QAction("Reset All Charts",ui->toolbar);
     //resetAllCharts_toolbutton->setToolTip("Reset All Charts");
@@ -123,6 +126,20 @@ mainContainer::mainContainer(QWidget *parent) : QWidget(parent), ui(new Ui::main
     connect(resetAllCharts_toolbutton, &QToolButton::clicked, chartsDumpsys, &chartManager::resetAllCharts);
     connect(fitAllCharts_toolbutton, &QToolButton::clicked, chartsTop, &chartManager::fitAllCharts);
     connect(fitAllCharts_toolbutton, &QToolButton::clicked, chartsDumpsys, &chartManager::fitAllCharts);
+    connect(resetAllCharts_toolbutton, &QToolButton::clicked, this, [cpuView]()
+    {
+        if (cpuView->charts())
+            {
+                cpuView->charts()->resetAllCharts();
+            }
+    });
+    connect(fitAllCharts_toolbutton, &QToolButton::clicked, this, [cpuView]()
+    {
+        if (cpuView->charts())
+            {
+                cpuView->charts()->fitAllCharts();
+            }
+    });
     connect(showhideTop, &QToolButton::clicked, this, &mainContainer::on_showhidebuttons_clicked);
     connect(showhideDump, &QToolButton::clicked, this, &mainContainer::on_showhidebuttons_clicked);
     connect(range_spinbox, &QSpinBox::valueChanged, this, &mainContainer::on_range_spinbox_valueChanged);
@@ -141,6 +158,8 @@ mainContainer::mainContainer(QWidget *parent) : QWidget(parent), ui(new Ui::main
         }
     connect(flow_checkbox,&QCheckBox::toggled,chartsTop,&chartManager::setisflow);
     connect(flow_checkbox,&QCheckBox::toggled,chartsDumpsys,&chartManager::setisflow);
+    connect(flow_checkbox, &QCheckBox::toggled, cpuView, &CpuMonitorView::setChartFlow);
+    cpuView->setChartRange(range_spinbox->value() * 60);
 
 }
 
@@ -215,6 +234,7 @@ void mainContainer::on_range_spinbox_valueChanged(int range)
     //convert to minutes
     chartsTop->setAllRanges(range * 60);
     chartsDumpsys->setAllRanges(range * 60);
+    adbViewer_cont->cpuMonitorView->setChartRange(range * 60);
 }
 
 /* slot to call on image save button
@@ -231,6 +251,10 @@ int mainContainer::on_savechartimages_toolbutton_clicked()
         }
     chartsTop->saveAllCharts(filepath + "top_", imageformat_combobox->currentText(), imagewidth_spinbox->value(), imageheight_spinbox->value());
     chartsDumpsys->saveAllCharts(filepath + "dumpsys_", imageformat_combobox->currentText(), imagewidth_spinbox->value(), imageheight_spinbox->value());
+    if (chartManager *cpu = adbViewer_cont->cpuMonitorView->charts())
+        {
+            cpu->saveAllCharts(filepath + "cpu_", imageformat_combobox->currentText(), imagewidth_spinbox->value(), imageheight_spinbox->value());
+        }
     const int saved = QDir(filepath).entryList(QDir::Files).size();
     notify::showSavedToast(this, saved > 0 ? tr("Saved %1 charts \u2192 %2").arg(saved).arg(QDir::toNativeSeparators(filepath))
                                            : tr("No chart was saved into %1").arg(QDir::toNativeSeparators(filepath)),

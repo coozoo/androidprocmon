@@ -14,7 +14,7 @@ TRANSLATIONS = ./translations/$${TARGET}_en_US.ts ./translations/$${TARGET}_uk_U
 CODECFORSRC = UTF-8
 TEMPLATE = app
 
-CONFIG += c++17
+CONFIG += c++20
 CONFIG += lrelease
 CONFIG += embed_translations
 # do not show qDebug() messages in release builds
@@ -51,7 +51,7 @@ INSTALLS += target icon desktop metainfo
 # Tests build into a shadow subdir under the current Makefile dir
 # ($$OUT_PWD). Source path comes from $$PWD.
 tests {
-    TEST_NAMES = adbdevices topdetect topproclist topmonitor dumpsys logcat statcsv chartrules apppaths releasecheck platformtools processsort processstream wifidebug console
+    TEST_NAMES = adbdevices topdetect topproclist topmonitor dumpsys logcat statcsv chartrules apppaths releasecheck platformtools processsort processstream wifidebug console cpu
     unix:!macx: TEST_NAMES += ui
     check.commands = \
         mkdir -p $$OUT_PWD/tests-shadow && \

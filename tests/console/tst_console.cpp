@@ -1,4 +1,5 @@
 /* ConsoleSession: one shell kept open, commands, their output, exit code and directory, interrupt, su */
+#include <QDir>
 #include <QFile>
 #include <QSignalSpy>
 #include <QTemporaryDir>

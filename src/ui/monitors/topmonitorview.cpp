@@ -6,6 +6,7 @@
 #include <QGridLayout>
 #include <QHeaderView>
 #include <QScrollBar>
+#include <QSettings>
 #include <QTextStream>
 
 TopMonitorView::TopMonitorView(AdbClient *adbClient, const DeviceSession *deviceSession, QWidget *parent) : QGroupBox(parent)
@@ -32,6 +33,14 @@ TopMonitorView::TopMonitorView(AdbClient *adbClient, const DeviceSession *device
     processTopStatEnableLog_checkbox->setChecked(true);
     processTopStatEnableLog_checkbox->setText(tr("Log"));
     processTopStatEnableLog_checkbox->setToolTip(tr("Enable/disable writing to file"));
+    processTopStatNormalise_checkbox = new QCheckBox(tr("100% = device"));
+    processTopStatNormalise_checkbox->setObjectName("topNormaliseCheck");
+    processTopStatNormalise_checkbox->setToolTip(tr("Charts: CPU as a part of the whole device.\n"
+                                                    "Toybox top counts every core as 100% (\"800%cpu\" on 8 cores);\n"
+                                                    "ticked, its CPU values are divided by the number of cores.\n"
+                                                    "The table and the csv keep top's own values."));
+    processTopStatNormalise_checkbox->setChecked(QSettings().value("topMonitor/normalise", false).toBool());
+    monitor->setNormalised(processTopStatNormalise_checkbox->isChecked());
     //where the csv files go
     processTopStatOpenFolder_toolbutton = new QToolButton();
     processTopStatOpenFolder_toolbutton->setObjectName("topOpenFolderButton");
@@ -66,10 +75,11 @@ TopMonitorView::TopMonitorView(AdbClient *adbClient, const DeviceSession *device
     processTopStat_gridlayout->addWidget(processTopStatTimeout_spinbox, 0, 1);
     processTopStat_gridlayout->addWidget(processTopStatStartStop_pushbutton, 0, 2);
     processTopStat_gridlayout->addWidget(processTopStatEnableLog_checkbox, 0, 3);
-    processTopStat_gridlayout->addWidget(processTopStatOpenFolder_toolbutton, 0, 4);
-    processTopStat_gridlayout->addWidget(processTopStatClear_toolbutton, 0, 5);
-    processTopStat_gridlayout->addWidget(processTopStat_tableview, 1, 0, 1, 6);
-    processTopStat_gridlayout->addWidget(processTopStatStatus_lineedit, 2, 0, 1, 6);
+    processTopStat_gridlayout->addWidget(processTopStatNormalise_checkbox, 0, 4);
+    processTopStat_gridlayout->addWidget(processTopStatOpenFolder_toolbutton, 0, 5);
+    processTopStat_gridlayout->addWidget(processTopStatClear_toolbutton, 0, 6);
+    processTopStat_gridlayout->addWidget(processTopStat_tableview, 1, 0, 1, 7);
+    processTopStat_gridlayout->addWidget(processTopStatStatus_lineedit, 2, 0, 1, 7);
 
     //clear top table button clicked
     connect(processTopStatClear_toolbutton, &QToolButton::clicked, this, &TopMonitorView::clearProcessTopStat);
@@ -80,6 +90,11 @@ TopMonitorView::TopMonitorView(AdbClient *adbClient, const DeviceSession *device
         notify::openFolder(this, {monitor->logFolder(), AppPaths::statsDir()});
     });
     connect(processTopStatEnableLog_checkbox, &QCheckBox::toggled, monitor, &TopMonitor::setLogEnabled);
+    connect(processTopStatNormalise_checkbox, &QCheckBox::toggled, this, [this](bool on)
+    {
+        QSettings().setValue("topMonitor/normalise", on);
+        monitor->setNormalised(on);
+    });
     connect(monitor, &TopMonitor::headersReady, processTopStat_tableview, &QTableView::resizeColumnsToContents);
     connect(monitor, &TopMonitor::started, this, &TopMonitorView::on_started);
     connect(monitor, &TopMonitor::stopped, this, &TopMonitorView::on_processTopStat_closed);

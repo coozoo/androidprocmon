@@ -1,7 +1,7 @@
 # UI smoke test: the program's widgets against a fake adb (Linux: the fake is a Python script)
 
 QT += core gui widgets printsupport testlib
-CONFIG += console testcase c++17
+CONFIG += console testcase c++20
 CONFIG -= app_bundle
 TARGET = tst_ui
 

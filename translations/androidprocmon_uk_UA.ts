@@ -126,6 +126,116 @@
     </message>
 </context>
 <context>
+    <name>CpuMonitor</name>
+    <message>
+        <source>Core</source>
+        <translation>Ядро</translation>
+    </message>
+    <message>
+        <source>Online</source>
+        <translation>Увімкнене</translation>
+    </message>
+    <message>
+        <source>Load %</source>
+        <translation>Навантаження %</translation>
+    </message>
+    <message>
+        <source>User %</source>
+        <translation>Користувач %</translation>
+    </message>
+    <message>
+        <source>System %</source>
+        <translation>Система %</translation>
+    </message>
+    <message>
+        <source>IO wait %</source>
+        <translation>Очікування вводу-виводу %</translation>
+    </message>
+    <message>
+        <source>MHz</source>
+        <translation>МГц</translation>
+    </message>
+    <message>
+        <source>Min MHz</source>
+        <translation>Мін. МГц</translation>
+    </message>
+    <message>
+        <source>Max MHz</source>
+        <translation>Макс. МГц</translation>
+    </message>
+    <message>
+        <source>Governor</source>
+        <translation>Регулятор</translation>
+    </message>
+    <message>
+        <source>Sensor</source>
+        <translation>Датчик</translation>
+    </message>
+    <message>
+        <source>°C</source>
+        <translation>°C</translation>
+    </message>
+    <message>
+        <source>adb ended (exit code %1)</source>
+        <translation>adb завершився (код виходу %1)</translation>
+    </message>
+    <message>
+        <source>All</source>
+        <translation>Усі</translation>
+    </message>
+    <message>
+        <source>yes</source>
+        <translation>так</translation>
+    </message>
+    <message>
+        <source>no</source>
+        <translation>ні</translation>
+    </message>
+</context>
+<context>
+    <name>CpuMonitorView</name>
+    <message>
+        <source>Start</source>
+        <translation>Старт</translation>
+    </message>
+    <message>
+        <source>Read the load, frequency and temperatures of the device&apos;s CPU</source>
+        <translation>Читати навантаження, частоту і температури процесора пристрою</translation>
+    </message>
+    <message>
+        <source> s</source>
+        <translation> с</translation>
+    </message>
+    <message>
+        <source>How often</source>
+        <translation>Як часто</translation>
+    </message>
+    <message>
+        <source>Log</source>
+        <translation>Журнал</translation>
+    </message>
+    <message>
+        <source>Write cpu.csv into this run&apos;s data folder</source>
+        <translation>Писати cpu.csv у теку даних цього запуску</translation>
+    </message>
+    <message>
+        <source>Open the folder of the csv files</source>
+        <translation>Відкрити теку csv-файлів</translation>
+    </message>
+    <message>
+        <source>Temperatures: none readable (most devices need root for them)</source>
+        <translation>Температури: жодної не прочитати (більшості пристроїв для них потрібен root)</translation>
+    </message>
+    <message>
+        <source>Stop</source>
+        <translation>Стоп</translation>
+    </message>
+    <message>
+        <source>Stopped: %1</source>
+        <translation>Зупинено: %1</translation>
+    </message>
+</context>
+<context>
     <name>DumpsysMonitorView</name>
     <message>
         <source>Clear</source>
@@ -688,6 +798,160 @@ Shift+клац (або Ctrl+клац) — сортувати ще й за цим
         <translation>Моніторити процес</translation>
     </message>
     <message>
+        <source>Threads...</source>
+        <translation>Потоки...</translation>
+    </message>
+    <message>
+        <source>The threads of the process and the CPU each uses</source>
+        <translation>Потоки процесу і скільки процесора використовує кожен</translation>
+    </message>
+    <message>
+        <source>End (terminate)</source>
+        <translation>Завершити (terminate)</translation>
+    </message>
+    <message>
+        <source>SIGTERM: asks the process to end</source>
+        <translation>SIGTERM: просить процес завершитися</translation>
+    </message>
+    <message>
+        <source>Kill</source>
+        <translation>Вбити</translation>
+    </message>
+    <message>
+        <source>SIGKILL: ends it at once</source>
+        <translation>SIGKILL: завершує одразу</translation>
+    </message>
+    <message>
+        <source>Pause</source>
+        <translation>Призупинити</translation>
+    </message>
+    <message>
+        <source>SIGSTOP: the process stops running until resumed</source>
+        <translation>SIGSTOP: процес не виконується, доки його не продовжать</translation>
+    </message>
+    <message>
+        <source>Resume</source>
+        <translation>Продовжити</translation>
+    </message>
+    <message>
+        <source>SIGCONT: a paused process runs again</source>
+        <translation>SIGCONT: призупинений процес знову виконується</translation>
+    </message>
+    <message>
+        <source>Priority</source>
+        <translation>Пріоритет</translation>
+    </message>
+    <message>
+        <source>Highest</source>
+        <translation>Найвищий</translation>
+    </message>
+    <message>
+        <source>High</source>
+        <translation>Високий</translation>
+    </message>
+    <message>
+        <source>Above normal</source>
+        <translation>Вище звичайного</translation>
+    </message>
+    <message>
+        <source>Normal</source>
+        <translation>Звичайний</translation>
+    </message>
+    <message>
+        <source>Below normal</source>
+        <translation>Нижче звичайного</translation>
+    </message>
+    <message>
+        <source>Low</source>
+        <translation>Низький</translation>
+    </message>
+    <message>
+        <source>Lowest</source>
+        <translation>Найнижчий</translation>
+    </message>
+    <message>
+        <source>Without root only the shell&apos;s own processes (the ones it started) can be changed</source>
+        <translation>Без root можна змінювати лише власні процеси оболонки (ті, що вона запустила)</translation>
+    </message>
+    <message>
+        <source>Force-stop app</source>
+        <translation>Примусово зупинити застосунок</translation>
+    </message>
+    <message>
+        <source>am force-stop %1: the app and all its processes end (no root needed)</source>
+        <translation>am force-stop %1: застосунок і всі його процеси завершуються (root не потрібен)</translation>
+    </message>
+    <message>
+        <source>Copy PID</source>
+        <translation>Копіювати PID</translation>
+    </message>
+    <message>
+        <source>Copy name</source>
+        <translation>Копіювати назву</translation>
+    </message>
+    <message>
+        <source>As root (su)</source>
+        <translation>Від root (su)</translation>
+    </message>
+    <message>
+        <source>Run the actions above with su (rooted devices): needed for other users&apos; processes</source>
+        <translation>Виконувати дії вище через su (пристрої з root): потрібно для процесів інших користувачів</translation>
+    </message>
+    <message>
+        <source>End %1</source>
+        <translation>Завершити %1</translation>
+    </message>
+    <message>
+        <source>%1 is a part of Android: the device restarts (or misbehaves) when it ends.
+End it anyway?</source>
+        <translation>%1 є частиною Android: коли він завершиться, пристрій перезапуститься (або працюватиме неправильно).
+Все одно завершити?</translation>
+    </message>
+    <message>
+        <source>Killed %1 (%2)</source>
+        <translation>%1 (%2) вбито</translation>
+    </message>
+    <message>
+        <source>Asked %1 (%2) to end</source>
+        <translation>%1 (%2) попрошено завершитися</translation>
+    </message>
+    <message>
+        <source>Paused %1 (%2)</source>
+        <translation>%1 (%2) призупинено</translation>
+    </message>
+    <message>
+        <source>Resumed %1 (%2)</source>
+        <translation>%1 (%2) продовжено</translation>
+    </message>
+    <message>
+        <source>Priority of %1 (%2) set to nice %3</source>
+        <translation>Пріоритет %1 (%2) встановлено: nice %3</translation>
+    </message>
+    <message>
+        <source>Force-stopped %1</source>
+        <translation>%1 примусово зупинено</translation>
+    </message>
+    <message>
+        <source>Not done: su is not on this device (untick &quot;As root&quot; in the menu)</source>
+        <translation>Не виконано: на цьому пристрої немає su (зніміть «Від root» у меню)</translation>
+    </message>
+    <message>
+        <source>Not permitted: the process belongs to another user. Root is needed (&quot;As root&quot; in the menu); an app can be ended with Force-stop.</source>
+        <translation>Не дозволено: процес належить іншому користувачеві. Потрібен root («Від root» у меню); застосунок можна завершити примусовою зупинкою.</translation>
+    </message>
+    <message>
+        <source>Not done: the process has ended already</source>
+        <translation>Не виконано: процес уже завершився</translation>
+    </message>
+    <message>
+        <source>Not done: %1</source>
+        <translation>Не виконано: %1</translation>
+    </message>
+    <message>
+        <source>no answer from the device</source>
+        <translation>пристрій не відповів</translation>
+    </message>
+    <message>
         <source>Processes: %1</source>
         <translation>Процесів: %1</translation>
     </message>
@@ -782,6 +1046,84 @@ Shift+клац (або Ctrl+клац) — сортувати ще й за цим
     </message>
 </context>
 <context>
+    <name>ThreadMonitor</name>
+    <message>
+        <source>TID</source>
+        <translation>TID</translation>
+    </message>
+    <message>
+        <source>Name</source>
+        <translation>Назва</translation>
+    </message>
+    <message>
+        <source>State</source>
+        <translation>Стан</translation>
+    </message>
+    <message>
+        <source>CPU %</source>
+        <translation>Процесор %</translation>
+    </message>
+    <message>
+        <source>CPU time s</source>
+        <translation>Час процесора, с</translation>
+    </message>
+    <message>
+        <source>Priority</source>
+        <translation>Пріоритет</translation>
+    </message>
+    <message>
+        <source>Nice</source>
+        <translation>Nice</translation>
+    </message>
+    <message>
+        <source>Core</source>
+        <translation>Ядро</translation>
+    </message>
+    <message>
+        <source>adb ended (exit code %1)</source>
+        <translation>adb завершився (код виходу %1)</translation>
+    </message>
+</context>
+<context>
+    <name>ThreadsDialog</name>
+    <message>
+        <source>Threads of %1 (%2)</source>
+        <translation>Потоки %1 (%2)</translation>
+    </message>
+    <message>
+        <source> s</source>
+        <translation> с</translation>
+    </message>
+    <message>
+        <source>How often</source>
+        <translation>Як часто</translation>
+    </message>
+    <message>
+        <source>Reading the threads...</source>
+        <translation>Читання потоків...</translation>
+    </message>
+    <message>
+        <source>100% is one core busy (as top&apos;s %CPU)</source>
+        <translation>100% — одне ядро повністю зайняте (як %CPU у top)</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n thread(s)</source>
+        <translation>
+            <numerusform>%n потік</numerusform>
+            <numerusform>%n потоки</numerusform>
+            <numerusform>%n потоків</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>%1; the process: %2% (%3 cores) in the last %4 s</source>
+        <translation>%1; процес: %2% (%3 ядра) за останні %4 с</translation>
+    </message>
+    <message>
+        <source>Stopped: %1</source>
+        <translation>Зупинено: %1</translation>
+    </message>
+</context>
+<context>
     <name>TopMonitorView</name>
     <message>
         <source>Clear</source>
@@ -802,6 +1144,20 @@ Shift+клац (або Ctrl+клац) — сортувати ще й за цим
     <message>
         <source>Enable/disable writing to file</source>
         <translation>Включити/виключити запис до файлу</translation>
+    </message>
+    <message>
+        <source>100% = device</source>
+        <translation>100% = пристрій</translation>
+    </message>
+    <message>
+        <source>Charts: CPU as a part of the whole device.
+Toybox top counts every core as 100% (&quot;800%cpu&quot; on 8 cores);
+ticked, its CPU values are divided by the number of cores.
+The table and the csv keep top&apos;s own values.</source>
+        <translation>Графіки: процесор як частка всього пристрою.
+Toybox top рахує кожне ядро як 100% («800%cpu» на 8 ядрах);
+коли позначено, його значення процесора діляться на кількість ядер.
+Таблиця і csv зберігають власні значення top.</translation>
     </message>
     <message>
         <source>Open the folder of the csv files</source>
@@ -1217,6 +1573,10 @@ Shift+клац (або Ctrl+клац) — сортувати ще й за цим
 </context>
 <context>
     <name>mainContainer</name>
+    <message>
+        <source>CPU</source>
+        <translation>Процесор</translation>
+    </message>
     <message>
         <source>Reset All Charts</source>
         <translation>Скинути всі графіки</translation>

@@ -69,8 +69,8 @@ In UI code (pinned by the UI smoke test where noted):
 - dumpsys "Clear" empties the table but keeps the monitor running, top "Clear" stops it
   (`golden/ui_clear.txt`)
 
-Not pinned (needs a device):
+Fixed, pinned by `tst_cpu` (recorded on the SM-G930F):
 
-- toybox 0.7 (no busybox, e.g. the SM-G930F): `top -d N` in batch mode repeats its first frame,
-  so the top monitor's values never change. The process list's auto-update runs a top of its own
-  each round (`toybox_proclist_stream.txt`), the top monitor does not yet
+- toybox 0.7 (no busybox): `top -d N` in batch mode repeats its first frame, so the top monitor's
+  values never changed. It runs `top -n 1` once a round now (`toybox_loop_systemui.txt`), with the
+  thread count of the row in the same round (no adb call per row)

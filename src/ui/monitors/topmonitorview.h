@@ -25,6 +25,8 @@ public:
     QLineEdit *processTopStatFilter_lineedit;
     QTableView *processTopStat_tableview;
     QCheckBox *processTopStatEnableLog_checkbox;
+    //the charts' CPU as part of the whole device (toybox counts each core as 100%)
+    QCheckBox *processTopStatNormalise_checkbox;
     QToolButton *processTopStatOpenFolder_toolbutton;
     QLineEdit *processTopStatStatus_lineedit;
     QSpinBox *processTopStatTimeout_spinbox;
