@@ -236,6 +236,45 @@
     </message>
 </context>
 <context>
+    <name>DiskIoMonitor</name>
+    <message>
+        <source>Disk</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Read kB/s</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Write kB/s</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Reads/s</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Writes/s</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Busy %</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Read since boot</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Written since boot</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>adb ended (exit code %1)</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
     <name>DumpsysMonitorView</name>
     <message>
         <source>Clear</source>
@@ -267,6 +306,338 @@
     </message>
     <message>
         <source>Stop</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>FileActivityMonitor</name>
+    <message>
+        <source>Time</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Event</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Path</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>PID</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>FD</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>File</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>adb ended (exit code %1)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No such folder (or not readable: root may be needed)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message numerus="yes">
+        <source>Watching %n folder(s)</source>
+        <translation type="unfinished">
+            <numerusform></numerusform>
+            <numerusform></numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>(another user&apos;s process: root is needed)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1: reads %2 (from storage %3), writes %4 (to storage %5)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1: read %2, written %3 since it started</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No process with that name (it starts to be watched when it runs)</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>FileSystem</name>
+    <message>
+        <source>%1 free of %2 (%3%)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>read</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>modified</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>metadata changed</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>closed after writing</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>opened</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>deleted</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>moved</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>closed</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>unmounted</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>too many events, some lost</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>not watched any more</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>renamed or moved away (old name)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>renamed or moved here (new name)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>created</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>FilesView</name>
+    <message>
+        <source>File activity</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Partitions</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Disk I/O</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>App storage</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Folder</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Process</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Folder: what happens to its files (any app, no root needed for shared storage)
+Process: the files it has open (another app&apos;s needs root)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Subfolders</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Its subfolders too (at most 500; the ones made later are not watched)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source> s</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>How often the open files are read (a file open for less time may not be seen)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>As root</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>With su (rooted devices): apps&apos; own folders (/data/data/...) and other apps&apos; open files</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Start</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Filter: a part of the path</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Reads and closes</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Also the events of files only read or closed without writing (there are a lot of them)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Clear the events</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Save the events shown as csv into this run&apos;s data folder</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Stop</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Stopped: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Folder on the device</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>An app&apos;s own folder: /sdcard/Android/data/&lt;package&gt; (no root), /data/data/&lt;package&gt; (root)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Process name (or &quot;Open files...&quot; in the process list)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Every process with this name; a restarted app is found again</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>What to watch?</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No device</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Not saved: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message numerus="yes">
+        <source>Saved %n event(s) → %1</source>
+        <translation type="unfinished">
+            <numerusform></numerusform>
+            <numerusform></numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Refresh</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>All</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Also the ones in memory (tmpfs, rootfs) and the ones shown twice under other names</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Mounted on</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Device</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Type</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Mode</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Size</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Used</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Free</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Use %</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Read and write rate of each disk, from /proc/diskstats</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Log</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Write diskio.csv into this run&apos;s data folder</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>dumpsys diskstats: the sizes Android counted last (it counts them now and then, not at once)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Filter: a part of the package</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Package</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>App</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Data</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Cache</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Total</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No answer: %1</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -802,6 +1173,14 @@ Shift+click (or Ctrl+click) to sort by one more column.</source>
     </message>
     <message>
         <source>The threads of the process and the CPU each uses</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Open files...</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The files it opens and closes, how much it reads and writes (Files tab; another app&apos;s needs root)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -1867,6 +2246,10 @@ The table and the csv keep top&apos;s own values.</source>
     </message>
     <message>
         <source>Device</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Files</source>
         <translation type="unfinished"></translation>
     </message>
     <message>

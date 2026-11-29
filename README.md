@@ -297,7 +297,7 @@ If everything fine you will see devices list on the top of "ADB manager" tab aft
    * "Auto" keeps the list up to date (every few seconds, the pause is next to it); the sort, the filter, the selected process and the scroll position stay while it updates.
    * Click a column to sort by it (again - the other way round), Shift+click (or Ctrl+click) to sort by one more column; numbers sort as numbers.
    * The filter box shows the processes where any column contains the text: a name, a user, a PID.
-   * Right click on a process, as in a task manager: "Threads..." (the threads and the CPU each uses), End (SIGTERM), Kill (SIGKILL), Pause/Resume (SIGSTOP/SIGCONT), Priority (nice -20...19) and, for an app, "Force-stop app" (`am force-stop`). Without root Android allows these only on the shell's own processes: "As root (su)" at the bottom of the menu runs them with su on a rooted device; an app can always be force-stopped. Ending a part of Android (system_server, zygote...) is asked first: the device restarts.
+   * Right click on a process, as in a task manager: "Threads..." (the threads and the CPU each uses), "Open files..." (the Files tab), End (SIGTERM), Kill (SIGKILL), Pause/Resume (SIGSTOP/SIGCONT), Priority (nice -20...19) and, for an app, "Force-stop app" (`am force-stop`). Without root Android allows these only on the shell's own processes: "As root (su)" at the bottom of the menu runs them with su on a rooted device; an app can always be force-stopped. Ending a part of Android (system_server, zygote...) is asked first: the device restarts.
    
      <img src="https://cloud.githubusercontent.com/assets/25594311/23210845/0650ad6c-f908-11e6-99cb-6434aed82b95.png" width="50%"></img> 
 
@@ -357,6 +357,15 @@ If everything fine you will see devices list on the top of "ADB manager" tab aft
    * the chip, its cores (switched off ones too) in clusters with their types (Cortex-A53, Samsung M1...) and frequencies, the governor, the GPU and OpenGL ES;
    * memory, swap, battery (level, status, health, temperature, voltage), display (resolution, density, both also as overridden, refresh rate), the network interfaces that are up, the main storage;
    * copy all as text, a single value or line from the right click menu, save as text or JSON into the run's folder.
+
+   ### Files
+   The "Files" tab:
+   * **File activity**, what happens to files, live, with a filter by path and csv export:
+     * a folder (and its subfolders): files created, written, renamed, deleted, by any app. Shared storage (`/sdcard`, an app's `/sdcard/Android/data/<package>`) needs no root; an app's private folder (`/data/data/<package>`) needs "As root" on a rooted device. Reads and closes (a lot of them) are shown when asked.
+     * a process: the files it has open, which it opens and closes, how much it reads and writes. "Open files..." in the process list's menu starts it for that process. Without root Android shows only the shell's own processes; an app's needs "As root". A restarted app is found again by its name.
+   * **Partitions**: every mounted one with its type, read-only or not, size, used, free and a usage bar ("All" also shows the ones in memory).
+   * **Disk I/O**: read and write rate and busy time of each disk, charts and `diskio.csv`.
+   * **App storage**: the size of every app (code, data on Android 9+, cache) as Android counted it last, sortable and filterable, and the totals.
 
    ### ADB logcat viewer
    There is possibility to view logcat.
