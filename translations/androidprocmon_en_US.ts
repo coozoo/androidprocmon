@@ -57,6 +57,17 @@
     </message>
 </context>
 <context>
+    <name>AdbStream</name>
+    <message>
+        <source>adb ended (exit code %1)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>adb did not start: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
     <name>ChartRulesFile</name>
     <message>
         <source>%1 at character %2</source>
@@ -176,10 +187,6 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>adb ended (exit code %1)</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <source>All</source>
         <translation type="unfinished"></translation>
     </message>
@@ -269,10 +276,6 @@
         <source>Written since boot</source>
         <translation type="unfinished"></translation>
     </message>
-    <message>
-        <source>adb ended (exit code %1)</source>
-        <translation type="unfinished"></translation>
-    </message>
 </context>
 <context>
     <name>DumpsysMonitorView</name>
@@ -333,10 +336,6 @@
     </message>
     <message>
         <source>File</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>adb ended (exit code %1)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -1114,17 +1113,6 @@ Process: the files it has open (another app&apos;s needs root)</source>
     </message>
 </context>
 <context>
-    <name>ProcessList</name>
-    <message>
-        <source>adb ended</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>adb did not start: %1</source>
-        <translation type="unfinished"></translation>
-    </message>
-</context>
-<context>
     <name>ProcessListView</name>
     <message>
         <source>Click to sort by the column, again for the other way round.
@@ -1748,10 +1736,6 @@ End it anyway?</source>
     </message>
     <message>
         <source>Core</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>adb ended (exit code %1)</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
