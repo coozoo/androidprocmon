@@ -103,14 +103,15 @@ void FileActivityMonitor::read()
         }
     const QStringList lines = buffer.left(end).split('\n');
     buffer.remove(0, end + 1);
-    const int before = events_model->rowCount();
+    const qint64 before = eventCount;
     for (const QString &line : lines)
         {
             applyWatchLine(line, time);
         }
-    if (events_model->rowCount() != before)
+    trimEvents();
+    if (eventCount != before)
         {
-            emit eventsAdded(events_model->rowCount() - before);
+            emit eventsAdded(int(eventCount - before));
         }
 }
 
@@ -196,7 +197,7 @@ void FileActivityMonitor::applyFilesRound(const QString &text, const QString &ti
         }
     emit status(notes.join("; "));
     //the first round: the files open already are not news
-    const int added = events_model->rowCount();
+    const qint64 added = eventCount;
     if (!firstRound)
         {
             for (const FileSystem::FileEvent &event : FileSystem::diffProcessFiles(previous, now))
@@ -206,9 +207,10 @@ void FileActivityMonitor::applyFilesRound(const QString &text, const QString &ti
         }
     firstRound = false;
     previous = now;
-    if (events_model->rowCount() != added)
+    trimEvents();
+    if (eventCount != added)
         {
-            emit eventsAdded(events_model->rowCount() - added);
+            emit eventsAdded(int(eventCount - added));
         }
 }
 
@@ -222,6 +224,12 @@ void FileActivityMonitor::addEvent(const QString &time, const FileSystem::FileEv
             pid->setData(event.pid, Qt::DisplayRole);
         }
     events_model->appendRow({new QStandardItem(time), what, new QStandardItem(event.path), pid});
+    eventCount++;
+}
+
+void FileActivityMonitor::trimEvents()
+{
+    //once for a whole chunk: one row off the front for every event of a burst moved all the others each time
     if (events_model->rowCount() > maxEvents)
         {
             events_model->removeRows(0, events_model->rowCount() - maxEvents);

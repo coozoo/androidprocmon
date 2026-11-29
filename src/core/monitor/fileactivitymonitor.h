@@ -52,6 +52,8 @@ private:
     void start(const QString &serial, const QString &command, bool asRoot);
     void read();
     void addEvent(const QString &time, const FileSystem::FileEvent &event);
+    //the oldest events out down to maxEvents
+    void trimEvents();
 
     AdbClient *adb;
     QProcess *stream;
@@ -60,6 +62,8 @@ private:
     Mode current = Mode::Folder;
     QStandardItemModel *events_model;
     QStandardItemModel *files_model;
+    //events added so far (the table keeps the last maxEvents of them)
+    qint64 eventCount = 0;
     QList<FileSystem::ProcessFiles> previous;
     bool firstRound = true;
     QElapsedTimer sinceLast;

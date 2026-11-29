@@ -132,6 +132,23 @@ private slots:
         APM_COMPARE_GOLDEN("files_folder_watch", testutil::dumpModel(monitor.events()));
     }
 
+    // a burst over the cap: the newest kept, every event counted (the view follows them)
+    void eventsCapped()
+    {
+        AdbClient adb;
+        FileActivityMonitor monitor(&adb);
+        QSignalSpy added(&monitor, &FileActivityMonitor::eventsAdded);
+        QString round = "__APM_PROC__ 1\n";
+        for (int fd = 0; fd < FileActivityMonitor::maxEvents + 500; ++fd)
+            round += QString("l-wx------ 1 shell shell 64 2026-11-29 14:40 %1 -> /data/local/tmp/f%1\n").arg(fd);
+        monitor.applyFilesRound("__APM_PROC__ 1\n", "t0", 0);
+        monitor.applyFilesRound(round, "t1", 1);
+        QCOMPARE(monitor.events()->rowCount(), FileActivityMonitor::maxEvents);
+        QCOMPARE(added.last()[0].toInt(), FileActivityMonitor::maxEvents + 500);
+        QCOMPARE(monitor.events()->index(monitor.events()->rowCount() - 1, 2).data().toString(),
+                 QString("/data/local/tmp/f%1").arg(FileActivityMonitor::maxEvents + 499));
+    }
+
     void processFiles()
     {
         const QStringList rs = rounds(testutil::fixture("android8_toybox073/process_files.txt"), FileSystem::filesMarker());
