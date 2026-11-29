@@ -315,6 +315,26 @@ void parseTopProcessList(QString result, const QString &topVersion, const QStrin
  * result - header line output, resulttotalcpu - total cpu line output
  * fills model headers, return: amount of total CPU columns (totalCPUcolumnCounter)
  */
+QStringList takeFrames(QString &buffer, const QString &marker)
+{
+    QStringList frames;
+    int from = 0;
+    while (true)
+        {
+            const int at = buffer.indexOf(marker, from);
+            //the marker as a line of its own, "\r\n" or "\n" after it (adb turns \n into \r\n on old Androids)
+            const int lineEnd = at < 0 ? -1 : buffer.indexOf('\n', at);
+            if (lineEnd < 0)
+                {
+                    break;
+                }
+            frames << buffer.mid(from, at - from);
+            from = lineEnd + 1;
+        }
+    buffer.remove(0, from);
+    return frames;
+}
+
 int buildTopMonitorHeaders(QString result, QString resulttotalcpu, const QString &topVersion, QStandardItemModel *model)
 {
     QTextStream cout(stdout);

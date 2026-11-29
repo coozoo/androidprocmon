@@ -16,7 +16,10 @@
 #include <QPlainTextEdit>
 #include <QPushButton>
 #include <QRegularExpression>
+#include <QScopeGuard>
 #include <QSettings>
+#include <QScrollBar>
+#include <QSignalSpy>
 #include <QSortFilterProxyModel>
 #include <QSpinBox>
 #include <QStandardItemModel>
@@ -27,6 +30,7 @@
 #include "chartmanager.h"
 #include "chartrealtime.h"
 #include "maincontainer.h"
+#include "processlistview.h"
 #include "processsortfilter.h"
 #include "testutil.h"
 
@@ -216,6 +220,74 @@ private slots:
         header->setSortIndicator(-1, Qt::AscendingOrder);
         header->setSectionsMovable(true);
         APM_COMPARE_GOLDEN("ui_proclist_sort", out + takeAdbCalls());
+    }
+
+    // Auto: one adb stream, the table updated in place - sort, selection and scroll stay
+    void processListAutoUpdate()
+    {
+        auto *view = container->findChild<ProcessListView *>();
+        auto *table = w<QTableView>("processListTable");
+        auto *proxy = qobject_cast<ProcessSortFilter *>(table->model());
+        QSignalSpy updated(view->processList, &ProcessList::updated);
+        // off again whatever happens: the stream would run into the next tests
+        const auto off = qScopeGuard([&] {
+            w<QCheckBox>("processListAutoCheck")->setChecked(false);
+            proxy->setSortKeys({});
+            takeAdbCalls();
+        });
+        w<QSpinBox>("processListIntervalSpin")->setValue(3);
+        takeAdbCalls();
+        w<QCheckBox>("processListAutoCheck")->setChecked(true);
+        QVERIFY(!w<QPushButton>("processListRefreshButton")->isEnabled());
+        QTRY_VERIFY(updated.count() >= 2);
+
+        proxy->setSortKeys({{"%CPU", Qt::DescendingOrder}, {"PID", Qt::AscendingOrder}});
+        table->resize(600, 300);
+        const int pidColumn = view->processList->headerIdByName("pid");
+        // init: in every frame (a process that ends would take its selection along)
+        const QString selectedPid = "1";
+        int selectedRow = -1;
+        for (int row = 0; row < proxy->rowCount(); ++row)
+            if (proxy->index(row, pidColumn).data().toString() == selectedPid)
+                selectedRow = row;
+        QVERIFY(selectedRow >= 0);
+        // not selectRow: it reads the keyboard's modifiers, and the Shift of the clicks before may linger
+        table->selectionModel()->setCurrentIndex(proxy->index(selectedRow, pidColumn),
+                                                 QItemSelectionModel::ClearAndSelect | QItemSelectionModel::Rows);
+        table->verticalScrollBar()->setValue(20);
+        const int scroll = table->verticalScrollBar()->value();
+        const int seen = updated.count();
+        QTRY_VERIFY(updated.count() >= seen + 3);
+        // the same process selected, the view where it was, still sorted
+        const QModelIndexList selected = table->selectionModel()->selectedRows(pidColumn);
+        QCOMPARE(selected.size(), 1);
+        QCOMPARE(selected.first().data().toString(), selectedPid);
+        QCOMPARE(table->verticalScrollBar()->value(), scroll);
+        const int cpu = view->processList->headerIdByName("%cpu");
+        for (int row = 1; row < proxy->rowCount(); ++row)
+            QVERIFY(ProcessSortFilter::compareValues(proxy->index(row - 1, cpu).data().toString(),
+                                                     proxy->index(row, cpu).data().toString()) >= 0);
+        // only the first frame brought columns
+        for (int i = 1; i < updated.count(); ++i)
+            QCOMPARE(updated[i][0].toBool(), false);
+
+        // another pause: started again; off: stopped, Refresh back
+        QStringList calls;
+        const auto moreCalls = [&] {
+            for (const QString &line : takeAdbCalls().split('\n', Qt::SkipEmptyParts).mid(1))
+                if (!calls.contains(line))
+                    calls << line;
+            return calls.join('\n');
+        };
+        moreCalls();
+        w<QSpinBox>("processListIntervalSpin")->setValue(5);
+        QTRY_VERIFY(view->processList->isStreaming());
+        QTRY_VERIFY(moreCalls().contains("sleep 5"));
+        w<QCheckBox>("processListAutoCheck")->setChecked(false);
+        QVERIFY(!view->processList->isStreaming());
+        QVERIFY(w<QPushButton>("processListRefreshButton")->isEnabled());
+        moreCalls();
+        APM_COMPARE_GOLDEN("ui_proclist_auto", "adb calls:\n" + calls.join('\n') + '\n');
     }
 
     void topMonitor()

@@ -249,6 +249,9 @@ If everything fine you will see devices list on the top of "ADB manager" tab aft
 
  2. Go to "Process List" section and press refresh button to get the process list from device
    * Note: maybe you will see message on your android device about accept connection. Accept it, mark remember if you want, and press refresh again.
+   * "Auto" keeps the list up to date (every few seconds, the pause is next to it); the sort, the filter, the selected process and the scroll position stay while it updates.
+   * Click a column to sort by it (again - the other way round), Shift+click (or Ctrl+click) to sort by one more column; numbers sort as numbers.
+   * The filter box shows the processes where any column contains the text: a name, a user, a PID.
    
      <img src="https://cloud.githubusercontent.com/assets/25594311/23210845/0650ad6c-f908-11e6-99cb-6434aed82b95.png" width="50%"></img> 
 

@@ -1,0 +1,3 @@
+adb calls:
+-s 0123456789abcdef shell while true; do  top  -n 1 -d 1 -b -o Pid,User,PR,NI,VIRT,RES,SHR,S,%CPU,%MEM,pcy,Name; echo __APM_FRAME__; sleep 3; done
+-s 0123456789abcdef shell while true; do  top  -n 1 -d 1 -b -o Pid,User,PR,NI,VIRT,RES,SHR,S,%CPU,%MEM,pcy,Name; echo __APM_FRAME__; sleep 5; done

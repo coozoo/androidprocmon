@@ -8,3 +8,5 @@ toybox_*   : commands exactly as the app runs them on this device (toybox branch
 dumpsys_*  : dumpsys meminfo (independent of top detection)
 *.chunks   : raw stdout chunks as read from the stream, one JSON string per line
 Third-party package names and the serial were replaced (com.example.*, 0123456789abcdef).
+toybox_proclist_stream.txt : two rounds of the process list's auto-update loop
+  (`while true; do top -n 1 -d 1 -b -o ...; echo __APM_FRAME__; sleep N; done`), as adb returns it

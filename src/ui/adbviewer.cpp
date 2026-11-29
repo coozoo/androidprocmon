@@ -221,6 +221,8 @@ void adbViewer::getDeviceInfo(int)
     settopVersion(resultTopVersion);
     cout << resultTopVersion << Qt::endl;
     cout << session.topCommand << Qt::endl;
+    //the process list's auto-update follows the device
+    processListView->deviceChanged();
 }
 
 void adbViewer::on_androidSDKChanged(QString androidSDK)

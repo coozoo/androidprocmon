@@ -13,6 +13,7 @@
 namespace {
 //"NAME:a,%CPU:d"
 const char kSortSetting[] = "processList/sort";
+const char kIntervalSetting[] = "processList/interval";
 }
 
 ProcessListView::ProcessListView(AdbClient *adbClient, const DeviceSession *deviceSession, QWidget *parent) : QGroupBox(parent)
@@ -64,6 +65,15 @@ ProcessListView::ProcessListView(AdbClient *adbClient, const DeviceSession *devi
     processFilter_lineedit->setPlaceholderText(tr("Filter: a name, user, PID..."));
     processFilter_lineedit->setToolTip(tr("Shows the processes where any column contains this text"));
     processFilter_lineedit->setClearButtonEnabled(true);
+    autoRefresh_checkbox = new QCheckBox(tr("Auto"));
+    autoRefresh_checkbox->setObjectName("processListAutoCheck");
+    autoRefresh_checkbox->setToolTip(tr("Update the list again and again, keeping the sort, filter and selection"));
+    autoRefreshInterval_spinbox = new QSpinBox();
+    autoRefreshInterval_spinbox->setObjectName("processListIntervalSpin");
+    autoRefreshInterval_spinbox->setRange(1, 60);
+    autoRefreshInterval_spinbox->setSuffix(tr(" s"));
+    autoRefreshInterval_spinbox->setToolTip(tr("Pause between updates"));
+    autoRefreshInterval_spinbox->setValue(QSettings().value(kIntervalSetting, 3).toInt());
     processCount_label = new QLabel();
     processCount_label->setObjectName("processListCountLabel");
 
@@ -72,6 +82,8 @@ ProcessListView::ProcessListView(AdbClient *adbClient, const DeviceSession *devi
     setLayout(processlist_gridlayout);
     QHBoxLayout *top_layout = new QHBoxLayout();
     top_layout->addWidget(refreshProcessList_pushbutton);
+    top_layout->addWidget(autoRefresh_checkbox);
+    top_layout->addWidget(autoRefreshInterval_spinbox);
     top_layout->addWidget(processFilter_lineedit, 1);
     top_layout->addWidget(processCount_label);
     processlist_gridlayout->addLayout(top_layout, 0, 0);
@@ -80,6 +92,36 @@ ProcessListView::ProcessListView(AdbClient *adbClient, const DeviceSession *devi
 
     //refresh process list button connect
     connect(refreshProcessList_pushbutton, &QPushButton::clicked, this, &ProcessListView::getProcesslist);
+    connect(processList, &ProcessList::updated, this, &ProcessListView::onUpdated);
+    connect(autoRefresh_checkbox, &QCheckBox::toggled, this, [this](bool on)
+    {
+        refreshProcessList_pushbutton->setEnabled(!on);
+        if (on)
+            {
+                processListStatus_lineedit->setVisible(false);
+                processList->startStreaming(autoRefreshInterval_spinbox->value());
+            }
+        else
+            {
+                processList->stopStreaming();
+            }
+    });
+    connect(autoRefreshInterval_spinbox, &QSpinBox::valueChanged, this, [this](int seconds)
+    {
+        QSettings().setValue(kIntervalSetting, seconds);
+        if (autoRefresh_checkbox->isChecked())
+            {
+                processList->startStreaming(seconds);
+            }
+    });
+    connect(processList, &ProcessList::streamStopped, this, [this](const QString &why)
+    {
+        processListStatus_lineedit->setText(tr("Auto-update stopped: %1").arg(why));
+        processListStatus_lineedit->setVisible(true);
+        const QSignalBlocker blocker(autoRefresh_checkbox);
+        autoRefresh_checkbox->setChecked(false);
+        refreshProcessList_pushbutton->setEnabled(true);
+    });
     connect(processFilter_lineedit, &QLineEdit::textChanged, this, [this](const QString &text)
     {
         processSort->setFilterFixedString(text.trimmed());
@@ -97,47 +139,31 @@ ProcessListView::ProcessListView(AdbClient *adbClient, const DeviceSession *devi
 }
 
 /* Function to get process list by executing top command
- * the columns stay as they were (widths, places), the sort and the selected process too
+ * merged into the model: the sort, the selection and the scroll stay
  */
 void ProcessListView::getProcesslist()
 {
-    QHeaderView *header = processList_tableview->horizontalHeader();
-    const QStringList before = headerNames();
-    const QByteArray layout = header->saveState();
-    QString selectedPid;
-    const QModelIndex current = processList_tableview->selectionModel()->currentIndex();
-    const int pidColumn = processList->headerIdByName("pid");
-    if (current.isValid() && pidColumn >= 0)
-        {
-            selectedPid = processSort->index(current.row(), pidColumn).data().toString();
-        }
-    processList_tableview->clearSelection();
     processList->refresh();
-    processSort->applySort();
-    if (!before.isEmpty() && headerNames() == before)
+}
+
+void ProcessListView::deviceChanged()
+{
+    if (autoRefresh_checkbox->isChecked())
         {
-            header->restoreState(layout);
+            processList->startStreaming(autoRefreshInterval_spinbox->value());
         }
-    else
+}
+
+void ProcessListView::onUpdated(bool columnsChanged)
+{
+    processSort->applySort();
+    if (columnsChanged)
         {
             processList_tableview->resizeColumnsToContents();
         }
     showSortIndicator();
     showCount();
-    const int newPidColumn = processList->headerIdByName("pid");
-    if (!selectedPid.isEmpty() && newPidColumn >= 0)
-        {
-            for (int row = 0; row < processSort->rowCount(); ++row)
-                {
-                    const QModelIndex index = processSort->index(row, newPidColumn);
-                    if (index.data().toString() == selectedPid)
-                        {
-                            processList_tableview->selectRow(row);
-                            processList_tableview->scrollTo(index);
-                            break;
-                        }
-                }
-        }
+    processListStatus_lineedit->setVisible(false);
 }
 
 /* show custom menu when right click on process list table
@@ -161,17 +187,6 @@ void ProcessListView::ShowContextMenu_processList_tableview(const QPoint &pos)
             cout << name << Qt::endl;
             emit monitorRequested(name);
         }
-}
-
-QStringList ProcessListView::headerNames() const
-{
-    QStringList names;
-    const QAbstractItemModel *model = processList->model();
-    for (int column = 0; column < model->columnCount(); ++column)
-        {
-            names << model->headerData(column, Qt::Horizontal).toString();
-        }
-    return names;
 }
 
 void ProcessListView::showSortIndicator()

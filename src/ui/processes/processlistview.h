@@ -5,9 +5,11 @@
 #define PROCESSLISTVIEW_H
 
 #include <QGroupBox>
+#include <QCheckBox>
 #include <QLabel>
 #include <QLineEdit>
 #include <QPushButton>
+#include <QSpinBox>
 #include <QTableView>
 #include "processlist.h"
 #include "processsortfilter.h"
@@ -22,6 +24,9 @@ public:
     //sorting (numbers as numbers, by more than one column) and the filter, between the model and the table
     ProcessSortFilter *processSort;
     QPushButton *refreshProcessList_pushbutton;
+    //auto-update: top again every few seconds, the table updated in place
+    QCheckBox *autoRefresh_checkbox;
+    QSpinBox *autoRefreshInterval_spinbox;
     QLineEdit *processFilter_lineedit;
     QLabel *processCount_label;
     QTableView *processList_tableview;
@@ -33,12 +38,15 @@ signals:
 
 public slots:
     void getProcesslist();
+    //another device (or adb): auto-update starts again for it
+    void deviceChanged();
 
 private slots:
     void ShowContextMenu_processList_tableview(const QPoint &pos);
 
 private:
-    QStringList headerNames() const;
+    //the model got data: sort, indicator, count; widths fit again when the columns are new
+    void onUpdated(bool columnsChanged);
     void showSortIndicator();
     void showCount();
     //the sort keys, kept in the settings between runs

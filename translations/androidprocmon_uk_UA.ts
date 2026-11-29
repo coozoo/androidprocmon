@@ -365,6 +365,17 @@
     </message>
 </context>
 <context>
+    <name>ProcessList</name>
+    <message>
+        <source>adb ended</source>
+        <translation>adb завершився</translation>
+    </message>
+    <message>
+        <source>adb did not start: %1</source>
+        <translation>adb не запустився: %1</translation>
+    </message>
+</context>
+<context>
     <name>ProcessListView</name>
     <message>
         <source>Click to sort by the column, again for the other way round.
@@ -383,6 +394,26 @@ Shift+клац (або Ctrl+клац) — сортувати ще й за цим
     <message>
         <source>Shows the processes where any column contains this text</source>
         <translation>Показує процеси, у яких будь-який стовпець містить цей текст</translation>
+    </message>
+    <message>
+        <source>Auto</source>
+        <translation>Авто</translation>
+    </message>
+    <message>
+        <source>Update the list again and again, keeping the sort, filter and selection</source>
+        <translation>Оновлювати список знову і знову, зберігаючи сортування, фільтр і виділення</translation>
+    </message>
+    <message>
+        <source> s</source>
+        <translation> с</translation>
+    </message>
+    <message>
+        <source>Pause between updates</source>
+        <translation>Пауза між оновленнями</translation>
+    </message>
+    <message>
+        <source>Auto-update stopped: %1</source>
+        <translation>Автооновлення зупинено: %1</translation>
     </message>
     <message>
         <source>Monitor Process</source>
