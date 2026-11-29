@@ -123,7 +123,7 @@ private:
         out << QString("charts=%1").arg(w<chartManager>(name)->listCharts.count());
         for (chartRealTime *chart : w<chartManager>(name)->listCharts)
             {
-                out << "chart " + chart->getWindowTitle();
+                out << "chart " + chart->chartTitle();
                 for (int g = 0; g < chart->customPlot->graphCount(); g++)
                     {
                         QCPGraph *graph = chart->customPlot->graph(g);
@@ -1072,7 +1072,7 @@ private slots:
             for (int g = 0; g < chart->customPlot->graphCount(); g++)
                 {
                     QCPGraph *graph = chart->customPlot->graph(g);
-                    out << QString("%1/%2 last=%3").arg(chart->getWindowTitle(), graph->name())
+                    out << QString("%1/%2 last=%3").arg(chart->chartTitle(), graph->name())
                                .arg(graph->data()->size() > 0 ? QString::number((graph->data()->end() - 1)->value) : "-");
                 }
         APM_COMPARE_GOLDEN("ui_logoff", out.join('\n') + '\n' + dumpTable("topTable", 1) + takeAdbCalls());

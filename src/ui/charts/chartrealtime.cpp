@@ -170,10 +170,10 @@ void chartRealTime::setupRealtimeDataDemo(QCustomPlot *customPlot)
 }
 
 /* slot to set window title */
-void chartRealTime::on_setWindowTitle()
+void chartRealTime::on_setChartTitle()
 {
-    chart_dockwidget->setWindowTitle(getWindowTitle());
-    chart_dockwidget->setObjectName(getWindowTitle());
+    chart_dockwidget->setWindowTitle(chartTitle());
+    chart_dockwidget->setObjectName(chartTitle());
 }
 /* slot to add vertical lable */
 void chartRealTime::setYAxisLabel(const QString &yAxisLabel)
