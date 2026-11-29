@@ -1,3 +1,11 @@
+androidprocmon (0.93) unstable; urgency=low
+
+  * Tests of the parsers; code split into core and UI classes
+  * Windows installer; data kept in the user's folders
+  * Help menu, updates from the program, Android platform-tools download
+
+ -- Yuriy Kuzin <yuriykuzin@yahoo.com>  Sun, 29 Nov 2026 12:00:00 +0200
+
 androidprocmon (0.92) unstable; urgency=low
 
   * Qt 6 build, packaged for the PPA

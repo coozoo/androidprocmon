@@ -15,6 +15,11 @@ QString configDir()
     return QStandardPaths::standardLocations(QStandardPaths::GenericConfigLocation)[0] + "/" + qAppName();
 }
 
+QString dataDir()
+{
+    return QStandardPaths::standardLocations(QStandardPaths::GenericDataLocation)[0] + "/" + qAppName();
+}
+
 QString statsDir()
 {
     return QDir::home().absolutePath() + "/androidprocmon/stats/";

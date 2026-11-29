@@ -2,7 +2,7 @@
 
 TEMPLATE = lib
 CONFIG += staticlib c++17
-QT += core gui
+QT += core gui network
 TARGET = apmcore
 
 include(../../src/core/core.pri)

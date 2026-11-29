@@ -46,7 +46,8 @@ jobs:
             qt6-tools-dev \
             qt6-tools-dev-tools \
             qt6-l10n-tools \
-            libgl1-mesa-dev
+            libgl1-mesa-dev \
+            zlib1g-dev
           # versions no longer on the mirror go; the rest readable for the cache to be saved
           sudo apt-get autoclean -qq
           sudo chown -R "$(id -u):$(id -g)" ~/apt-cache

@@ -18,6 +18,11 @@ QString configDir();
 //root of csv logs and saved charts, ends with '/': ~/androidprocmon/stats/ (Windows: C:/Users/<user>/...)
 QString statsDir();
 
+//programs the user had downloaded (Android platform-tools) - <generic data location>/<application name>:
+//Linux ~/.local/share/androidprocmon, macOS ~/Library/Application Support/androidprocmon,
+//Windows C:/Users/<user>/AppData/Local/androidprocmon
+QString dataDir();
+
 //files that used to be kept next to the program on Windows (relative to the config folder)
 QStringList configFiles();
 

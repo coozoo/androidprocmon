@@ -162,6 +162,10 @@ The main component of this tool it's adb.
 
 There is few predefined locations of adb tool but the better way to place it beside binary (exe file). So application will definitely find it.
 
+adb is not included: it is Google's, and the Android SDK terms do not allow passing it on with another program. Instead **Tools → Get Android platform-tools (adb)…** (or **Download…** in Settings) shows Google's terms and, once you agree, downloads the latest Platform-Tools from Google, checks it and sets it as the adb to use. It goes into `~/.local/share/androidprocmon` on Linux, `~/Library/Application Support/androidprocmon` on macOS and `AppData\Local\androidprocmon` on Windows. When no adb is found at all, the status bar offers the same.
+
+On Linux your distribution's package is the better choice, it updates with the system: `sudo apt install adb` (Debian, Ubuntu), `sudo dnf install android-tools` (Fedora), `sudo pacman -S android-tools` (Arch).
+
 ### Command history
 
 File "exec_history" is created automatically to log commands that executed on "Execute" so it's some kind of ".bash_history". 

@@ -14,7 +14,9 @@ SUBDIRS = \
     logcat \
     statcsv \
     chartrules \
-    apppaths
+    apppaths \
+    releasecheck \
+    platformtools
 
 # the fake adb is a Python script with a shebang
 unix:!macx: SUBDIRS += ui

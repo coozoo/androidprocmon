@@ -44,6 +44,8 @@ jobs:
       build_mac_zip: ${{ steps.set_flags.outputs.build_mac_zip }}
       build_win: ${{ steps.set_flags.outputs.build_win }}
       build_lin: ${{ steps.set_flags.outputs.build_lin }}
+      # the release's tag as GitHub names it, for the program to know which release it is
+      release_tag: ${{ steps.build.outputs.VER_TAG_NAME }}_${{ github.ref }}
     steps:
       - name: Checkout code
         uses: actions/checkout@v6
@@ -123,6 +125,10 @@ jobs:
     name: Build release
     needs: create_release
     runs-on: ${{ matrix.config.os }}
+    env:
+      # built into the program (see androidprocmon.pro): a release then tells when a newer one is
+      # out; artifacts of other branches are no releases and never ask
+      APM_RELEASE_TAG: ${{ github.ref == 'refs/heads/main' && needs.create_release.outputs.release_tag || '' }}
     strategy:
       fail-fast: false
       matrix:
@@ -161,7 +167,7 @@ jobs:
           mkdir -p ~/apt-cache/partial
           echo "Dir::Cache::Archives \"$HOME/apt-cache\";" | sudo tee /etc/apt/apt.conf.d/99downloads-kept
           sudo apt-get update -qq
-          sudo apt-get -y install debhelper dput devscripts fakeroot zsync qt6-base-dev qt6-qpa-plugins qt6-tools-dev qt6-tools-dev-tools qt6-l10n-tools libgl1-mesa-dev libfuse2
+          sudo apt-get -y install debhelper dput devscripts fakeroot zsync qt6-base-dev qt6-qpa-plugins qt6-tools-dev qt6-tools-dev-tools qt6-l10n-tools libgl1-mesa-dev zlib1g-dev libfuse2
           # versions no longer on the mirror go; the rest readable for the cache to be saved
           sudo apt-get autoclean -qq
           sudo chown -R "$(id -u):$(id -g)" ~/apt-cache
@@ -368,6 +374,7 @@ jobs:
             mingw-w64-ucrt-x86_64-qt6-base
             mingw-w64-ucrt-x86_64-qt6-tools
             mingw-w64-ucrt-x86_64-qt6-translations
+            mingw-w64-ucrt-x86_64-zlib
             mingw-w64-ucrt-x86_64-nsis
       - name: get app version
         if: matrix.config.os == 'windows-latest' && (github.ref == 'refs/heads/main' || needs.create_release.outputs.build_win == '1')

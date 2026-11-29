@@ -82,6 +82,14 @@
         <translation>Показати інформацію про</translation>
     </message>
     <message>
+        <source>&amp;Tools</source>
+        <translation>&amp;Інструменти</translation>
+    </message>
+    <message>
+        <source>Get Android &amp;platform-tools (adb)...</source>
+        <translation>Отримати Android &amp;platform-tools (adb)...</translation>
+    </message>
+    <message>
         <source>&amp;Help</source>
         <translation>&amp;Довідка</translation>
     </message>
@@ -92,6 +100,10 @@
     <message>
         <source>&amp;About</source>
         <translation>&amp;Про програму</translation>
+    </message>
+    <message>
+        <source>Check for &amp;updates...</source>
+        <translation>Перевірити &amp;оновлення...</translation>
     </message>
     <message>
         <source>&amp;Contributing</source>
@@ -108,6 +120,34 @@
     <message>
         <source>About &amp;Qt</source>
         <translation>Про &amp;Qt</translation>
+    </message>
+    <message>
+        <source>Version %1 is available</source>
+        <translation>Доступна версія %1</translation>
+    </message>
+    <message>
+        <source>Update to version %1...</source>
+        <translation>Оновити до версії %1...</translation>
+    </message>
+    <message>
+        <source>Check for updates</source>
+        <translation>Перевірка оновлень</translation>
+    </message>
+    <message>
+        <source>This is the latest version, %1.</source>
+        <translation>Це найновіша версія, %1.</translation>
+    </message>
+    <message>
+        <source>Could not find out about newer versions: %1</source>
+        <translation>Не вдалося дізнатися про новіші версії: %1</translation>
+    </message>
+    <message>
+        <source>What is new, and how to get it</source>
+        <translation>Що нового і як це отримати</translation>
+    </message>
+    <message>
+        <source>No adb found: get Android platform-tools</source>
+        <translation>adb не знайдено: отримати Android platform-tools</translation>
     </message>
     <message>
         <source>About</source>
@@ -158,8 +198,170 @@
         <translation>&lt;a href=&quot;%1&quot;&gt;Підтримайте Україну&lt;/a&gt; у боротьбі за незалежність проти імперії.</translation>
     </message>
     <message>
+        <source>This copy was not built for a release (it is a development build or a distribution&apos;s package), so it cannot tell how new it is. The releases are &lt;a href=&quot;%1&quot;&gt;here&lt;/a&gt;.</source>
+        <translation>Цю копію зібрано не для випуску (це збірка для розробки або пакет дистрибутива), тож вона не може сказати, наскільки вона нова. Випуски - &lt;a href=&quot;%1&quot;&gt;тут&lt;/a&gt;.</translation>
+    </message>
+    <message>
+        <source>Version %1</source>
+        <translation>Версія %1</translation>
+    </message>
+    <message>
+        <source>Version %1 of %2 is out, made on %3. This one is %4, of %5.</source>
+        <translation>Вийшла версія %1 програми %2, зібрана %3. Ця - %4, від %5.</translation>
+    </message>
+    <message>
+        <source>No notes came with it.</source>
+        <translation>Опису змін немає.</translation>
+    </message>
+    <message>
+        <source>Update now</source>
+        <translation>Оновити зараз</translation>
+    </message>
+    <message>
+        <source>Open the release page</source>
+        <translation>Відкрити сторінку випуску</translation>
+    </message>
+    <message>
+        <source>Skip this version</source>
+        <translation>Пропустити цю версію</translation>
+    </message>
+    <message>
+        <source>Later</source>
+        <translation>Пізніше</translation>
+    </message>
+    <message>
+        <source>Update</source>
+        <translation>Оновлення</translation>
+    </message>
+    <message>
+        <source>Version %1 is in place. Restart now to use it?</source>
+        <translation>Версію %1 встановлено. Перезапустити зараз, щоб нею користуватися?</translation>
+    </message>
+    <message>
+        <source>Version %1 starts the next time the program does.</source>
+        <translation>Версія %1 запуститься наступного разу, коли запуститься програма.</translation>
+    </message>
+    <message>
+        <source>Could not start %1. Start it by hand, or take the new version from the release page.</source>
+        <translation>Не вдалося запустити %1. Запустіть його вручну або завантажте нову версію зі сторінки випуску.</translation>
+    </message>
+    <message>
         <source>Settings</source>
         <translation>Налаштування</translation>
+    </message>
+</context>
+<context>
+    <name>PlatformTools</name>
+    <message>
+        <source>Google&apos;s list of packages is not readable: %1</source>
+        <translation>Список пакетів Google не читається: %1</translation>
+    </message>
+    <message>
+        <source>Google has no Platform-Tools %1 for this system</source>
+        <translation>У Google немає Platform-Tools %1 для цієї системи</translation>
+    </message>
+    <message>
+        <source>Google&apos;s list of packages has no terms for Platform-Tools</source>
+        <translation>У списку пакетів Google немає умов для Platform-Tools</translation>
+    </message>
+    <message>
+        <source>Google&apos;s list of packages has no Platform-Tools</source>
+        <translation>У списку пакетів Google немає Platform-Tools</translation>
+    </message>
+</context>
+<context>
+    <name>PlatformToolsDialog</name>
+    <message>
+        <source>Android platform-tools</source>
+        <translation>Android platform-tools</translation>
+    </message>
+    <message>
+        <source>androidprocmon talks to the phone through adb, which is part of Google&apos;s &lt;a href=&quot;%1&quot;&gt;Android SDK Platform-Tools&lt;/a&gt;. Google&apos;s terms do not allow passing adb on together with another program, so it is not included; it can be downloaded from Google here instead.</source>
+        <translation>androidprocmon спілкується з телефоном через adb, що входить до &lt;a href="%1"&gt;Android SDK Platform-Tools&lt;/a&gt; від Google. Умови Google не дозволяють поширювати adb разом з іншою програмою, тому його не включено; натомість його можна завантажити з Google тут.</translation>
+    </message>
+    <message>
+        <source>No adb is found now.</source>
+        <translation>Зараз adb не знайдено.</translation>
+    </message>
+    <message>
+        <source>adb used now: %1</source>
+        <translation>Зараз використовується adb: %1</translation>
+    </message>
+    <message>
+        <source>Your distribution has adb too, and updates it with the rest of the system:</source>
+        <translation>Ваш дистрибутив теж має adb і оновлює його разом з рештою системи:</translation>
+    </message>
+    <message>
+        <source>Asking Google which version is the latest...</source>
+        <translation>Питаємо в Google, яка версія найновіша...</translation>
+    </message>
+    <message>
+        <source>I have read Google&apos;s terms above and agree to them</source>
+        <translation>Я прочитав(ла) умови Google вище і погоджуюся з ними</translation>
+    </message>
+    <message>
+        <source>Download</source>
+        <translation>Завантажити</translation>
+    </message>
+    <message>
+        <source>Could not find out from Google which version is the latest: %1&lt;br&gt;Platform-Tools can also be downloaded from &lt;a href=&quot;%2&quot;&gt;Google&apos;s page&lt;/a&gt;, and set in Settings.</source>
+        <translation>Не вдалося дізнатися в Google, яка версія найновіша: %1&lt;br&gt;Platform-Tools також можна завантажити зі &lt;a href="%2"&gt;сторінки Google&lt;/a&gt; і вказати в Налаштуваннях.</translation>
+    </message>
+    <message>
+        <source>Platform-Tools %1 (%2 MB) goes into %3.</source>
+        <translation>Platform-Tools %1 (%2 МБ) буде розміщено в %3.</translation>
+    </message>
+    <message>
+        <source>It is there already: downloading it again only replaces it.</source>
+        <translation>Вона вже там: повторне завантаження лише замінить її.</translation>
+    </message>
+    <message>
+        <source>Version %1, downloaded before, is replaced.</source>
+        <translation>Версію %1, завантажену раніше, буде замінено.</translation>
+    </message>
+    <message>
+        <source>Its adb is stopped for that, and with it what runs on the phone now (top, logcat).</source>
+        <translation>Для цього її adb буде зупинено, а з ним і те, що зараз працює на телефоні (top, logcat).</translation>
+    </message>
+    <message>
+        <source>Google&apos;s terms for it:</source>
+        <translation>Умови Google для неї:</translation>
+    </message>
+    <message>
+        <source>Could not make the folder %1</source>
+        <translation>Не вдалося створити теку %1</translation>
+    </message>
+    <message>
+        <source>Downloading Platform-Tools %1...</source>
+        <translation>Завантаження Platform-Tools %1...</translation>
+    </message>
+    <message>
+        <source>The download failed: %1</source>
+        <translation>Завантаження не вдалося: %1</translation>
+    </message>
+    <message>
+        <source>The downloaded file is not the one Google states (its checksum differs), so it was thrown away. Try again later.</source>
+        <translation>Завантажений файл не той, що вказує Google (його контрольна сума відрізняється), тому його видалено. Спробуйте пізніше.</translation>
+    </message>
+    <message>
+        <source>Platform-Tools %1 is ready, and is the adb used from now on:&lt;br&gt;%2&lt;br&gt;&lt;br&gt;Settings &gt; adb Path changes it back.</source>
+        <translation>Platform-Tools %1 готові, і відтепер використовується цей adb:&lt;br&gt;%2&lt;br&gt;&lt;br&gt;Налаштування &gt; Шлях до adb змінює його назад.</translation>
+    </message>
+    <message>
+        <source>The downloaded zip has no adb in it</source>
+        <translation>У завантаженому zip немає adb</translation>
+    </message>
+    <message>
+        <source>Could not unpack Platform-Tools: %1</source>
+        <translation>Не вдалося розпакувати Platform-Tools: %1</translation>
+    </message>
+    <message>
+        <source>Could not remove the old %1: is a program still using it?</source>
+        <translation>Не вдалося видалити стару %1: можливо, якась програма ще її використовує?</translation>
+    </message>
+    <message>
+        <source>Could not put Platform-Tools in %1</source>
+        <translation>Не вдалося розмістити Platform-Tools у %1</translation>
     </message>
 </context>
 <context>
@@ -181,6 +383,13 @@
     </message>
 </context>
 <context>
+    <name>ReleaseCheck</name>
+    <message>
+        <source>The answer about the latest release could not be read.</source>
+        <translation>Не вдалося прочитати відповідь про останній випуск.</translation>
+    </message>
+</context>
+<context>
     <name>SettingsWindow</name>
     <message>
         <source>Dialog</source>
@@ -191,8 +400,24 @@
         <translation>Тека статистики:</translation>
     </message>
     <message>
+        <source>Look for a newer version once a day</source>
+        <translation>Шукати новішу версію раз на день</translation>
+    </message>
+    <message>
+        <source>Once a day, quietly: a newer version shows in the status bar. Help &gt; Check for updates asks at once.</source>
+        <translation>Раз на день, непомітно: нова версія з’являється в рядку стану. Довідка &gt; Перевірити оновлення питає одразу.</translation>
+    </message>
+    <message>
         <source>adb Path</source>
         <translation>Шлях до adb</translation>
+    </message>
+    <message>
+        <source>Download...</source>
+        <translation>Завантажити...</translation>
+    </message>
+    <message>
+        <source>Download Google&apos;s Android platform-tools (adb)</source>
+        <translation>Завантажити Android platform-tools (adb) від Google</translation>
     </message>
     <message>
         <source>Custom Path to ADB</source>
@@ -248,6 +473,92 @@
     <message>
         <source>Stop</source>
         <translation>Зупинити</translation>
+    </message>
+</context>
+<context>
+    <name>Updater</name>
+    <message>
+        <source>Update</source>
+        <translation>Оновлення</translation>
+    </message>
+    <message>
+        <source>%1 cannot be changed here. Download the new version from the release page instead.</source>
+        <translation>Тут не можна змінити %1. Завантажте нову версію зі сторінки випуску.</translation>
+    </message>
+    <message>
+        <source>Could not write %1: %2</source>
+        <translation>Не вдалося записати %1: %2</translation>
+    </message>
+    <message>
+        <source>Downloading %1...</source>
+        <translation>Завантаження %1...</translation>
+    </message>
+    <message>
+        <source>Stop</source>
+        <translation>Зупинити</translation>
+    </message>
+    <message>
+        <source>nothing came for a minute</source>
+        <translation>хвилину нічого не надходило</translation>
+    </message>
+    <message>
+        <source>The download failed: %1</source>
+        <translation>Завантаження не вдалося: %1</translation>
+    </message>
+    <message>
+        <source>The downloaded file is not the one released (its checksum differs), so it was thrown away. Try again later, or take it from the release page.</source>
+        <translation>Завантажений файл не той, що випущено (контрольна сума інша), тому його відкинуто. Спробуйте пізніше або візьміть його зі сторінки випуску.</translation>
+    </message>
+    <message>
+        <source>Could not put the new version in place of %1.</source>
+        <translation>Не вдалося поставити нову версію на місце %1.</translation>
+    </message>
+</context>
+<context>
+    <name>ZipArchive</name>
+    <message>
+        <source>Could not read %1: %2</source>
+        <translation>Не вдалося прочитати %1: %2</translation>
+    </message>
+    <message>
+        <source>%1 is not a whole zip file</source>
+        <translation>%1 не є цілим zip-файлом</translation>
+    </message>
+    <message>
+        <source>%1 is a Zip64 file, which cannot be unpacked here</source>
+        <translation>%1 є файлом Zip64, який тут не розпакувати</translation>
+    </message>
+    <message>
+        <source>Could not make the folder %1</source>
+        <translation>Не вдалося створити теку %1</translation>
+    </message>
+    <message>
+        <source>%1 has an entry outside its folder: %2</source>
+        <translation>%1 має запис поза своєю текою: %2</translation>
+    </message>
+    <message>
+        <source>%1 is encrypted</source>
+        <translation>%1 зашифровано</translation>
+    </message>
+    <message>
+        <source>%1: %2 does not unpack</source>
+        <translation>%1: %2 не розпаковується</translation>
+    </message>
+    <message>
+        <source>%1: %2 is packed in a way that cannot be unpacked here</source>
+        <translation>%1: %2 запаковано так, що тут не розпакувати</translation>
+    </message>
+    <message>
+        <source>%1: %2 is damaged (its checksum differs)</source>
+        <translation>%1: %2 пошкоджено (контрольна сума відрізняється)</translation>
+    </message>
+    <message>
+        <source>%1: could not make the link %2 to %3</source>
+        <translation>%1: не вдалося створити посилання %2 на %3</translation>
+    </message>
+    <message>
+        <source>Could not write %1: %2</source>
+        <translation>Не вдалося записати %1: %2</translation>
     </message>
 </context>
 <context>

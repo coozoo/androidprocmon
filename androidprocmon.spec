@@ -19,6 +19,7 @@ Url: https://github.com/coozoo/androidprocmon
 %if 0%{?fedora} || 0%{?rhel_version} || 0%{?centos_version}
 BuildRequires: qt6-qtbase-devel >= 6.2
 BuildRequires: qt6-linguist >= 6.2
+BuildRequires: zlib-devel
 BuildRequires: desktop-file-utils
 Requires:      desktop-file-utils
 %endif
@@ -28,6 +29,7 @@ BuildRequires:  pkgconfig(Qt6Widgets)
 BuildRequires:  qt6-tools-linguist
 BuildRequires:  qt6-base-devel
 BuildRequires:  qt6-tools-devel
+BuildRequires:  zlib-devel
 BuildRequires:  update-desktop-files
 Requires(post): update-desktop-files
 Requires(postun): update-desktop-files
@@ -35,6 +37,7 @@ Requires(postun): update-desktop-files
 %if 0%{?mageia} || 0%{?mdkversion}
 BuildRequires: qtbase6-common-devel >= 6.2
 BuildRequires: lib64qt6base6-devel >= 6.2
+BuildRequires: zlib-devel
 %endif
 
 # Requires: qt6 >= 6.2

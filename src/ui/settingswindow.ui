@@ -46,6 +46,16 @@
           </item>
          </layout>
         </item>
+        <item row="3" column="0" colspan="3">
+         <widget class="QCheckBox" name="checkUpdates_checkBox">
+          <property name="text">
+           <string>Look for a newer version once a day</string>
+          </property>
+          <property name="toolTip">
+           <string>Once a day, quietly: a newer version shows in the status bar. Help &gt; Check for updates asks at once.</string>
+          </property>
+         </widget>
+        </item>
         <item row="2" column="0" colspan="3">
          <layout class="QHBoxLayout" name="horizontalLayout_2">
           <item>
@@ -69,6 +79,16 @@
             </property>
             <property name="text">
              <string>...</string>
+            </property>
+           </widget>
+          </item>
+          <item>
+           <widget class="QPushButton" name="downloadadb_pushButton">
+            <property name="text">
+             <string>Download...</string>
+            </property>
+            <property name="toolTip">
+             <string>Download Google's Android platform-tools (adb)</string>
             </property>
            </widget>
           </item>
