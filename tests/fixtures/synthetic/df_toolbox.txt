@@ -1,0 +1,6 @@
+Filesystem               Size     Used     Free   Blksize
+/dev                   925.3M    32.0K   925.3M   4096
+/system                  1.9G     1.6G   320.4M   4096
+/data                   11.5G     3.2G     8.3G   4096
+/mnt/secure             925.3M     0.0K   925.3M   4096
+/storage/emulated       11.5G     3.2G     8.3G   4096

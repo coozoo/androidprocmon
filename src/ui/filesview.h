@@ -1,0 +1,114 @@
+/* Author: Yuriy Kuzin
+ * Files tab: file activity (a folder watched, or the open files of one process), partitions, disk I/O, app storage.
+ */
+#ifndef FILESVIEW_H
+#define FILESVIEW_H
+
+#include <QCheckBox>
+#include <QComboBox>
+#include <QLabel>
+#include <QLineEdit>
+#include <QPushButton>
+#include <QScrollArea>
+#include <QSortFilterProxyModel>
+#include <QSpinBox>
+#include <QStandardItemModel>
+#include <QTabWidget>
+#include <QTableView>
+#include <QToolButton>
+#include <QWidget>
+#include "chartmanager.h"
+#include "devicesession.h"
+#include "diskiomonitor.h"
+#include "fileactivitymonitor.h"
+
+class FilesView : public QWidget
+{
+    Q_OBJECT
+public:
+    FilesView(AdbClient *adbClient, const DeviceSession *deviceSession, QWidget *parent = nullptr);
+
+    QTabWidget *tabs;
+    //file activity
+    FileActivityMonitor *activity;
+    QComboBox *mode_combobox;
+    QComboBox *target_combobox;
+    QCheckBox *subfolders_checkbox;
+    QSpinBox *interval_spinbox;
+    QCheckBox *root_checkbox;
+    QPushButton *start_pushbutton;
+    QLineEdit *filter_lineedit;
+    QCheckBox *noise_checkbox;
+    QToolButton *clear_toolbutton;
+    QToolButton *save_toolbutton;
+    QLabel *status_label;
+    QTableView *events_tableview;
+    QTableView *openFiles_tableview;
+    //partitions
+    QPushButton *partitionsRefresh_pushbutton;
+    QCheckBox *partitionsAll_checkbox;
+    QTableView *partitions_tableview;
+    QStandardItemModel *partitions_model;
+    //disk I/O
+    DiskIoMonitor *diskIo;
+    QPushButton *diskStart_pushbutton;
+    QSpinBox *diskInterval_spinbox;
+    QCheckBox *diskLog_checkbox;
+    QLabel *diskStatus_label;
+    QTableView *disk_tableview;
+    QScrollArea *diskCharts_scrollarea;
+    chartManager *diskCharts() const { return charts; }
+    //app storage
+    QPushButton *appsRefresh_pushbutton;
+    QLineEdit *appsFilter_lineedit;
+    QLabel *appsSummary_label;
+    QTableView *apps_tableview;
+    QStandardItemModel *apps_model;
+
+    void setSessionFolder(const QString &folder);
+    void setChartRange(int seconds);
+    void setChartFlow(bool flow);
+
+signals:
+    void runningChanged(bool running);
+
+public slots:
+    //the open files of this process (from the process list), as root when asked
+    void monitorProcess(const QString &name, bool asRoot);
+    //another device: what runs stops, what was read is read again when seen
+    void deviceChanged(bool usable);
+
+protected:
+    void showEvent(QShowEvent *event) override;
+
+private:
+    QWidget *activityPage();
+    QWidget *partitionsPage();
+    QWidget *diskPage();
+    QWidget *appsPage();
+    void startStop();
+    void updateMode();
+    void refreshPartitions();
+    void refreshApps();
+    void saveEvents();
+    //the tab shown reads what it shows when it is stale
+    void readShownTab();
+
+    AdbClient *adb;
+    const DeviceSession *session;
+    QString sessionFolder;
+    QSortFilterProxyModel *eventsFilter;
+    QSortFilterProxyModel *appsSort;
+    chartManager *charts = nullptr;
+    bool diskResizePending = true;
+    int chartRange = 600;
+    bool chartFlow = false;
+    bool usableDevice = false;
+    bool partitionsStale = true;
+    bool appsStale = true;
+    //an answer for a device chosen before is dropped
+    int partitionsRequest = 0;
+    int appsRequest = 0;
+};
+
+#endif // FILESVIEW_H

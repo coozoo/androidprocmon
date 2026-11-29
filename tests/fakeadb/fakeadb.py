@@ -1,0 +1,189 @@
+#!/usr/bin/env python3
+"""Fake adb for the UI smoke test: answers the app's commands from tests/fixtures.
+
+The device looks like a toybox 0.8 phone (Android 10, SDK 29) so the app takes the toybox branch;
+the outputs are the real toybox captures of tests/fixtures/android8_toybox073.
+
+Environment:
+  FAKEADB_FIXTURES  tests/fixtures directory
+  FAKEADB_LOG       file every invocation is appended to (arguments joined by spaces, as adb does)
+  FAKEADB_DEVICES   optional file: when it exists, "adb devices -l" (and track-devices) answer it
+"""
+import json
+import os
+import shlex
+import sys
+import time
+
+FIX = os.environ["FAKEADB_FIXTURES"]
+SERIAL = "0123456789abcdef"
+
+
+def fixture(name):
+    with open(os.path.join(FIX, name), encoding="utf-8", newline="") as f:
+        return f.read()
+
+
+def out(text):
+    sys.stdout.write(text)
+    sys.stdout.flush()
+
+
+def devices_l():
+    path = os.environ.get("FAKEADB_DEVICES", "")
+    if path and os.path.exists(path):
+        with open(path, encoding="utf-8") as f:
+            return f.read()
+    return fixture("android8_toybox073/adb_devices_l.txt")
+
+
+def set_devices(text):
+    with open(os.environ["FAKEADB_DEVICES"], "w", encoding="utf-8") as f:
+        f.write(text)
+
+
+def forever():
+    while True:
+        time.sleep(1)
+
+
+def main():
+    args = sys.argv[1:]
+    cmd = " ".join(args)
+    with open(os.environ["FAKEADB_LOG"], "a", encoding="utf-8") as log:
+        log.write(cmd + "\n")
+
+    if cmd == "devices":
+        out(fixture("android8_toybox073/adb_devices.txt"))
+    elif cmd == "devices -l":
+        out(devices_l())
+    elif args[:1] == ["pair"]:
+        if args[2:] == ["123456"]:
+            out("Successfully paired to " + args[1] + " [guid=adb-R58M12ABCDE-AbCdEf]\n")
+        else:
+            out("Failed: Wrong password or connection was dropped.\n")
+    elif cmd == "mdns services":
+        out("List of discovered mdns services\n"
+            "adb-R58M12ABCDE-AbCdEf\t_adb-tls-connect._tcp\t192.168.1.20:41027\n")
+    elif args[:1] == ["connect"]:
+        if args[1].startswith("192.168.1.20:"):
+            # listed from now on, as adb would (the watcher sees the file change)
+            set_devices(devices_l().rstrip("\n") + "\n" + args[1] + "      device product:a52qnsxx model:SM_A525F transport_id:9\n\n")
+            out("connected to " + args[1] + "\n")
+        else:
+            out("failed to connect to '" + args[1] + "': Connection refused\n")
+    elif args[:1] == ["disconnect"]:
+        lines = devices_l().splitlines()
+        if any(l.startswith(args[1] + " ") for l in lines):
+            set_devices("\n".join(l for l in lines if not l.startswith(args[1] + " ")) + "\n\n")
+            out("disconnected " + args[1] + "\n")
+        else:
+            out("error: no such device '" + args[1] + "'\n")
+    elif "shell ip -f inet addr show wlan0" in cmd:
+        out(fixture("synthetic/ip_addr_wlan0.txt"))
+    elif args[2:] == ["tcpip", "5555"]:
+        out("restarting in TCP mode port: 5555\n")
+    elif args[:1] == ["track-devices"]:
+        # adb's protocol: the list's length in 4 hex digits, the list; again on every change
+        last = None
+        while True:
+            lines = [l for l in devices_l().splitlines() if l.strip() and not l.startswith("List of")]
+            payload = "".join(l + "\n" for l in lines)
+            if payload != last:
+                out("%04x" % len(payload.encode()) + payload)
+                last = payload
+            time.sleep(0.2)
+    elif args == ["-s", SERIAL, "shell"]:
+        # interactive console: a shell of the test machine stands in (the tests only echo and cd)
+        os.chdir("/")
+        os.execv("/bin/sh", ["sh"])
+    elif "shell ls -1ap" in cmd:
+        out("./\n../\n.face/\nAlarms/\nAndroid/\nDCIM/\nDownload/\nnotes.txt\n")
+    elif "__APM_FS__" in cmd:
+        out(fixture("android8_toybox073/partitions.txt"))
+    elif "dumpsys diskstats" in cmd:
+        out(fixture("android8_toybox073/dumpsys_diskstats.txt"))
+    elif "__APM_DISK__" in cmd:
+        out(fixture("android8_toybox073/diskstats_rounds.txt"))
+        forever()
+    elif "__APM_WATCH__" in cmd:
+        # the folder watch: the recorded events, then the heartbeat
+        out(fixture("android8_toybox073/folder_watch.txt"))
+        while True:
+            out("__APM_WATCH__\n")
+            time.sleep(2)
+    elif "__APM_FILES__" in cmd:
+        # a process's open files: the recorded rounds of the shell that opens and closes files
+        rounds = fixture("android8_toybox073/process_files.txt").split("__APM_FILES__\n")
+        for r in rounds[:2]:
+            out(r + "__APM_FILES__\n")
+            time.sleep(0.3)
+        forever()
+    elif "__APM_INFO__" in cmd:
+        # the Device tab: everything in one go
+        out(fixture("android8_toybox073/system_info.txt"))
+    elif "__APM_CPU__" in cmd:
+        # the CPU monitor's loop: the two recorded rounds, then nothing more (one load reading)
+        out(fixture("android8_toybox073/cpu_rounds.txt"))
+        forever()
+    elif "__APM_THREADS__" in cmd:
+        out(fixture("android8_toybox073/threads_system_server.txt"))
+        forever()
+    elif "__APM_RC__" in cmd:
+        # the process list's menu: another user's process without root, as the SM-G930F answers
+        if "kill -" in cmd and " 4076" in cmd and "su " not in cmd:
+            out("__APM_RC__ 1\n/system/bin/sh: kill: 4076: Operation not permitted\n")
+        elif "su " in cmd:
+            out("/system/bin/sh: su: not found\n__APM_RC__ 127\n")
+        else:
+            out("__APM_RC__ 0\n")
+    elif "getprop ro.build.version.release" in cmd:
+        out("10\n")
+    elif "getprop ro.build.version.sdk" in cmd:
+        out("29\n")
+    elif "top --version" in cmd:
+        out("toybox 0.8.0-android\n")
+    elif "logcat -c" in cmd:
+        pass
+    elif "pidof" in cmd:
+        # the device's sh takes the quotes off the name
+        app = shlex.split(args[args.index("pidof") + 1])[0]
+        out({"com.example.app": "4321\n"}.get(app, ""))
+    elif "logcat" in cmd:
+        out(fixture("synthetic/logcat_threadtime.txt"))
+        forever()
+    elif "dumpsys meminfo" in cmd:
+        app = shlex.split(args[-1])[0]
+        if app == "com.android.systemui":
+            out(fixture("android8_toybox073/dumpsys_systemui.txt"))
+        else:
+            out("No process found for: " + app + "\n")
+    elif "/task|wc -l" in cmd:
+        out("61\n")
+    elif "while true" in cmd and "__APM_FRAME__" in cmd:
+        # the process list's auto-update: the two recorded rounds, again and again
+        frames = fixture("android8_toybox073/toybox_proclist_stream.txt").split("__APM_FRAME__\r\n")
+        while True:
+            for frame in frames:
+                if frame:
+                    out(frame + "__APM_FRAME__\r\n")
+                    time.sleep(0.3)
+    elif "top" in cmd and "--line-buffered" in cmd:
+        chunks = [json.loads(l) for l in fixture("android8_toybox073/toybox_stream_systemui.chunks").splitlines() if l]
+        while True:
+            for chunk in chunks:
+                out(chunk)
+                time.sleep(0.3)
+    elif "top" in cmd and "-n 1" in cmd and "grep -i pid" in cmd:
+        out(fixture("android8_toybox073/toybox_header.txt"))
+    elif "top" in cmd and "-n 1" in cmd and "grep user" in cmd:
+        out(fixture("android8_toybox073/toybox_totalcpu.txt"))
+    elif "top" in cmd and "-n 1" in cmd:
+        out(fixture("android8_toybox073/toybox_proclist.txt"))
+    else:
+        sys.stderr.write("fakeadb: unknown command: " + cmd + "\n")
+        sys.exit(1)
+
+
+if __name__ == "__main__":
+    main()

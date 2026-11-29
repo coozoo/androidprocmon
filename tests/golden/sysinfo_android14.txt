@@ -1,0 +1,132 @@
+Device
+  Model: Google Pixel 7
+  Device: panther
+  Brand: google
+  Serial: 0123456789abcdef
+  Android: 14 (SDK 34)
+  Security patch: 2024-05-05
+  Build: AP1A.240505.004
+  Build type: user, release-keys
+  Fingerprint: google/panther/panther:14/AP1A.240505.004/11583682:user/release-keys
+  Baseband: g5300q-231213-240105-B-11253330
+  Bootloader: cloudripper-14.4-11506286
+  ABIs: arm64-v8a
+  Kernel: 5.10.198-android13-4-00050-g12f3388846c3-ab11284530
+  Uptime: 01:02:05
+  Treble: yes
+  Encryption: encrypted (file)
+  Verified boot: green
+  Time zone: Europe/Kyiv
+
+CPU
+  Chip: Google GS201
+  Platform: gs201
+  Cores: 8
+  Clusters: 4× Cortex-A55 300–1803 MHz, 2× Cortex-A78 400–2348 MHz, 2× Cortex-X1 500–2850 MHz
+  Governor: sched_pixel
+  ABIs: arm64-v8a
+  Features: fp asimd evtstrm aes pmull sha1 sha2 crc32 atomics fphp asimdhp cpuid asimdrdm lrcpc dcpop asimddp
+  GPU: ARM Mali-G710
+  OpenGL ES: 3.2
+
+Memory
+  Total: 7.3 GiB
+  Used: 4.4 GiB (60%)
+  Available: 3.0 GiB
+  Free: 197 MiB
+  Cached: 2.8 GiB
+  Buffers: 2.1 MiB
+  Swap: 1.3 GiB used of 8.0 GiB
+
+Battery
+  Level: 81%
+  Status: charging
+  Health: good
+  Plugged: AC
+  Temperature: 31.2 °C
+  Voltage: 4.182 V
+  Technology: Li-ion
+  Charge: 3612 mAh
+
+Display
+  Resolution: 1080x2400
+  Density: 420 dpi
+
+Network
+  wlan0: 192.168.1.21/24, fe80::2/64; MAC 02:00:00:00:00:02
+  rmnet_data0: 10.20.30.40/30
+
+Storage
+  /: 853 MiB used of 855 MiB (100%), 0 kB free
+  /vendor: 650 MiB used of 652 MiB (100%), 0 kB free
+  /data: 49.9 GiB used of 114 GiB (44%), 63.5 GiB free
+  /storage/emulated: 49.9 GiB used of 114 GiB (44%), 63.5 GiB free
+  /mnt/media_rw/1A2B-3C4D: 1.0 MiB used of 59.6 GiB (0%), 59.6 GiB free
+json:
+{
+    "Battery": {
+        "Charge": "3612 mAh",
+        "Health": "good",
+        "Level": "81%",
+        "Plugged": "AC",
+        "Status": "charging",
+        "Technology": "Li-ion",
+        "Temperature": "31.2 °C",
+        "Voltage": "4.182 V"
+    },
+    "CPU": {
+        "ABIs": "arm64-v8a",
+        "Chip": "Google GS201",
+        "Clusters": "4× Cortex-A55 300–1803 MHz, 2× Cortex-A78 400–2348 MHz, 2× Cortex-X1 500–2850 MHz",
+        "Cores": "8",
+        "Features": "fp asimd evtstrm aes pmull sha1 sha2 crc32 atomics fphp asimdhp cpuid asimdrdm lrcpc dcpop asimddp",
+        "GPU": "ARM Mali-G710",
+        "Governor": "sched_pixel",
+        "OpenGL ES": "3.2",
+        "Platform": "gs201"
+    },
+    "Device": {
+        "ABIs": "arm64-v8a",
+        "Android": "14 (SDK 34)",
+        "Baseband": "g5300q-231213-240105-B-11253330",
+        "Bootloader": "cloudripper-14.4-11506286",
+        "Brand": "google",
+        "Build": "AP1A.240505.004",
+        "Build type": "user, release-keys",
+        "Device": "panther",
+        "Encryption": "encrypted (file)",
+        "Fingerprint": "google/panther/panther:14/AP1A.240505.004/11583682:user/release-keys",
+        "Kernel": "5.10.198-android13-4-00050-g12f3388846c3-ab11284530",
+        "Model": "Google Pixel 7",
+        "Security patch": "2024-05-05",
+        "Serial": "0123456789abcdef",
+        "Time zone": "Europe/Kyiv",
+        "Treble": "yes",
+        "Uptime": "01:02:05",
+        "Verified boot": "green"
+    },
+    "Display": {
+        "Density": "420 dpi",
+        "Resolution": "1080x2400"
+    },
+    "Memory": {
+        "Available": "3.0 GiB",
+        "Buffers": "2.1 MiB",
+        "Cached": "2.8 GiB",
+        "Free": "197 MiB",
+        "Swap": "1.3 GiB used of 8.0 GiB",
+        "Total": "7.3 GiB",
+        "Used": "4.4 GiB (60%)"
+    },
+    "Network": {
+        "rmnet_data0": "10.20.30.40/30",
+        "wlan0": "192.168.1.21/24, fe80::2/64; MAC 02:00:00:00:00:02"
+    },
+    "Storage": {
+        "/": "853 MiB used of 855 MiB (100%), 0 kB free",
+        "/data": "49.9 GiB used of 114 GiB (44%), 63.5 GiB free",
+        "/mnt/media_rw/1A2B-3C4D": "1.0 MiB used of 59.6 GiB (0%), 59.6 GiB free",
+        "/storage/emulated": "49.9 GiB used of 114 GiB (44%), 63.5 GiB free",
+        "/vendor": "650 MiB used of 652 MiB (100%), 0 kB free"
+    }
+}

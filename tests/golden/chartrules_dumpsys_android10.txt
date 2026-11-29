@@ -1,0 +1,9 @@
+row 0
+  Pss_Total / Pss_Total = 31000
+  Private_Dirty / Private_Dirty = 24064
+  Private_Clean / Private_Clean = 3754
+  Swapped_Dirty / Swapped_Dirty = -1
+  Heap_Size / Heap_Size = 32480
+  Heap_Alloc / Heap_Alloc = 21000
+  Heap_Free / Heap_Free = 11480
+  Views / Views = 50

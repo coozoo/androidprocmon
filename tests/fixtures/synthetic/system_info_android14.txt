@@ -1,0 +1,129 @@
+__APM_INFO__ props
+[ro.product.manufacturer]: [Google]
+[ro.product.model]: [Pixel 7]
+[ro.product.brand]: [google]
+[ro.product.device]: [panther]
+[ro.product.name]: [panther]
+[ro.serialno]: [0123456789abcdef]
+[ro.build.version.release]: [14]
+[ro.build.version.sdk]: [34]
+[ro.build.version.security_patch]: [2024-05-05]
+[ro.build.display.id]: [AP1A.240505.004]
+[ro.build.type]: [user]
+[ro.build.tags]: [release-keys]
+[ro.build.fingerprint]: [google/panther/panther:14/AP1A.240505.004/11583682:user/release-keys]
+[gsm.version.baseband]: [g5300q-231213-240105-B-11253330,g5300q-231213-240105-B-11253330]
+[ro.bootloader]: [cloudripper-14.4-11506286]
+[ro.product.cpu.abilist]: [arm64-v8a]
+[ro.soc.manufacturer]: [Google]
+[ro.soc.model]: [GS201]
+[ro.hardware]: [panther]
+[ro.board.platform]: [gs201]
+[ro.treble.enabled]: [true]
+[ro.crypto.state]: [encrypted]
+[ro.crypto.type]: [file]
+[ro.boot.verifiedbootstate]: [green]
+[persist.sys.timezone]: [Europe/Kyiv]
+[ro.opengles.version]: [196610]
+__APM_INFO__ kernel
+Linux version 5.10.198-android13-4-00050-g12f3388846c3-ab11284530 (build-user@build-host) (Android (8508608, based on r450784e) clang version 14.0.7) #1 SMP PREEMPT Thu Jan 4 21:29:50 UTC 2024
+__APM_INFO__ uptime
+3725.51 25010.02
+__APM_INFO__ cpuinfo
+processor	: 0
+BogoMIPS	: 49.15
+Features	: fp asimd evtstrm aes pmull sha1 sha2 crc32 atomics fphp asimdhp cpuid asimdrdm lrcpc dcpop asimddp
+CPU implementer	: 0x41
+CPU architecture: 8
+CPU variant	: 0x2
+CPU part	: 0xd05
+CPU revision	: 0
+
+processor	: 1
+CPU implementer	: 0x41
+CPU part	: 0xd05
+
+processor	: 2
+CPU implementer	: 0x41
+CPU part	: 0xd05
+
+processor	: 3
+CPU implementer	: 0x41
+CPU part	: 0xd05
+
+processor	: 4
+CPU implementer	: 0x41
+CPU part	: 0xd41
+
+processor	: 5
+CPU implementer	: 0x41
+CPU part	: 0xd41
+
+processor	: 6
+CPU implementer	: 0x41
+CPU part	: 0xd44
+
+processor	: 7
+CPU implementer	: 0x41
+CPU part	: 0xd44
+__APM_INFO__ cores
+0-7
+0-7
+core 0 300000 1803000 sched_pixel
+core 1 300000 1803000 sched_pixel
+core 2 300000 1803000 sched_pixel
+core 3 300000 1803000 sched_pixel
+core 4 400000 2348000 sched_pixel
+core 5 400000 2348000 sched_pixel
+core 6 500000 2850000 sched_pixel
+core 7 500000 2850000 sched_pixel
+__APM_INFO__ meminfo
+MemTotal:        7698640 kB
+MemFree:          201248 kB
+MemAvailable:    3105876 kB
+Buffers:            2120 kB
+Cached:          2911832 kB
+SwapTotal:       8388604 kB
+SwapFree:        6983020 kB
+__APM_INFO__ battery
+Current Battery Service state:
+  AC powered: true
+  USB powered: false
+  Wireless powered: false
+  Dock powered: false
+  Max charging current: 3000000
+  Max charging voltage: 5000000
+  Charge counter: 3612000
+  status: 2
+  health: 2
+  present: true
+  level: 81
+  scale: 100
+  voltage: 4182
+  temperature: 312
+  technology: Li-ion
+__APM_INFO__ display
+Physical size: 1080x2400
+Physical density: 420
+__APM_INFO__ surfaceflinger
+GLES: ARM, Mali-G710, OpenGL ES 3.2 v1.r43p0-01eac0.9b7b8e2a5d8fb7e83b2a55b3b5a33f9b
+__APM_INFO__ network
+1: lo: <LOOPBACK,UP,LOWER_UP> mtu 65536 qdisc noqueue state UNKNOWN group default qlen 1000
+    inet 127.0.0.1/8 scope host lo
+24: wlan0: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 qdisc mq state UP group default qlen 3000
+    link/ether 02:00:00:00:00:02 brd ff:ff:ff:ff:ff:ff
+    inet 192.168.1.21/24 brd 192.168.1.255 scope global wlan0
+    inet6 fe80::2/64 scope link
+25: rmnet_data0: <UP,LOWER_UP> mtu 1500 qdisc mq state UNKNOWN group default qlen 1000
+    inet 10.20.30.40/30 scope global rmnet_data0
+26: dummy0: <BROADCAST,NOARP> mtu 1500 qdisc noop state DOWN group default qlen 1000
+    inet6 fe80::3/64 scope link
+__APM_INFO__ storage
+Filesystem       1K-blocks     Used Available Use% Mounted on
+/dev/block/dm-6     875888   873256         0 100% /
+tmpfs              3849320     1484   3847836   1% /dev
+/dev/block/dm-7     667628   665688         0 100% /vendor
+/dev/block/dm-41 119018496 52313156  66574268  45% /data
+/dev/fuse        119018496 52313156  66574268  45% /storage/emulated
+/dev/block/vold/public:179,1 62504960 1024 62503936 1% /mnt/media_rw/1A2B-3C4D
+__APM_INFO__ end

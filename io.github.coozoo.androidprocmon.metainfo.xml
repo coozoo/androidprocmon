@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>io.github.coozoo.androidprocmon</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>GPL-3.0-or-later</project_license>
+  <name>Android Process Monitor</name>
+  <summary>Monitor Android apps over ADB</summary>
+  <developer id="io.github.coozoo">
+    <name>Yuriy Kuzin</name>
+  </developer>
+  <description>
+    <p>
+      A graphical front end for adb and the tools on an Android device, for testing an
+      application and watching the resources it uses.
+    </p>
+    <ul>
+      <li>Logcat with levels, tags, an app's processes, search and saved filters</li>
+      <li>A console to run shell commands on the device, in tabs, with history and path completion</li>
+      <li>The process list as a task manager, and CPU and memory of a process from top and dumpsys meminfo</li>
+      <li>CPU load, frequency and temperature of each core; the device's system information</li>
+      <li>File activity of a folder or a process, partitions, disk I/O and app storage</li>
+      <li>Live charts of the collected data, saved as CSV logs and images</li>
+      <li>Devices over USB or Wi-Fi, with what to do when one cannot be used</li>
+    </ul>
+  </description>
+  <launchable type="desktop-id">androidprocmon.desktop</launchable>
+  <url type="homepage">https://github.com/coozoo/androidprocmon</url>
+  <url type="bugtracker">https://github.com/coozoo/androidprocmon/issues</url>
+  <screenshots>
+    <screenshot type="default">
+      <image>https://raw.githubusercontent.com/coozoo/androidprocmon/main/docs/screenshots/charts.png</image>
+      <caption>Live charts of a process's CPU and memory</caption>
+    </screenshot>
+    <screenshot>
+      <image>https://raw.githubusercontent.com/coozoo/androidprocmon/main/docs/screenshots/cpu.png</image>
+      <caption>CPU load and frequency of each core</caption>
+    </screenshot>
+    <screenshot>
+      <image>https://raw.githubusercontent.com/coozoo/androidprocmon/main/docs/screenshots/processes.png</image>
+      <caption>The process list</caption>
+    </screenshot>
+    <screenshot>
+      <image>https://raw.githubusercontent.com/coozoo/androidprocmon/main/docs/screenshots/files.png</image>
+      <caption>File activity of a folder</caption>
+    </screenshot>
+  </screenshots>
+  <categories>
+    <category>Development</category>
+    <category>Debugger</category>
+  </categories>
+  <content_rating type="oars-1.1"/>
+  <releases>
+    <release version="0.94" date="2026-11-29"/>
+    <release version="0.93" date="2026-11-29"/>
+    <release version="0.92" date="2025-09-07"/>
+  </releases>
+</component>

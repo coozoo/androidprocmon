@@ -1,0 +1,7 @@
+after first refresh: top Start, dumpsys Start
+after second refresh: top Start, dumpsys Start
+adb calls:
+devices -l
+-s 0123456789abcdef shell getprop ro.build.version.release
+-s 0123456789abcdef shell getprop ro.build.version.sdk
+-s 0123456789abcdef shell top --version 2>&1|grep -iv unrecognized|head -1

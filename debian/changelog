@@ -1,3 +1,26 @@
-androidprocmon (0.90) UNRELEASED; urgency=low
+androidprocmon (0.94) unstable; urgency=low
 
-  * Initial release
+  * Devices: hot-plug, what is wrong and what to do, Wi-Fi debugging (pairing, switching from USB)
+  * Process list: sorting, filter, auto-update; end, kill, pause, priority, force-stop, threads
+  * Top monitor works with toybox 0.7 (its values were frozen); charts: 100% = the whole device
+  * Logcat: levels, tags, an app's processes, search, pause, colours, focus mode
+  * Console: tabs, the current folder kept, history, Tab completion of paths, Ctrl+C, snippets
+  * New tabs: CPU (cores, frequencies, temperatures), Device (system info), Files (file activity
+    of a folder or a process, partitions, disk I/O, app storage)
+  * Process names and folders quoted in the device's commands; safe csv file names
+
+ -- Yuriy Kuzin <yuriykuzin@yahoo.com>  Sun, 29 Nov 2026 20:00:00 +0200
+
+androidprocmon (0.93) unstable; urgency=low
+
+  * Tests of the parsers; code split into core and UI classes
+  * Windows installer; data kept in the user's folders
+  * Help menu, updates from the program, Android platform-tools download
+
+ -- Yuriy Kuzin <yuriykuzin@yahoo.com>  Sun, 29 Nov 2026 12:00:00 +0200
+
+androidprocmon (0.92) unstable; urgency=low
+
+  * Qt 6 build, packaged for the PPA
+
+ -- Yuriy Kuzin <yuriykuzin@yahoo.com>  Sun, 07 Sep 2025 12:00:00 +0300

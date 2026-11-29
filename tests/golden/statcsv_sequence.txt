@@ -1,0 +1,9 @@
+after first:
+Time,CPU\nt1,10\n
+after second:
+Time,CPU\nt1,10\nt2,11\n
+after column growth:
+Time,CPU,RSS\nt1,10\nt2,11\nt3,12,99\n
+after column shrink:
+Time,CPU,RSS\nt1,10\nt2,11\nt3,12,99\nt4,13\n
+leftover .new file: 0

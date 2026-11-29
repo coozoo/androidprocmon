@@ -1,0 +1,2 @@
+count=1
+[0123456789abcdef] state=[device] model=[] usable=1 network=0

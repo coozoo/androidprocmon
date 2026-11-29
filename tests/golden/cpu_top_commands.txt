@@ -1,0 +1,8 @@
+[toybox 0.7.3--android]
+while true; do o=$( top  -n 1 -d 1 -b -o Pid,User,PR,NI,VIRT,RES,SHR,S,%CPU,%MEM,pcy,Name |grep -v grep| grep -E 'com\.android\.systemui$|user.*sys'); echo "$o"; echo "$o" | grep -E 'com\.android\.systemui$' | while read p r; do echo "__APM_THR__ $p $(ls /proc/$p/task 2>/dev/null | wc -l)"; done; echo __APM_TOP__; sleep 5; done
+[toybox 0.8.0-android]
+ top  -d 5 -b -o Pid,User,PR,NI,VIRT,RES,SHR,S,%CPU,%MEM,pcy,Name  |grep -v grep| grep --line-buffered -E 'com\.android\.systemui$|user.*sys'| cat
+[BusyBox v1.29.3 (2018-11-24 22:10:24 CET) multi-call binary.]
+ top  -d 5 -b |grep -v grep| grep --line-buffered -E 'com\.android\.systemui$|usr.*sys'| cat
+[]
+ top  -d 5

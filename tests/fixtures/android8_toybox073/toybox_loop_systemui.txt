@@ -1,0 +1,8 @@
+800%cpu  17%user   0%nice  14%sys 769%idle   0%iow   0%irq   0%sirq   0%host
+ 4076 u0_a38       10 -10 3.0G 127M 107M S  0.0   3.5  ta com.android.systemui
+__APM_THR__ 4076 63
+__APM_TOP__
+800%cpu  17%user   0%nice  17%sys 766%idle   0%iow   0%irq   0%sirq   0%host
+ 4076 u0_a38       10 -10 3.0G 127M 107M S  0.0   3.5  ta com.android.systemui
+__APM_THR__ 4076 63
+__APM_TOP__

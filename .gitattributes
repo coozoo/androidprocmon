@@ -1,1 +1,5 @@
 * text=auto eol=lf
+
+# raw device output and expected parser output: keep bytes as captured (\r\n matters)
+tests/fixtures/** -text
+tests/golden/** -text

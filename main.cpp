@@ -2,6 +2,7 @@
  * genarated by qt just a few string are mine (actually half of strings :) )
  */
 #include "mainwindow.h"
+#include "apppaths.h"
 #include <QApplication>
 #include <QTranslator>
 #include <QSettings>
@@ -9,7 +10,7 @@
 #include <QDateTime>
 #include <QLoggingCategory>
 
-const QString APP_VERSION = "0.92";
+const QString APP_VERSION = "0.94";
 
 void qtLogger(QtMsgType type, const QMessageLogContext &context, const QString &msg)
 {
@@ -50,33 +51,17 @@ int main(int argc, char *argv[])
     qInstallMessageHandler(qtLogger);
     QApplication a(argc, argv);
     cout << QLocale::system().name() << Qt::endl;
-    QStringList translations;
-    QDir dir(a.applicationDirPath());
-    if (dir.cdUp() && dir.cd("share"))
-        {
-            translations.append(dir.absolutePath() + "/" + a.applicationName());
-        }
-    translations.append(QStandardPaths::standardLocations(QStandardPaths::AppDataLocation));
-    translations.append(QCoreApplication::applicationDirPath());
-    translations.append(a.applicationDirPath() + "/.qm");
-    translations.append(a.applicationDirPath() + "/lang");
-    QString translationFilePath = "";
-    cout << "Search for translations" << Qt::endl;
-    foreach (const QString &str, translations)
-        {
-            QFileInfo fileinfo(str + "/" + a.applicationName() + "_" + QLocale::system().name() + ".qm");
-            cout << fileinfo.filePath() << Qt::endl;
-            if (fileinfo.exists() && fileinfo.isFile())
-                {
-                    translationFilePath = fileinfo.filePath();
-                    cout << "Translation found in: " + translationFilePath << Qt::endl;
-                    break;
-                }
-        }
-
+    // .qm files are embedded by CONFIG += embed_translations under :/i18n
     QTranslator translator;
-    cout << translator.load(translationFilePath) << Qt::endl;
-    a.installTranslator(&translator);
+    if (translator.load(QLocale(), "androidprocmon", "_", ":/i18n"))
+        {
+            a.installTranslator(&translator);
+            cout << "Translation loaded: " << translator.filePath() << Qt::endl;
+        }
+    else
+        {
+            cout << "No translation for " << QLocale().name() << " - using built-in English" << Qt::endl;
+        }
     QString platform = "";
     Q_UNUSED(platform)
 #if __GNUC__
@@ -91,12 +76,13 @@ int main(int argc, char *argv[])
 #endif
 
     cout << a.property("appname").toString() << " " << a.property("appversion").toString() << Qt::endl;
-    QString settingsDir="";
+    QString settingsDir = AppPaths::configDir();
 #ifdef Q_OS_WIN
-    settingsDir=qApp->applicationDirPath();
-#endif
-#if defined(Q_OS_LINUX) || defined(Q_OS_MAC)
-    settingsDir=QStandardPaths::standardLocations(QStandardPaths::ConfigLocation)[0] + "/" + qAppName();
+    //older versions kept their files next to the program, which an installed program can't write
+    for (const QString &name : AppPaths::migrateConfig(qApp->applicationDirPath(), settingsDir))
+        {
+            cout << "Moved to " << settingsDir << ": " << name << Qt::endl;
+        }
 #endif
     QSettings::setDefaultFormat(QSettings::IniFormat);
     QSettings::setPath(QSettings::IniFormat,QSettings::UserScope,settingsDir);

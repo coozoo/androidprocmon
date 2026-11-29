@@ -1,0 +1,75 @@
+--- RES, twice: largest first
+headers: PID | USER | PR | NI | VIRT | RES | SHR | S | %CPU | %MEM | PCY | NAME
+indicator: 5 down
+count: Processes: 328
+columns=12 rows=6
+H | [PID] | [USER] | [PR] | [NI] | [VIRT] | [RES] | [SHR] | [S] | [%CPU] | [%MEM] | [PCY] | [NAME]
+0 | i:2393 | s:u0_a26 | i:20 | i:0 | s:3145728.0 | i:442368 | i:391168 | s:S | s:0.0 | s:12.2 | s:fg | s:com.google.android.gms
+1 | i:7626 | s:u0_a125 | i:20 | i:0 | s:3040870.4 | i:292864 | i:250880 | s:S | s:0.0 | s:8.0 | s:bg | s:com.google.android.gm
+2 | i:7514 | s:u0_a26 | i:20 | i:0 | s:3040870.4 | i:268288 | i:243712 | s:S | s:0.0 | s:7.4 | s:bg | s:com.google.android.gms.unstable
+3 | i:7888 | s:u0_a108 | i:4 | i:-16 | s:2306867.2 | i:245760 | i:195584 | s:S | s:0.0 | s:6.7 | s:bg | s:com.example.photos
+4 | i:6572 | s:u0_a46 | i:20 | i:0 | s:2726297.6 | i:238592 | i:226304 | s:S | s:0.0 | s:6.5 | s:bg | s:com.android.vending
+5 | i:2277 | s:u0_a76 | i:20 | i:0 | i:19922944 | i:214016 | i:168960 | s:S | s:0.0 | s:5.8 | s:bg | s:com.google.android.googlequicksearchbox:search
+--- %CPU
+headers: PID | USER | PR | NI | VIRT | RES | SHR | S | %CPU | %MEM | PCY | NAME
+indicator: 8 up
+count: Processes: 328
+columns=12 rows=6
+H | [PID] | [USER] | [PR] | [NI] | [VIRT] | [RES] | [SHR] | [S] | [%CPU] | [%MEM] | [PCY] | [NAME]
+0 | i:8196 | s:root | i:20 | i:0 | i:0 | i:0 | i:0 | s:S | s:0.0 | s:0.0 | s:fg | s:[kworker/u16:2]
+1 | i:8189 | s:root | i:0 | i:-20 | i:0 | i:0 | i:0 | s:S | s:0.0 | s:0.0 | s:fg | s:[kworker/u17:2]
+2 | i:8139 | s:root | i:0 | i:-20 | i:0 | i:0 | i:0 | s:S | s:0.0 | s:0.0 | s:fg | s:[kworker/2:1H]
+3 | i:8048 | s:u0_a22 | i:20 | i:0 | s:2411724.8 | i:84992 | i:78848 | s:S | s:0.0 | s:2.3 | s:bg | s:com.example.services
+4 | i:7888 | s:u0_a108 | i:4 | i:-16 | s:2306867.2 | i:245760 | i:195584 | s:S | s:0.0 | s:6.7 | s:bg | s:com.example.photos
+5 | i:7859 | s:root | i:0 | i:-20 | i:0 | i:0 | i:0 | s:S | s:0.0 | s:0.0 | s:fg | s:[kworker/3:0H]
+--- USER, then Shift+%CPU twice: by user, busiest first in each
+headers: PID | USER 1▲ | PR | NI | VIRT | RES | SHR | S | %CPU 2▼ | %MEM | PCY | NAME
+indicator: 1 up
+count: Processes: 328
+columns=12 rows=6
+H | [PID] | [USER] | [PR] | [NI] | [VIRT] | [RES] | [SHR] | [S] | [%CPU] | [%MEM] | [PCY] | [NAME]
+0 | i:7151 | s:advmodem | i:20 | i:0 | s:2411724.8 | i:95232 | i:79872 | s:S | s:0.0 | s:2.6 | s:bg | s:com.samsung.android.networkdiagnostic
+1 | i:3295 | s:audioserver | i:20 | i:0 | i:71680 | s:4096.0 | s:4096.0 | s:S | s:0.0 | s:0.1 | s:fg | s:audioserver
+2 | i:3175 | s:audioserver | i:20 | i:0 | i:55296 | s:3584.0 | s:3584.0 | s:S | s:0.0 | s:0.1 | s:fg | s:android.hardware.audio@2.0-service
+3 | i:3277 | s:audit | i:20 | i:0 | i:10240 | s:2252.8 | s:2048.0 | s:S | s:0.0 | s:0.0 | s:fg | s:auditd
+4 | i:4039 | s:bluetooth | i:20 | i:0 | s:2411724.8 | i:69632 | i:67584 | s:S | s:0.0 | s:1.9 | s:fg | s:com.android.bluetooth
+5 | i:3176 | s:bluetooth | i:20 | i:0 | i:19456 | s:2764.8 | s:2560.0 | s:S | s:0.0 | s:0.0 | s:fg | s:android.hardware.bluetooth@1.0-service
+--- filter SYSTEM
+headers: PID | USER 1▲ | PR | NI | VIRT | RES | SHR | S | %CPU 2▼ | %MEM | PCY | NAME
+indicator: 1 up
+count: Shown: 39 of 328
+columns=12 rows=6
+H | [PID] | [USER] | [PR] | [NI] | [VIRT] | [RES] | [SHR] | [S] | [%CPU] | [%MEM] | [PCY] | [NAME]
+0 | i:3631 | s:system | i:1 | i:-19 | s:3460300.8 | i:195584 | i:115712 | s:S | s:2.8 | s:5.4 | s:fg | s:system_server
+1 | i:25823 | s:system | i:20 | i:0 | s:2411724.8 | i:64512 | i:63488 | s:S | s:0.0 | s:1.7 | s:bg | s:com.trustonic.tuiservice
+2 | i:9883 | s:system | i:10 | i:-10 | s:2936012.8 | i:103424 | i:103424 | s:S | s:0.0 | s:2.8 | s:ta | s:com.android.settings
+3 | i:9790 | s:system | i:20 | i:0 | s:2411724.8 | i:84992 | i:83968 | s:S | s:0.0 | s:2.3 | s:fg | s:com.samsung.android.MtpApplication
+4 | i:4742 | s:system | i:20 | i:0 | s:9318.4 | s:1433.6 | s:1433.6 | s:S | s:0.0 | s:0.0 | s:fg | s:bsd
+5 | i:4738 | s:system | i:20 | i:0 | s:9318.4 | s:2252.8 | s:2150.4 | s:S | s:0.0 | s:0.0 | s:fg | s:iod
+--- refreshed: the same sort and filter
+headers: PID | USER 1▲ | PR | NI | VIRT | RES | SHR | S | %CPU 2▼ | %MEM | PCY | NAME
+indicator: 1 up
+count: Shown: 39 of 328
+columns=12 rows=6
+H | [PID] | [USER] | [PR] | [NI] | [VIRT] | [RES] | [SHR] | [S] | [%CPU] | [%MEM] | [PCY] | [NAME]
+0 | i:3631 | s:system | i:1 | i:-19 | s:3460300.8 | i:195584 | i:115712 | s:S | s:2.8 | s:5.4 | s:fg | s:system_server
+1 | i:25823 | s:system | i:20 | i:0 | s:2411724.8 | i:64512 | i:63488 | s:S | s:0.0 | s:1.7 | s:bg | s:com.trustonic.tuiservice
+2 | i:9883 | s:system | i:10 | i:-10 | s:2936012.8 | i:103424 | i:103424 | s:S | s:0.0 | s:2.8 | s:ta | s:com.android.settings
+3 | i:9790 | s:system | i:20 | i:0 | s:2411724.8 | i:84992 | i:83968 | s:S | s:0.0 | s:2.3 | s:fg | s:com.samsung.android.MtpApplication
+4 | i:4742 | s:system | i:20 | i:0 | s:9318.4 | s:1433.6 | s:1433.6 | s:S | s:0.0 | s:0.0 | s:fg | s:bsd
+5 | i:4738 | s:system | i:20 | i:0 | s:9318.4 | s:2252.8 | s:2150.4 | s:S | s:0.0 | s:0.0 | s:fg | s:iod
+--- Shift+USER twice: down, then left out
+headers: PID | USER | PR | NI | VIRT | RES | SHR | S | %CPU | %MEM | PCY | NAME
+indicator: 8 down
+count: Processes: 328
+columns=12 rows=6
+H | [PID] | [USER] | [PR] | [NI] | [VIRT] | [RES] | [SHR] | [S] | [%CPU] | [%MEM] | [PCY] | [NAME]
+0 | i:8210 | s:shell | i:20 | i:0 | i:11264 | s:3993.6 | s:3379.2 | s:R | s:31.4 | s:0.1 | s:fg | s:top
+1 | i:3631 | s:system | i:1 | i:-19 | s:3460300.8 | i:195584 | i:115712 | s:S | s:2.8 | s:5.4 | s:fg | s:system_server
+2 | i:860 | s:root | i:20 | i:0 | i:0 | i:0 | i:0 | s:S | s:2.8 | s:0.0 | s:fg | s:[cfinteractive]
+3 | i:8196 | s:root | i:20 | i:0 | i:0 | i:0 | i:0 | s:S | s:0.0 | s:0.0 | s:fg | s:[kworker/u16:2]
+4 | i:8189 | s:root | i:0 | i:-20 | i:0 | i:0 | i:0 | s:S | s:0.0 | s:0.0 | s:fg | s:[kworker/u17:2]
+5 | i:8139 | s:root | i:0 | i:-20 | i:0 | i:0 | i:0 | s:S | s:0.0 | s:0.0 | s:fg | s:[kworker/2:1H]
+saved: %CPU:d
+adb calls:
+-s 0123456789abcdef shell  top  -n 1 -d 1 -b -o Pid,User,PR,NI,VIRT,RES,SHR,S,%CPU,%MEM,pcy,Name

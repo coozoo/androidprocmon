@@ -1,0 +1,49 @@
+row 0
+  CPU / [CPU User+System] = 65
+  CPU / [CPU User] = 34
+  CPU / CPU process = 0
+  CPU Process / CPU process = 0
+  Threads / Threads = 61
+  RSS / RSS = 135168
+row 1
+  CPU / [CPU User+System] = 65
+  CPU / [CPU User] = 34
+  CPU / CPU process = 0
+  CPU Process / CPU process = 0
+  Threads / Threads = 61
+  RSS / RSS = 135168
+row 2
+  CPU / [CPU User+System] = 65
+  CPU / [CPU User] = 34
+  CPU / CPU process = 0
+  CPU Process / CPU process = 0
+  Threads / Threads = 61
+  RSS / RSS = 135168
+row 3
+  CPU / [CPU User+System] = 65
+  CPU / [CPU User] = 34
+  CPU / CPU process = 0
+  CPU Process / CPU process = 0
+  Threads / Threads = 61
+  RSS / RSS = 135168
+row 4
+  CPU / [CPU User+System] = 65
+  CPU / [CPU User] = 34
+  CPU / CPU process = 0
+  CPU Process / CPU process = 0
+  Threads / Threads = 61
+  RSS / RSS = 135168
+row 5
+  CPU / [CPU User+System] = 65
+  CPU / [CPU User] = 34
+  CPU / CPU process = 0
+  CPU Process / CPU process = 0
+  Threads / Threads = 61
+  RSS / RSS = 135168
+row 6
+  CPU / [CPU User+System] = 65
+  CPU / [CPU User] = 34
+  CPU / CPU process = 0
+  CPU Process / CPU process = 0
+  Threads / Threads = 61
+  RSS / RSS = 135168

@@ -1,0 +1,656 @@
+Tasks: 322 total,   7 running, 310 sleeping,   0 stopped,   0 zombie
+Mem:   3622744k total,  3537048k used,    85696k free,    59696k buffers
+Swap:  2097148k total,   647048k used,  1450100k free,  2194128k cached
+800%cpu  14%user   0%nice  22%sys 764%idle   0%iow   0%irq   0%sirq   0%host
+  PID USER         PR  NI VIRT  RES  SHR S[%CPU] %MEM PCY NAME                       
+27105 shell        20   0  11M 3.8M 3.1M R 30.5   0.1  fg top
+25878 u0_a44       20   0 2.5G 220M 171M S  2.7   6.2  bg com.example.clouddrive
+27103 shell        20   0 8.8M 1.9M 1.5M S  0.0   0.0  fg sh
+27083 root         20   0    0    0    0 S  0.0   0.0  fg [kworker/0:0]
+27070 root          0 -20    0    0    0 S  0.0   0.0  fg [kworker/1:1H]
+27062 root          0 -20    0    0    0 S  0.0   0.0  fg [kworker/0:1H]
+27061 root          0 -20    0    0    0 S  0.0   0.0  fg [kworker/2:2H]
+27054 root         20   0    0    0    0 S  0.0   0.0  fg [kworker/u16:2]
+27052 root         20   0    0    0    0 S  0.0   0.0  fg [kworker/5:1]
+27041 root         20   0    0    0    0 S  0.0   0.0  fg [kworker/0:1]
+27033 root          0 -20    0    0    0 S  0.0   0.0  fg [kworker/1:2H]
+27030 root          0 -20    0    0    0 S  0.0   0.0  fg [kworker/4:2H]
+27023 root          0 -20    0    0    0 S  0.0   0.0  fg [kworker/0:2H]
+27012 root          0 -20    0    0    0 S  0.0   0.0  fg [kworker/2:1H]
+27011 root         20   0    0    0    0 S  0.0   0.0  fg [kworker/u16:0]
+26698 root          0 -20    0    0    0 S  0.0   0.0  fg [kworker/5:0H]
+26676 root          0 -20    0    0    0 S  0.0   0.0  fg [kworker/2:0H]
+26510 root          0 -20    0    0    0 S  0.0   0.0  fg [kworker/3:2H]
+26307 root          0 -20    0    0    0 S  0.0   0.0  fg [kworker/1:0H]
+26017 u0_a183      20   0 2.4G 155M 135M S  0.0   4.3  bg com.example.authenticator:auth
+25699 root          0 -20    0    0    0 S  0.0   0.0  fg [kbase_event]
+25646 u0_a184      20   0 2.3G 115M 102M S  0.0   3.2  bg com.google.android.verifier
+25593 u0_a38       20   0 2.3G  85M  80M S  0.0   2.4  bg com.samsung.android.app.aodservice:settingui
+25592 root          0 -20    0    0    0 S  0.0   0.0  fg [kworker/u17:7]
+25571 root          0 -20    0    0    0 S  0.0   0.0  fg [kworker/5:1H]
+25536 root         20   0    0    0    0 S  0.0   0.0  fg [kworker/0:2]
+25149 samsungcloud 20   0 2.3G 119M  98M S  0.0   3.3  bg com.samsung.android.scloud
+25129 u0_a41       20   0 2.3G  79M  73M S  0.0   2.2  bg android.process.media
+25059 u0_a124      20   0 2.4G 134M 120M S  0.0   3.7  bg com.google.android.tts
+25047 u0_a144      20   0 2.5G 208M 175M S  0.0   5.8  bg com.google.android.apps.photos
+24657 root          0 -20    0    0    0 S  0.0   0.0  fg [kworker/0:0H]
+24637 root          0 -20    0    0    0 S  0.0   0.0  fg [kworker/3:0H]
+24483 u0_a22       20   0 2.3G  81M  76M S  0.0   2.3  bg com.example.services
+24323 u0_a108       4 -16 2.2G 243M 194M S  0.0   6.8  bg com.example.photos
+24249 u0_a98       20   0 2.6G 199M 176M S  0.0   5.6  bg com.example.chat
+23913 u0_a163      20   0 2.3G  66M  64M S  0.0   1.8  bg com.android.printspooler
+23744 root         20   0    0    0    0 S  0.0   0.0  fg [kworker/2:1]
+23740 root         20   0    0    0    0 S  0.0   0.0  fg [kworker/1:0]
+23725 root          0 -20    0    0    0 S  0.0   0.0  fg [kworker/u17:6]
+23717 u0_a26       20   0 2.8G 393M 360M S  0.0  11.1  fg com.google.android.gms
+23634 u0_a29       20   0 2.3G  93M  91M S  0.0   2.6  bg com.samsung.android.game.gamehome
+23617 u0_a126      20   0 2.3G 105M 102M S  0.0   2.9  bg com.google.android.talk
+23361 root         20   0    0    0    0 S  0.0   0.0  fg [kworker/5:2]
+23167 root         20   0    0    0    0 S  0.0   0.0  fg [kworker/u16:1]
+22472 u0_a96       20   0 1.8G 120M 119M S  0.0   3.3  bg com.android.chrome
+22449 u0_a33       20   0 2.3G  77M  75M S  0.0   2.1  bg com.google.android.partnersetup
+22426 root         20   0    0    0    0 S  0.0   0.0  fg [kworker/2:0]
+22384 u0_a26       20   0 2.9G 237M 222M S  0.0   6.7  bg com.google.android.gms.unstable
+22363 advmodem     20   0 2.3G  89M  79M S  0.0   2.5  bg com.samsung.android.networkdiagnostic
+22330 root          0 -20    0    0    0 S  0.0   0.0  fg [kworker/4:1H]
+22202 root         20   0    0    0    0 S  0.0   0.0  fg [kworker/1:2]
+20726 root         20   0    0    0    0 S  0.0   0.0  fg [kworker/5:0]
+18537 root         20   0    0    0    0 S  0.0   0.0  fg [kworker/4:1]
+16986 u0_a26       20   0 2.3G  74M  71M S  0.0   2.0  bg com.google.process.gapps
+15013 system       20   0 2.3G  63M  62M S  0.0   1.7  bg com.trustonic.tuiservice
+ 7462 root         20   0    0    0    0 S  0.0   0.0  fg [kworker/4:2]
+28905 root         20   0    0    0    0 S  0.0   0.0  fg [kworker/3:2]
+ 8402 root          0 -20    0    0    0 S  0.0   0.0  fg [kworker/6:0H]
+ 8401 root          0 -20    0    0    0 S  0.0   0.0  fg [kworker/7:1H]
+ 9914 root          0 -20    0    0    0 S  0.0   0.0  fg [kbase_event]
+ 9883 system       10 -10 2.8G 101M 101M S  0.0   2.8  ta com.android.settings
+ 9790 system       20   0 2.3G  83M  82M S  0.0   2.3  fg com.samsung.android.MtpApplication
+ 9761 shell        20   0  17M 1.1M 688K S  0.0   0.0  fg adbd
+ 9698 root          0 -20    0    0    0 S  0.0   0.0  fg [kbase_event]
+ 9584 root          0 -20    0    0    0 S  0.0   0.0  fg [kworker/6:1H]
+ 9583 root         20   0    0    0    0 S  0.0   0.0  fg [kworker/7:1]
+ 9578 root          0 -20    0    0    0 S  0.0   0.0  fg [kworker/7:0H]
+31777 root         20   0    0    0    0 S  0.0   0.0  fg [kworker/3:1]
+ 2277 u0_a76       20   0  19G 214M 168M S  0.0   6.0  bg com.google.android.googlequicksearchbox:search
+14518 root          0 -20    0    0    0 S  0.0   0.0  fg [kbase_event]
+14489 u0_a38       20   0 2.6G 103M 102M S  0.0   2.9  fg com.samsung.android.app.aodservice
+14046 root         20   0    0    0    0 S  0.0   0.0  fg [kworker/6:1]
+ 9608 root         20   0    0    0    0 S  0.0   0.0  fg [kworker/7:0]
+23537 u0_a76       20   0 2.6G  75M  70M S  0.0   2.1  fg com.google.android.googlequicksearchbox:interactor
+11021 oem_5006     20   0 2.3G  53M  53M S  0.0   1.4  fg com.samsung.android.beaconmanager
+ 7433 root         20   0    0    0    0 S  0.0   0.0  fg [dci_thread]
+ 5436 u0_a3        20   0 2.3G  51M  51M S  0.0   1.4  bg com.samsung.android.contacts
+ 5390 u0_a3        20   0 2.3G  67M  62M S  0.0   1.8  bg android.process.acore
+ 5199 root          0 -20    0    0    0 S  0.0   0.0  fg [kbase_event]
+ 5059 u0_a15       20   0 2.6G 114M 103M S  0.0   3.2  fg com.sec.android.app.launcher
+ 4990 u0_a11       20   0 2.3G  67M  65M S  0.0   1.8  fg com.samsung.android.providers.context
+ 4742 system       20   0 9.1M 1.4M 1.4M S  0.0   0.0  fg bsd
+ 4738 system       20   0 9.1M 2.2M 2.1M S  0.0   0.0  fg iod
+ 4619 root          0 -20    0    0    0 S  0.0   0.0  fg [kbase_event]
+ 4548 root         RT   0    0    0    0 S  0.0   0.0  fg [irq/464-14c2000]
+ 4394 system       20   0 2.3G  45M  45M S  0.0   1.2  fg com.sec.epdg
+ 4379 radio        20   0 2.4G  75M  68M S  0.0   2.1  fg com.android.phone
+ 4365 nfc          20   0 2.3G  74M  72M S  0.0   2.0  fg com.android.nfc
+ 4343 system       20   0 2.3G  49M  49M S  0.0   1.3  fg com.sec.sve
+ 4334 system       20   0 2.3G  46M  46M S  0.0   1.3  fg com.sec.vsimservice
+ 4254 nsflp        20   0 2.3G  55M  55M S  0.0   1.5  fg com.sec.location.nsflp2
+ 4196 wifi         20   0  26M 5.0M 4.9M S  0.0   0.1  fg wpa_supplicant
+ 4192 root          0 -20    0    0    0 S  0.0   0.0  fg [dhd_eventd]
+ 4142 webview_zygote 20 0 1.3G  13M  13M S  0.0   0.3  fg webview_zygote32
+ 4076 u0_a38       10 -10 3.0G 126M 113M S  0.0   3.5  ta com.android.systemui
+ 4068 media_rw     20   0  10M 1.4M 1.4M S  0.0   0.0  fg sdcard
+ 4053 u0_a168      20   0 2.4G  72M  71M S  0.0   2.0  fg com.sec.android.inputmethod
+ 4039 bluetooth    20   0 2.3G  69M  67M S  0.0   1.9  fg com.android.bluetooth
+ 3775 system       20   0  17M 3.3M 3.3M S  0.0   0.0  fg tlc_server
+ 3774 system       20   0  17M 3.3M 3.3M S  0.0   0.0  fg tlc_server
+ 3688 root         RT   0    0    0    0 S  0.0   0.0  fg [irq/467-14c5000]
+ 3631 system        1 -19 3.3G 194M 113M S  0.0   5.4  fg system_server
+ 3358 root         20   0  10M 1.9M 1.9M S  0.0   0.0  fg ip6tables-restore
+ 3349 root         20   0  10M 1.8M 1.8M S  0.0   0.0  fg iptables-restore
+ 3346 radio        20   0  40M 4.8M 4.8M S  0.0   0.1  fg rild
+ 3331 system       20   0  23M 2.9M 2.9M S  0.0   0.0  fg vendor.samsung.hardware.biometrics.fingerprint@2.1-service
+ 3330 radio        20   0  15M 3.3M 3.3M S  0.0   0.0  fg at_distributor
+ 3329 tombstoned   20   0 9.2M 1.4M 1.4M S  0.0   0.0  bg tombstoned
+ 3328 system       20   0  16M 2.7M 2.7M S  0.0   0.0  bg gatekeeperd
+ 3324 system       20   0  22M 3.0M 3.0M S  0.0   0.0  fg vendor.samsung.hardware.gnss@1.0-service
+ 3323 system       20   0  21M 2.0M 2.0M S  0.0   0.0  fg connfwexe
+ 3322 system       20   0  14M 1.4M 1.4M S  0.0   0.0  fg ddexe
+ 3321 system       20   0  18M 1.4M 1.4M S  0.0   0.0  fg diagexe
+ 3320 system       20   0  20M 2.7M 2.7M S  0.0   0.0  fg smdexe
+ 3318 radio        20   0  42M 6.0M 5.3M S  0.0   0.1  fg rild
+ 3317 mediacodec   20   0  34M 6.4M 6.4M S  0.0   0.1  fg media.codec
+ 3316 system       20   0  15M 2.9M 2.9M S  0.0   0.0  fg android.hardware.gnss@1.0-service
+ 3315 wifi         20   0  14M 3.5M 3.5M S  0.0   0.1  fg wificond
+ 3314 root         30  10  16M 3.1M 2.9M S  0.0   0.0  bg storaged
+ 3313 oem_5386     20   0  26M 3.6M 3.6M S  0.0   0.1  fg remotedisplay
+ 3309 root         20   0  32M 3.3M 3.0M S  0.0   0.0  fg netd
+ 3307 media        20   0  59M 6.8M 6.8M S  0.0   0.1  fg mediaserver
+ 3304 media        20   0  27M 4.5M 4.5M S  0.0   0.1  fg media.metrics
+ 3303 mediaex      20   0  66M 7.4M 7.4M S  0.0   0.2  fg media.extractor
+ 3302 media        20   0  11M 2.2M 2.2M S  0.0   0.0  fg mediadrmserver
+ 3301 keystore     20   0  21M 5.1M 4.6M S  0.0   0.1  fg keystore
+ 3300 root         20   0  33M 4.2M 4.2M S  0.0   0.1  fg installd
+ 3299 system       20   0  15M 2.8M 2.8M S  0.0   0.0  fg imsd
+ 3298 drm          20   0  20M 4.0M 4.0M S  0.0   0.1  fg drmserver
+ 3296 cameraserver 20   0 162M 4.8M 4.8M S  0.0   0.1  fg cameraserver
+ 3295 audioserver  20   0  70M 4.9M 4.9M S  0.0   0.1  fg audioserver
+ 3294 system       20   0  16M 1.8M 1.8M S  0.0   0.0  fg sdp_cryptod
+ 3292 root         20   0 1.7G  21M  20M S  0.0   0.5  fg zygote
+ 3291 root         20   0 2.2G  62M  60M S  0.0   1.7  fg zygote64
+ 3290 gps          19  -1  51M 4.7M 4.7M S  0.0   0.1  fg gpsd
+ 3289 gps          19  -1  12M 2.6M 2.5M S  0.0   0.0  fg lhd
+ 3287 radio        20   0 7.7M    0    0 S  0.0   0.0  fg cbd
+ 3286 system       20   0 5.7M 416K 332K S  0.0   0.0  fg argosd
+ 3285 jack          1 -19  10M 1.8M 1.8M S  0.0   0.0  fg jackservice
+ 3284 jack          1 -19 9.3M 1.8M 1.8M S  0.0   0.0  fg apaservice
+ 3282 system       20   0  13M 1.4M 1.4M S  0.0   0.0  fg ss_conn_daemon
+ 3278 root         20   0    0    0    0 S  0.0   0.0  fg [kauditd]
+ 3277 audit        20   0  10M 2.2M 2.0M S  0.0   0.0  fg auditd
+ 3270 root          0 -20    0    0    0 S  0.0   0.0  fg [ext4-rsv-conver]
+ 3269 root         20   0    0    0    0 S  0.0   0.0  fg [jbd2/dm-1-8]
+ 3262 root          0 -20    0    0    0 S  0.0   0.0  fg [bioset]
+ 3260 root         20   0    0    0    0 S  0.0   0.0  fg [dmcrypt_write]
+ 3259 root          0 -20    0    0    0 S  0.0   0.0  fg [kcryptd_fmp_io]
+ 3258 root          0 -20    0    0    0 S  0.0   0.0  fg [bioset]
+ 3257 root          0 -20    0    0    0 S  0.0   0.0  fg [kdmflush]
+ 3222 root          0 -20    0    0    0 S  0.0   0.0  fg [kbase_event]
+ 3202 system       20   0  13M 2.5M 2.5M S  0.0   0.0  fg secure_storage_daemon
+ 3194 system       12  -8 442M 8.5M 7.9M S  0.0   0.2  bg surfaceflinger
+ 3193 root         -2   0 9.2M 2.6M 2.5M S  0.0   0.0  bg lmkd
+ 3190 root         20   0  13M 3.0M 2.8M S  0.0   0.0  fg healthd
+ 3188 system       20   0  12M 2.8M 2.8M S  0.0   0.0  fg vendor.samsung.hardware.vibrator@1.0-service
+ 3186 nfc          20   0  19M 3.5M 3.5M S  0.0   0.0  fg vendor.samsung.hardware.nfc@1.0-service
+ 3185 system       20   0  12M 2.6M 2.6M S  0.0   0.0  fg vendor.samsung.hardware.miscpower@1.0-service
+ 3184 wifi         20   0  19M 3.8M 3.6M S  0.0   0.1  fg android.hardware.wifi@1.0-service
+ 3183 system       RT   0  23M 3.0M 2.8M S  0.0   0.0  fg android.hardware.sensors@1.0-service
+ 3182 system       20   0  13M 2.8M 2.7M S  0.0   0.0  fg android.hardware.power@1.0-service
+ 3181 system       20   0  13M 2.6M 2.6M S  0.0   0.0  fg android.hardware.light@2.0-service
+ 3180 system       20   0  14M 2.5M 2.5M S  0.0   0.0  fg android.hardware.gatekeeper@1.0-service
+ 3179 media        20   0  12M 2.2M 2.2M S  0.0   0.0  fg android.hardware.drm@1.0-service.widevine
+ 3178 media        20   0  16M 3.2M 3.2M S  0.0   0.0  fg android.hardware.drm@1.0-service
+ 3177 system       20   0  15M 1.5M 1.5M S  0.0   0.0  fg android.hardware.configstore@1.0-service
+ 3176 bluetooth    20   0  19M 2.7M 2.5M S  0.0   0.0  fg android.hardware.bluetooth@1.0-service
+ 3175 audioserver  20   0  54M 3.6M 3.6M S  0.0   0.1  fg android.hardware.audio@2.0-service
+ 3174 system       20   0  12M 2.7M 2.7M S  0.0   0.0  fg android.hidl.allocator@1.0-service
+ 3106 root         20   0  58M 4.5M 4.5M S  0.0   0.1  fg vold
+ 3104 system       20   0  12M 1.9M 1.9M S  0.0   0.0  fg mcDriverDaemon
+ 3103 system       20   0  16M 4.2M 3.7M S  0.0   0.1  fg android.hardware.keymaster@3.0-service
+ 3096 system       20   0  10M 1.1M 1.1M S  0.0   0.0  bg vndservicemanager
+ 3095 system       20   0  14M 4.2M 4.2M S  0.0   0.1  bg hwservicemanager
+ 3094 system       20   0  11M 3.1M 2.8M S  0.0   0.0  bg servicemanager
+ 3093 logd         30  10  28M  10M 1.9M S  0.0   0.2  bg logd
+ 3092 root          0 -20    0    0    0 S  0.0   0.0  fg [ext4-rsv-conver]
+ 3091 root         20   0    0    0    0 S  0.0   0.0  fg [jbd2/sdd1-8]
+ 3089 root          0 -20    0    0    0 S  0.0   0.0  fg [ext4-rsv-conver]
+ 3088 root         20   0    0    0    0 S  0.0   0.0  fg [jbd2/sda13-8]
+ 3086 root          0 -20    0    0    0 S  0.0   0.0  fg [ext4-rsv-conver]
+ 3085 root         20   0    0    0    0 S  0.0   0.0  fg [jbd2/sda3-8]
+ 3083 root          0 -20    0    0    0 S  0.0   0.0  fg [ext4-rsv-conver]
+ 3082 root         20   0    0    0    0 S  0.0   0.0  fg [jbd2/sda15-8]
+ 3075 root          0 -20    0    0    0 S  0.0   0.0  fg [ext4-rsv-conver]
+ 3072 root          0 -20    0    0    0 S  0.0   0.0  fg [bioset]
+ 3071 root          0 -20    0    0    0 S  0.0   0.0  fg [kverityd]
+ 3070 root          0 -20    0    0    0 S  0.0   0.0  fg [bioset]
+ 3067 root          0 -20    0    0    0 S  0.0   0.0  fg [kdmflush]
+ 3062 root         20   0 7.4M 116K 108K S  0.0   0.0  fg watchdogd
+ 2060 root         20   0 7.6M 320K 244K S  0.0   0.0  fg ueventd
+ 2055 root         20   0    0    0    0 S  0.0   0.0  fg [dhd_rpm_state_t]
+ 2054 root         20   0    0    0    0 S  0.0   0.0  fg [dhd_watchdog_th]
+ 2049 root         20   0    0    0    0 S  0.0   0.0  fg [kworker/6:2]
+ 1978 root         20   0    0    0    0 S  0.0   0.0  fg [mc_timer]
+ 1961 root          0 -20    0    0    0 S  0.0   0.0  fg [battery]
+ 1929 root         RT   0    0    0    0 S  0.0   0.0  fg [irq/627-certify]
+ 1924 root         RT   0    0    0    0 S  0.0   0.0  fg [irq/626-flip_co]
+ 1904 root          0 -20    0    0    0 S  0.0   0.0  fg [usb_notify]
+ 1895 root         20   0    0    0    0 S  0.0   0.0  fg [file-storage]
+ 1892 root          0 -20    0    0    0 S  0.0   0.0  fg [mtp_read_send]
+ 1861 root          0 -20    0    0    0 D  0.0   0.0  fg [exynos_hp]
+ 1860 root          0 -20    0    0    0 D  0.0   0.0  fg [exynos_hpgov]
+ 1859 root          0 -20    0    0    0 S  0.0   0.0  fg [deferwq]
+ 1854 root         20   0    0    0    0 S  0.0   0.0  fg [decon2]
+ 1840 root         20   0    0    0    0 S  0.0   0.0  fg [decon1]
+ 1827 root          0 -20    0    0    0 S  0.0   0.0  fg [decon_esd]
+ 1826 root         20   0    0    0    0 S  0.0   0.0  fg [decon0]
+ 1814 root          0 -20    0    0    0 S  0.0   0.0  fg [decon_lpd]
+ 1813 root         20   0    0    0    0 S  0.0   0.0  fg [s3c-fb-vsync]
+ 1812 root          0 -20    0    0    0 S  0.0   0.0  fg [decon_fifo_irq_]
+ 1810 root          0 -20    0    0    0 S  0.0   0.0  fg [dsu_sysfs]
+ 1789 root          0 -20    0    0    0 S  0.0   0.0  fg [hmp_down_compen]
+ 1778 root          0 -20    0    0    0 S  0.0   0.0  fg [ipv6_addrconf]
+ 1767 root         20   0    0    0    0 S  0.0   0.0  fg [esa-set-cpu-loc]
+ 1766 root         20   0    0    0    0 D  0.0   0.0  fg [lpeff_worker]
+ 1728 root          0 -20    0    0    0 S  0.0   0.0  fg [maxdsm_power_wq]
+ 1726 root          0 -20    0    0    0 S  0.0   0.0  fg [maxdsm_wq]
+ 1711 root         20   0    0    0    0 S  0.0   0.0  fg [max77854_haptic]
+ 1708 root          0 -20    0    0    0 S  0.0   0.0  fg [vfsspi_debug_wq]
+ 1704 root          0 -20    0    0    0 S  0.0   0.0  fg [BBD_LHD_KILLER]
+ 1703 root          0 -20    0    0    0 S  0.0   0.0  fg [ssp_motor_wq]
+ 1700 root          0 -20    0    0    0 S  0.0   0.0  fg [ssp_batch_wq]
+ 1698 root         20   0    0    0    0 S  0.0   0.0  fg [ssp_sensorhub_t]
+ 1685 root          0 -20    0    0    0 S  0.0   0.0  fg [ssp_debug_wq]
+ 1661 root          0 -20    0    0    0 S  0.0   0.0  fg [ssp_bbd_mcu_rea]
+ 1660 root          0 -20    0    0    0 S  0.0   0.0  fg [ssp_bbd_on_pack]
+ 1654 root          0 -20    0    0    0 S  0.0   0.0  fg [bcm4773_wq]
+ 1651 root         RT   0    0    0    0 S  0.0   0.0  fg [irq/5-sx9310_ir]
+ 1645 root         RT   0    0    0    0 S  0.0   0.0  fg [irq/8-hrm_senso]
+ 1632 root         20   0    0    0    0 D  0.0   0.0  fg [tee_scheduler]
+ 1631 root         20   0    0    0    0 D  0.0   0.0  fg [tee_irq_bh]
+ 1628 root          0 -20    0    0    0 S  0.0   0.0  fg [mc_fastcall]
+ 1624 root         RT   0    0    0    0 S  0.0   0.0  fg [irq/602-wpc-irq]
+ 1622 root         RT   0    0    0    0 S  0.0   0.0  fg [irq/601-wpd-det]
+ 1621 root          0 -20    0    0    0 S  0.0   0.0  fg [p9220_workqueue]
+ 1614 root          0 -20    0    0    0 S  0.0   0.0  fg [max77854-charge]
+ 1597 root         RT   0    0    0    0 S  0.0   0.0  fg [irq/599-jig-irq]
+ 1532 root          0 -20    0    0    0 S  0.0   0.0  fg [binder]
+ 1526 root          0 -20    0    0    0 S  0.0   0.0  fg [ovr_work]
+ 1494 root          0 -20    0    0    0 S  0.0   0.0  fg [dw-mci-card]
+ 1483 root          0 -20    0    0    0 S  0.0   0.0  fg [dm_bufio_cache]
+ 1444 root          0 -20    0    0    0 S  0.0   0.0  fg [sensor_pwr_ctrl]
+ 1438 root          0 -20    0    0    0 S  0.0   0.0  fg [m2m1shot2-destr]
+ 1436 root          0 -20    0    0    0 S  0.0   0.0  fg [m2m1shot2-sched]
+ 1434 root          0 -20    0    0    0 S  0.0   0.0  fg [s5p_mfc/sched]
+ 1433 root          0 -20    0    0    0 S  0.0   0.0  fg [s5p_mfc/watchdo]
+ 1428 root         RT   0    0    0    0 S  0.0   0.0  fg [irq/334-152e000]
+ 1425 root          0 -20    0    0    0 S  0.0   0.0  fg [scaler_fence_wo]
+ 1422 root          0 -20    0    0    0 S  0.0   0.0  fg [scaler_fence_wo]
+ 1403 root         RT   0    0    0    0 S  0.0   0.0  fg [irq/595-SMPL WA]
+ 1392 root         RT   0    0    0    0 S  0.0   0.0  fg [irq/594-sec_ts]
+ 1380 root         RT   0    0    0    0 S  0.0   0.0  fg [irq/1-abov-touc]
+ 1308 root          0 -20    0    0    0 S  0.0   0.0  fg [srpmb_wq]
+ 1274 root          0 -20    0    0    0 S  0.0   0.0  fg [scsi_tmf_0]
+ 1273 root         20   0    0    0    0 S  0.0   0.0  fg [scsi_eh_0]
+ 1268 root         RT   0    0    0    0 S  0.0   0.0  fg [irq/2-sec-nfc]
+ 1266 root         RT   0    0    0    0 S  0.0   0.0  fg [irq/593-nfc_clk]
+ 1255 root         RT   0    0    0    0 S  0.0   0.0  fg [irq/6-arizona]
+ 1155 root         20   0    0    0    0 S  0.0   0.0  fg [coagent1]
+ 1151 root          0 -20    0    0    0 S  0.0   0.0  fg [kbase_job_fault]
+ 1150 root          0 -20    0    0    0 S  0.0   0.0  fg [g3d_dvfs]
+ 1147 root         20   0    0    0    0 S  0.0   0.0  fg [hwrng]
+ 1071 root          0 -20    0    0    0 S  0.0   0.0  fg [pcie_wq]
+  960 root         20   0    0    0    0 S  0.0   0.0  fg [ecryptfs-kthrea]
+  935 root         20   0    0    0    0 S  0.0   0.0  fg [fsnotify_mark]
+  893 root         20   0    0    0    0 S  0.0   0.0  fg [kswapd0]
+  866 root          0 -20    0    0    0 S  0.0   0.0  fg [mptcp_wq]
+  863 root          0 -20    0    0    0 S  0.0   0.0  fg [thred-mailbox]
+  860 root         20   0    0    0    0 S  0.0   0.0  fg [cfinteractive]
+  840 root          0 -20    0    0    0 S  0.0   0.0  fg [cfg80211]
+  829 root          0 -20    0    0    0 S  0.0   0.0  fg [devfreq_wq]
+  812 root         20   0    0    0    0 S  0.0   0.0  fg [ion_noncontig_h]
+  761 root         RT   0    0    0    0 S  0.0   0.0  fg [irq/9-sec-pmic-]
+  707 root         RT   0    0    0    0 S  0.0   0.0  fg [irq/7-max77854-]
+  672 root         20   0    0    0    0 S  0.0   0.0  fg [spi9]
+  668 root         20   0    0    0    0 S  0.0   0.0  fg [spi8]
+  664 root         20   0    0    0    0 S  0.0   0.0  fg [spi4]
+  662 root         20   0    0    0    0 S  0.0   0.0  fg [spi3]
+  657 root         20   0    0    0    0 S  0.0   0.0  fg [spi1]
+  651 root         20   0    0    0    0 S  0.0   0.0  fg [spi0]
+  616 root          0 -20    0    0    0 S  0.0   0.0  fg [kblockd]
+  614 root          0 -20    0    0    0 S  0.0   0.0  fg [bioset]
+  613 root          0 -20    0    0    0 S  0.0   0.0  fg [crypto]
+  612 root         25   5    0    0    0 S  0.0   0.0  fg [ksmd]
+  609 root          0 -20    0    0    0 S  0.0   0.0  fg [writeback]
+  608 root         20   0    0    0    0 S  0.0   0.0  fg [khungtaskd]
+   79 root          0 -20    0    0    0 S  0.0   0.0  fg [exynos_force_pa]
+   78 root          0 -20    0    0    0 S  0.0   0.0  fg [exynos_cpu_hotp]
+   52 root          0 -20    0    0    0 S  0.0   0.0  fg [perf]
+   49 root          0 -20    0    0    0 S  0.0   0.0  fg [netns]
+   48 root         20   0    0    0    0 S  0.0   0.0  fg [kdevtmpfs]
+   47 root          0 -20    0    0    0 S  0.0   0.0  fg [khelper]
+   44 root         20   0    0    0    0 R  0.0   0.0  fg [ksoftirqd/7]
+   43 root         RT   0    0    0    0 R  0.0   0.0  fg [migration/7]
+   42 root         20   0    0    0    0 R  0.0   0.0  fg [watchdog/7]
+   39 root         20   0    0    0    0 R  0.0   0.0  fg [ksoftirqd/6]
+   38 root         RT   0    0    0    0 R  0.0   0.0  fg [migration/6]
+   37 root         20   0    0    0    0 R  0.0   0.0  fg [watchdog/6]
+   34 root         20   0    0    0    0 S  0.0   0.0  fg [ksoftirqd/5]
+   33 root         RT   0    0    0    0 S  0.0   0.0  fg [migration/5]
+   32 root         RT   0    0    0    0 S  0.0   0.0  fg [watchdog/5]
+   29 root         20   0    0    0    0 S  0.0   0.0  fg [ksoftirqd/4]
+   28 root         RT   0    0    0    0 S  0.0   0.0  fg [migration/4]
+   27 root         RT   0    0    0    0 S  0.0   0.0  fg [watchdog/4]
+   24 root         20   0    0    0    0 S  0.0   0.0  fg [ksoftirqd/3]
+   23 root         RT   0    0    0    0 S  0.0   0.0  fg [migration/3]
+   22 root         RT   0    0    0    0 S  0.0   0.0  fg [watchdog/3]
+   19 root         20   0    0    0    0 S  0.0   0.0  fg [ksoftirqd/2]
+   18 root         RT   0    0    0    0 S  0.0   0.0  fg [migration/2]
+   17 root         RT   0    0    0    0 S  0.0   0.0  fg [watchdog/2]
+   14 root         20   0    0    0    0 S  0.0   0.0  fg [ksoftirqd/1]
+   13 root         RT   0    0    0    0 S  0.0   0.0  fg [migration/1]
+   12 root         RT   0    0    0    0 S  0.0   0.0  fg [watchdog/1]
+   11 root         RT   0    0    0    0 S  0.0   0.0  fg [watchdog/0]
+   10 root         RT   0    0    0    0 S  0.0   0.0  fg [migration/0]
+    9 root         20   0    0    0    0 S  0.0   0.0  fg [rcu_bh]
+    8 root         20   0    0    0    0 S  0.0   0.0  fg [rcu_sched]
+    7 root         20   0    0    0    0 S  0.0   0.0  fg [rcu_preempt]
+    3 root         20   0    0    0    0 S  0.0   0.0  fg [ksoftirqd/0]
+    2 root         20   0    0    0    0 S  0.0   0.0  fg [kthreadd]
+    1 root         20   0  27M 764K 392K S  0.0   0.0  fg init
+__APM_FRAME__
+Tasks: 322 total,   7 running, 310 sleeping,   0 stopped,   0 zombie
+Mem:   3622744k total,  3537296k used,    85448k free,    59704k buffers
+Swap:  2097148k total,   647048k used,  1450100k free,  2194128k cached
+800%cpu   9%user   0%nice  23%sys 769%idle   0%iow   0%irq   0%sirq   0%host
+  PID USER         PR  NI VIRT  RES  SHR S[%CPU] %MEM PCY NAME                       
+27107 shell        20   0  11M 3.8M 3.1M R 28.5   0.1  fg top
+24323 u0_a108       4 -16 2.2G 243M 194M S  2.8   6.8  bg com.example.photos
+ 3289 gps          19  -1  12M 2.6M 2.5M S  2.8   0.0  fg lhd
+ 3286 system       20   0 5.7M 416K 332K S  2.8   0.0  fg argosd
+27103 shell        20   0 8.8M 2.6M 2.1M S  0.0   0.0  fg sh
+27083 root         20   0    0    0    0 S  0.0   0.0  fg [kworker/0:0]
+27070 root          0 -20    0    0    0 S  0.0   0.0  fg [kworker/1:1H]
+27062 root          0 -20    0    0    0 S  0.0   0.0  fg [kworker/0:1H]
+27061 root          0 -20    0    0    0 S  0.0   0.0  fg [kworker/2:2H]
+27054 root         20   0    0    0    0 S  0.0   0.0  fg [kworker/u16:2]
+27052 root         20   0    0    0    0 S  0.0   0.0  fg [kworker/5:1]
+27041 root         20   0    0    0    0 S  0.0   0.0  fg [kworker/0:1]
+27033 root          0 -20    0    0    0 S  0.0   0.0  fg [kworker/1:2H]
+27030 root          0 -20    0    0    0 S  0.0   0.0  fg [kworker/4:2H]
+27023 root          0 -20    0    0    0 S  0.0   0.0  fg [kworker/0:2H]
+27012 root          0 -20    0    0    0 S  0.0   0.0  fg [kworker/2:1H]
+27011 root         20   0    0    0    0 S  0.0   0.0  fg [kworker/u16:0]
+26698 root          0 -20    0    0    0 S  0.0   0.0  fg [kworker/5:0H]
+26676 root          0 -20    0    0    0 S  0.0   0.0  fg [kworker/2:0H]
+26510 root          0 -20    0    0    0 S  0.0   0.0  fg [kworker/3:2H]
+26307 root          0 -20    0    0    0 S  0.0   0.0  fg [kworker/1:0H]
+26017 u0_a183      20   0 2.4G 155M 135M S  0.0   4.3  bg com.example.authenticator:auth
+25878 u0_a44       20   0 2.5G 220M 171M S  0.0   6.2  bg com.example.clouddrive
+25699 root          0 -20    0    0    0 S  0.0   0.0  fg [kbase_event]
+25646 u0_a184      20   0 2.3G 115M 102M S  0.0   3.2  bg com.google.android.verifier
+25593 u0_a38       20   0 2.3G  85M  80M S  0.0   2.4  bg com.samsung.android.app.aodservice:settingui
+25592 root          0 -20    0    0    0 S  0.0   0.0  fg [kworker/u17:7]
+25571 root          0 -20    0    0    0 S  0.0   0.0  fg [kworker/5:1H]
+25536 root         20   0    0    0    0 S  0.0   0.0  fg [kworker/0:2]
+25149 samsungcloud 20   0 2.3G 119M  98M S  0.0   3.3  bg com.samsung.android.scloud
+25129 u0_a41       20   0 2.3G  79M  73M S  0.0   2.2  bg android.process.media
+25059 u0_a124      20   0 2.4G 134M 120M S  0.0   3.7  bg com.google.android.tts
+25047 u0_a144      20   0 2.5G 208M 175M S  0.0   5.8  bg com.google.android.apps.photos
+24657 root          0 -20    0    0    0 S  0.0   0.0  fg [kworker/0:0H]
+24637 root          0 -20    0    0    0 S  0.0   0.0  fg [kworker/3:0H]
+24483 u0_a22       20   0 2.3G  81M  76M S  0.0   2.3  bg com.example.services
+24249 u0_a98       20   0 2.6G 199M 176M S  0.0   5.6  bg com.example.chat
+23913 u0_a163      20   0 2.3G  66M  64M S  0.0   1.8  bg com.android.printspooler
+23744 root         20   0    0    0    0 S  0.0   0.0  fg [kworker/2:1]
+23740 root         20   0    0    0    0 S  0.0   0.0  fg [kworker/1:0]
+23725 root          0 -20    0    0    0 S  0.0   0.0  fg [kworker/u17:6]
+23717 u0_a26       20   0 2.8G 393M 360M S  0.0  11.1  fg com.google.android.gms
+23634 u0_a29       20   0 2.3G  93M  91M S  0.0   2.6  bg com.samsung.android.game.gamehome
+23617 u0_a126      20   0 2.3G 105M 102M S  0.0   2.9  bg com.google.android.talk
+23361 root         20   0    0    0    0 S  0.0   0.0  fg [kworker/5:2]
+23167 root         20   0    0    0    0 S  0.0   0.0  fg [kworker/u16:1]
+22472 u0_a96       20   0 1.8G 120M 119M S  0.0   3.3  bg com.android.chrome
+22449 u0_a33       20   0 2.3G  77M  75M S  0.0   2.1  bg com.google.android.partnersetup
+22426 root         20   0    0    0    0 S  0.0   0.0  fg [kworker/2:0]
+22384 u0_a26       20   0 2.9G 237M 222M S  0.0   6.7  bg com.google.android.gms.unstable
+22363 advmodem     20   0 2.3G  89M  79M S  0.0   2.5  bg com.samsung.android.networkdiagnostic
+22330 root          0 -20    0    0    0 S  0.0   0.0  fg [kworker/4:1H]
+22202 root         20   0    0    0    0 S  0.0   0.0  fg [kworker/1:2]
+20726 root         20   0    0    0    0 S  0.0   0.0  fg [kworker/5:0]
+18537 root         20   0    0    0    0 S  0.0   0.0  fg [kworker/4:1]
+16986 u0_a26       20   0 2.3G  74M  71M S  0.0   2.0  bg com.google.process.gapps
+15013 system       20   0 2.3G  63M  62M S  0.0   1.7  bg com.trustonic.tuiservice
+ 7462 root         20   0    0    0    0 S  0.0   0.0  fg [kworker/4:2]
+28905 root         20   0    0    0    0 S  0.0   0.0  fg [kworker/3:2]
+ 8402 root          0 -20    0    0    0 S  0.0   0.0  fg [kworker/6:0H]
+ 8401 root          0 -20    0    0    0 S  0.0   0.0  fg [kworker/7:1H]
+ 9914 root          0 -20    0    0    0 S  0.0   0.0  fg [kbase_event]
+ 9883 system       10 -10 2.8G 101M 101M S  0.0   2.8  ta com.android.settings
+ 9790 system       20   0 2.3G  83M  82M S  0.0   2.3  fg com.samsung.android.MtpApplication
+ 9761 shell        20   0  17M 1.1M 688K S  0.0   0.0  fg adbd
+ 9698 root          0 -20    0    0    0 S  0.0   0.0  fg [kbase_event]
+ 9584 root          0 -20    0    0    0 S  0.0   0.0  fg [kworker/6:1H]
+ 9583 root         20   0    0    0    0 S  0.0   0.0  fg [kworker/7:1]
+ 9578 root          0 -20    0    0    0 S  0.0   0.0  fg [kworker/7:0H]
+31777 root         20   0    0    0    0 S  0.0   0.0  fg [kworker/3:1]
+ 2277 u0_a76       20   0  19G 214M 168M S  0.0   6.0  bg com.google.android.googlequicksearchbox:search
+14518 root          0 -20    0    0    0 S  0.0   0.0  fg [kbase_event]
+14489 u0_a38       20   0 2.6G 103M 102M S  0.0   2.9  fg com.samsung.android.app.aodservice
+14046 root         20   0    0    0    0 S  0.0   0.0  fg [kworker/6:1]
+ 9608 root         20   0    0    0    0 S  0.0   0.0  fg [kworker/7:0]
+23537 u0_a76       20   0 2.6G  75M  70M S  0.0   2.1  fg com.google.android.googlequicksearchbox:interactor
+11021 oem_5006     20   0 2.3G  53M  53M S  0.0   1.4  fg com.samsung.android.beaconmanager
+ 7433 root         20   0    0    0    0 S  0.0   0.0  fg [dci_thread]
+ 5436 u0_a3        20   0 2.3G  51M  51M S  0.0   1.4  bg com.samsung.android.contacts
+ 5390 u0_a3        20   0 2.3G  67M  62M S  0.0   1.8  bg android.process.acore
+ 5199 root          0 -20    0    0    0 S  0.0   0.0  fg [kbase_event]
+ 5059 u0_a15       20   0 2.6G 114M 103M S  0.0   3.2  fg com.sec.android.app.launcher
+ 4990 u0_a11       20   0 2.3G  67M  65M S  0.0   1.8  fg com.samsung.android.providers.context
+ 4742 system       20   0 9.1M 1.4M 1.4M S  0.0   0.0  fg bsd
+ 4738 system       20   0 9.1M 2.2M 2.1M S  0.0   0.0  fg iod
+ 4619 root          0 -20    0    0    0 S  0.0   0.0  fg [kbase_event]
+ 4548 root         RT   0    0    0    0 S  0.0   0.0  fg [irq/464-14c2000]
+ 4394 system       20   0 2.3G  45M  45M S  0.0   1.2  fg com.sec.epdg
+ 4379 radio        20   0 2.4G  75M  68M S  0.0   2.1  fg com.android.phone
+ 4365 nfc          20   0 2.3G  74M  72M S  0.0   2.0  fg com.android.nfc
+ 4343 system       20   0 2.3G  49M  49M S  0.0   1.3  fg com.sec.sve
+ 4334 system       20   0 2.3G  46M  46M S  0.0   1.3  fg com.sec.vsimservice
+ 4254 nsflp        20   0 2.3G  55M  55M S  0.0   1.5  fg com.sec.location.nsflp2
+ 4196 wifi         20   0  26M 5.0M 4.9M S  0.0   0.1  fg wpa_supplicant
+ 4192 root          0 -20    0    0    0 S  0.0   0.0  fg [dhd_eventd]
+ 4142 webview_zygote 20 0 1.3G  13M  13M S  0.0   0.3  fg webview_zygote32
+ 4076 u0_a38       10 -10 3.0G 126M 113M S  0.0   3.5  ta com.android.systemui
+ 4068 media_rw     20   0  10M 1.4M 1.4M S  0.0   0.0  fg sdcard
+ 4053 u0_a168      20   0 2.4G  72M  71M S  0.0   2.0  fg com.sec.android.inputmethod
+ 4039 bluetooth    20   0 2.3G  69M  67M S  0.0   1.9  fg com.android.bluetooth
+ 3775 system       20   0  17M 3.3M 3.3M S  0.0   0.0  fg tlc_server
+ 3774 system       20   0  17M 3.3M 3.3M S  0.0   0.0  fg tlc_server
+ 3688 root         RT   0    0    0    0 S  0.0   0.0  fg [irq/467-14c5000]
+ 3631 system        1 -19 3.3G 194M 113M S  0.0   5.4  fg system_server
+ 3358 root         20   0  10M 1.9M 1.9M S  0.0   0.0  fg ip6tables-restore
+ 3349 root         20   0  10M 1.8M 1.8M S  0.0   0.0  fg iptables-restore
+ 3346 radio        20   0  40M 4.8M 4.8M S  0.0   0.1  fg rild
+ 3331 system       20   0  23M 2.9M 2.9M S  0.0   0.0  fg vendor.samsung.hardware.biometrics.fingerprint@2.1-service
+ 3330 radio        20   0  15M 3.3M 3.3M S  0.0   0.0  fg at_distributor
+ 3329 tombstoned   20   0 9.2M 1.4M 1.4M S  0.0   0.0  bg tombstoned
+ 3328 system       20   0  16M 2.7M 2.7M S  0.0   0.0  bg gatekeeperd
+ 3324 system       20   0  22M 3.0M 3.0M S  0.0   0.0  fg vendor.samsung.hardware.gnss@1.0-service
+ 3323 system       20   0  21M 2.0M 2.0M S  0.0   0.0  fg connfwexe
+ 3322 system       20   0  14M 1.4M 1.4M S  0.0   0.0  fg ddexe
+ 3321 system       20   0  18M 1.4M 1.4M S  0.0   0.0  fg diagexe
+ 3320 system       20   0  20M 2.7M 2.7M S  0.0   0.0  fg smdexe
+ 3318 radio        20   0  42M 6.0M 5.3M S  0.0   0.1  fg rild
+ 3317 mediacodec   20   0  34M 6.4M 6.4M S  0.0   0.1  fg media.codec
+ 3316 system       20   0  15M 2.9M 2.9M S  0.0   0.0  fg android.hardware.gnss@1.0-service
+ 3315 wifi         20   0  14M 3.5M 3.5M S  0.0   0.1  fg wificond
+ 3314 root         30  10  16M 3.1M 2.9M S  0.0   0.0  bg storaged
+ 3313 oem_5386     20   0  26M 3.6M 3.6M S  0.0   0.1  fg remotedisplay
+ 3309 root         20   0  32M 3.3M 3.0M S  0.0   0.0  fg netd
+ 3307 media        20   0  59M 6.8M 6.8M S  0.0   0.1  fg mediaserver
+ 3304 media        20   0  27M 4.5M 4.5M S  0.0   0.1  fg media.metrics
+ 3303 mediaex      20   0  66M 7.4M 7.4M S  0.0   0.2  fg media.extractor
+ 3302 media        20   0  11M 2.2M 2.2M S  0.0   0.0  fg mediadrmserver
+ 3301 keystore     20   0  21M 5.1M 4.6M S  0.0   0.1  fg keystore
+ 3300 root         20   0  33M 4.2M 4.2M S  0.0   0.1  fg installd
+ 3299 system       20   0  15M 2.8M 2.8M S  0.0   0.0  fg imsd
+ 3298 drm          20   0  20M 4.0M 4.0M S  0.0   0.1  fg drmserver
+ 3296 cameraserver 20   0 162M 4.8M 4.8M S  0.0   0.1  fg cameraserver
+ 3295 audioserver  20   0  70M 4.9M 4.9M S  0.0   0.1  fg audioserver
+ 3294 system       20   0  16M 1.8M 1.8M S  0.0   0.0  fg sdp_cryptod
+ 3292 root         20   0 1.7G  21M  20M S  0.0   0.5  fg zygote
+ 3291 root         20   0 2.2G  62M  60M S  0.0   1.7  fg zygote64
+ 3290 gps          19  -1  51M 4.7M 4.7M S  0.0   0.1  fg gpsd
+ 3287 radio        20   0 7.7M    0    0 S  0.0   0.0  fg cbd
+ 3285 jack          1 -19  10M 1.8M 1.8M S  0.0   0.0  fg jackservice
+ 3284 jack          1 -19 9.3M 1.8M 1.8M S  0.0   0.0  fg apaservice
+ 3282 system       20   0  13M 1.4M 1.4M S  0.0   0.0  fg ss_conn_daemon
+ 3278 root         20   0    0    0    0 S  0.0   0.0  fg [kauditd]
+ 3277 audit        20   0  10M 2.2M 2.0M S  0.0   0.0  fg auditd
+ 3270 root          0 -20    0    0    0 S  0.0   0.0  fg [ext4-rsv-conver]
+ 3269 root         20   0    0    0    0 S  0.0   0.0  fg [jbd2/dm-1-8]
+ 3262 root          0 -20    0    0    0 S  0.0   0.0  fg [bioset]
+ 3260 root         20   0    0    0    0 S  0.0   0.0  fg [dmcrypt_write]
+ 3259 root          0 -20    0    0    0 S  0.0   0.0  fg [kcryptd_fmp_io]
+ 3258 root          0 -20    0    0    0 S  0.0   0.0  fg [bioset]
+ 3257 root          0 -20    0    0    0 S  0.0   0.0  fg [kdmflush]
+ 3222 root          0 -20    0    0    0 S  0.0   0.0  fg [kbase_event]
+ 3202 system       20   0  13M 2.5M 2.5M S  0.0   0.0  fg secure_storage_daemon
+ 3194 system       12  -8 442M 8.5M 7.9M S  0.0   0.2  bg surfaceflinger
+ 3193 root         -2   0 9.2M 2.6M 2.5M S  0.0   0.0  bg lmkd
+ 3190 root         20   0  13M 3.0M 2.8M S  0.0   0.0  fg healthd
+ 3188 system       20   0  12M 2.8M 2.8M S  0.0   0.0  fg vendor.samsung.hardware.vibrator@1.0-service
+ 3186 nfc          20   0  19M 3.5M 3.5M S  0.0   0.0  fg vendor.samsung.hardware.nfc@1.0-service
+ 3185 system       20   0  12M 2.6M 2.6M S  0.0   0.0  fg vendor.samsung.hardware.miscpower@1.0-service
+ 3184 wifi         20   0  19M 3.8M 3.6M S  0.0   0.1  fg android.hardware.wifi@1.0-service
+ 3183 system       RT   0  23M 3.0M 2.8M S  0.0   0.0  fg android.hardware.sensors@1.0-service
+ 3182 system       20   0  13M 2.8M 2.7M S  0.0   0.0  fg android.hardware.power@1.0-service
+ 3181 system       20   0  13M 2.6M 2.6M S  0.0   0.0  fg android.hardware.light@2.0-service
+ 3180 system       20   0  14M 2.5M 2.5M S  0.0   0.0  fg android.hardware.gatekeeper@1.0-service
+ 3179 media        20   0  12M 2.2M 2.2M S  0.0   0.0  fg android.hardware.drm@1.0-service.widevine
+ 3178 media        20   0  16M 3.2M 3.2M S  0.0   0.0  fg android.hardware.drm@1.0-service
+ 3177 system       20   0  15M 1.5M 1.5M S  0.0   0.0  fg android.hardware.configstore@1.0-service
+ 3176 bluetooth    20   0  19M 2.7M 2.5M S  0.0   0.0  fg android.hardware.bluetooth@1.0-service
+ 3175 audioserver  20   0  54M 3.6M 3.6M S  0.0   0.1  fg android.hardware.audio@2.0-service
+ 3174 system       20   0  12M 2.7M 2.7M S  0.0   0.0  fg android.hidl.allocator@1.0-service
+ 3106 root         20   0  58M 4.5M 4.5M S  0.0   0.1  fg vold
+ 3104 system       20   0  12M 1.9M 1.9M S  0.0   0.0  fg mcDriverDaemon
+ 3103 system       20   0  16M 4.2M 3.7M S  0.0   0.1  fg android.hardware.keymaster@3.0-service
+ 3096 system       20   0  10M 1.1M 1.1M S  0.0   0.0  bg vndservicemanager
+ 3095 system       20   0  14M 4.2M 4.2M S  0.0   0.1  bg hwservicemanager
+ 3094 system       20   0  11M 3.1M 2.8M S  0.0   0.0  bg servicemanager
+ 3093 logd         30  10  28M  10M 1.9M S  0.0   0.2  bg logd
+ 3092 root          0 -20    0    0    0 S  0.0   0.0  fg [ext4-rsv-conver]
+ 3091 root         20   0    0    0    0 S  0.0   0.0  fg [jbd2/sdd1-8]
+ 3089 root          0 -20    0    0    0 S  0.0   0.0  fg [ext4-rsv-conver]
+ 3088 root         20   0    0    0    0 S  0.0   0.0  fg [jbd2/sda13-8]
+ 3086 root          0 -20    0    0    0 S  0.0   0.0  fg [ext4-rsv-conver]
+ 3085 root         20   0    0    0    0 S  0.0   0.0  fg [jbd2/sda3-8]
+ 3083 root          0 -20    0    0    0 S  0.0   0.0  fg [ext4-rsv-conver]
+ 3082 root         20   0    0    0    0 S  0.0   0.0  fg [jbd2/sda15-8]
+ 3075 root          0 -20    0    0    0 S  0.0   0.0  fg [ext4-rsv-conver]
+ 3072 root          0 -20    0    0    0 S  0.0   0.0  fg [bioset]
+ 3071 root          0 -20    0    0    0 S  0.0   0.0  fg [kverityd]
+ 3070 root          0 -20    0    0    0 S  0.0   0.0  fg [bioset]
+ 3067 root          0 -20    0    0    0 S  0.0   0.0  fg [kdmflush]
+ 3062 root         20   0 7.4M 116K 108K S  0.0   0.0  fg watchdogd
+ 2060 root         20   0 7.6M 320K 244K S  0.0   0.0  fg ueventd
+ 2055 root         20   0    0    0    0 S  0.0   0.0  fg [dhd_rpm_state_t]
+ 2054 root         20   0    0    0    0 S  0.0   0.0  fg [dhd_watchdog_th]
+ 2049 root         20   0    0    0    0 S  0.0   0.0  fg [kworker/6:2]
+ 1978 root         20   0    0    0    0 S  0.0   0.0  fg [mc_timer]
+ 1961 root          0 -20    0    0    0 S  0.0   0.0  fg [battery]
+ 1929 root         RT   0    0    0    0 S  0.0   0.0  fg [irq/627-certify]
+ 1924 root         RT   0    0    0    0 S  0.0   0.0  fg [irq/626-flip_co]
+ 1904 root          0 -20    0    0    0 S  0.0   0.0  fg [usb_notify]
+ 1895 root         20   0    0    0    0 S  0.0   0.0  fg [file-storage]
+ 1892 root          0 -20    0    0    0 S  0.0   0.0  fg [mtp_read_send]
+ 1861 root          0 -20    0    0    0 D  0.0   0.0  fg [exynos_hp]
+ 1860 root          0 -20    0    0    0 D  0.0   0.0  fg [exynos_hpgov]
+ 1859 root          0 -20    0    0    0 S  0.0   0.0  fg [deferwq]
+ 1854 root         20   0    0    0    0 S  0.0   0.0  fg [decon2]
+ 1840 root         20   0    0    0    0 S  0.0   0.0  fg [decon1]
+ 1827 root          0 -20    0    0    0 S  0.0   0.0  fg [decon_esd]
+ 1826 root         20   0    0    0    0 S  0.0   0.0  fg [decon0]
+ 1814 root          0 -20    0    0    0 S  0.0   0.0  fg [decon_lpd]
+ 1813 root         20   0    0    0    0 S  0.0   0.0  fg [s3c-fb-vsync]
+ 1812 root          0 -20    0    0    0 S  0.0   0.0  fg [decon_fifo_irq_]
+ 1810 root          0 -20    0    0    0 S  0.0   0.0  fg [dsu_sysfs]
+ 1789 root          0 -20    0    0    0 S  0.0   0.0  fg [hmp_down_compen]
+ 1778 root          0 -20    0    0    0 S  0.0   0.0  fg [ipv6_addrconf]
+ 1767 root         20   0    0    0    0 S  0.0   0.0  fg [esa-set-cpu-loc]
+ 1766 root         20   0    0    0    0 D  0.0   0.0  fg [lpeff_worker]
+ 1728 root          0 -20    0    0    0 S  0.0   0.0  fg [maxdsm_power_wq]
+ 1726 root          0 -20    0    0    0 S  0.0   0.0  fg [maxdsm_wq]
+ 1711 root         20   0    0    0    0 S  0.0   0.0  fg [max77854_haptic]
+ 1708 root          0 -20    0    0    0 S  0.0   0.0  fg [vfsspi_debug_wq]
+ 1704 root          0 -20    0    0    0 S  0.0   0.0  fg [BBD_LHD_KILLER]
+ 1703 root          0 -20    0    0    0 S  0.0   0.0  fg [ssp_motor_wq]
+ 1700 root          0 -20    0    0    0 S  0.0   0.0  fg [ssp_batch_wq]
+ 1698 root         20   0    0    0    0 S  0.0   0.0  fg [ssp_sensorhub_t]
+ 1685 root          0 -20    0    0    0 S  0.0   0.0  fg [ssp_debug_wq]
+ 1661 root          0 -20    0    0    0 S  0.0   0.0  fg [ssp_bbd_mcu_rea]
+ 1660 root          0 -20    0    0    0 S  0.0   0.0  fg [ssp_bbd_on_pack]
+ 1654 root          0 -20    0    0    0 S  0.0   0.0  fg [bcm4773_wq]
+ 1651 root         RT   0    0    0    0 S  0.0   0.0  fg [irq/5-sx9310_ir]
+ 1645 root         RT   0    0    0    0 S  0.0   0.0  fg [irq/8-hrm_senso]
+ 1632 root         20   0    0    0    0 D  0.0   0.0  fg [tee_scheduler]
+ 1631 root         20   0    0    0    0 D  0.0   0.0  fg [tee_irq_bh]
+ 1628 root          0 -20    0    0    0 S  0.0   0.0  fg [mc_fastcall]
+ 1624 root         RT   0    0    0    0 S  0.0   0.0  fg [irq/602-wpc-irq]
+ 1622 root         RT   0    0    0    0 S  0.0   0.0  fg [irq/601-wpd-det]
+ 1621 root          0 -20    0    0    0 S  0.0   0.0  fg [p9220_workqueue]
+ 1614 root          0 -20    0    0    0 S  0.0   0.0  fg [max77854-charge]
+ 1597 root         RT   0    0    0    0 S  0.0   0.0  fg [irq/599-jig-irq]
+ 1532 root          0 -20    0    0    0 S  0.0   0.0  fg [binder]
+ 1526 root          0 -20    0    0    0 S  0.0   0.0  fg [ovr_work]
+ 1494 root          0 -20    0    0    0 S  0.0   0.0  fg [dw-mci-card]
+ 1483 root          0 -20    0    0    0 S  0.0   0.0  fg [dm_bufio_cache]
+ 1444 root          0 -20    0    0    0 S  0.0   0.0  fg [sensor_pwr_ctrl]
+ 1438 root          0 -20    0    0    0 S  0.0   0.0  fg [m2m1shot2-destr]
+ 1436 root          0 -20    0    0    0 S  0.0   0.0  fg [m2m1shot2-sched]
+ 1434 root          0 -20    0    0    0 S  0.0   0.0  fg [s5p_mfc/sched]
+ 1433 root          0 -20    0    0    0 S  0.0   0.0  fg [s5p_mfc/watchdo]
+ 1428 root         RT   0    0    0    0 S  0.0   0.0  fg [irq/334-152e000]
+ 1425 root          0 -20    0    0    0 S  0.0   0.0  fg [scaler_fence_wo]
+ 1422 root          0 -20    0    0    0 S  0.0   0.0  fg [scaler_fence_wo]
+ 1403 root         RT   0    0    0    0 S  0.0   0.0  fg [irq/595-SMPL WA]
+ 1392 root         RT   0    0    0    0 S  0.0   0.0  fg [irq/594-sec_ts]
+ 1380 root         RT   0    0    0    0 S  0.0   0.0  fg [irq/1-abov-touc]
+ 1308 root          0 -20    0    0    0 S  0.0   0.0  fg [srpmb_wq]
+ 1274 root          0 -20    0    0    0 S  0.0   0.0  fg [scsi_tmf_0]
+ 1273 root         20   0    0    0    0 S  0.0   0.0  fg [scsi_eh_0]
+ 1268 root         RT   0    0    0    0 S  0.0   0.0  fg [irq/2-sec-nfc]
+ 1266 root         RT   0    0    0    0 S  0.0   0.0  fg [irq/593-nfc_clk]
+ 1255 root         RT   0    0    0    0 S  0.0   0.0  fg [irq/6-arizona]
+ 1155 root         20   0    0    0    0 S  0.0   0.0  fg [coagent1]
+ 1151 root          0 -20    0    0    0 S  0.0   0.0  fg [kbase_job_fault]
+ 1150 root          0 -20    0    0    0 S  0.0   0.0  fg [g3d_dvfs]
+ 1147 root         20   0    0    0    0 S  0.0   0.0  fg [hwrng]
+ 1071 root          0 -20    0    0    0 S  0.0   0.0  fg [pcie_wq]
+  960 root         20   0    0    0    0 S  0.0   0.0  fg [ecryptfs-kthrea]
+  935 root         20   0    0    0    0 S  0.0   0.0  fg [fsnotify_mark]
+  893 root         20   0    0    0    0 S  0.0   0.0  fg [kswapd0]
+  866 root          0 -20    0    0    0 S  0.0   0.0  fg [mptcp_wq]
+  863 root          0 -20    0    0    0 S  0.0   0.0  fg [thred-mailbox]
+  860 root         20   0    0    0    0 S  0.0   0.0  fg [cfinteractive]
+  840 root          0 -20    0    0    0 S  0.0   0.0  fg [cfg80211]
+  829 root          0 -20    0    0    0 S  0.0   0.0  fg [devfreq_wq]
+  812 root         20   0    0    0    0 S  0.0   0.0  fg [ion_noncontig_h]
+  761 root         RT   0    0    0    0 S  0.0   0.0  fg [irq/9-sec-pmic-]
+  707 root         RT   0    0    0    0 S  0.0   0.0  fg [irq/7-max77854-]
+  672 root         20   0    0    0    0 S  0.0   0.0  fg [spi9]
+  668 root         20   0    0    0    0 S  0.0   0.0  fg [spi8]
+  664 root         20   0    0    0    0 S  0.0   0.0  fg [spi4]
+  662 root         20   0    0    0    0 S  0.0   0.0  fg [spi3]
+  657 root         20   0    0    0    0 S  0.0   0.0  fg [spi1]
+  651 root         20   0    0    0    0 S  0.0   0.0  fg [spi0]
+  616 root          0 -20    0    0    0 S  0.0   0.0  fg [kblockd]
+  614 root          0 -20    0    0    0 S  0.0   0.0  fg [bioset]
+  613 root          0 -20    0    0    0 S  0.0   0.0  fg [crypto]
+  612 root         25   5    0    0    0 S  0.0   0.0  fg [ksmd]
+  609 root          0 -20    0    0    0 S  0.0   0.0  fg [writeback]
+  608 root         20   0    0    0    0 S  0.0   0.0  fg [khungtaskd]
+   79 root          0 -20    0    0    0 S  0.0   0.0  fg [exynos_force_pa]
+   78 root          0 -20    0    0    0 S  0.0   0.0  fg [exynos_cpu_hotp]
+   52 root          0 -20    0    0    0 S  0.0   0.0  fg [perf]
+   49 root          0 -20    0    0    0 S  0.0   0.0  fg [netns]
+   48 root         20   0    0    0    0 S  0.0   0.0  fg [kdevtmpfs]
+   47 root          0 -20    0    0    0 S  0.0   0.0  fg [khelper]
+   44 root         20   0    0    0    0 R  0.0   0.0  fg [ksoftirqd/7]
+   43 root         RT   0    0    0    0 R  0.0   0.0  fg [migration/7]
+   42 root         20   0    0    0    0 R  0.0   0.0  fg [watchdog/7]
+   39 root         20   0    0    0    0 R  0.0   0.0  fg [ksoftirqd/6]
+   38 root         RT   0    0    0    0 R  0.0   0.0  fg [migration/6]
+   37 root         20   0    0    0    0 R  0.0   0.0  fg [watchdog/6]
+   34 root         20   0    0    0    0 S  0.0   0.0  fg [ksoftirqd/5]
+   33 root         RT   0    0    0    0 S  0.0   0.0  fg [migration/5]
+   32 root         RT   0    0    0    0 S  0.0   0.0  fg [watchdog/5]
+   29 root         20   0    0    0    0 S  0.0   0.0  fg [ksoftirqd/4]
+   28 root         RT   0    0    0    0 S  0.0   0.0  fg [migration/4]
+   27 root         RT   0    0    0    0 S  0.0   0.0  fg [watchdog/4]
+   24 root         20   0    0    0    0 S  0.0   0.0  fg [ksoftirqd/3]
+   23 root         RT   0    0    0    0 S  0.0   0.0  fg [migration/3]
+   22 root         RT   0    0    0    0 S  0.0   0.0  fg [watchdog/3]
+   19 root         20   0    0    0    0 S  0.0   0.0  fg [ksoftirqd/2]
+   18 root         RT   0    0    0    0 S  0.0   0.0  fg [migration/2]
+   17 root         RT   0    0    0    0 S  0.0   0.0  fg [watchdog/2]
+   14 root         20   0    0    0    0 S  0.0   0.0  fg [ksoftirqd/1]
+   13 root         RT   0    0    0    0 S  0.0   0.0  fg [migration/1]
+   12 root         RT   0    0    0    0 S  0.0   0.0  fg [watchdog/1]
+   11 root         RT   0    0    0    0 S  0.0   0.0  fg [watchdog/0]
+   10 root         RT   0    0    0    0 S  0.0   0.0  fg [migration/0]
+    9 root         20   0    0    0    0 S  0.0   0.0  fg [rcu_bh]
+    8 root         20   0    0    0    0 S  0.0   0.0  fg [rcu_sched]
+    7 root         20   0    0    0    0 S  0.0   0.0  fg [rcu_preempt]
+    3 root         20   0    0    0    0 S  0.0   0.0  fg [ksoftirqd/0]
+    2 root         20   0    0    0    0 S  0.0   0.0  fg [kthreadd]
+    1 root         20   0  27M 764K 392K S  0.0   0.0  fg init
+__APM_FRAME__

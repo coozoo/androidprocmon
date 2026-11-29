@@ -1,0 +1,8 @@
+output:
+0123456789abcdef:/ $ echo one
+one
+0123456789abcdef:/ $ echo two
+two
+
+adb calls:
+

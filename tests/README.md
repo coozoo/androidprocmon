@@ -1,0 +1,74 @@
+# Tests
+
+Characterization ("golden") tests for the parsers. They pin what the app does today, bugs
+included, so the refactor can't change behaviour by accident.
+
+## Run
+
+```
+mkdir -p build && cd build
+qmake6 ../androidprocmon.pro CONFIG+=tests
+make check
+```
+
+or build `tests/tests.pro` alone and run `QT_QPA_PLATFORM=offscreen ./<name>/tst_<name>`.
+
+## Layout
+
+- `fixtures/android8_toybox073/`: real output of a Samsung SM-G930F (Android 8, toybox 0.7.3),
+  captured with the exact commands the app runs (see its README.txt)
+- `fixtures/synthetic/`: hand-written output for flavors without a device at hand (old toolbox
+  top, busybox, Android 10+ meminfo, adb device states). Replace them with real captures when
+  possible, keeping the file names
+- `golden/`: expected output. Each file is a readable trace: model dumps (`i:` number item,
+  `s:` text item), csv/chart lines, and the adb commands the parser asked for
+- `common/`: fixture/golden helpers, fake adb runner, the top monitor pipeline as adbViewer runs it
+- `apmcore/`: `src/core` built once as a static library
+
+## UI smoke test (Linux)
+
+`tests/ui` runs the whole main container (adb viewer, console, charts) against
+`tests/fakeadb/fakeadb.py`, a fake adb that plays a toybox 0.8 device from the fixtures. It pins
+the wiring: the adb commands each action sends, the tables, the csv files and the chart values.
+Widgets are looked up by `objectName`, so keep the names when moving widgets between classes.
+
+## Golden files
+
+A failing golden test prints the first differing line. If the change is intended:
+
+```
+APM_UPDATE_GOLDEN=1 QT_QPA_PLATFORM=offscreen ./<name>/tst_<name>
+git diff tests/golden
+```
+
+and review the diff like code: it is the behaviour change.
+
+## Known bugs pinned with QEXPECT_FAIL
+
+Each one gets fixed in its own commit. When it is fixed the test turns XPASS (a failure), so
+remove the QEXPECT_FAIL and update the golden in the same commit.
+
+| Test | Bug |
+|---|---|
+| `tst_dumpsys::bug_systemServerGivesNoRow` | system_server's meminfo has no "** MEMINFO in pid" line: no row (the monitor writes no file for it since 0.93) |
+
+Pinned in golden files (no separate test yet):
+
+- `%CPU`/`%MEM` (and any decimal) are rounded to whole numbers in the top monitor
+- busybox: the csv file is named after the PPID (`"pid"` header match also hits `PPID`)
+- old top printing usage for `--version`: no total CPU columns, the CPU chart gets -1 + -1 = -2
+- chart `Swapped_Dirty` is always empty (-1) on Android 8+: the column is `SwapPss_Dirty` now
+- chart rule sums are done in int (fractions dropped)
+- process list: values like `3.9M` become text items (`3993.6`); the table sorts them as numbers anyway (ProcessSortFilter)
+- dumpsys: `static QStringList appSummaryHeaders` is shared between calls
+
+In UI code (pinned by the UI smoke test where noted):
+
+- dumpsys "Clear" empties the table but keeps the monitor running, top "Clear" stops it
+  (`golden/ui_clear.txt`)
+
+Fixed, pinned by `tst_cpu` (recorded on the SM-G930F):
+
+- toybox 0.7 (no busybox): `top -d N` in batch mode repeats its first frame, so the top monitor's
+  values never changed. It runs `top -n 1` once a round now (`toybox_loop_systemui.txt`), with the
+  thread count of the row in the same round (no adb call per row)

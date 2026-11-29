@@ -1,0 +1,128 @@
+Device
+  Model: samsung SM-G930F
+  Device: herolte (heroltexx)
+  Brand: samsung
+  Serial: 0123456789abcdef
+  Android: 8.0.0 (SDK 26)
+  Security patch: 2020-03-01
+  Build: R16NW.G930FXXU8EVH4
+  Build type: user, release-keys
+  Fingerprint: samsung/heroltexx/herolte:8.0.0/R16NW/G930FXXU8EVH4:user/release-keys
+  Baseband: G930FXXS8ETC4
+  Bootloader: G930FXXU8EVH4
+  ABIs: arm64-v8a, armeabi-v7a, armeabi
+  Kernel: 3.18.91-14843133-QB54791442
+  Uptime: 16 d 02:23:59
+  Treble: no
+  Encryption: encrypted
+  Time zone: Europe/Kiev
+
+CPU
+  Chip: samsungexynos8890
+  Platform: exynos5
+  Cores: 8 (6 online)
+  Clusters: 4× Cortex-A53 442–1586 MHz, 2× Samsung M1 728–2600 MHz, 2× offline
+  Governor: interactive
+  ABIs: arm64-v8a, armeabi-v7a, armeabi
+  Features: fp asimd evtstrm aes pmull sha1 sha2 crc32
+  GPU: ARM Mali-T880
+  OpenGL ES: 3.2
+
+Memory
+  Total: 3.5 GiB
+  Used: 1.3 GiB (37%)
+  Available: 2.2 GiB
+  Free: 116 MiB
+  Cached: 2.1 GiB
+  Buffers: 44.2 MiB
+  Swap: 602 MiB used of 2.0 GiB
+
+Battery
+  Level: 100%
+  Status: full
+  Health: good
+  Plugged: USB
+  Temperature: 21.5 °C
+  Voltage: 4.257 V
+  Technology: Li-ion
+
+Display
+  Resolution: 1080x1920 (physical 1440x2560)
+  Density: 480 dpi (physical 640)
+  Refresh rate: 59 Hz
+
+Network
+  p2p0: fe80::1/64; MAC 02:00:00:00:00:01
+  wlan0: 192.168.1.20/24, fe80::1/64; MAC 02:00:00:00:00:01
+
+Storage
+  /system: 3.8 GiB used of 4.1 GiB (92%), 346 MiB free
+  /cache: 9.7 MiB used of 193 MiB (5%), 183 MiB free
+  /data: 8.7 GiB used of 24.8 GiB (35%), 16.0 GiB free
+  /storage/emulated: 8.8 GiB used of 24.8 GiB (35%), 16.0 GiB free
+json:
+{
+    "Battery": {
+        "Health": "good",
+        "Level": "100%",
+        "Plugged": "USB",
+        "Status": "full",
+        "Technology": "Li-ion",
+        "Temperature": "21.5 °C",
+        "Voltage": "4.257 V"
+    },
+    "CPU": {
+        "ABIs": "arm64-v8a, armeabi-v7a, armeabi",
+        "Chip": "samsungexynos8890",
+        "Clusters": "4× Cortex-A53 442–1586 MHz, 2× Samsung M1 728–2600 MHz, 2× offline",
+        "Cores": "8 (6 online)",
+        "Features": "fp asimd evtstrm aes pmull sha1 sha2 crc32",
+        "GPU": "ARM Mali-T880",
+        "Governor": "interactive",
+        "OpenGL ES": "3.2",
+        "Platform": "exynos5"
+    },
+    "Device": {
+        "ABIs": "arm64-v8a, armeabi-v7a, armeabi",
+        "Android": "8.0.0 (SDK 26)",
+        "Baseband": "G930FXXS8ETC4",
+        "Bootloader": "G930FXXU8EVH4",
+        "Brand": "samsung",
+        "Build": "R16NW.G930FXXU8EVH4",
+        "Build type": "user, release-keys",
+        "Device": "herolte (heroltexx)",
+        "Encryption": "encrypted",
+        "Fingerprint": "samsung/heroltexx/herolte:8.0.0/R16NW/G930FXXU8EVH4:user/release-keys",
+        "Kernel": "3.18.91-14843133-QB54791442",
+        "Model": "samsung SM-G930F",
+        "Security patch": "2020-03-01",
+        "Serial": "0123456789abcdef",
+        "Time zone": "Europe/Kiev",
+        "Treble": "no",
+        "Uptime": "16 d 02:23:59"
+    },
+    "Display": {
+        "Density": "480 dpi (physical 640)",
+        "Refresh rate": "59 Hz",
+        "Resolution": "1080x1920 (physical 1440x2560)"
+    },
+    "Memory": {
+        "Available": "2.2 GiB",
+        "Buffers": "44.2 MiB",
+        "Cached": "2.1 GiB",
+        "Free": "116 MiB",
+        "Swap": "602 MiB used of 2.0 GiB",
+        "Total": "3.5 GiB",
+        "Used": "1.3 GiB (37%)"
+    },
+    "Network": {
+        "p2p0": "fe80::1/64; MAC 02:00:00:00:00:01",
+        "wlan0": "192.168.1.20/24, fe80::1/64; MAC 02:00:00:00:00:01"
+    },
+    "Storage": {
+        "/cache": "9.7 MiB used of 193 MiB (5%), 183 MiB free",
+        "/data": "8.7 GiB used of 24.8 GiB (35%), 16.0 GiB free",
+        "/storage/emulated": "8.8 GiB used of 24.8 GiB (35%), 16.0 GiB free",
+        "/system": "3.8 GiB used of 4.1 GiB (92%), 346 MiB free"
+    }
+}

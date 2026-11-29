@@ -1,0 +1,7 @@
+List of devices attached
+0123456789abcdef	device
+emulator-5554	device
+R58M12ABCDE	unauthorized
+192.168.1.20:5555	offline
+ZY22ABCDEF	no permissions (user in plugdev group; are your udev rules wrong?); see [http://developer.android.com/tools/device.html]
+

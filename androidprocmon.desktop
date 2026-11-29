@@ -1,7 +1,9 @@
 [Desktop Entry]
 Type=Application
-Categories=Development;
+Categories=Development;Debugger;
 Name=Android Process Monitor
-Exec=androidprocmon %F
-Icon=computer
-Comment=Android Process Monitor
+Comment=Monitor Android apps over ADB: logcat, top, dumpsys meminfo, charts
+Keywords=android;adb;logcat;top;dumpsys;memory;cpu;
+Exec=androidprocmon
+Icon=androidprocmon
+Terminal=false

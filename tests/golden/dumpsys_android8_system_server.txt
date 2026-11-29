@@ -1,0 +1,10 @@
+valid=1
+headerLine: Time,Name
+dataLine:   28/11/2026_19:40:00,system_server
+headerCount=2 dataCount=2
+csv headers: 
+csv line:    
+file: __dumpsys
+model:
+columns=0 rows=0
+H | 

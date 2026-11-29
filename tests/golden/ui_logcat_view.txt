@@ -1,0 +1,19 @@
+all: - I/ActivityManager D/FirebaseRemoteConfig I/libEGL W/Layout I/GCM E/AndroidRuntime
+warning up: - W/Layout E/AndroidRuntime
+tags typed, not applied yet: 1
+tags gcm, egl: I/libEGL I/GCM
+app com.example.app: D/FirebaseRemoteConfig I/libEGL W/Layout I/GCM E/AndroidRuntime
+paused, error up: - I/ActivityManager D/FirebaseRemoteConfig I/libEGL W/Layout I/GCM E/AndroidRuntime
+going on: - E/AndroidRuntime
+search BUNDLE: [bundle] red=0
+search nothing: red=1
+saved has the log: 1
+crash buffer: enabled=1
+focus: controls 0, filter section 0, corner button 1
+back: controls 1, filter section 1
+splitter panes: 2
+adb calls (sorted):
+-s 0123456789abcdef logcat -c
+-s 0123456789abcdef logcat -v threadtime
+-s 0123456789abcdef logcat -v threadtime -b crash
+-s 0123456789abcdef shell pidof 'com.example.app' || ps
