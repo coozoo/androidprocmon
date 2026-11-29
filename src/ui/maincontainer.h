@@ -31,6 +31,9 @@ public:
     chartManager *chartsTop;
     chartManager *chartsDumpsys;
     QToolButton *resetAllCharts_toolbutton;
+    QToolButton *fitAllCharts_toolbutton;
+    //why force_chart_rules.json was not used (empty when it was, or there is none)
+    QString chartRulesWarning;
     QToolButton *showhideTop;
     QToolButton *showhideDump;
     QLabel *range_lable;

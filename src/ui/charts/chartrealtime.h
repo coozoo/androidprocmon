@@ -7,12 +7,20 @@
 #include <QObject>
 #include <QWidget>
 #include <QTimer>
-#include <QElapsedTimer>
 #include <QDockWidget>
 #include <QColor>
 #include <limits>
 #include "qcustomplot.h"
 
+/* One chart (in a dock of its own) with lines that grow as data comes.
+ *
+ * The x axis is the clock: each point at the time it was measured (the data's timestamp).
+ * Values below zero mean "not found" in the chart rules: shown as a gap, the y axis never goes
+ * below zero. A graph keeps at most maxPoints points (the oldest go).
+ * Mouse: the values under the cursor (hidden after 10 s), a click freezes them (another click
+ * lets go), dragging moves the view, the wheel zooms - then the chart stops following new data
+ * until a double-click (or fitView()) brings it back.
+ */
 class chartRealTime : public QMainWindow
 {
     Q_OBJECT
@@ -32,17 +40,29 @@ class chartRealTime : public QMainWindow
            WRITE setisflow
         )
 public:
-    explicit chartRealTime(QMainWindow *parent = 0);
+    explicit chartRealTime(QMainWindow *parent = nullptr);
     ~chartRealTime();
+
+    //points a graph keeps (about 11 hours at one point every 2 seconds)
+    static const int maxPoints = 20000;
+
     QGridLayout *main_gridlayout;
     void setupRealtimeDataDemo(QCustomPlot *customPlot);
     QCustomPlot *customPlot;
     QDockWidget *chart_dockwidget;
-    void dataSlot(QDateTime dateTime, QList<double> data);
-    void addGraphs(QStringList graphs);
-    void setYAxisLabel(QString yAxisLabel);
-    void setPlotTitle(QString plotTitle);
-    void saveImage(QString imagePath, QString imageType, int width, int height);
+    //dateTime - when the values were measured (now, when invalid)
+    void dataSlot(const QDateTime &dateTime, const QList<double> &data);
+    void addGraphs(const QStringList &graphs);
+    void setYAxisLabel(const QString &yAxisLabel);
+    void setPlotTitle(const QString &plotTitle);
+    void saveImage(const QString &imagePath, const QString &imageType, int width, int height);
+
+    //the view follows new data (false after the user moved or zoomed it)
+    bool isFollowing() const { return following; }
+    //the values under the cursor are frozen by a click
+    bool isFrozen() const { return frozen; }
+    //the text of the values shown (empty when hidden)
+    QString tooltipText() const;
 
     //list of colors to use by graphs tried to select unique
     QList<QColor> uniColor={ QColor(40,110,255),  QColor(0,183,48),    QColor(255,0,0),
@@ -75,44 +95,54 @@ public:
 
 
 private:
-  QString demoName;
   QString windowTitle;
-  QTimer dataTimer;
-  QElapsedTimer timer;
-  int range;
-  bool isflow;
-  bool timeReset;
+  int range = 600;
+  bool isflow = false;
 
   QCPItemStraightLine *cursorLine = nullptr;
   QCPItemText *cursorLabel = nullptr;
   QList<QCPItemTracer*> tracers;
 
-  qint64 lastTracerTime = -1;
+  //key (seconds since 1970) of the point the values are shown for; NaN when none
+  double shownKey = std::numeric_limits<double>::quiet_NaN();
+  bool frozen = false;
+  bool following = true;
+  QPoint pressPos;
+  bool pressed = false;
+  QTimer tooltipHideTimer;
+  //replots coalesced: data can come faster than it is worth drawing
+  QTimer replotTimer;
+
+  void requestReplot();
+  //the x window and the y range from the data (following the newest)
+  void followData(bool shrinkY);
+  //tracers and the label at the point nearest to key on each graph; return: a point was found
+  bool showValuesAt(double key);
+  void placeLabel(double key, double value);
 
 signals:
   void datacoming(QDateTime dateTime, QList<double> data);
   void dockLocationChanged(bool state);
+  //the values shown moved to another point: time in ms since 1970 (other charts follow)
   void tracerTimeChanged(qint64 time);
-  void tracerIndexChanged(int foundDataIndex);
 
 public slots:
+  //every graph emptied, the view back to following
   void reset();
+  //the view on all data again, following new data
+  void fitView();
+  //the values at the point nearest to time (ms since 1970), as another chart shows them
   void showTracerAtTime(qint64 time);
-  void showTracerAtIndex(int index);
+  void hideTooltipAndTracers();
 
 private slots:
-  //void realtimeDataSlot();
   void on_setWindowTitle();
-  void on_datacoming(QDateTime dateTime, QList<double> data);
+  void on_datacoming(const QDateTime &dateTime, const QList<double> &data);
   void on_visibilityChanged(bool);
   void showPointToolTip(QMouseEvent *event);
   void on_dockLocationChanged(bool state);
   void on_setRange();
   void on_setisflow();
-
-protected:
-     bool eventFilter(QObject* obj, QEvent *event) override;
-
 };
 
 #endif // CHARTREALTIME_H

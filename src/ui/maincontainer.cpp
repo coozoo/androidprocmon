@@ -2,6 +2,7 @@
  */
 #include "maincontainer.h"
 #include "maincontainerform.h"
+#include "chartrulesfile.h"
 
 
 mainContainer::mainContainer(QWidget *parent) : QWidget(parent), ui(new Ui::mainContainerForm)
@@ -10,39 +11,22 @@ mainContainer::mainContainer(QWidget *parent) : QWidget(parent), ui(new Ui::main
     //set datetime stamp for filename
     datetimefile = QDateTime::fromMSecsSinceEpoch(QDateTime::currentMSecsSinceEpoch()).toString("dd.MM.yyyy_hh.mm.ss.zzz");
 
-    //read rules for charts from file
-    QString configpath = AppPaths::configDir();
-    QFile file(configpath + "/chart_rules.json");
-    QDir().mkpath(configpath) ;
-    if (!QFileInfo::exists(configpath + "/chart_rules.json"))
+    //rules for charts: built in, or the user's force_chart_rules.json
+    const QString configpath = AppPaths::configDir();
+    QDir().mkpath(configpath);
+    const QString migrated = ChartRulesFile::migrate(configpath, ":/chart_rules.json");
+    if (!migrated.isEmpty())
         {
-            QFile::copy(":/chart_rules.json", configpath + "/chart_rules.json");
-            QFile(configpath + "/chart_rules.json").setPermissions(QFile::WriteUser | QFile::WriteOwner | QFile::WriteGroup | QFile::ReadUser | QFile::ReadOwner | QFile::ReadGroup);
+            qInfo() << "chart rules:" << migrated;
         }
-
-    file.open(QIODevice::ReadOnly);
-    QString jsonRules = file.readAll();
-    file.close();
-    QTextStream cout(stdout);
-    cout << jsonRules << Qt::endl;
-    QString jsonTopRuleStr;
-    QString jsonDumpsysRuleStr;
-    QJsonParseError e;
-    QJsonDocument jsonDocRules = QJsonDocument::fromJson(jsonRules.toUtf8(), &e);
-    if (e.error == QJsonParseError::NoError)
+    const ChartRulesFile::Rules rules = ChartRulesFile::load(configpath, ":/chart_rules.json");
+    if (!rules.warning.isEmpty())
         {
-            if (!jsonDocRules.isNull() && !jsonDocRules.isEmpty())
-                {
-                    jsonTopRuleStr = QJsonDocument::fromVariant(jsonDocRules.object()["toprules"].toObject().toVariantMap()).toJson(QJsonDocument::Compact);
-                    jsonDumpsysRuleStr = QJsonDocument::fromVariant(jsonDocRules.object()["dumpsysrules"].toObject().toVariantMap()).toJson(QJsonDocument::Compact);
-                    qDebug() << jsonTopRuleStr << jsonDumpsysRuleStr;
-                }
-
+            qWarning() << rules.warning;
+            chartRulesWarning = rules.warning;
         }
-    else
-        {
-            cout << "Error incorrect json chartrules!!! " << e.errorString() << " " << e.offset << Qt::endl;
-        }
+    const QString jsonTopRuleStr = rules.top;
+    const QString jsonDumpsysRuleStr = rules.dumpsys;
 
     //create adbviewer object
     adbViewer_cont = new adbViewer(ui->adbviewer_groupBox);
@@ -71,6 +55,11 @@ mainContainer::mainContainer(QWidget *parent) : QWidget(parent), ui(new Ui::main
     resetAllCharts_toolbutton->setIcon(QIcon(QPixmap(":/images/error.png")));
     resetAllCharts_toolbutton->setToolTip(tr("Reset All Charts"));
     ui->toolbar->addWidget(resetAllCharts_toolbutton);
+    fitAllCharts_toolbutton = new QToolButton;
+    fitAllCharts_toolbutton->setObjectName("fitChartsButton");
+    fitAllCharts_toolbutton->setIcon(QIcon::fromTheme("zoom-fit-best", QIcon(QPixmap(":/images/refresh.png"))));
+    fitAllCharts_toolbutton->setToolTip(tr("Fit all charts and follow new data again\n(drag a chart to move it, the wheel zooms, a double-click fits one chart)"));
+    ui->toolbar->addWidget(fitAllCharts_toolbutton);
     ui->toolbar->addSeparator();
     showhideTop = new QToolButton;
     showhideTop->setIcon(QIcon(QPixmap(":/images/remove.png")));
@@ -125,6 +114,8 @@ mainContainer::mainContainer(QWidget *parent) : QWidget(parent), ui(new Ui::main
     //make connection for each toolbar element
     connect(resetAllCharts_toolbutton, &QToolButton::clicked, chartsTop, &chartManager::resetAllCharts);
     connect(resetAllCharts_toolbutton, &QToolButton::clicked, chartsDumpsys, &chartManager::resetAllCharts);
+    connect(fitAllCharts_toolbutton, &QToolButton::clicked, chartsTop, &chartManager::fitAllCharts);
+    connect(fitAllCharts_toolbutton, &QToolButton::clicked, chartsDumpsys, &chartManager::fitAllCharts);
     connect(showhideTop, &QToolButton::clicked, this, &mainContainer::on_showhidebuttons_clicked);
     connect(showhideDump, &QToolButton::clicked, this, &mainContainer::on_showhidebuttons_clicked);
     connect(range_spinbox, &QSpinBox::valueChanged, this, &mainContainer::on_range_spinbox_valueChanged);
@@ -136,12 +127,7 @@ mainContainer::mainContainer(QWidget *parent) : QWidget(parent), ui(new Ui::main
 
 mainContainer::~mainContainer()
 {
-    adbViewer_cont->deleteLater();
-    chartsTop->deleteLater();
-    chartsDumpsys->deleteLater();
-    resetAllCharts_toolbutton->deleteLater();
-    showhideTop->deleteLater();
-    showhideDump->deleteLater();
+    //the widgets are children of this one (and of its form): deleted with it
     delete ui;
 }
 

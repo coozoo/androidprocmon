@@ -198,11 +198,13 @@ isRegex - true/false is it regular expression or not.
 
 ### Chart Rules
 
-File "chart_rules.json" contains the rules how many charts will be appeared and what data they drawing. File placed beside binary.
+The rules which charts appear and what they draw are built in ("chart_rules.json" in the sources), so each new version brings its improved rules.
+
+For charts of your own copy that file as "force_chart_rules.json" into the config folder (Linux `~/.config/androidprocmon`, macOS `~/Library/Preferences/androidprocmon`, Windows `AppData\Local\androidprocmon`) and change it: it is used instead of the built-in rules as long as it reads; a broken one is reported and the built-in rules are used. Delete it to go back to the built-in rules. (Older versions copied the rules to "chart_rules.json" there and used that copy for good: an unchanged copy is removed, a changed one is kept as "force_chart_rules.json".)
 
 Attention rules handler very stupid  so it can work improperly, maybe later I will reimplement it.
 
-You can copy included "chart_rules.json" file and place it beside binary.
+A value a rule cannot find (-1) is drawn as a gap. On a chart: the values under the cursor show the time with milliseconds, a click freezes them, dragging moves the chart, the wheel zooms, a double-click (or "Fit all charts" in the toolbar) brings back following the newest data.
 
 Format next:
 - two main objects "toprules" and "dumpsysrules";

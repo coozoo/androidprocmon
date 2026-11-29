@@ -84,9 +84,10 @@ void DumpsysMonitor::addResult(const QString &result, const QString &dt)
             QString logLine = "";
             QString pidcur = "";
             QString namecur = "";
+            //the charts get the row whether it is logged or not ("Log" is about the csv file)
+            parsers::modelRowToCsv(processDumpsysStat_model, rowj, headersList, logLine, pidcur, namecur);
             if (logEnabled)
                 {
-                    parsers::modelRowToCsv(processDumpsysStat_model, rowj, headersList, logLine, pidcur, namecur);
                     QTextStream cout(stdout);
                     cout << headersList << Qt::endl << logLine << Qt::endl;
                     StatsCsv::write(sessionFolder, namecur + "_" + pidcur + "_dumpsys", logLine, headersList);

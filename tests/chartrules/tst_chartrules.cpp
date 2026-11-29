@@ -7,7 +7,9 @@
 #include <QJsonObject>
 #include <QStandardItemModel>
 #include <QTest>
+#include <QTemporaryDir>
 #include "chartrules.h"
+#include "chartrulesfile.h"
 #include "parsers.h"
 #include "testutil.h"
 #include "toppipeline.h"
@@ -51,6 +53,57 @@ private slots:
     {
         QVERIFY(rules("toprules").size() > 0);
         QVERIFY(rules("dumpsysrules").size() > 0);
+    }
+
+    // which rules: the built-in ones, the user's force_chart_rules.json, the built-in ones when that is broken
+    void rulesFile()
+    {
+        const QString bundled = testutil::testsDir() + "/../chart_rules.json";
+        QTemporaryDir config;
+        ChartRulesFile::Rules r = ChartRulesFile::load(config.path(), bundled);
+        QCOMPARE(r.source, bundled);
+        QVERIFY(r.warning.isEmpty());
+        QVERIFY(r.top.contains("\"chart\":\"CPU\""));
+        QVERIFY(r.dumpsys.contains("Pss_Total"));
+
+        const auto write = [&config](const QString &name, const QByteArray &text)
+        {
+            QFile f(config.filePath(name));
+            QVERIFY(f.open(QIODevice::WriteOnly));
+            f.write(text);
+        };
+        write("force_chart_rules.json", R"({"toprules":{"charts":[{"chart":"Mine","graphs":[{"name":"RSS","rule":"RSS"}]}]}})");
+        r = ChartRulesFile::load(config.path(), bundled);
+        QCOMPARE(r.source, config.filePath("force_chart_rules.json"));
+        QVERIFY(r.top.contains("Mine"));
+        QVERIFY(r.warning.isEmpty());
+
+        write("force_chart_rules.json", R"({"toprules": {"charts": [ }})");
+        r = ChartRulesFile::load(config.path(), bundled);
+        QCOMPARE(r.source, bundled);
+        QVERIFY(r.warning.contains("force_chart_rules.json"));
+        QVERIFY(r.top.contains("\"chart\":\"CPU\""));
+    }
+
+    // the copy older versions made: gone when it is the built-in one, the user's rules when it differs
+    void rulesMigration()
+    {
+        const QString bundled = testutil::testsDir() + "/../chart_rules.json";
+        QTemporaryDir config;
+        QVERIFY(ChartRulesFile::migrate(config.path(), bundled).isEmpty());
+        QVERIFY(QFile::copy(bundled, config.filePath("chart_rules.json")));
+        QVERIFY(!ChartRulesFile::migrate(config.path(), bundled).isEmpty());
+        QVERIFY(!QFile::exists(config.filePath("chart_rules.json")));
+        QVERIFY(!QFile::exists(config.filePath("force_chart_rules.json")));
+
+        QFile edited(config.filePath("chart_rules.json"));
+        QVERIFY(edited.open(QIODevice::WriteOnly));
+        edited.write(R"({"toprules":{"charts":[]},"dumpsysrules":{"charts":[]}})");
+        edited.close();
+        QVERIFY(!ChartRulesFile::migrate(config.path(), bundled).isEmpty());
+        QVERIFY(!QFile::exists(config.filePath("chart_rules.json")));
+        QVERIFY(QFile::exists(config.filePath("force_chart_rules.json")));
+        QCOMPARE(ChartRulesFile::load(config.path(), bundled).source, config.filePath("force_chart_rules.json"));
     }
 
     void top_data()

@@ -7,6 +7,8 @@
  * tests/fakeadb/fakeadb.py plays a toybox 0.8 device (Android 10) with the recorded fixtures.
  */
 #include <QApplication>
+#include <QMainWindow>
+#include <cmath>
 #include <QCheckBox>
 #include <QComboBox>
 #include <QDirIterator>
@@ -496,6 +498,74 @@ private slots:
         dialog.close();
         QFile::remove(devicesPath());
         APM_COMPARE_GOLDEN("ui_wifi", log->toPlainText() + "\n" + takeAdbCalls());
+    }
+
+    // a chart: data's own time, gaps for "not found", nothing below zero, a cap, the values under the cursor,
+    // click freezes / drag moves / double-click fits
+    void chartBehaviour()
+    {
+        QMainWindow host;
+        chartRealTime chart(&host);
+        chart.addGraphs({"A", "[B]"});
+        host.resize(600, 400);
+        host.show();
+        QVERIFY(QTest::qWaitForWindowExposed(&host));
+        const QDateTime start = QDateTime::fromString("2026-11-29T10:00:00.000", Qt::ISODateWithMs);
+        chart.dataSlot(start, {5, -1});
+        chart.dataSlot(start.addSecs(2), {50, 7});
+        QCPGraph *a = chart.customPlot->graph(0);
+        QCPGraph *b = chart.customPlot->graph(1);
+        QCOMPARE(a->data()->size(), 2);
+        QCOMPARE(a->data()->constBegin()->key, start.toMSecsSinceEpoch() / 1000.0);
+        QVERIFY(std::isnan(b->data()->constBegin()->value));
+        QCOMPARE(chart.customPlot->yAxis->range().lower, 0.0);
+        QVERIFY(chart.customPlot->yAxis->range().upper >= 55);
+        // the time in the parsed form of both of the monitors' formats
+        QCOMPARE(chartManager::parseTime("2026-11-29T10:00:00.000"), start);
+        QCOMPARE(chartManager::parseTime("29/11/2026_10:00:00"), start);
+        QVERIFY(!chartManager::parseTime("yesterday").isValid());
+
+        // the values at the nearest point, on this chart as another one asks
+        chart.showTracerAtTime(start.addMSecs(600).toMSecsSinceEpoch());
+        QCOMPARE(chart.tooltipText(), QString("2026-11-29 10:00:00.000\nA: 5\n[B]: ---"));
+        chart.showTracerAtTime(start.addMSecs(1500).toMSecsSinceEpoch());
+        QCOMPARE(chart.tooltipText(), QString("2026-11-29 10:00:02.000\nA: 50\n[B]: 7"));
+        chart.hideTooltipAndTracers();
+        QVERIFY(chart.tooltipText().isEmpty());
+
+        // a click freezes, another lets go; a drag moves the view and stops following; a double-click fits
+        QWidget *plot = chart.customPlot;
+        const QPoint middle(plot->width() / 2, plot->height() / 2);
+        QTest::mouseClick(plot, Qt::LeftButton, Qt::NoModifier, middle);
+        QVERIFY(chart.isFrozen());
+        QTest::qWait(QApplication::doubleClickInterval() + 50);
+        QTest::mouseClick(plot, Qt::LeftButton, Qt::NoModifier, middle);
+        QVERIFY(!chart.isFrozen());
+        QVERIFY(chart.isFollowing());
+        QTest::qWait(QApplication::doubleClickInterval() + 50);
+        QTest::mousePress(plot, Qt::LeftButton, Qt::NoModifier, middle);
+        QTest::mouseMove(plot, middle + QPoint(80, 0));
+        QTest::mouseRelease(plot, Qt::LeftButton, Qt::NoModifier, middle + QPoint(80, 0));
+        QVERIFY(!chart.isFollowing());
+        QVERIFY(!chart.isFrozen());
+        const QCPRange moved = chart.customPlot->xAxis->range();
+        chart.dataSlot(start.addSecs(4), {20, 8});
+        QCOMPARE(chart.customPlot->xAxis->range(), moved);   // not followed
+        QTest::qWait(QApplication::doubleClickInterval() + 50);
+        QTest::mouseDClick(plot, Qt::LeftButton, Qt::NoModifier, middle);
+        QVERIFY(chart.isFollowing());
+        QCOMPARE(chart.customPlot->xAxis->range().upper, start.addSecs(4).toMSecsSinceEpoch() / 1000.0);
+
+        // at most maxPoints a graph: the oldest go
+        for (int i = 0; i < chartRealTime::maxPoints + 5; ++i)
+            chart.dataSlot(start.addSecs(10 + i), {double(i), 1});
+        QCOMPARE(a->data()->size(), chartRealTime::maxPoints);
+        QCOMPARE(a->data()->constBegin()->value, 5.0);
+
+        // reset empties every graph, not only the last one
+        chart.reset();
+        QCOMPARE(a->data()->size(), 0);
+        QCOMPARE(b->data()->size(), 0);
     }
 
     void refreshDevicesKeepsMonitors()

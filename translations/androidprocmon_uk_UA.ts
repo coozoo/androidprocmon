@@ -57,6 +57,21 @@
     </message>
 </context>
 <context>
+    <name>ChartRulesFile</name>
+    <message>
+        <source>%1 at character %2</source>
+        <translation>%1 на символі %2</translation>
+    </message>
+    <message>
+        <source>neither &quot;toprules&quot; nor &quot;dumpsysrules&quot; in it</source>
+        <translation>у ньому немає ні &quot;toprules&quot;, ні &quot;dumpsysrules&quot;</translation>
+    </message>
+    <message>
+        <source>%1 is not used (%2): the built-in chart rules are.</source>
+        <translation>%1 не використано (%2): використано вбудовані правила графіків.</translation>
+    </message>
+</context>
+<context>
     <name>DumpsysMonitorView</name>
     <message>
         <source>Clear</source>
@@ -895,6 +910,12 @@ Shift+клац (або Ctrl+клац) — сортувати ще й за цим
     <message>
         <source>Reset All Charts</source>
         <translation>Скинути всі графіки</translation>
+    </message>
+    <message>
+        <source>Fit all charts and follow new data again
+(drag a chart to move it, the wheel zooms, a double-click fits one chart)</source>
+        <translation>Вмістити всі графіки і знову стежити за новими даними
+(перетягування рухає графік, коліщатко масштабує, подвійне клацання вміщує один графік)</translation>
     </message>
     <message>
         <source>Hide Top</source>

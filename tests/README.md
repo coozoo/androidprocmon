@@ -66,7 +66,6 @@ Pinned in golden files (no separate test yet):
 In UI code (pinned by the UI smoke test where noted):
 
 - `adbViewer::getandroidVersion()` returns the device serial
-- with "Log" off the charts get -1 for every graph, -2 for the CPU sum (`golden/ui_logoff.txt`)
 - dumpsys "Clear" empties the table but keeps the monitor running, top "Clear" stops it
   (`golden/ui_clear.txt`)
 - console: the first command after the shell starts is lost (inverted `isOpen()` check in

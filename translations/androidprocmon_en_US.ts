@@ -57,6 +57,21 @@
     </message>
 </context>
 <context>
+    <name>ChartRulesFile</name>
+    <message>
+        <source>%1 at character %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>neither &quot;toprules&quot; nor &quot;dumpsysrules&quot; in it</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 is not used (%2): the built-in chart rules are.</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
     <name>DumpsysMonitorView</name>
     <message>
         <source>Clear</source>
@@ -894,6 +909,11 @@ Shift+click (or Ctrl+click) to sort by one more column.</source>
     <message>
         <source>Reset All Charts</source>
         <translation></translation>
+    </message>
+    <message>
+        <source>Fit all charts and follow new data again
+(drag a chart to move it, the wheel zooms, a double-click fits one chart)</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Hide Top</source>
