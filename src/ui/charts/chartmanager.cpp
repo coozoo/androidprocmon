@@ -2,6 +2,7 @@
  */
 #include "chartmanager.h"
 #include "chartrules.h"
+#include "timestamp.h"
 
 chartManager::chartManager(QWidget *parent) : QWidget(parent)
 {
@@ -20,17 +21,7 @@ chartManager::chartManager(QWidget *parent) : QWidget(parent)
 
 chartManager::~chartManager()
 {
-    for(int i=0;i<listCharts.count();i++)
-    {
-       chartRealTime *chart=listCharts.at(i);
-       //delete chart objects
-       if(chart!=NULL)
-       {
-       chart->deleteLater();
-       //delete mainwindow
-       chart->parentWidget()->deleteLater();
-       }
-    }
+    //the charts' windows are children of this widget: deleted with it
 }
 
 /* slot called when setting graph rules property
@@ -145,7 +136,7 @@ void chartManager::dataIncome(QString headersString, QString dataString)
                   chartRealTime *chart=listCharts.at(i);
                   if(chart->getWindowTitle()==chartItem.toObject()["chart"].toString())
                   {
-                    chart->dataSlot(QDateTime::fromString(dataString.split(",")[0]),dataset);
+                    chart->dataSlot(parseTime(dataString.split(",")[0]), dataset);
                   }
         }
 
@@ -227,14 +218,29 @@ bool chartManager::eventFilter(QObject* obj, QEvent *event)
 }
 
 
+/* the values shown on one chart are shown at the same time on the others
+ * (by time: the charts can hold different points, an index would not match)
+ */
 void chartManager::connectTracers()
 {
     for (int i = 0; i < listCharts.count(); ++i) {
         for (int j = 0; j < listCharts.count(); ++j) {
             if (i != j) {
-                connect(listCharts[i], &chartRealTime::tracerIndexChanged, listCharts[j], &chartRealTime::showTracerAtIndex);
+                connect(listCharts[i], &chartRealTime::tracerTimeChanged, listCharts[j], &chartRealTime::showTracerAtTime);
             }
         }
     }
 }
 
+void chartManager::fitAllCharts()
+{
+    for (chartRealTime *chart : std::as_const(listCharts))
+        {
+            chart->fitView();
+        }
+}
+
+QDateTime chartManager::parseTime(const QString &time)
+{
+    return Timestamp::parse(time);
+}

@@ -42,6 +42,7 @@ private slots:
         QTest::newRow("android8 no process") << "android8_toybox073/dumpsys_noprocess.txt" << "com.nonexistent.app" << "dumpsys_android8_noprocess";
         QTest::newRow("android10") << "synthetic/dumpsys_android10.txt" << "com.example.app" << "dumpsys_android10";
         QTest::newRow("old") << "synthetic/dumpsys_old.txt" << "com.example.app" << "dumpsys_old";
+        QTest::newRow("android8 system_server") << "android8_toybox073/dumpsys_system_server.txt" << "system_server" << "dumpsys_android8_system_server";
     }
     void golden()
     {
@@ -51,6 +52,15 @@ private slots:
         QStandardItemModel model;
         QString out = runOne(testutil::fixture(fixture), appName, &model);
         APM_COMPARE_GOLDEN(golden, out + "model:\n" + testutil::dumpModel(&model));
+    }
+
+    // known bug: system_server's meminfo has no "** MEMINFO in pid" line, so it gives no row
+    void bug_systemServerGivesNoRow()
+    {
+        QStandardItemModel model;
+        runOne(testutil::fixture("android8_toybox073/dumpsys_system_server.txt"), "system_server", &model);
+        QEXPECT_FAIL("", "system_server: no MEMINFO line, no name or pid (Phase 7/8 parsers)", Continue);
+        QCOMPARE(model.rowCount(), 1);
     }
 
     void emptyOutputIsInvalid()

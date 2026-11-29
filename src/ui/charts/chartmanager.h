@@ -68,6 +68,12 @@ public slots:
     void setAllRanges(int range);
     void setisflow(bool flow);
     void connectTracers();
+    //every chart follows its data again, fitted
+    void fitAllCharts();
+
+public:
+    //the time column of the monitors' data (Timestamp::parse); invalid when it is none
+    static QDateTime parseTime(const QString &time);
 
 protected:
      bool eventFilter(QObject* obj, QEvent *event) override;

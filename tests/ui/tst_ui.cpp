@@ -7,6 +7,8 @@
  * tests/fakeadb/fakeadb.py plays a toybox 0.8 device (Android 10) with the recorded fixtures.
  */
 #include <QApplication>
+#include <QMainWindow>
+#include <cmath>
 #include <QCheckBox>
 #include <QComboBox>
 #include <QDirIterator>
@@ -35,13 +37,14 @@
 #include "wifidialog.h"
 #include "adbviewer.h"
 #include "processsortfilter.h"
+#include "settingswindow.h"
 #include "testutil.h"
 
 namespace {
 // timestamps of the running clock
 QString normalize(QString s)
 {
-    s.replace(QRegularExpression("\\d\\d/\\d\\d/\\d{4}[ _]\\d\\d:\\d\\d:\\d\\d"), "<dt>");
+    s.replace(QRegularExpression("\\d{4}-\\d\\d-\\d\\d \\d\\d:\\d\\d:\\d\\d\\.\\d{3}"), "<dt>");
     return s;
 }
 }
@@ -438,7 +441,11 @@ private slots:
                     calls << line;
             return calls.join('\n');
         };
-        QTRY_VERIFY_WITH_TIMEOUT(collect().contains("top  -d 2"), 5000);
+        // and a row of it in (with its thread count asked)
+        const int rowsBack = top->rowCount();
+        QTRY_VERIFY_WITH_TIMEOUT(top->rowCount() > rowsBack, 15000);
+        QTRY_VERIFY_WITH_TIMEOUT(collect().contains("--line-buffered"), 5000);
+        qWarning("DBGCALLS %s", qPrintable(calls.join(" || ")));
         QTest::mouseClick(w<QPushButton>("topStartStopButton"), Qt::LeftButton);
         QTRY_COMPARE_WITH_TIMEOUT(w<QPushButton>("topStartStopButton")->text(), QString("Start"), 5000);
         w<QLineEdit>("topFilterEdit")->setText(filter);
@@ -496,6 +503,114 @@ private slots:
         dialog.close();
         QFile::remove(devicesPath());
         APM_COMPARE_GOLDEN("ui_wifi", log->toPlainText() + "\n" + takeAdbCalls());
+    }
+
+    // a chart: data's own time, gaps for "not found", nothing below zero, a cap, the values under the cursor,
+    // click freezes / drag moves / double-click fits
+    void chartBehaviour()
+    {
+        QMainWindow host;
+        chartRealTime chart(&host);
+        chart.addGraphs({"A", "[B]"});
+        host.resize(600, 400);
+        host.show();
+        QVERIFY(QTest::qWaitForWindowExposed(&host));
+        const QDateTime start = QDateTime::fromString("2026-11-29T10:00:00.000", Qt::ISODateWithMs);
+        chart.dataSlot(start, {5, -1});
+        chart.dataSlot(start.addSecs(2), {50, 7});
+        QCPGraph *a = chart.customPlot->graph(0);
+        QCPGraph *b = chart.customPlot->graph(1);
+        QCOMPARE(a->data()->size(), 2);
+        QCOMPARE(a->data()->constBegin()->key, start.toMSecsSinceEpoch() / 1000.0);
+        QVERIFY(std::isnan(b->data()->constBegin()->value));
+        QCOMPARE(chart.customPlot->yAxis->range().lower, 0.0);
+        QVERIFY(chart.customPlot->yAxis->range().upper >= 55);
+        // the time in the parsed form of both of the monitors' formats
+        QCOMPARE(chartManager::parseTime("2026-11-29 10:00:00.000"), start);
+        QCOMPARE(chartManager::parseTime("2026-11-29T10:00:00.000"), start);
+        QCOMPARE(chartManager::parseTime("29/11/2026_10:00:00"), start);
+        QVERIFY(!chartManager::parseTime("yesterday").isValid());
+
+        // the values at the nearest point, on this chart as another one asks
+        chart.showTracerAtTime(start.addMSecs(600).toMSecsSinceEpoch());
+        QCOMPARE(chart.tooltipText(), QString("2026-11-29 10:00:00.000\nA: 5\n[B]: ---"));
+        chart.showTracerAtTime(start.addMSecs(1500).toMSecsSinceEpoch());
+        QCOMPARE(chart.tooltipText(), QString("2026-11-29 10:00:02.000\nA: 50\n[B]: 7"));
+        chart.hideTooltipAndTracers();
+        QVERIFY(chart.tooltipText().isEmpty());
+
+        // a click freezes, another lets go; a drag moves the view and stops following; a double-click fits
+        QWidget *plot = chart.customPlot;
+        const QPoint middle(plot->width() / 2, plot->height() / 2);
+        QTest::mouseClick(plot, Qt::LeftButton, Qt::NoModifier, middle);
+        QVERIFY(chart.isFrozen());
+        QTest::qWait(QApplication::doubleClickInterval() + 50);
+        QTest::mouseClick(plot, Qt::LeftButton, Qt::NoModifier, middle);
+        QVERIFY(!chart.isFrozen());
+        QVERIFY(chart.isFollowing());
+        QTest::qWait(QApplication::doubleClickInterval() + 50);
+        QTest::mousePress(plot, Qt::LeftButton, Qt::NoModifier, middle);
+        QTest::mouseMove(plot, middle + QPoint(80, 0));
+        QTest::mouseRelease(plot, Qt::LeftButton, Qt::NoModifier, middle + QPoint(80, 0));
+        QVERIFY(!chart.isFollowing());
+        QVERIFY(!chart.isFrozen());
+        const QCPRange moved = chart.customPlot->xAxis->range();
+        chart.dataSlot(start.addSecs(4), {20, 8});
+        QCOMPARE(chart.customPlot->xAxis->range(), moved);   // not followed
+        QTest::qWait(QApplication::doubleClickInterval() + 50);
+        QTest::mouseDClick(plot, Qt::LeftButton, Qt::NoModifier, middle);
+        QVERIFY(chart.isFollowing());
+        QCOMPARE(chart.customPlot->xAxis->range().upper, start.addSecs(4).toMSecsSinceEpoch() / 1000.0);
+
+        // at most maxPoints a graph: the oldest go
+        for (int i = 0; i < chartRealTime::maxPoints + 5; ++i)
+            chart.dataSlot(start.addSecs(10 + i), {double(i), 1});
+        QCOMPARE(a->data()->size(), chartRealTime::maxPoints);
+        QCOMPARE(a->data()->constBegin()->value, 5.0);
+
+        // reset empties every graph, not only the last one
+        chart.reset();
+        QCOMPARE(a->data()->size(), 0);
+        QCOMPARE(b->data()->size(), 0);
+    }
+
+    // saving says so in a toast, no window to click away; the data folder is the one set in Settings
+    void savedToasts()
+    {
+        const auto toasts = [] {
+            QStringList texts;
+            for (QWidget *top : QApplication::topLevelWidgets())
+                if (auto *label = qobject_cast<QLabel *>(top); label && label->isVisible() && (label->windowFlags() & Qt::ToolTip))
+                    texts << label->text();
+            return texts;
+        };
+        // an empty data folder of its own: nothing to open yet (a real file manager would start otherwise)
+        const QString dataFolder = tmp.path() + "/data";
+        QSettings().setValue("statsDir", dataFolder);
+        QTest::mouseClick(w<QToolButton>("openDataFolderButton"), Qt::LeftButton);
+        QTRY_VERIFY(toasts().join('|').contains("Nothing is saved there yet"));
+        QTest::mouseClick(w<QToolButton>("topOpenFolderButton"), Qt::LeftButton);
+        QTRY_VERIFY(toasts().join('|').contains("Nothing is saved there yet"));
+
+        // the charts saved into this run's folder in it
+        auto *save = container->savechartimages_toolbutton;
+        QTest::mouseClick(save, Qt::LeftButton);
+        QTRY_VERIFY(toasts().join('|').contains("Saved "));
+        QDirIterator images(dataFolder, {"*.png"}, QDir::Files, QDirIterator::Subdirectories);
+        int count = 0;
+        while (images.hasNext())
+            {
+                images.next();
+                count++;
+            }
+        QVERIFY(count >= 2);
+        QVERIFY(toasts().join('|').contains(QString::number(count) + " charts"));
+
+        // Settings: saved without a message box
+        SettingsWindow settings(&host);
+        settings.accept();
+        QTRY_VERIFY(toasts().join('|').contains("Settings saved"));
+        QSettings().remove("statsDir");
     }
 
     void refreshDevicesKeepsMonitors()

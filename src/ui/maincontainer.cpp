@@ -2,6 +2,9 @@
  */
 #include "maincontainer.h"
 #include "maincontainerform.h"
+#include "chartrulesfile.h"
+#include "savedtoast.h"
+#include <QTimer>
 
 
 mainContainer::mainContainer(QWidget *parent) : QWidget(parent), ui(new Ui::mainContainerForm)
@@ -10,39 +13,22 @@ mainContainer::mainContainer(QWidget *parent) : QWidget(parent), ui(new Ui::main
     //set datetime stamp for filename
     datetimefile = QDateTime::fromMSecsSinceEpoch(QDateTime::currentMSecsSinceEpoch()).toString("dd.MM.yyyy_hh.mm.ss.zzz");
 
-    //read rules for charts from file
-    QString configpath = AppPaths::configDir();
-    QFile file(configpath + "/chart_rules.json");
-    QDir().mkpath(configpath) ;
-    if (!QFileInfo::exists(configpath + "/chart_rules.json"))
+    //rules for charts: built in, or the user's force_chart_rules.json
+    const QString configpath = AppPaths::configDir();
+    QDir().mkpath(configpath);
+    const QString migrated = ChartRulesFile::migrate(configpath, ":/chart_rules.json");
+    if (!migrated.isEmpty())
         {
-            QFile::copy(":/chart_rules.json", configpath + "/chart_rules.json");
-            QFile(configpath + "/chart_rules.json").setPermissions(QFile::WriteUser | QFile::WriteOwner | QFile::WriteGroup | QFile::ReadUser | QFile::ReadOwner | QFile::ReadGroup);
+            qInfo() << "chart rules:" << migrated;
         }
-
-    file.open(QIODevice::ReadOnly);
-    QString jsonRules = file.readAll();
-    file.close();
-    QTextStream cout(stdout);
-    cout << jsonRules << Qt::endl;
-    QString jsonTopRuleStr;
-    QString jsonDumpsysRuleStr;
-    QJsonParseError e;
-    QJsonDocument jsonDocRules = QJsonDocument::fromJson(jsonRules.toUtf8(), &e);
-    if (e.error == QJsonParseError::NoError)
+    const ChartRulesFile::Rules rules = ChartRulesFile::load(configpath, ":/chart_rules.json");
+    if (!rules.warning.isEmpty())
         {
-            if (!jsonDocRules.isNull() && !jsonDocRules.isEmpty())
-                {
-                    jsonTopRuleStr = QJsonDocument::fromVariant(jsonDocRules.object()["toprules"].toObject().toVariantMap()).toJson(QJsonDocument::Compact);
-                    jsonDumpsysRuleStr = QJsonDocument::fromVariant(jsonDocRules.object()["dumpsysrules"].toObject().toVariantMap()).toJson(QJsonDocument::Compact);
-                    qDebug() << jsonTopRuleStr << jsonDumpsysRuleStr;
-                }
-
+            qWarning() << rules.warning;
+            chartRulesWarning = rules.warning;
         }
-    else
-        {
-            cout << "Error incorrect json chartrules!!! " << e.errorString() << " " << e.offset << Qt::endl;
-        }
+    const QString jsonTopRuleStr = rules.top;
+    const QString jsonDumpsysRuleStr = rules.dumpsys;
 
     //create adbviewer object
     adbViewer_cont = new adbViewer(ui->adbviewer_groupBox);
@@ -71,6 +57,11 @@ mainContainer::mainContainer(QWidget *parent) : QWidget(parent), ui(new Ui::main
     resetAllCharts_toolbutton->setIcon(QIcon(QPixmap(":/images/error.png")));
     resetAllCharts_toolbutton->setToolTip(tr("Reset All Charts"));
     ui->toolbar->addWidget(resetAllCharts_toolbutton);
+    fitAllCharts_toolbutton = new QToolButton;
+    fitAllCharts_toolbutton->setObjectName("fitChartsButton");
+    fitAllCharts_toolbutton->setIcon(QIcon::fromTheme("zoom-fit-best", QIcon(QPixmap(":/images/refresh.png"))));
+    fitAllCharts_toolbutton->setToolTip(tr("Fit all charts and follow new data again\n(drag a chart to move it, the wheel zooms, a double-click fits one chart)"));
+    ui->toolbar->addWidget(fitAllCharts_toolbutton);
     ui->toolbar->addSeparator();
     showhideTop = new QToolButton;
     showhideTop->setIcon(QIcon(QPixmap(":/images/remove.png")));
@@ -120,15 +111,34 @@ mainContainer::mainContainer(QWidget *parent) : QWidget(parent), ui(new Ui::main
     imageheight_spinbox->setAlignment(Qt::AlignRight);
     imageheight_spinbox->setValue(768);
     ui->toolbar->addWidget(imageheight_spinbox);
+    openDataFolder_toolbutton = new QToolButton();
+    openDataFolder_toolbutton->setObjectName("openDataFolderButton");
+    openDataFolder_toolbutton->setIcon(QIcon::fromTheme("folder-open", style()->standardIcon(QStyle::SP_DirOpenIcon)));
+    openDataFolder_toolbutton->setToolTip(tr("Open the folder of this run's csv files and saved charts"));
+    ui->toolbar->addWidget(openDataFolder_toolbutton);
 
 
     //make connection for each toolbar element
     connect(resetAllCharts_toolbutton, &QToolButton::clicked, chartsTop, &chartManager::resetAllCharts);
     connect(resetAllCharts_toolbutton, &QToolButton::clicked, chartsDumpsys, &chartManager::resetAllCharts);
+    connect(fitAllCharts_toolbutton, &QToolButton::clicked, chartsTop, &chartManager::fitAllCharts);
+    connect(fitAllCharts_toolbutton, &QToolButton::clicked, chartsDumpsys, &chartManager::fitAllCharts);
     connect(showhideTop, &QToolButton::clicked, this, &mainContainer::on_showhidebuttons_clicked);
     connect(showhideDump, &QToolButton::clicked, this, &mainContainer::on_showhidebuttons_clicked);
     connect(range_spinbox, &QSpinBox::valueChanged, this, &mainContainer::on_range_spinbox_valueChanged);
     connect(savechartimages_toolbutton, &QToolButton::clicked, this, &mainContainer::on_savechartimages_toolbutton_clicked);
+    connect(openDataFolder_toolbutton, &QToolButton::clicked, this, [this]()
+    {
+        notify::openFolder(this, {AppPaths::sessionDir(datetimefile), AppPaths::statsDir()});
+    });
+    //a force_chart_rules.json that does not read: said once the window is up
+    if (!chartRulesWarning.isEmpty())
+        {
+            QTimer::singleShot(1500, this, [this]()
+            {
+                notify::showSavedToast(this, chartRulesWarning, AppPaths::configDir() + "/" + ChartRulesFile::overrideName(), 10000);
+            });
+        }
     connect(flow_checkbox,&QCheckBox::toggled,chartsTop,&chartManager::setisflow);
     connect(flow_checkbox,&QCheckBox::toggled,chartsDumpsys,&chartManager::setisflow);
 
@@ -136,12 +146,7 @@ mainContainer::mainContainer(QWidget *parent) : QWidget(parent), ui(new Ui::main
 
 mainContainer::~mainContainer()
 {
-    adbViewer_cont->deleteLater();
-    chartsTop->deleteLater();
-    chartsDumpsys->deleteLater();
-    resetAllCharts_toolbutton->deleteLater();
-    showhideTop->deleteLater();
-    showhideDump->deleteLater();
+    //the widgets are children of this one (and of its form): deleted with it
     delete ui;
 }
 
@@ -212,55 +217,25 @@ void mainContainer::on_range_spinbox_valueChanged(int range)
     chartsDumpsys->setAllRanges(range * 60);
 }
 
-/* slot to call on image save button */
+/* slot to call on image save button
+ * the charts into <this run's folder>/saved_charts/<time>/, said in a toast (a click on it opens the folder)
+ */
 int mainContainer::on_savechartimages_toolbutton_clicked()
 {
-    QTextStream cout(stdout);
-    QString chartdatetime = QDateTime::fromMSecsSinceEpoch(QDateTime::currentMSecsSinceEpoch()).toString("dd.MM.yyyy_hh.mm.ss.zzz");
-
-    QString chartfoldername = "saved_charts";
-
-    QString filepath = AppPaths::statsDir() + datetimefile + "/" + chartfoldername + "/" + chartdatetime + "/";
-    if (!QDir(filepath).exists())
+    const QString chartdatetime = QDateTime::currentDateTime().toString("dd.MM.yyyy_hh.mm.ss.zzz");
+    const QString filepath = AppPaths::sessionDir(datetimefile) + "saved_charts/" + chartdatetime + "/";
+    if (!QDir().mkpath(filepath))
         {
-            cout << "Creating stats dir: " << filepath << Qt::endl;
-            if (QDir().mkpath(filepath))
-                {
-                    cout << "Creating succesfull!" << Qt::endl;
-                }
-            else
-                {
-                    cout << "unable to create: " << filepath << Qt::endl;
-                }
+            notify::showSavedToast(this, tr("Not saved: could not make %1").arg(QDir::toNativeSeparators(filepath)));
+            return 0;
         }
-    else
-        {
-            cout << "Directory alredy exists: " << filepath << Qt::endl;
-        }
-    if (!QFile(filepath).exists())
-        {
-            QTextStream cout(stdout);
-            cout << "imposible to create folder" << Qt::endl;
-        }
-    else
-        {
-            chartsTop->saveAllCharts(filepath + "/top_", imageformat_combobox->currentText(), imagewidth_spinbox->value(), imageheight_spinbox->value());
-            chartsDumpsys->saveAllCharts(filepath + "/dumpsys_", imageformat_combobox->currentText(), imagewidth_spinbox->value(), imageheight_spinbox->value());
-
-        }
-    //show messagebox that saved (really I'm not checking if it's saved or not :) )
-    QMessageBox msgbox;
-
-    msgbox.setIconPixmap(QPixmap(":/images/info.png").scaled(QSize(40, 40)));
-    msgbox.setWindowIcon(QPixmap(":/images/info.png").scaled(QSize(40, 40)));
-    msgbox.setWindowTitle(tr("Info"));
-    msgbox.setText(tr("Saved"));
-    QRect widgetRect = this->geometry();
-    msgbox.move(this->parentWidget()->mapToGlobal(widgetRect.center()));
-    msgbox.exec();
-
+    chartsTop->saveAllCharts(filepath + "top_", imageformat_combobox->currentText(), imagewidth_spinbox->value(), imageheight_spinbox->value());
+    chartsDumpsys->saveAllCharts(filepath + "dumpsys_", imageformat_combobox->currentText(), imagewidth_spinbox->value(), imageheight_spinbox->value());
+    const int saved = QDir(filepath).entryList(QDir::Files).size();
+    notify::showSavedToast(this, saved > 0 ? tr("Saved %1 charts \u2192 %2").arg(saved).arg(QDir::toNativeSeparators(filepath))
+                                           : tr("No chart was saved into %1").arg(QDir::toNativeSeparators(filepath)),
+                           filepath);
     return 0;
-
 }
 
 void mainContainer::on_setting_changed()

@@ -5,6 +5,7 @@ INCLUDEPATH += $$PWD/parsers $$PWD/adb $$PWD/storage $$PWD/monitor $$PWD/update
 CORE_HEADERS = \
     $$PWD/parsers/parsers.h \
     $$PWD/parsers/chartrules.h \
+    $$PWD/parsers/timestamp.h \
     $$PWD/adb/adbclient.h \
     $$PWD/adb/adberror.h \
     $$PWD/adb/devicewatcher.h \
@@ -12,6 +13,7 @@ CORE_HEADERS = \
     $$PWD/adb/platformtools.h \
     $$PWD/storage/ziparchive.h \
     $$PWD/storage/apppaths.h \
+    $$PWD/storage/chartrulesfile.h \
     $$PWD/storage/textfile.h \
     $$PWD/storage/statscsv.h \
     $$PWD/adb/devicesession.h \
@@ -31,6 +33,7 @@ CORE_SOURCES = \
     $$PWD/adb/platformtools.cpp \
     $$PWD/storage/ziparchive.cpp \
     $$PWD/storage/apppaths.cpp \
+    $$PWD/storage/chartrulesfile.cpp \
     $$PWD/storage/textfile.cpp \
     $$PWD/storage/statscsv.cpp \
     $$PWD/monitor/processlist.cpp \

@@ -198,11 +198,13 @@ isRegex - true/false is it regular expression or not.
 
 ### Chart Rules
 
-File "chart_rules.json" contains the rules how many charts will be appeared and what data they drawing. File placed beside binary.
+The rules which charts appear and what they draw are built in ("chart_rules.json" in the sources), so each new version brings its improved rules.
+
+For charts of your own copy that file as "force_chart_rules.json" into the config folder (Linux `~/.config/androidprocmon`, macOS `~/Library/Preferences/androidprocmon`, Windows `AppData\Local\androidprocmon`) and change it: it is used instead of the built-in rules as long as it reads; a broken one is reported and the built-in rules are used. Delete it to go back to the built-in rules. (Older versions copied the rules to "chart_rules.json" there and used that copy for good: an unchanged copy is removed, a changed one is kept as "force_chart_rules.json".)
 
 Attention rules handler very stupid  so it can work improperly, maybe later I will reimplement it.
 
-You can copy included "chart_rules.json" file and place it beside binary.
+A value a rule cannot find (-1) is drawn as a gap. On a chart: the values under the cursor show the time with milliseconds, a click freezes them, dragging moves the chart, the wheel zooms, a double-click (or "Fit all charts" in the toolbar) brings back following the newest data.
 
 Format next:
 - two main objects "toprules" and "dumpsysrules";
@@ -283,14 +285,15 @@ If everything fine you will see devices list on the top of "ADB manager" tab aft
 
    * There is "Range" spinbox. You can set start size in minutes of plot area, as much as more data added it will compress it to fit into plot area. Flow checkbox allow you to left only last data of range, so if range 10 minutes then only last 10 minutes will be on chart.
 
-   * Another possibility it's to save all charts as images by pressing button with floppy icon
+   * Another possibility it's to save all charts as images by pressing button with floppy icon: a notice at the bottom says where they went (click it to open the folder) and fades by itself
    
    <img src="https://cloud.githubusercontent.com/assets/25594311/23210849/0653cd80-f908-11e6-984c-6baea369971e.png" width="50%"></img>
 
  6. All logged data and images are saved to "stats" folder
  
-   * under windows "stats" folder beside exe file
-   * linux and mac "stats" folder is inside the user dir `$ cd ~/androidprocmon/stats`
+   * by default inside the user dir: `~/androidprocmon/stats` (Windows `C:\Users\<user>\androidprocmon\stats`)
+   * another folder can be chosen in Settings > Data folder
+   * the folder buttons next to "Log" (top and dumpsys) and in the charts toolbar open the folder of the current run
    
    Inside "stats" folder you will find folders with dates:
    
@@ -300,6 +303,8 @@ If everything fine you will see devices list on the top of "ADB manager" tab aft
    
    NameOfProcess_pid_top.csv
    NameOfProcess_pid_dumpsys.csv
+
+   The first column is the time of the row, ISO 8601 with milliseconds: `2026-11-29 10:00:00.123` (up to 0.92 it was `29/11/2026_10:00:00`). The tables show it the same way, the charts use it for their time axis.
    
    Images are saved here in the "saved_charts" folder and arranged by folders with date when save button has been pressed.
    

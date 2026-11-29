@@ -193,7 +193,7 @@ void MainWindow::aboutWindow()
 
 void MainWindow::settingsWindow()
 {
-    SettingsWindow settings_window;
+    SettingsWindow settings_window(this);
     connect(&settings_window,&SettingsWindow::settings_changed,form,&mainContainer::on_setting_changed);
     connect(&settings_window,&SettingsWindow::settings_changed,this,[this] { m_adbMissingLabel->setVisible(PlatformToolsDialog::adbMissing()); });
     settings_window.setWindowTitle("Settings");

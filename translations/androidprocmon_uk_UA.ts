@@ -57,6 +57,21 @@
     </message>
 </context>
 <context>
+    <name>ChartRulesFile</name>
+    <message>
+        <source>%1 at character %2</source>
+        <translation>%1 на символі %2</translation>
+    </message>
+    <message>
+        <source>neither &quot;toprules&quot; nor &quot;dumpsysrules&quot; in it</source>
+        <translation>у ньому немає ні &quot;toprules&quot;, ні &quot;dumpsysrules&quot;</translation>
+    </message>
+    <message>
+        <source>%1 is not used (%2): the built-in chart rules are.</source>
+        <translation>%1 не використано (%2): використано вбудовані правила графіків.</translation>
+    </message>
+</context>
+<context>
     <name>DumpsysMonitorView</name>
     <message>
         <source>Clear</source>
@@ -77,6 +92,10 @@
     <message>
         <source>Enable/disable writing to file</source>
         <translation>Включити/виключити запис до файлу</translation>
+    </message>
+    <message>
+        <source>Open the folder of the csv files</source>
+        <translation>Відкрити теку з файлами csv</translation>
     </message>
     <message>
         <source>Timeout</source>
@@ -540,12 +559,20 @@ Shift+клац (або Ctrl+клац) — сортувати ще й за цим
         <translation></translation>
     </message>
     <message>
-        <source>Info</source>
-        <translation>Інфо</translation>
+        <source>Data folder:</source>
+        <translation>Тека даних:</translation>
     </message>
     <message>
-        <source>Saved</source>
-        <translation>Збережено</translation>
+        <source>Where csv logs and saved charts go (a folder for each run). Empty: %1</source>
+        <translation>Куди зберігаються журнали csv і графіки (тека для кожного запуску). Порожньо: %1</translation>
+    </message>
+    <message>
+        <source>Data folder</source>
+        <translation>Тека даних</translation>
+    </message>
+    <message>
+        <source>Settings saved</source>
+        <translation>Налаштування збережено</translation>
     </message>
     <message>
         <source>Select adb</source>
@@ -577,6 +604,10 @@ Shift+клац (або Ctrl+клац) — сортувати ще й за цим
     <message>
         <source>Enable/disable writing to file</source>
         <translation>Включити/виключити запис до файлу</translation>
+    </message>
+    <message>
+        <source>Open the folder of the csv files</source>
+        <translation>Відкрити теку з файлами csv</translation>
     </message>
     <message>
         <source>Timeout</source>
@@ -897,6 +928,12 @@ Shift+клац (або Ctrl+клац) — сортувати ще й за цим
         <translation>Скинути всі графіки</translation>
     </message>
     <message>
+        <source>Fit all charts and follow new data again
+(drag a chart to move it, the wheel zooms, a double-click fits one chart)</source>
+        <translation>Вмістити всі графіки і знову стежити за новими даними
+(перетягування рухає графік, коліщатко масштабує, подвійне клацання вміщує один графік)</translation>
+    </message>
+    <message>
         <source>Hide Top</source>
         <translation>Сховати секцію top</translation>
     </message>
@@ -933,6 +970,10 @@ Shift+клац (або Ctrl+клац) — сортувати ще й за цим
         <translation>Встановити зображення висоти</translation>
     </message>
     <message>
+        <source>Open the folder of this run&apos;s csv files and saved charts</source>
+        <translation>Відкрити теку цього запуску з файлами csv і збереженими графіками</translation>
+    </message>
+    <message>
         <source>Show Top</source>
         <translation>Показати секцію top</translation>
     </message>
@@ -941,12 +982,16 @@ Shift+клац (або Ctrl+клац) — сортувати ще й за цим
         <translation>Показати секцію dumpsys</translation>
     </message>
     <message>
-        <source>Info</source>
-        <translation>Інфо</translation>
+        <source>Not saved: could not make %1</source>
+        <translation>Не збережено: не вдалося створити %1</translation>
     </message>
     <message>
-        <source>Saved</source>
-        <translation>Збережено</translation>
+        <source>Saved %1 charts → %2</source>
+        <translation>Збережено графіків: %1 → %2</translation>
+    </message>
+    <message>
+        <source>No chart was saved into %1</source>
+        <translation>Жоден графік не збережено в %1</translation>
     </message>
 </context>
 <context>
@@ -962,6 +1007,13 @@ Shift+клац (або Ctrl+клац) — сортувати ще й за цим
     <message>
         <source>Charts Manager</source>
         <translation>Менеджер графіків</translation>
+    </message>
+</context>
+<context>
+    <name>notify</name>
+    <message>
+        <source>Nothing is saved there yet: %1</source>
+        <translation>Там ще нічого не збережено: %1</translation>
     </message>
 </context>
 </TS>

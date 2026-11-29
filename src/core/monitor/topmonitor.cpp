@@ -5,6 +5,7 @@
 #include <QDateTime>
 #include <QTextStream>
 #include "parsers.h"
+#include "timestamp.h"
 #include "statscsv.h"
 
 TopMonitor::TopMonitor(AdbClient *adbClient, const DeviceSession *deviceSession, QObject *parent)
@@ -116,7 +117,8 @@ void TopMonitor::processTopStatUpdateText()
 {
     QTextStream cout(stdout);
     //timestamp date
-    QString dt = QDateTime::currentDateTime().toString("dd/MM/yyyy_hh:mm:ss");
+    //the parser splits top's line at spaces and turns the first column's '_' back into one
+    QString dt = Timestamp::now().replace(' ', '_');
     QString appendText(processTopStatExec->readAll());
     int rowj = parsers::parseTopMonitorChunk(appendText, dt, session->topVersion, filter, session->serial,
                                             session->policyList, totalCPUcolumnCounter, totalCPUBuffer, processTopStat_model,
@@ -128,9 +130,10 @@ void TopMonitor::processTopStatUpdateText()
             QString logLine = "";
             QString pidcur = "";
             QString namecur = "";
+            //the charts get the row whether it is logged or not ("Log" is about the csv file)
+            parsers::modelRowToCsv(processTopStat_model, rowj, headersList, logLine, pidcur, namecur);
             if (logEnabled)
                 {
-                    parsers::modelRowToCsv(processTopStat_model, rowj, headersList, logLine, pidcur, namecur);
                     QTextStream cout(stdout);
                     cout << headersList << Qt::endl << logLine << Qt::endl;
                     StatsCsv::write(sessionFolder, namecur + "_" + pidcur + "_top", logLine, headersList);

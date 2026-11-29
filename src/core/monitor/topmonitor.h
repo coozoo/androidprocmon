@@ -10,6 +10,7 @@
 #include <QStandardItemModel>
 #include "adbclient.h"
 #include "devicesession.h"
+#include "apppaths.h"
 
 class TopMonitor : public QObject
 {
@@ -29,6 +30,8 @@ public:
 
     //folder of the csv logs of this run of the program
     void setSessionFolder(const QString &folder) { sessionFolder = folder; }
+    //where the csv logs go
+    QString logFolder() const { return AppPaths::sessionDir(sessionFolder); }
     void setLogEnabled(bool enabled) { logEnabled = enabled; }
 
 signals:

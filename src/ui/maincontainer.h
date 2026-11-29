@@ -31,6 +31,9 @@ public:
     chartManager *chartsTop;
     chartManager *chartsDumpsys;
     QToolButton *resetAllCharts_toolbutton;
+    QToolButton *fitAllCharts_toolbutton;
+    //why force_chart_rules.json was not used (empty when it was, or there is none)
+    QString chartRulesWarning;
     QToolButton *showhideTop;
     QToolButton *showhideDump;
     QLabel *range_lable;
@@ -40,6 +43,7 @@ public:
     QComboBox *imageformat_combobox;
     QSpinBox *imagewidth_spinbox;
     QSpinBox *imageheight_spinbox;
+    QToolButton *openDataFolder_toolbutton;
 
 
 signals:

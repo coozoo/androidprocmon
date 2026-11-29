@@ -1,6 +1,8 @@
 #include "settingswindow.h"
 #include "ui_settingswindow.h"
 #include "platformtoolsdialog.h"
+#include "apppaths.h"
+#include "savedtoast.h"
 
 SettingsWindow::SettingsWindow(QWidget *parent) :
     QDialog(parent),
@@ -8,9 +10,21 @@ SettingsWindow::SettingsWindow(QWidget *parent) :
 {
     ui->setupUi(this);
     connect(this,&SettingsWindow::accepted,this,&SettingsWindow::settingsSave);
-    ui->statsdir_label->setVisible(false);
-    ui->statsdir_lineEdit->setVisible(false);
-    ui->statsdir_toolButton->setVisible(false);
+    //where csv logs and saved charts go: empty is the default
+    ui->statsdir_label->setText(tr("Data folder:"));
+    ui->statsdir_lineEdit->setPlaceholderText(QDir::toNativeSeparators(AppPaths::defaultStatsDir()));
+    ui->statsdir_lineEdit->setText(QDir::toNativeSeparators(s.value("statsDir").toString()));
+    ui->statsdir_lineEdit->setToolTip(tr("Where csv logs and saved charts go (a folder for each run). Empty: %1")
+                                      .arg(QDir::toNativeSeparators(AppPaths::defaultStatsDir())));
+    connect(ui->statsdir_toolButton, &QToolButton::clicked, this, [this]()
+    {
+        const QString start = ui->statsdir_lineEdit->text().isEmpty() ? AppPaths::statsDir() : ui->statsdir_lineEdit->text();
+        const QString folder = QFileDialog::getExistingDirectory(this, tr("Data folder"), start);
+        if (!folder.isEmpty())
+            {
+                ui->statsdir_lineEdit->setText(QDir::toNativeSeparators(folder));
+            }
+    });
     if(s.contains("adbPath"))
     {
         ui->enableCustomadb_checkBox->click();
@@ -52,16 +66,18 @@ void SettingsWindow::settingsSave()
         s.remove("adbPath");
     }
     s.setValue("updates/check", ui->checkUpdates_checkBox->isChecked());
+    const QString dataFolder = QDir::fromNativeSeparators(ui->statsdir_lineEdit->text().trimmed());
+    if (dataFolder.isEmpty())
+        {
+            s.remove("statsDir");
+        }
+    else
+        {
+            s.setValue("statsDir", dataFolder);
+        }
     emit settings_changed();
-    QMessageBox msgbox;
-    msgbox.setIconPixmap(QPixmap(":/images/info.png").scaled(QSize(40, 40)));
-    msgbox.setWindowIcon(QPixmap(":/images/info.png").scaled(QSize(40, 40)));
-    msgbox.setWindowTitle(tr("Info"));
-    msgbox.setText(tr("Saved"));
-    QRect widgetRect = this->geometry();
-    msgbox.move(this->parentWidget()->mapToGlobal(widgetRect.center()));
-    msgbox.exec();
-
+    //no window to click away: a notice that fades by itself
+    notify::showSavedToast(parentWidget() ? parentWidget() : this, tr("Settings saved"));
 }
 
 void SettingsWindow::on_browseadb_toolButton_clicked()

@@ -4,49 +4,46 @@
  */
 #include "chartrealtime.h"
 
+#include <cmath>
+
+namespace {
+//a press and release this close is a click (freezes the values), farther is a drag (moves the view)
+const int kClickDistance = 5;
+}
+
 chartRealTime::chartRealTime(QMainWindow *parent) : QMainWindow(parent)
 {
-    timeReset=true;
-
     main_gridlayout=new QGridLayout();
-    //create dock to place chart over it
+    //create dock to place chart over it (the parent window owns it, and it the plot)
     chart_dockwidget=new QDockWidget(parent);
     parent->addDockWidget(Qt::RightDockWidgetArea, chart_dockwidget);
 
     //create chart object
     customPlot=new QCustomPlot(parent);
     customPlot->setMaximumSize(std::numeric_limits<int>::max(),std::numeric_limits<int>::max());
-    //reset button and hide it :) I don't nneed it for each chart
-//    QPushButton *resetButton=new QPushButton();
-//    resetButton->setVisible(false);
-//    resetButton->setText("Reset");
-//    main_gridlayout->addWidget(resetButton,1,0);
-//    connect(resetButton,SIGNAL(clicked()),this,SLOT(reset()));
-
 
     // Add vertical cursor line and label
     cursorLine = new QCPItemStraightLine(customPlot);
     cursorLine->setPen(QPen(Qt::DashLine));
     cursorLine->point1->setCoords(0, 0);
     cursorLine->point2->setCoords(0, 1);
+    cursorLine->setVisible(false);
 
     cursorLabel = new QCPItemText(customPlot);
-    cursorLabel->setPositionAlignment(Qt::AlignTop | Qt::AlignHCenter);
     cursorLabel->setText("");
     cursorLabel->setVisible(false);
     cursorLabel->setPen(QPen(Qt::black));
     cursorLabel->setBrush(QBrush(QColor(255,255,200,200)));
+    //the size of the axes' and the legend's text
+    cursorLabel->setFont(QFont("Helvetica", 8));
+    cursorLabel->setPadding(QMargins(4, 2, 4, 2));
     customPlot->addLayer("overlay", customPlot->layer("main"), QCustomPlot::limAbove);
     cursorLabel->setLayer("overlay");
     cursorLabel->setPositionAlignment(Qt::AlignLeft | Qt::AlignTop);
     cursorLabel->setTextAlignment(Qt::AlignLeft);
 
     chart_dockwidget->setFeatures(QDockWidget::DockWidgetMovable | QDockWidget::DockWidgetFloatable);
-
     chart_dockwidget->setAllowedAreas(Qt::AllDockWidgetAreas);
-    chart_dockwidget->installEventFilter(this);
-
-
     chart_dockwidget->setWidget(customPlot);
 
     //set init data of chart
@@ -58,14 +55,55 @@ chartRealTime::chartRealTime(QMainWindow *parent) : QMainWindow(parent)
     //connect when dock undocked
     connect(chart_dockwidget, &QDockWidget::topLevelChanged, this, &chartRealTime::on_dockLocationChanged);
 
+    //the values under the cursor go after 10 s without moving
+    tooltipHideTimer.setSingleShot(true);
+    tooltipHideTimer.setInterval(10000);
+    connect(&tooltipHideTimer, &QTimer::timeout, this, &chartRealTime::hideTooltipAndTracers);
+    //at most about 10 replots a second
+    replotTimer.setSingleShot(true);
+    replotTimer.setInterval(100);
+    connect(&replotTimer, &QTimer::timeout, customPlot, [this]() { customPlot->replot(); });
 
+    //a click freezes the values, a drag moves the view, a double-click follows the data again
+    connect(customPlot, &QCustomPlot::mousePress, this, [this](QMouseEvent *event)
+    {
+        pressPos = event->pos();
+        pressed = true;
+    });
+    connect(customPlot, &QCustomPlot::mouseRelease, this, [this](QMouseEvent *event)
+    {
+        if (!pressed)
+            {
+                return;
+            }
+        pressed = false;
+        if ((event->pos() - pressPos).manhattanLength() < kClickDistance)
+            {
+                frozen = !frozen;
+                if (frozen)
+                    {
+                        tooltipHideTimer.stop();
+                    }
+                else
+                    {
+                        hideTooltipAndTracers();
+                    }
+            }
+        else
+            {
+                following = false;
+            }
+    });
+    connect(customPlot, &QCustomPlot::mouseWheel, this, [this]() { following = false; });
+    connect(customPlot, &QCustomPlot::mouseDoubleClick, this, [this]()
+    {
+        frozen = false;
+        fitView();
+    });
 }
 
 chartRealTime::~chartRealTime()
 {
-    chart_dockwidget->deleteLater();
-    customPlot->deleteLater();
-
 }
 
 /* slot to emit signal when dock is undocked
@@ -73,112 +111,65 @@ chartRealTime::~chartRealTime()
  */
 void chartRealTime::on_dockLocationChanged(bool state)
 {
-    //if(chart_dockwidget->isFloating())
-    //{
-    //    chart_dockwidget->setFloating(true);
-    //}
-    qDebug()<<"pos changed: "<<state;
-
     emit dockLocationChanged(state);
-
 }
 
 /* function to reset chart
- * set init range and reset timer (actually global bool that timer should be resetted)
+ * every graph emptied, the view back to its first range
  */
 void chartRealTime::reset()
 {
-
-    customPlot->graph()->data()->clear();
+    for (int i = 0; i < customPlot->graphCount(); ++i)
+        {
+            customPlot->graph(i)->data()->clear();
+        }
+    hideTooltipAndTracers();
+    frozen = false;
+    following = true;
     customPlot->yAxis->setRange(0, 30);
-    customPlot->xAxis->setRange(0, getRange(), Qt::AlignRight);
-    timeReset=true;
-    if(customPlot->isVisible())
-    {
-    customPlot->replot();
-    }
+    const double now = QDateTime::currentMSecsSinceEpoch() / 1000.0;
+    customPlot->xAxis->setRange(now, getRange(), Qt::AlignRight);
+    requestReplot();
 }
-
 
 /* function to setup different init parameters */
 void chartRealTime::setupRealtimeDataDemo(QCustomPlot *customPlot)
 {
-    demoName = "Real Time Data Demo";
-
-    // include this section to fully disable antialiasing for higher performance:
-    /*
-    customPlot->setNotAntialiasedElements(QCP::aeAll);
-    QFont font;
-    font.setStyleStrategy(QFont::NoAntialias);
-    customPlot->xAxis->setTickLabelFont(font);
-    customPlot->yAxis->setTickLabelFont(font);
-    customPlot->legend->setFont(font);
-    */
-    //customPlot->setMinimumSize(300,300);
     customPlot->xAxis->setTickLabelFont(QFont("Helvetica", 7));
     customPlot->yAxis->setTickLabelFont(QFont("Helvetica", 7));
     customPlot->legend->setVisible(true);
     customPlot->legend->setFont(QFont("Helvetica", 7));
     customPlot->legend->setBrush(QColor(255, 255, 255, 150));
 
-
-//    customPlot->addGraph(); // blue line
-//    customPlot->graph()->setLineStyle(QCPGraph::lsLine);
-    //customPlot->graph(0)->setPen(QPen(QColor(40, 110, 255)));
-    //customPlot->graph()->setBrush(QBrush(QColor(255,200,20,70)));
-//    customPlot->addGraph(); // red line
-//    customPlot->graph(1)->setPen(QPen(QColor(255, 110, 40)));
-
-    QSharedPointer<QCPAxisTickerTime> timeTicker(new QCPAxisTickerTime);
-    timeTicker->setTimeFormat("%h:%m:%s");
+    //the clock: keys are seconds since 1970
+    QSharedPointer<QCPAxisTickerDateTime> timeTicker(new QCPAxisTickerDateTime);
+    timeTicker->setDateTimeFormat("hh:mm:ss");
+    timeTicker->setDateTimeSpec(Qt::LocalTime);
     customPlot->xAxis->setTicker(timeTicker);
     customPlot->axisRect()->setupFullAxesBox();
     customPlot->yAxis->setRange(0, 30);
+    customPlot->xAxis->setRange(QDateTime::currentMSecsSinceEpoch() / 1000.0, getRange(), Qt::AlignRight);
+
+    //drag to move, wheel to zoom
+    customPlot->setInteractions(QCP::iRangeDrag | QCP::iRangeZoom);
 
     // make left and bottom axes transfer their ranges to right and top axes:
     connect(customPlot->xAxis, qOverload<const QCPRange &>(&QCPAxis::rangeChanged), customPlot->xAxis2, qOverload<const QCPRange &>(&QCPAxis::setRange));
     connect(customPlot->yAxis, qOverload<const QCPRange &>(&QCPAxis::rangeChanged), customPlot->yAxis2, qOverload<const QCPRange &>(&QCPAxis::setRange));
+    //nothing below zero: moving or zooming down stops there
+    connect(customPlot->yAxis, qOverload<const QCPRange &>(&QCPAxis::rangeChanged), this, [customPlot](const QCPRange &newRange)
+    {
+        if (newRange.lower < 0)
+            {
+                customPlot->yAxis->setRange(0, newRange.size());
+            }
+    });
 
     //show lable for mouse position
     connect(customPlot, &QCustomPlot::mouseMove, this, &chartRealTime::showPointToolTip);
     // datacoming signal to the slot
     connect(this, &chartRealTime::datacoming, this, &chartRealTime::on_datacoming);
-
-
-
-    // setup a timer that repeatedly calls MainWindow::realtimeDataSlot:
-    //connect(&dataTimer, SIGNAL(timeout()), this, SLOT(realtimeDataSlot()));
-    //dataTimer.start(0); // Interval 0 means to refresh as fast as possible
 }
-
-//void chartRealTime::realtimeDataSlot()
-//{
-//    static QTime time(QTime::currentTime());
-//    // calculate two new data points:
-//    double key = time.elapsed()/1000.0; // time elapsed since start of demo, in seconds
-//    static double lastPointKey = 0;
-//    //if (key-lastPointKey > 0.002) // at most add point every 2 ms
-//    if (key-lastPointKey > 5)
-//        {
-//            // add data to lines:
-//            customPlot->graph(0)->addData(key, qSin(key)+qrand()/(double)RAND_MAX*1*qSin(key/0.3843));
-//            customPlot->graph(1)->addData(key, qCos(key)+qrand()/(double)RAND_MAX*0.5*qSin(key/0.4364));
-//            // rescale value (vertical) axis to fit the current data:
-//            customPlot->graph(0)->rescaleValueAxis();
-//            customPlot->graph(1)->rescaleValueAxis(true);
-//            lastPointKey = key;
-//            if(key>=getRange())
-//                {
-//                    customPlot->xAxis->setRange(key, key, Qt::AlignRight);
-//                }
-//            else
-//                {
-//                    customPlot->xAxis->setRange(key, getRange(), Qt::AlignRight);
-//                }
-
-//            customPlot->replot();
-//        }
-//}
 
 /* slot to set window title */
 void chartRealTime::on_setWindowTitle()
@@ -187,7 +178,7 @@ void chartRealTime::on_setWindowTitle()
     chart_dockwidget->setObjectName(getWindowTitle());
 }
 /* slot to add vertical lable */
-void chartRealTime::setYAxisLabel(QString yAxisLabel)
+void chartRealTime::setYAxisLabel(const QString &yAxisLabel)
 {
     customPlot->yAxis->setLabel(yAxisLabel);
 }
@@ -195,7 +186,7 @@ void chartRealTime::setYAxisLabel(QString yAxisLabel)
 /* function to set plot title on top of plot
  * plotTitle - yes it's title of plot :)
  */
-void chartRealTime::setPlotTitle(QString plotTitle)
+void chartRealTime::setPlotTitle(const QString &plotTitle)
 {
     QFont font("Helvetica", 9);
     font.setBold(true);
@@ -203,57 +194,108 @@ void chartRealTime::setPlotTitle(QString plotTitle)
     customPlot->plotLayout()->addElement(0, 0, new QCPTextElement(customPlot, plotTitle,font));
 }
 
+void chartRealTime::requestReplot()
+{
+    if (customPlot->isVisible() && !replotTimer.isActive())
+        {
+            replotTimer.start();
+        }
+}
+
 /* slot to add value onto plot
- * dateTime - not used currently (in future maybe will be posibility to use it, currently only internal chart timer)
+ * dateTime - when the values were measured, the point's place on the x axis
  * data - values list should match with graph values amount
  */
-void chartRealTime::on_datacoming(QDateTime dateTime, QList<double> data)
+void chartRealTime::on_datacoming(const QDateTime &dateTime, const QList<double> &data)
 {
-    Q_UNUSED(dateTime);
-    //if bool flag to reset timer is raised
-    if(timeReset==true)
-    {
-        timer.restart();
-        timeReset=false;
-    }
-
-    double key = static_cast<double>(timer.elapsed())/1000.0;
-    qDebug()<<getisflow()<<key;
-    //add each value to graph
-    double i=0;
-    foreach (double value, data)
+    const double key = (dateTime.isValid() ? dateTime.toMSecsSinceEpoch() : QDateTime::currentMSecsSinceEpoch()) / 1000.0;
+    double top = customPlot->yAxis->range().upper;
+    for (int i = 0; i < data.size() && i < customPlot->graphCount(); ++i)
         {
-            customPlot->graph(i)->addData(key, value);
-            if(customPlot->yAxis->range().upper<value)
+            QCPGraph *graph = customPlot->graph(i);
+            //below zero: the rule found nothing - a gap, not a dip
+            const double value = data[i] < 0 ? std::numeric_limits<double>::quiet_NaN() : data[i];
+            graph->addData(key, value);
+            //the oldest go
+            if (graph->data()->size() > maxPoints)
                 {
-                    customPlot->yAxis->setRange(0,value+((value*10)/100));
+                    graph->data()->removeBefore((graph->data()->constBegin() + (graph->data()->size() - maxPoints))->key);
                 }
-            i++;
+            if (!std::isnan(value) && value > top)
+                {
+                    top = value;
+                }
         }
-    //range flow if less
-    //if more then range than "compress" it
-    //later I want to add scroll type (flow like when old data moves to left side and lost when our of range)
-    int currentRange=getRange();
-    if(key>=currentRange && !getisflow())
-    {
-            customPlot->xAxis->setRange(key, key, Qt::AlignRight);
+    if (following)
+        {
+            if (top > customPlot->yAxis->range().upper)
+                {
+                    //10% above the highest
+                    customPlot->yAxis->setRange(0, top * 1.1);
+                }
+            followData(false);
+        }
+    requestReplot();
+}
+
+/* x window: the newest `range` seconds; without flow, once there is more than that, everything
+ * squeezed in. shrinkY - the y range fitted to the data in the window, not only grown
+ */
+void chartRealTime::followData(bool shrinkY)
+{
+    double first = std::numeric_limits<double>::max();
+    double last = std::numeric_limits<double>::lowest();
+    for (int i = 0; i < customPlot->graphCount(); ++i)
+        {
+            const auto data = customPlot->graph(i)->data();
+            if (!data->isEmpty())
+                {
+                    first = qMin(first, data->constBegin()->key);
+                    last = qMax(last, (data->constEnd() - 1)->key);
+                }
+        }
+    if (last < first)
+        {
+            return;
+        }
+    const int currentRange = getRange();
+    if (!getisflow() && last - first >= currentRange)
+        {
+            customPlot->xAxis->setRange(first, last);
         }
     else
         {
-            customPlot->xAxis->setRange(key, currentRange, Qt::AlignRight);
+            customPlot->xAxis->setRange(last, currentRange, Qt::AlignRight);
         }
-    if(customPlot->isVisible())
-    {
-        customPlot->replot();
-    }
+    if (shrinkY)
+        {
+            double top = 0;
+            const QCPRange window = customPlot->xAxis->range();
+            for (int i = 0; i < customPlot->graphCount(); ++i)
+                {
+                    bool found = false;
+                    const QCPRange values = customPlot->graph(i)->data()->valueRange(found, QCP::sdBoth, window);
+                    if (found)
+                        {
+                            top = qMax(top, values.upper);
+                        }
+                }
+            customPlot->yAxis->setRange(0, top > 0 ? top * 1.1 : 30);
+        }
+}
 
+void chartRealTime::fitView()
+{
+    following = true;
+    followData(true);
+    requestReplot();
 }
 
 /* dataslot but really function to emit signal that data coming
- * dateTime - not used currently (in future maybe will be posibility to use it, currently only internal chart timer)
+ * dateTime - when the values were measured
  * data - values list should match with graph values amount
  */
-void chartRealTime::dataSlot(QDateTime dateTime, QList<double> data)
+void chartRealTime::dataSlot(const QDateTime &dateTime, const QList<double> &data)
 {
     emit datacoming(dateTime,data);
 }
@@ -263,52 +305,26 @@ void chartRealTime::dataSlot(QDateTime dateTime, QList<double> data)
  * graphs - name of lines
  *          if contains [ ] make it shaded at bottom
  */
-void chartRealTime::addGraphs(QStringList graphs)
+void chartRealTime::addGraphs(const QStringList &graphs)
 {
-    //graphs.append("test");
-    qDebug()<<graphs;
     int i=0;
-
-    foreach (QString str, graphs)
+    for (const QString &str : graphs)
         {
-            customPlot->addGraph(); // blue line
+            customPlot->addGraph();
             customPlot->graph(i)->setLineStyle(QCPGraph::lsLine);
-
-
-            if(i<uniColor.count())
-            {
-
-                customPlot->graph(i)->setPen(QPen(uniColor[i],2));
-                if(str.contains("[") && str.contains("]"))
-                    {
-                        customPlot->graph(i)->setBrush(QBrush(uniColor[i]));
-                        QColor test;
-                        test.operator =(uniColor[i]);
-                        test.setAlpha(70);
-                                customPlot->graph(i)->setBrush(QBrush(test));
-                    }
-            }
-            else
-            {
-                customPlot->graph(i)->setPen(QPen(uniColor[i%uniColor.count()],2));
-                if(str.contains("[") && str.contains("]"))
-                    {
-                        //customPlot->graph(i)->setBrush(QBrush(QColor(255,200,20,70)));
-                    QColor test;
-                    test.operator =(uniColor[i%uniColor.count()]);
-                    test.setAlpha(70);
-                            customPlot->graph(i)->setBrush(QBrush(test));
-                    }
-            }
-//            if(str.contains("[") && str.contains("]"))
-//                {
-//                    customPlot->graph(i)->setBrush(QBrush(QColor(255,200,20,70)));
-//                }
+            const QColor color = uniColor[i % uniColor.count()];
+            customPlot->graph(i)->setPen(QPen(color, 2));
+            if(str.contains("[") && str.contains("]"))
+                {
+                    QColor shade = color;
+                    shade.setAlpha(70);
+                    customPlot->graph(i)->setBrush(QBrush(shade));
+                }
             customPlot->graph(i)->setName(str);
 
             QCPItemTracer* tracer = new QCPItemTracer(customPlot);
             tracer->setStyle(QCPItemTracer::tsCircle);
-            tracer->setPen(QPen(uniColor[i % uniColor.count()], 2));
+            tracer->setPen(QPen(color, 2));
             tracer->setBrush(Qt::yellow);
             tracer->setSize(12);
             tracer->setVisible(false);
@@ -317,167 +333,152 @@ void chartRealTime::addGraphs(QStringList graphs)
 
             i++;
         }
-
 }
 
 /* replot if chart become visible */
 void chartRealTime::on_visibilityChanged(bool)
 {
-    qDebug()<<"vis changed";
-    if(customPlot->isVisible())
-    {
-    customPlot->replot();
-    }
+    requestReplot();
 }
 
+QString chartRealTime::tooltipText() const
+{
+    return cursorLabel && cursorLabel->visible() ? cursorLabel->text() : QString();
+}
+
+/* the label's place: beside the point, inside the plot */
+void chartRealTime::placeLabel(double key, double value)
+{
+    const QRect plotRect = customPlot->axisRect()->rect();
+    const int pixelX = int(customPlot->xAxis->coordToPixel(key));
+    const int pixelY = int(customPlot->yAxis->coordToPixel(std::isnan(value) ? customPlot->yAxis->range().center() : value));
+    const QSize size = QFontMetrics(cursorLabel->font()).size(0, cursorLabel->text()) + QSize(12, 8);
+    QPoint offset(-size.width() - 12, -size.height() - 12);
+    if (pixelX + offset.x() < plotRect.left())
+        {
+            offset.setX(12);
+        }
+    if (pixelY + offset.y() < plotRect.top())
+        {
+            offset.setY(12);
+        }
+    cursorLabel->position->setCoords(customPlot->xAxis->pixelToCoord(pixelX + offset.x()),
+                                     customPlot->yAxis->pixelToCoord(pixelY + offset.y()));
+}
+
+bool chartRealTime::showValuesAt(double key)
+{
+    QString labelText;
+    double labelKey = std::numeric_limits<double>::quiet_NaN();
+    double labelValue = std::numeric_limits<double>::quiet_NaN();
+    for (int i = 0; i < customPlot->graphCount(); ++i)
+        {
+            QCPGraph *graph = customPlot->graph(i);
+            QCPItemTracer *tracer = i < tracers.size() ? tracers[i] : nullptr;
+            const QString name = graph->name().isEmpty() ? QString("Graph %1").arg(i + 1) : graph->name();
+            const auto data = graph->data();
+            if (data->isEmpty())
+                {
+                    if (tracer)
+                        {
+                            tracer->setVisible(false);
+                        }
+                    labelText += name + ": ---\n";
+                    continue;
+                }
+            //the nearest point: binary search, then the neighbour if it is closer
+            auto it = data->findBegin(key, false);
+            if (it == data->constEnd())
+                {
+                    --it;
+                }
+            if (it != data->constBegin() && std::abs((it - 1)->key - key) < std::abs(it->key - key))
+                {
+                    --it;
+                }
+            if (std::isnan(labelKey))
+                {
+                    labelKey = it->key;
+                    labelValue = it->value;
+                }
+            if (tracer)
+                {
+                    tracer->setGraph(graph);
+                    tracer->setGraphKey(it->key);
+                    tracer->setInterpolating(false);
+                    tracer->setVisible(!std::isnan(it->value));
+                }
+            labelText += name + ": " + (std::isnan(it->value) ? QString("---") : QString::number(it->value, 'g', 6)) + "\n";
+        }
+    if (std::isnan(labelKey))
+        {
+            hideTooltipAndTracers();
+            return false;
+        }
+    shownKey = labelKey;
+    const QString time = QDateTime::fromMSecsSinceEpoch(qint64(std::llround(labelKey * 1000))).toString("yyyy-MM-dd hh:mm:ss.zzz");
+    cursorLabel->setText(time + "\n" + labelText.trimmed());
+    cursorLabel->setVisible(true);
+    cursorLine->point1->setCoords(labelKey, 0);
+    cursorLine->point2->setCoords(labelKey, 1);
+    cursorLine->setVisible(true);
+    placeLabel(labelKey, labelValue);
+    tooltipHideTimer.start();
+    customPlot->replot(QCustomPlot::rpQueuedReplot);
+    return true;
+}
 
 /* show lable with current position over plot */
 void chartRealTime::showPointToolTip(QMouseEvent *event)
 {
-
-    // //int x = customPlot->xAxis->pixelToCoord(event->pos().x());
-    // int y = customPlot->yAxis->pixelToCoord(event->pos().y());
-
-    // //customPlot->setToolTip(QString("%1 , %2").arg(x).arg(y));
-    // customPlot->setToolTip(QString("%1").arg(y));
-
-    QRect plotRect = customPlot->axisRect()->rect();
-    QPoint mousePos = event->pos();
-
-    QPoint labelOffset(-110, -50);
-    int labelWidth = 120;
-    int labelHeight = 40;
-    if (mousePos.x() - labelWidth < plotRect.left())
-        labelOffset.setX(40);
-    if (mousePos.y() - labelHeight < plotRect.top())
-        labelOffset.setY(20);
-
-    QPoint labelPixelPos = mousePos + labelOffset;
-    double labelX = customPlot->xAxis->pixelToCoord(labelPixelPos.x());
-    double labelY = customPlot->yAxis->pixelToCoord(labelPixelPos.y());
-
-    double mouseX = customPlot->xAxis->pixelToCoord(event->pos().x());
-    cursorLine->point1->setCoords(mouseX, 0);
-    cursorLine->point2->setCoords(mouseX, 1);
-
-    QString xLabel = customPlot->xAxis->label();
-
-    // We'll track the nearest dot of the first graph with data for the label's time
-    double traceTime = 0;
-    bool foundTraceTime = false;
-    QString labelText;
-
-    int tracerIndex = 0;
-    bool anyData = false;
-
-    // Track index of the closest data point for the first graph with data
-    static int lastDataIndex = -1;
-    int foundDataIndex = -1;
-
-    for (int i = 0; i < customPlot->graphCount(); ++i)
-    {
-        QCPGraph *graph = customPlot->graph(i);
-        double minDist = std::numeric_limits<double>::max();
-        double nearestX = 0, nearestY = 0;
-        bool foundData = false;
-        int nearestIndex = -1, idx = 0;
-
-        if (graph && graph->data()->size() > 0)
+    //frozen by a click, or the view being dragged
+    if (frozen || (event->buttons() & Qt::LeftButton))
         {
-            for (auto it = graph->data()->constBegin(); it != graph->data()->constEnd(); ++it, ++idx)
-            {
-                double dist = std::abs(it->key - mouseX);
-                if (dist < minDist)
-                {
-                    minDist = dist;
-                    nearestX = it->key;
-                    nearestY = it->value;
-                    foundData = true;
-                    nearestIndex = idx;
-                }
-            }
-
-            if (foundData) {
-                anyData = true;
-                // Record time and index for label from the first graph with data
-                if (!foundTraceTime) {
-                    traceTime = nearestX;
-                    foundTraceTime = true;
-                    foundDataIndex = nearestIndex;
-                }
-                // Show a tracer for each graph
-                if (tracers.size() > tracerIndex && tracers[tracerIndex]) {
-                    tracers[tracerIndex]->setGraph(graph);
-                    tracers[tracerIndex]->setGraphKey(nearestX);
-                    tracers[tracerIndex]->setInterpolating(false);
-                    tracers[tracerIndex]->setVisible(true);
-                }
-                labelText += QString("%1: %2\n")
-                                 .arg(graph->name().isEmpty() ? QString("Graph %1").arg(i + 1) : graph->name())
-                                 .arg(QString::number(nearestY, 'g', 6));
-            } else {
-                if (tracers.size() > tracerIndex && tracers[tracerIndex])
-                    tracers[tracerIndex]->setVisible(false);
-                labelText += QString("%1: ---\n")
-                                 .arg(graph->name().isEmpty() ? QString("Graph %1").arg(i + 1) : graph->name());
-            }
+            return;
         }
-        else
+    const double previous = shownKey;
+    if (showValuesAt(customPlot->xAxis->pixelToCoord(event->pos().x())) && shownKey != previous)
         {
-            if (tracers.size() > tracerIndex && tracers[tracerIndex])
-                tracers[tracerIndex]->setVisible(false);
-            labelText += QString("%1: ---\n")
-                             .arg(graph->name().isEmpty() ? QString("Graph %1").arg(i + 1) : graph->name());
+            emit tracerTimeChanged(qint64(std::llround(shownKey * 1000)));
         }
-        tracerIndex++;
-    }
-
-    // Set time in label to the time of actual dot, not mouse
-    QString timeStr;
-    if (xLabel.toLower().contains("time") || xLabel.toLower().contains("date"))
-        timeStr = QDateTime::fromMSecsSinceEpoch((qint64)traceTime).toString("yyyy-MM-dd HH:mm:ss");
-    else
-        timeStr = QString::number(traceTime, 'f', 2);
-
-    QString header = QString("%1: %2\n").arg(xLabel.isEmpty() ? "Time" : xLabel).arg(timeStr);
-    labelText = header + labelText;
-
-    // Only use cursorLabel if it exists!
-    if (cursorLabel) {
-        cursorLabel->setText(labelText.trimmed());
-        cursorLabel->setVisible(anyData);
-        cursorLabel->setPositionAlignment(Qt::AlignLeft | Qt::AlignTop);
-        cursorLabel->setTextAlignment(Qt::AlignLeft);
-        if (anyData)
-            cursorLabel->position->setCoords(labelX, labelY);
-    }
-
-    // Only emit signal when the data point index actually changes
-    if (foundTraceTime && foundDataIndex != -1 && foundDataIndex != lastDataIndex) {
-        emit tracerTimeChanged((qint64)traceTime);
-        emit tracerIndexChanged(foundDataIndex);
-        lastDataIndex = foundDataIndex;
-        qDebug()<<"tracer datapoint changed index:"<<foundDataIndex<<" time:"<<traceTime;
-    }
-
-    customPlot->replot();
-
-
 }
 
+void chartRealTime::showTracerAtTime(qint64 time)
+{
+    if (!frozen)
+        {
+            showValuesAt(time / 1000.0);
+        }
+}
+
+void chartRealTime::hideTooltipAndTracers()
+{
+    cursorLabel->setVisible(false);
+    cursorLine->setVisible(false);
+    for (QCPItemTracer *tracer : std::as_const(tracers))
+        {
+            tracer->setVisible(false);
+        }
+    shownKey = std::numeric_limits<double>::quiet_NaN();
+    customPlot->replot(QCustomPlot::rpQueuedReplot);
+}
 
 void chartRealTime::on_setRange()
 {
-    qDebug()<<"on_setRange"<<getRange();
-    //something to handle  range change (need something really smart to make it work smoothly :) )
-
+    if (following)
+        {
+            followData(false);
+            requestReplot();
+        }
 }
 
 void chartRealTime::on_setisflow()
 {
-    qDebug()<<"on_setisflow"<<getisflow();
-    //something to handle  flow change
-
+    if (following)
+        {
+            followData(false);
+            requestReplot();
+        }
 }
 
 /* function to save plot as images
@@ -486,15 +487,12 @@ void chartRealTime::on_setisflow()
  * width - image width
  * height - image height
  */
-void chartRealTime::saveImage(QString imagePath, QString imageType, int width,int height)
+void chartRealTime::saveImage(const QString &imagePath, const QString &imageType, int width, int height)
 {
     //replace charachters which posibly incorrect for filename in chart name with underscore
-    QString chartname=chart_dockwidget->windowTitle()+"_"+QString::number(static_cast<double>(timer.elapsed()),'g',10);
-    QStringList forbidCharachters={" ","<",">",":","\"","/","\\","|","&","*","@","#","$","%","^","\"","+","=","`"};
-    foreach(QString stringtoreplace, forbidCharachters)
-    {
-        chartname=chartname.replace(stringtoreplace,"_");
-    }
+    QString chartname=chart_dockwidget->windowTitle();
+    static const QRegularExpression forbidden("[ <>:\"/\\\\|&*@#$%^+=`?]");
+    chartname.replace(forbidden, "_");
     if(imageType.toLower()=="png")
     {
         customPlot->savePng(imagePath + chartname +".png",width,height,1.0,-1);
@@ -503,290 +501,4 @@ void chartRealTime::saveImage(QString imagePath, QString imageType, int width,in
     {
         customPlot->saveJpg(imagePath + chartname+".jpg",width,height,1.0,-1);
     }
-//    else if(imageType.toLower()=="bmp")
-//    {
-//        customPlot->saveRastered(imagePath + chartname+".bmp",height,768,1.0);
-//    }
-//    else if(imageType.toLower()=="pdf")
-//    {
-//        customPlot->savePdf(imagePath + chartname+".pdf",width,height);
-//    }
-}
-
-bool chartRealTime::eventFilter(QObject* obj, QEvent *event)
-{
-    Q_UNUSED(obj)
-    if (event->type() == QEvent::MouseMove)
-      {
-        QMouseEvent *mouseEvent = static_cast<QMouseEvent*>(event);
-        qDebug()<<QString("Chart dock mouse move (%1,%2)").arg(mouseEvent->pos().x()).arg(mouseEvent->pos().y());
-      }
-      return false;
-}
-
-
-// void chartRealTime::showTracerAtTime(qint64 time)
-// {
-//     // Find nearest dot to time on each graph
-//     int tracerIndex = 0;
-//     double labelX = 0, labelY = 0;
-//     bool found = false;
-//     QString labelText;
-//     QString xLabel = customPlot->xAxis->label();
-
-//     for (int i = 0; i < customPlot->graphCount(); ++i)
-//     {
-//         QCPGraph *graph = customPlot->graph(i);
-//         double minDist = std::numeric_limits<double>::max();
-//         double nearestX = 0, nearestY = 0;
-//         bool foundData = false;
-//         if (graph && graph->data()->size() > 0)
-//         {
-//             for (auto it = graph->data()->constBegin(); it != graph->data()->constEnd(); ++it)
-//             {
-//                 double dist = std::abs(it->key - time);
-//                 if (dist < minDist)
-//                 {
-//                     minDist = dist;
-//                     nearestX = it->key;
-//                     nearestY = it->value;
-//                     foundData = true;
-//                 }
-//             }
-//             if (foundData && tracers.size() > tracerIndex && tracers[tracerIndex]) {
-//                 tracers[tracerIndex]->setGraph(graph);
-//                 tracers[tracerIndex]->setGraphKey(nearestX);
-//                 tracers[tracerIndex]->setInterpolating(false);
-//                 tracers[tracerIndex]->setVisible(true);
-//                 if (!found) {
-//                     labelX = nearestX;
-//                     labelY = nearestY;
-//                     found = true;
-//                 }
-//                 labelText += QString("%1: %2\n")
-//                                  .arg(graph->name().isEmpty() ? QString("Graph %1").arg(i + 1) : graph->name())
-//                                  .arg(QString::number(nearestY, 'g', 6));
-//             }
-//             else if (tracers.size() > tracerIndex && tracers[tracerIndex]) {
-//                 tracers[tracerIndex]->setVisible(false);
-//                 labelText += QString("%1: ---\n")
-//                                  .arg(graph->name().isEmpty() ? QString("Graph %1").arg(i + 1) : graph->name());
-//             }
-//         }
-//         tracerIndex++;
-//     }
-//     // Show label beside tracer dot
-//     if (cursorLabel && found) {
-//         QString timeStr;
-//         if (xLabel.toLower().contains("time") || xLabel.toLower().contains("date"))
-//             timeStr = QDateTime::fromMSecsSinceEpoch((qint64)labelX).toString("yyyy-MM-dd HH:mm:ss");
-//         else
-//             timeStr = QString::number(labelX, 'f', 2);
-//         QString header = QString("%1: %2\n").arg(xLabel.isEmpty() ? "Time" : xLabel).arg(timeStr);
-//         labelText = header + labelText;
-//         cursorLabel->setText(labelText.trimmed());
-//         cursorLabel->setVisible(true);
-//         cursorLabel->setPositionAlignment(Qt::AlignLeft | Qt::AlignTop);
-//         cursorLabel->setTextAlignment(Qt::AlignLeft);
-//         cursorLabel->position->setCoords(labelX, labelY);
-//     } else if (cursorLabel) {
-//         cursorLabel->setVisible(false);
-//     }
-//     customPlot->replot();
-// }
-
-//usually shows a bit off
-void chartRealTime::showTracerAtTime(qint64 time)
-{
-    int tracerIndex = 0;
-    double labelX = 0, labelY = 0;
-    bool found = false;
-    QString labelText;
-    QString xLabel = customPlot->xAxis->label();
-
-    // Track index of the nearest data point per graph
-    QVector<int> nearestIndices;
-
-    for (int i = 0; i < customPlot->graphCount(); ++i)
-    {
-        QCPGraph *graph = customPlot->graph(i);
-        double minDist = std::numeric_limits<double>::max();
-        double nearestX = 0, nearestY = 0;
-        bool foundData = false;
-        int nearestIndex = -1, idx = 0;
-
-        if (graph && graph->data()->size() > 0)
-        {
-            for (auto it = graph->data()->constBegin(); it != graph->data()->constEnd(); ++it, ++idx)
-            {
-                double dist = std::abs(it->key - time);
-                if (dist < minDist)
-                {
-                    minDist = dist;
-                    nearestX = it->key;
-                    nearestY = it->value;
-                    foundData = true;
-                    nearestIndex = idx;
-                }
-            }
-            nearestIndices.append(nearestIndex);
-
-            if (foundData && tracers.size() > tracerIndex && tracers[tracerIndex]) {
-                tracers[tracerIndex]->setGraph(graph);
-                tracers[tracerIndex]->setGraphKey(nearestX);
-                tracers[tracerIndex]->setInterpolating(false);
-                tracers[tracerIndex]->setVisible(true);
-                if (!found) {
-                    labelX = nearestX;
-                    labelY = nearestY;
-                    found = true;
-                }
-                labelText += QString("%1: %2 (idx %3)\n")
-                                 .arg(graph->name().isEmpty() ? QString("Graph %1").arg(i + 1) : graph->name())
-                                 .arg(QString::number(nearestY, 'g', 6))
-                                 .arg(nearestIndex);
-            }
-            else if (tracers.size() > tracerIndex && tracers[tracerIndex]) {
-                tracers[tracerIndex]->setVisible(false);
-                labelText += QString("%1: ---\n")
-                                 .arg(graph->name().isEmpty() ? QString("Graph %1").arg(i + 1) : graph->name());
-            }
-        } else {
-            nearestIndices.append(-1); // No data available for this graph
-            if (tracers.size() > tracerIndex && tracers[tracerIndex])
-                tracers[tracerIndex]->setVisible(false);
-            labelText += QString("%1: ---\n")
-                             .arg(graph->name().isEmpty() ? QString("Graph %1").arg(i + 1) : graph->name());
-        }
-        tracerIndex++;
-    }
-
-    // Show label beside tracer dot with offset and edge checking
-    if (cursorLabel && found) {
-        QString timeStr;
-        if (xLabel.toLower().contains("time") || xLabel.toLower().contains("date"))
-            timeStr = QDateTime::fromMSecsSinceEpoch((qint64)labelX).toString("yyyy-MM-dd HH:mm:ss");
-        else
-            timeStr = QString::number(labelX, 'f', 2);
-        QString header = QString("%1: %2\n").arg(xLabel.isEmpty() ? "Time" : xLabel).arg(timeStr);
-        labelText = header + labelText;
-        cursorLabel->setText(labelText.trimmed());
-        cursorLabel->setVisible(true);
-        cursorLabel->setPositionAlignment(Qt::AlignLeft | Qt::AlignTop);
-        cursorLabel->setTextAlignment(Qt::AlignLeft);
-
-        // Offset logic: get pixel coordinates for tracer dot
-        QRect plotRect = customPlot->axisRect()->rect();
-        int tracerPixelX = customPlot->xAxis->coordToPixel(labelX);
-        int tracerPixelY = customPlot->yAxis->coordToPixel(labelY);
-
-        QPoint labelOffset(-110, -50); // Same as your mouse offset
-        int labelWidth = 120;
-        int labelHeight = 40;
-        if (tracerPixelX - labelWidth < plotRect.left())
-            labelOffset.setX(40);
-        if (tracerPixelY - labelHeight < plotRect.top())
-            labelOffset.setY(20);
-
-        QPoint labelPixelPos = QPoint(tracerPixelX, tracerPixelY) + labelOffset;
-        double labelCoordX = customPlot->xAxis->pixelToCoord(labelPixelPos.x());
-        double labelCoordY = customPlot->yAxis->pixelToCoord(labelPixelPos.y());
-
-        cursorLabel->position->setCoords(labelCoordX, labelCoordY);
-    } else if (cursorLabel) {
-        cursorLabel->setVisible(false);
-    }
-
-    // Optionally: emit a signal with nearestIndices (e.g., for sync)
-    // emit tracerIndicesChanged(nearestIndices); // You need to declare this signal if you want to use it
-
-    customPlot->replot();
-}
-
-
-void chartRealTime::showTracerAtIndex(int index)
-{
-    qDebug()<<"showTracerAtIndex"<<index;
-    if (customPlot->graphCount() == 0) return;
-
-    QString labelText;
-    QString xLabel = customPlot->xAxis->label();
-    QString timeStr;
-    double labelX = 0, labelY = 0;
-    bool foundFirst = false;
-
-    for (int i = 0; i < customPlot->graphCount(); ++i)
-    {
-        QCPGraph *graph = customPlot->graph(i);
-        if (!graph || graph->data()->size() == 0 || index < 0 || index >= graph->data()->size()) {
-            // Hide tracer if no data
-            if (tracers.size() > i && tracers[i])
-                tracers[i]->setVisible(false);
-            labelText += QString("%1: ---\n")
-                             .arg(graph->name().isEmpty() ? QString("Graph %1").arg(i + 1) : graph->name());
-            continue;
-        }
-
-        auto it = graph->data()->constBegin();
-        std::advance(it, index);
-
-        double x = it->key;
-        double y = it->value;
-
-        // For header (use first graph's time)
-        if (!foundFirst) {
-            if (xLabel.toLower().contains("time") || xLabel.toLower().contains("date"))
-                timeStr = QDateTime::fromMSecsSinceEpoch((qint64)x).toString("yyyy-MM-dd HH:mm:ss");
-            else
-                timeStr = QString::number(x, 'f', 2);
-            labelX = x;
-            labelY = y;
-            foundFirst = true;
-        }
-
-        // Set tracer
-        if (tracers.size() > i && tracers[i]) {
-            tracers[i]->setGraph(graph);
-            tracers[i]->setGraphKey(x);
-            tracers[i]->setInterpolating(false);
-            tracers[i]->setVisible(true);
-        }
-
-        // Format label for each graph (matches mouse function)
-        labelText += QString("%1: %2\n")
-                         .arg(graph->name().isEmpty() ? QString("Graph %1").arg(i + 1) : graph->name())
-                         .arg(QString::number(y, 'g', 6));
-    }
-
-    // Add header with time
-    if (cursorLabel && foundFirst) {
-        QString header = QString("%1: %2\n").arg(xLabel.isEmpty() ? "Time" : xLabel).arg(timeStr);
-        cursorLabel->setText(header + labelText.trimmed());
-        cursorLabel->setVisible(true);
-        cursorLabel->setPositionAlignment(Qt::AlignLeft | Qt::AlignTop);
-        cursorLabel->setTextAlignment(Qt::AlignLeft);
-
-        // Offset logic
-        QRect plotRect = customPlot->axisRect()->rect();
-        int tracerPixelX = customPlot->xAxis->coordToPixel(labelX);
-        int tracerPixelY = customPlot->yAxis->coordToPixel(labelY);
-
-        QPoint labelOffset(-110, -50);
-        int labelWidth = 120;
-        int labelHeight = 40;
-        if (tracerPixelX - labelWidth < plotRect.left())
-            labelOffset.setX(40);
-        if (tracerPixelY - labelHeight < plotRect.top())
-            labelOffset.setY(20);
-
-        QPoint labelPixelPos = QPoint(tracerPixelX, tracerPixelY) + labelOffset;
-        double labelCoordX = customPlot->xAxis->pixelToCoord(labelPixelPos.x());
-        double labelCoordY = customPlot->yAxis->pixelToCoord(labelPixelPos.y());
-
-        cursorLabel->position->setCoords(labelCoordX, labelCoordY);
-    } else if (cursorLabel) {
-        cursorLabel->setVisible(false);
-    }
-
-    customPlot->replot();
 }

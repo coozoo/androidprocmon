@@ -25,6 +25,7 @@ public:
     QLineEdit *processTopStatFilter_lineedit;
     QTableView *processTopStat_tableview;
     QCheckBox *processTopStatEnableLog_checkbox;
+    QToolButton *processTopStatOpenFolder_toolbutton;
     QLineEdit *processTopStatStatus_lineedit;
     QSpinBox *processTopStatTimeout_spinbox;
 

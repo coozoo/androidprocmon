@@ -5,6 +5,7 @@
 #include <QDateTime>
 #include <QTextStream>
 #include "parsers.h"
+#include "timestamp.h"
 #include "statscsv.h"
 
 DumpsysMonitor::DumpsysMonitor(AdbClient *adbClient, const DeviceSession *deviceSession, QObject *parent)
@@ -57,7 +58,7 @@ void DumpsysMonitor::on_dumpsysProcTimer()
         {
             return;
         }
-    QString dt = QDateTime::currentDateTime().toString("dd/MM/yyyy_hh:mm:ss");
+    QString dt = Timestamp::now();
     waiting = true;
     //without blocking the window: dumpsys can take seconds
     adb->executeAsync("-s " + session->serial + " shell dumpsys meminfo " + filter, this, [this, dt](const QString &result)
@@ -76,7 +77,14 @@ void DumpsysMonitor::addResult(const QString &result, const QString &dt)
     parsers::DumpsysLines parsed = parsers::parseDumpsysMeminfo(result, filter, dt);
     if (parsed.valid)
         {
+            const int rowsBefore = processDumpsysStat_model->rowCount();
             parsers::appendDumpsysRow(parsed.headerLine, parsed.dataLine, processDumpsysStat_model);
+            //no row came of it (system_server: no "** MEMINFO in pid" line): nothing to log or chart
+            if (processDumpsysStat_model->rowCount() == rowsBefore)
+                {
+                    QTextStream(stdout) << "dumpsys: no row from the output for " << filter << Qt::endl;
+                    return;
+                }
 
             int rowj = processDumpsysStat_model->rowCount() - 1;
             //write dumpsys stat into file
@@ -84,9 +92,10 @@ void DumpsysMonitor::addResult(const QString &result, const QString &dt)
             QString logLine = "";
             QString pidcur = "";
             QString namecur = "";
+            //the charts get the row whether it is logged or not ("Log" is about the csv file)
+            parsers::modelRowToCsv(processDumpsysStat_model, rowj, headersList, logLine, pidcur, namecur);
             if (logEnabled)
                 {
-                    parsers::modelRowToCsv(processDumpsysStat_model, rowj, headersList, logLine, pidcur, namecur);
                     QTextStream cout(stdout);
                     cout << headersList << Qt::endl << logLine << Qt::endl;
                     StatsCsv::write(sessionFolder, namecur + "_" + pidcur + "_dumpsys", logLine, headersList);

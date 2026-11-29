@@ -15,8 +15,12 @@ namespace AppPaths {
 //Windows C:/Users/<user>/AppData/Local/androidprocmon
 QString configDir();
 
-//root of csv logs and saved charts, ends with '/': ~/androidprocmon/stats/ (Windows: C:/Users/<user>/...)
+//root of csv logs and saved charts, ends with '/': the "statsDir" setting, else defaultStatsDir()
 QString statsDir();
+//~/androidprocmon/stats/ (Windows: C:/Users/<user>/...), ends with '/'
+QString defaultStatsDir();
+//the folder of one run of the program (its csv logs and saved charts), ends with '/'
+QString sessionDir(const QString &session);
 
 //programs the user had downloaded (Android platform-tools) - <generic data location>/<application name>:
 //Linux ~/.local/share/androidprocmon, macOS ~/Library/Application Support/androidprocmon,

@@ -25,6 +25,7 @@ public:
     QLineEdit *processDumpsysStatFilter_lineedit;
     QTableView *processDumpsysStat_tableview;
     QCheckBox *processDumpsysStatEnableLog_checkbox;
+    QToolButton *processDumpsysStatOpenFolder_toolbutton;
     QLineEdit *processDumpsysStatStatus_lineedit;
     QSpinBox *processDumpsysStatTimeout_spinbox;
 
