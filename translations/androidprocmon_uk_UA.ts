@@ -57,6 +57,17 @@
     </message>
 </context>
 <context>
+    <name>AdbStream</name>
+    <message>
+        <source>adb ended (exit code %1)</source>
+        <translation>adb завершився (код виходу %1)</translation>
+    </message>
+    <message>
+        <source>adb did not start: %1</source>
+        <translation>adb не запустився: %1</translation>
+    </message>
+</context>
+<context>
     <name>ChartRulesFile</name>
     <message>
         <source>%1 at character %2</source>
@@ -176,10 +187,6 @@
         <translation>°C</translation>
     </message>
     <message>
-        <source>adb ended (exit code %1)</source>
-        <translation>adb завершився (код виходу %1)</translation>
-    </message>
-    <message>
         <source>All</source>
         <translation>Усі</translation>
     </message>
@@ -269,10 +276,6 @@
         <source>Written since boot</source>
         <translation>Записано від завантаження</translation>
     </message>
-    <message>
-        <source>adb ended (exit code %1)</source>
-        <translation>adb завершився (код виходу %1)</translation>
-    </message>
 </context>
 <context>
     <name>DumpsysMonitorView</name>
@@ -334,10 +337,6 @@
     <message>
         <source>File</source>
         <translation>Файл</translation>
-    </message>
-    <message>
-        <source>adb ended (exit code %1)</source>
-        <translation>adb завершився (код виходу %1)</translation>
     </message>
     <message>
         <source>No such folder (or not readable: root may be needed)</source>
@@ -1117,17 +1116,6 @@ Process: the files it has open (another app&apos;s needs root)</source>
     </message>
 </context>
 <context>
-    <name>ProcessList</name>
-    <message>
-        <source>adb ended</source>
-        <translation>adb завершився</translation>
-    </message>
-    <message>
-        <source>adb did not start: %1</source>
-        <translation>adb не запустився: %1</translation>
-    </message>
-</context>
-<context>
     <name>ProcessListView</name>
     <message>
         <source>Click to sort by the column, again for the other way round.
@@ -1754,10 +1742,6 @@ End it anyway?</source>
     <message>
         <source>Core</source>
         <translation>Ядро</translation>
-    </message>
-    <message>
-        <source>adb ended (exit code %1)</source>
-        <translation>adb завершився (код виходу %1)</translation>
     </message>
 </context>
 <context>

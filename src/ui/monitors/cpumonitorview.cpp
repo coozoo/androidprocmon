@@ -8,6 +8,7 @@
 #include <QSplitter>
 #include <QVBoxLayout>
 #include "loadbardelegate.h"
+#include "tablefit.h"
 #include "savedtoast.h"
 
 namespace {
@@ -134,11 +135,15 @@ CpuMonitorView::CpuMonitorView(AdbClient *adbClient, const DeviceSession *device
     {
         thermal_label->setVisible(monitor->thermalModel()->rowCount() == 0);
         thermal_tableview->setVisible(monitor->thermalModel()->rowCount() > 0);
-        //the widths once the loads are there (every round they jumped with the numbers)
+        //the widths once the loads are there, then wider only when a value needs it (442 MHz, later 1586)
         if (resizePending && !monitor->model()->index(0, kLoadColumn).data().toString().isEmpty())
             {
                 cores_tableview->resizeColumnsToContents();
                 resizePending = false;
+            }
+        else if (!resizePending)
+            {
+                TableFit::widenToFit(cores_tableview);
             }
     });
 }

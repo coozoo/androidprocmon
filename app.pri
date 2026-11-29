@@ -58,6 +58,7 @@ HEADERS += \
     $$PWD/src/ui/systeminfoview.h \
     $$PWD/src/ui/filesview.h \
     $$PWD/src/ui/loadbardelegate.h \
+    $$PWD/src/ui/tablefit.h \
     $$PWD/src/ui/processes/threadsdialog.h \
     $$PWD/src/ui/updater.h \
     $$PWD/src/ui/download.h \

@@ -14,10 +14,13 @@
       application and watching the resources it uses.
     </p>
     <ul>
-      <li>Logcat with saved plain or regular expression filters</li>
-      <li>A console to run shell commands on the device</li>
-      <li>The process list, and CPU and memory of a process from top and dumpsys meminfo</li>
+      <li>Logcat with levels, tags, an app's processes, search and saved filters</li>
+      <li>A console to run shell commands on the device, in tabs, with history and path completion</li>
+      <li>The process list as a task manager, and CPU and memory of a process from top and dumpsys meminfo</li>
+      <li>CPU load, frequency and temperature of each core; the device's system information</li>
+      <li>File activity of a folder or a process, partitions, disk I/O and app storage</li>
       <li>Live charts of the collected data, saved as CSV logs and images</li>
+      <li>Devices over USB or Wi-Fi, with what to do when one cannot be used</li>
     </ul>
   </description>
   <launchable type="desktop-id">androidprocmon.desktop</launchable>
@@ -25,7 +28,20 @@
   <url type="bugtracker">https://github.com/coozoo/androidprocmon/issues</url>
   <screenshots>
     <screenshot type="default">
-      <image>https://cloud.githubusercontent.com/assets/25594311/23156611/5b34452a-f820-11e6-9ba3-07fba869ef3c.png</image>
+      <image>https://raw.githubusercontent.com/coozoo/androidprocmon/main/docs/screenshots/charts.png</image>
+      <caption>Live charts of a process's CPU and memory</caption>
+    </screenshot>
+    <screenshot>
+      <image>https://raw.githubusercontent.com/coozoo/androidprocmon/main/docs/screenshots/cpu.png</image>
+      <caption>CPU load and frequency of each core</caption>
+    </screenshot>
+    <screenshot>
+      <image>https://raw.githubusercontent.com/coozoo/androidprocmon/main/docs/screenshots/processes.png</image>
+      <caption>The process list</caption>
+    </screenshot>
+    <screenshot>
+      <image>https://raw.githubusercontent.com/coozoo/androidprocmon/main/docs/screenshots/files.png</image>
+      <caption>File activity of a folder</caption>
     </screenshot>
   </screenshots>
   <categories>
@@ -34,6 +50,7 @@
   </categories>
   <content_rating type="oars-1.1"/>
   <releases>
+    <release version="0.94" date="2026-11-29"/>
     <release version="0.93" date="2026-11-29"/>
     <release version="0.92" date="2025-09-07"/>
   </releases>
