@@ -77,7 +77,14 @@ void DumpsysMonitor::addResult(const QString &result, const QString &dt)
     parsers::DumpsysLines parsed = parsers::parseDumpsysMeminfo(result, filter, dt);
     if (parsed.valid)
         {
+            const int rowsBefore = processDumpsysStat_model->rowCount();
             parsers::appendDumpsysRow(parsed.headerLine, parsed.dataLine, processDumpsysStat_model);
+            //no row came of it (system_server: no "** MEMINFO in pid" line): nothing to log or chart
+            if (processDumpsysStat_model->rowCount() == rowsBefore)
+                {
+                    QTextStream(stdout) << "dumpsys: no row from the output for " << filter << Qt::endl;
+                    return;
+                }
 
             int rowj = processDumpsysStat_model->rowCount() - 1;
             //write dumpsys stat into file
