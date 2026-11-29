@@ -1046,6 +1046,300 @@ End it anyway?</source>
     </message>
 </context>
 <context>
+    <name>SystemInfo</name>
+    <message>
+        <source>Device</source>
+        <translation>Пристрій</translation>
+    </message>
+    <message>
+        <source>Model</source>
+        <translation>Модель</translation>
+    </message>
+    <message>
+        <source>Brand</source>
+        <translation>Бренд</translation>
+    </message>
+    <message>
+        <source>Serial</source>
+        <translation>Серійний номер</translation>
+    </message>
+    <message>
+        <source>Android</source>
+        <translation>Android</translation>
+    </message>
+    <message>
+        <source>Security patch</source>
+        <translation>Патч безпеки</translation>
+    </message>
+    <message>
+        <source>Build</source>
+        <translation>Збірка</translation>
+    </message>
+    <message>
+        <source>Build type</source>
+        <translation>Тип збірки</translation>
+    </message>
+    <message>
+        <source>Fingerprint</source>
+        <translation>Відбиток збірки</translation>
+    </message>
+    <message>
+        <source>Baseband</source>
+        <translation>Модем</translation>
+    </message>
+    <message>
+        <source>Bootloader</source>
+        <translation>Завантажувач</translation>
+    </message>
+    <message>
+        <source>ABIs</source>
+        <translation>ABI</translation>
+    </message>
+    <message>
+        <source>Kernel</source>
+        <translation>Ядро ОС</translation>
+    </message>
+    <message>
+        <source>Uptime</source>
+        <translation>Час роботи</translation>
+    </message>
+    <message>
+        <source>Treble</source>
+        <translation>Treble</translation>
+    </message>
+    <message>
+        <source>Encryption</source>
+        <translation>Шифрування</translation>
+    </message>
+    <message>
+        <source>Verified boot</source>
+        <translation>Перевірене завантаження</translation>
+    </message>
+    <message>
+        <source>Time zone</source>
+        <translation>Часовий пояс</translation>
+    </message>
+    <message>
+        <source>CPU</source>
+        <translation>Процесор</translation>
+    </message>
+    <message>
+        <source>Chip</source>
+        <translation>Чип</translation>
+    </message>
+    <message>
+        <source>Platform</source>
+        <translation>Платформа</translation>
+    </message>
+    <message>
+        <source>Cores</source>
+        <translation>Ядра</translation>
+    </message>
+    <message>
+        <source>offline</source>
+        <translation>вимкнене</translation>
+    </message>
+    <message>
+        <source>core</source>
+        <translation>ядро</translation>
+    </message>
+    <message>
+        <source>Clusters</source>
+        <translation>Кластери</translation>
+    </message>
+    <message>
+        <source>Governor</source>
+        <translation>Регулятор</translation>
+    </message>
+    <message>
+        <source>Features</source>
+        <translation>Можливості</translation>
+    </message>
+    <message>
+        <source>GPU</source>
+        <translation>Графіка</translation>
+    </message>
+    <message>
+        <source>OpenGL ES</source>
+        <translation>OpenGL ES</translation>
+    </message>
+    <message>
+        <source>Memory</source>
+        <translation>Пам&apos;ять</translation>
+    </message>
+    <message>
+        <source>Total</source>
+        <translation>Усього</translation>
+    </message>
+    <message>
+        <source>Used</source>
+        <translation>Зайнято</translation>
+    </message>
+    <message>
+        <source>Available</source>
+        <translation>Доступно</translation>
+    </message>
+    <message>
+        <source>Free</source>
+        <translation>Вільно</translation>
+    </message>
+    <message>
+        <source>Cached</source>
+        <translation>Кеш</translation>
+    </message>
+    <message>
+        <source>Buffers</source>
+        <translation>Буфери</translation>
+    </message>
+    <message>
+        <source>Swap</source>
+        <translation>Swap</translation>
+    </message>
+    <message>
+        <source>Battery</source>
+        <translation>Батарея</translation>
+    </message>
+    <message>
+        <source>Level</source>
+        <translation>Рівень</translation>
+    </message>
+    <message>
+        <source>Status</source>
+        <translation>Стан</translation>
+    </message>
+    <message>
+        <source>Health</source>
+        <translation>Справність</translation>
+    </message>
+    <message>
+        <source>Plugged</source>
+        <translation>Живлення</translation>
+    </message>
+    <message>
+        <source>Temperature</source>
+        <translation>Температура</translation>
+    </message>
+    <message>
+        <source>Voltage</source>
+        <translation>Напруга</translation>
+    </message>
+    <message>
+        <source>Technology</source>
+        <translation>Технологія</translation>
+    </message>
+    <message>
+        <source>Charge</source>
+        <translation>Заряд</translation>
+    </message>
+    <message>
+        <source>Display</source>
+        <translation>Екран</translation>
+    </message>
+    <message>
+        <source>physical %1</source>
+        <translation>фізична %1</translation>
+    </message>
+    <message>
+        <source>Resolution</source>
+        <translation>Роздільність</translation>
+    </message>
+    <message>
+        <source>Density</source>
+        <translation>Щільність</translation>
+    </message>
+    <message>
+        <source>Refresh rate</source>
+        <translation>Частота оновлення</translation>
+    </message>
+    <message>
+        <source>Network</source>
+        <translation>Мережа</translation>
+    </message>
+    <message>
+        <source>Storage</source>
+        <translation>Сховище</translation>
+    </message>
+    <message>
+        <source>%1 used of %2 (%3%), %4 free</source>
+        <translation>%1 зайнято з %2 (%3%), %4 вільно</translation>
+    </message>
+</context>
+<context>
+    <name>SystemInfoView</name>
+    <message>
+        <source>Refresh</source>
+        <translation>Оновити</translation>
+    </message>
+    <message>
+        <source>Read the device&apos;s information again</source>
+        <translation>Прочитати відомості про пристрій ще раз</translation>
+    </message>
+    <message>
+        <source>Copy all as text</source>
+        <translation>Копіювати все як текст</translation>
+    </message>
+    <message>
+        <source>Save text</source>
+        <translation>Зберегти текст</translation>
+    </message>
+    <message>
+        <source>Save as text into this run&apos;s data folder</source>
+        <translation>Зберегти як текст у теку даних цього запуску</translation>
+    </message>
+    <message>
+        <source>Save JSON</source>
+        <translation>Зберегти JSON</translation>
+    </message>
+    <message>
+        <source>Save as JSON into this run&apos;s data folder</source>
+        <translation>Зберегти як JSON у теку даних цього запуску</translation>
+    </message>
+    <message>
+        <source>Name</source>
+        <translation>Назва</translation>
+    </message>
+    <message>
+        <source>Value</source>
+        <translation>Значення</translation>
+    </message>
+    <message>
+        <source>Copied</source>
+        <translation>Скопійовано</translation>
+    </message>
+    <message>
+        <source>Copy value</source>
+        <translation>Копіювати значення</translation>
+    </message>
+    <message>
+        <source>Copy line</source>
+        <translation>Копіювати рядок</translation>
+    </message>
+    <message>
+        <source>No device to read</source>
+        <translation>Немає пристрою для читання</translation>
+    </message>
+    <message>
+        <source>Reading %1...</source>
+        <translation>Читання %1...</translation>
+    </message>
+    <message>
+        <source>No answer from %1: %2</source>
+        <translation>Немає відповіді від %1: %2</translation>
+    </message>
+    <message>
+        <source>%1, read at %2</source>
+        <translation>%1, прочитано о %2</translation>
+    </message>
+    <message>
+        <source>Not saved: %1</source>
+        <translation>Не збережено: %1</translation>
+    </message>
+    <message>
+        <source>Saved the device&apos;s information → %1</source>
+        <translation>Відомості про пристрій збережено → %1</translation>
+    </message>
+</context>
+<context>
     <name>ThreadMonitor</name>
     <message>
         <source>TID</source>
@@ -1576,6 +1870,10 @@ Toybox top рахує кожне ядро як 100% («800%cpu» на 8 ядра
     <message>
         <source>CPU</source>
         <translation>Процесор</translation>
+    </message>
+    <message>
+        <source>Device</source>
+        <translation>Пристрій</translation>
     </message>
     <message>
         <source>Reset All Charts</source>

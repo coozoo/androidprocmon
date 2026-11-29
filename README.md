@@ -351,6 +351,13 @@ If everything fine you will see devices list on the top of "ADB manager" tab aft
    * the temperatures, when the device lets them be read (most need root);
    * charts of all that (made for the device's cores), `cpu.csv` in the run's folder when "Log" is ticked (-1: a core switched off).
 
+   ### Device
+   The "Device" tab tells what the device is, read when the tab is opened for a device (again with Refresh):
+   * the model, serial, Android and its security patch, the build and its fingerprint, baseband, bootloader, kernel, uptime, encryption;
+   * the chip, its cores (switched off ones too) in clusters with their types (Cortex-A53, Samsung M1...) and frequencies, the governor, the GPU and OpenGL ES;
+   * memory, swap, battery (level, status, health, temperature, voltage), display (resolution, density, both also as overridden, refresh rate), the network interfaces that are up, the main storage;
+   * copy all as text, a single value or line from the right click menu, save as text or JSON into the run's folder.
+
    ### ADB logcat viewer
    There is possibility to view logcat.
    Simply mark "Enable" checkbox on the top left corner. And application will start logcat.

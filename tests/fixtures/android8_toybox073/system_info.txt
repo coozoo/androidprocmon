@@ -1,0 +1,265 @@
+__APM_INFO__ props
+[dalvik.vm.heapsize]: [512m]
+[gsm.version.baseband]: [G930FXXS8ETC4]
+[net.bt.name]: [Android]
+[persist.sys.timezone]: [Europe/Kiev]
+[ro.board.platform]: [exynos5]
+[ro.boot.serialno]: [0123456789abcdef]
+[ro.bootloader]: [G930FXXU8EVH4]
+[ro.build.PDA]: [G930FXXU8EVH4]
+[ro.build.changelist]: [14843133]
+[ro.build.characteristics]: [phone,emulator]
+[ro.build.date]: [Fri Aug  5 13:14:35 KST 2022]
+[ro.build.date.utc]: [1659672875]
+[ro.build.description]: [heroltexx-user 8.0.0 R16NW G930FXXU8EVH4 release-keys]
+[ro.build.display.id]: [R16NW.G930FXXU8EVH4]
+[ro.build.fingerprint]: [samsung/heroltexx/herolte:8.0.0/R16NW/G930FXXU8EVH4:user/release-keys]
+[ro.build.flavor]: [heroltexx-user]
+[ro.build.host]: [SWDH2810]
+[ro.build.id]: [R16NW]
+[ro.build.official.release]: [true]
+[ro.build.product]: [herolte]
+[ro.build.scafe.version]: [2018A]
+[ro.build.selinux]: [1]
+[ro.build.selinux.enforce]: [1]
+[ro.build.tags]: [release-keys]
+[ro.build.type]: [user]
+[ro.build.user]: [dpi]
+[ro.build.version.all_codenames]: [REL]
+[ro.build.version.base_os]: []
+[ro.build.version.codename]: [REL]
+[ro.build.version.incremental]: [G930FXXU8EVH4]
+[ro.build.version.preview_sdk]: [0]
+[ro.build.version.release]: [8.0.0]
+[ro.build.version.sdk]: [26]
+[ro.build.version.security_index]: [1]
+[ro.build.version.security_patch]: [2020-03-01]
+[ro.build.version.sem]: [2601]
+[ro.build.version.sep]: [90000]
+[ro.crypto.state]: [encrypted]
+[ro.debuggable]: [0]
+[ro.hardware]: [samsungexynos8890]
+[ro.hardware.keystore]: [mdfpp]
+[ro.opengles.version]: [196610]
+[ro.product.board]: [universal8890]
+[ro.product.brand]: [samsung]
+[ro.product.cpu.abi]: [arm64-v8a]
+[ro.product.cpu.abilist]: [arm64-v8a,armeabi-v7a,armeabi]
+[ro.product.cpu.abilist32]: [armeabi-v7a,armeabi]
+[ro.product.cpu.abilist64]: [arm64-v8a]
+[ro.product.device]: [herolte]
+[ro.product.first_api_level]: [23]
+[ro.product.locale]: [en-GB]
+[ro.product.manufacturer]: [samsung]
+[ro.product.model]: [SM-G930F]
+[ro.product.name]: [heroltexx]
+[ro.secure]: [1]
+[ro.serialno]: [0123456789abcdef]
+[ro.treble.enabled]: [false]
+[ro.zygote]: [zygote64_32]
+[sys.boot_completed]: [1]
+__APM_INFO__ kernel
+Linux version 3.18.91-14843133-QB54791442 (dpi@SWDH2810) (gcc version 4.9.x 20150123 (prerelease) (GCC) ) #1 SMP PREEMPT Fri Aug 5 13:13:28 KST 2022
+__APM_INFO__ uptime
+1391039.18 8215782.93
+__APM_INFO__ cpuinfo
+processor	: 0
+Features	: fp asimd evtstrm aes pmull sha1 sha2 crc32
+CPU implementer	: 0x41
+CPU architecture: 8
+CPU variant	: 0x0
+CPU part	: 0xd03
+CPU revision	: 4
+
+processor	: 1
+Features	: fp asimd evtstrm aes pmull sha1 sha2 crc32
+CPU implementer	: 0x41
+CPU architecture: 8
+CPU variant	: 0x0
+CPU part	: 0xd03
+CPU revision	: 4
+
+processor	: 2
+Features	: fp asimd evtstrm aes pmull sha1 sha2 crc32
+CPU implementer	: 0x41
+CPU architecture: 8
+CPU variant	: 0x0
+CPU part	: 0xd03
+CPU revision	: 4
+
+processor	: 3
+Features	: fp asimd evtstrm aes pmull sha1 sha2 crc32
+CPU implementer	: 0x41
+CPU architecture: 8
+CPU variant	: 0x0
+CPU part	: 0xd03
+CPU revision	: 4
+
+processor	: 4
+Features	: fp asimd evtstrm aes pmull sha1 sha2 crc32
+CPU implementer	: 0x53
+CPU architecture: 8
+CPU variant	: 0x1
+CPU part	: 0x001
+CPU revision	: 1
+
+processor	: 5
+Features	: fp asimd evtstrm aes pmull sha1 sha2 crc32
+CPU implementer	: 0x53
+CPU architecture: 8
+CPU variant	: 0x1
+CPU part	: 0x001
+CPU revision	: 1
+
+__APM_INFO__ cores
+0-7
+0-5
+core 0 442000 1586000 interactive
+core 1 442000 1586000 interactive
+core 2 442000 1586000 interactive
+core 3 442000 1586000 interactive
+core 4 728000 2600000 interactive
+core 5 728000 2600000 interactive
+core 6 - - -
+core 7 - - -
+__APM_INFO__ meminfo
+MemTotal:        3622744 kB
+MemFree:          118864 kB
+MemAvailable:    2264424 kB
+Buffers:           45264 kB
+Cached:          2195084 kB
+SwapCached:        62536 kB
+Active:          1497580 kB
+Inactive:        1182456 kB
+Active(anon):     256680 kB
+Inactive(anon):   186484 kB
+Active(file):    1240900 kB
+Inactive(file):   995972 kB
+Unevictable:         600 kB
+Mlocked:             600 kB
+SwapTotal:       2097148 kB
+SwapFree:        1480688 kB
+Dirty:                12 kB
+Writeback:             0 kB
+AnonPages:        436636 kB
+Mapped:           911768 kB
+Shmem:              3452 kB
+Slab:             183348 kB
+SReclaimable:      68796 kB
+SUnreclaim:       114552 kB
+KernelStack:       29200 kB
+PageTables:        40968 kB
+NFS_Unstable:          0 kB
+Bounce:                0 kB
+WritebackTmp:          0 kB
+CommitLimit:     3908520 kB
+Committed_AS:   73729528 kB
+VmallocTotal:   260046784 kB
+VmallocUsed:      391764 kB
+VmallocChunk:   255969304 kB
+__APM_INFO__ battery
+Current Battery Service state:
+  mBootCompleted: true
+  AC powered: false
+  USB powered: true
+  Wireless powered: false
+  Max charging current: 0
+  Max charging voltage: 0
+  Charge counter: 0
+  status: 5
+  health: 2
+  present: true
+  level: 100
+  scale: 100
+  voltage: 4257
+  temperature: 215
+  technology: Li-ion
+  batterySWSelfDischarging: false
+  batteryMiscEvent: 0
+  batteryCurrentEvent: 0
+  mSecPlugTypeSummary: 2
+  LED Charging: true
+  LED Low Battery: true
+  current now: 0
+  charge counter: 0
+  Adaptive Fast Charging Settings: true
+USE_FAKE_BATTERY: false
+SEC_FEATURE_BATTERY_SIMULATION: false
+FEATURE_WIRELESS_FAST_CHARGER_CONTROL: true
+  mWasUsedWirelessFastChargerPreviously: false
+  mWirelessFastChargingSettingsEnable: true
+LLB CAL: 20170614
+LLB MAN: 
+LLB CURRENT: YEAR2026M11D13
+LLB DIFF: 490
+BatteryInfoBackUp
+  mSavedBatteryAsoc: 100
+  mSavedBatteryMaxTemp: 455
+  mSavedBatteryMaxCurrent: 2454
+  mSavedBatteryUsage: 22239
+  FEATURE_SAVE_BATTERY_CYCLE: true
+__APM_INFO__ display
+Physical size: 1440x2560
+Override size: 1080x1920
+Physical density: 640
+Override density: 480
+__APM_INFO__ surfaceflinger
+GLES: ARM, Mali-T880, OpenGL ES 3.2 v1.r22p0-01rel0.44b5f76694af1b9bc2767a12e28349a5
+  refresh-rate              : 59.000002 fps
+__APM_INFO__ network
+1: lo: <LOOPBACK,UP,LOWER_UP> mtu 65536 qdisc noqueue state UNKNOWN group default 
+    link/loopback 00:00:00:00:00:00 brd 00:00:00:00:00:00
+    inet 127.0.0.1/8 scope host lo
+       valid_lft forever preferred_lft forever
+    inet6 ::1/128 scope host 
+       valid_lft forever preferred_lft forever
+2: umts_dm0: <POINTOPOINT,MULTICAST,NOARP> mtu 1500 qdisc noop state DOWN group default qlen 1000
+    link/ppp 
+3: rmnet0: <POINTOPOINT,MULTICAST,NOARP> mtu 1500 qdisc noop state DOWN group default qlen 1000
+    link/ppp 
+4: rmnet1: <POINTOPOINT,MULTICAST,NOARP> mtu 1500 qdisc noop state DOWN group default qlen 1000
+    link/ppp 
+5: rmnet2: <POINTOPOINT,MULTICAST,NOARP> mtu 1500 qdisc noop state DOWN group default qlen 1000
+    link/ppp 
+6: rmnet3: <POINTOPOINT,MULTICAST,NOARP> mtu 1500 qdisc noop state DOWN group default qlen 1000
+    link/ppp 
+7: rmnet4: <POINTOPOINT,MULTICAST,NOARP> mtu 1500 qdisc noop state DOWN group default qlen 1000
+    link/ppp 
+8: rmnet5: <POINTOPOINT,MULTICAST,NOARP> mtu 1500 qdisc noop state DOWN group default qlen 1000
+    link/ppp 
+9: rmnet6: <POINTOPOINT,MULTICAST,NOARP> mtu 1500 qdisc noop state DOWN group default qlen 1000
+    link/ppp 
+10: rmnet7: <POINTOPOINT,MULTICAST,NOARP> mtu 1500 qdisc noop state DOWN group default qlen 1000
+    link/ppp 
+11: sit0@NONE: <NOARP> mtu 1480 qdisc noop state DOWN group default 
+    link/sit 0.0.0.0 brd 0.0.0.0
+12: ip6tnl0@NONE: <NOARP> mtu 1452 qdisc noop state DOWN group default 
+    link/tunnel6 :: brd ::
+13: p2p0: <NO-CARRIER,BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 qdisc pfifo_fast state DORMANT group default qlen 1000
+    link/ether 02:00:00:00:00:01 brd ff:ff:ff:ff:ff:ff
+    inet6 fe80::1/64 scope link 
+       valid_lft forever preferred_lft forever
+14: wlan0: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 qdisc pfifo_fast state UP group default qlen 1000
+    link/ether 02:00:00:00:00:01 brd ff:ff:ff:ff:ff:ff
+    inet 192.168.1.20/24 brd 192.168.1.255 scope global wlan0
+       valid_lft forever preferred_lft forever
+    inet6 fe80::1/64 scope link 
+       valid_lft forever preferred_lft forever
+__APM_INFO__ storage
+Filesystem                     1K-blocks    Used Available Use% Mounted on
+rootfs                           1660528    9884   1650644   1% /
+tmpfs                            1806116    1008   1805108   1% /dev
+tmpfs                            1811372       0   1811372   0% /mnt
+tmpfs                            1811372       0   1811372   0% /mnt/secure
+/dev/block/dm-0                  4299884 3945812    354072  92% /system
+/dev/block/sda15                  197472    9972    187500   6% /cache
+/dev/block/sda3                    16048    2512     13536  16% /efs
+/dev/block/sda13                    4960     176      4784   4% /persdata/absolute
+/dev/block/sdd1                     1936     556      1380  29% /cpefs
+tmpfs                            1811372       0   1811372   0% /storage
+/dev/block/dm-1                 26018880 9101076  16825644  36% /data
+/data/media                     25998400 9193236  16805164  36% /storage/emulated
+/data/knox/secure_fs/enc_user   26018880 9101076  16825644  36% /data/enc_user
+/data/knox/secure_fs/enc_media  26018880 9101076  16825644  36% /data/knox/secure_fs/enc_media
+/data/knox/secure_fs/enc_media  25998400 9193236  16805164  36% /mnt/shell/enc_emulated
+__APM_INFO__ end

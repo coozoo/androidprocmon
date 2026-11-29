@@ -51,6 +51,7 @@ mainContainer::mainContainer(QWidget *parent) : QWidget(parent), ui(new Ui::main
     //the CPU monitor: a tab with its table and charts (made for the device's cores)
     CpuMonitorView *cpuView = adbViewer_cont->cpuMonitorView;
     ui->adbviewer_tabWidget->addTab(cpuView, tr("CPU"));
+    ui->adbviewer_tabWidget->addTab(adbViewer_cont->systemInfoView, tr("Device"));
 
     //QAction* resetAllCharts_toolbutton = new QAction("Reset All Charts",ui->toolbar);
     //resetAllCharts_toolbutton->setToolTip("Reset All Charts");

@@ -1,0 +1,20 @@
+Device (17)
+  Model = samsung SM-G930F
+  Device = herolte (heroltexx)
+  Brand = samsung
+  Serial = 0123456789abcdef
+CPU (9)
+  Chip = samsungexynos8890
+  Platform = exynos5
+  Cores = 8 (6 online)
+  Clusters = 4× Cortex-A53 442–1586 MHz, 2× Samsung M1 728–2600 MHz, 2× offline
+Memory (7)
+Battery (7)
+Display (3)
+Network (2)
+Storage (4)
+copied starts: Device |   Model: samsung SM-G930F |   Device: herolte (heroltexx)
+json: device_0123456789abcdef_<time>.json Device/Model=samsung SM-G930F
+status: Copied
+adb calls:
+-s 0123456789abcdef shell m() { echo "__APM_INFO__ $1"; }; m props; getprop; m kernel; cat /proc/version; m uptime; cat /proc/uptime; m cpuinfo; cat /proc/cpuinfo; m cores; cat /sys/devices/system/cpu/possible /sys/devices/system/cpu/online; for c in /sys/devices/system/cpu/cpu[0-9]*; do echo "core ${c##*cpu} $(cat $c/cpufreq/cpuinfo_min_freq 2>/dev/null || echo -) $(cat $c/cpufreq/cpuinfo_max_freq 2>/dev/null || echo -) $(cat $c/cpufreq/scaling_governor 2>/dev/null || echo -)"; done; m meminfo; cat /proc/meminfo; m battery; dumpsys battery; m display; wm size; wm density; m surfaceflinger; dumpsys SurfaceFlinger 2>/dev/null | grep -m2 -E 'refresh-rate|GLES:'; m network; ip addr; m storage; df -k; m end
