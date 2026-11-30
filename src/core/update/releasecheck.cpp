@@ -121,6 +121,11 @@ ReleaseCheck::Release ReleaseCheck::parse(const QByteArray &json)
 
 void ReleaseCheck::check()
 {
+    if (m_checking)
+        {
+            return;
+        }
+    m_checking = true;
     QNetworkRequest request{QUrl(QString::fromLatin1(kLatest))};
     // GitHub answers only those who say who they are
     request.setHeader(QNetworkRequest::UserAgentHeader, QStringLiteral("androidprocmon"));
@@ -130,6 +135,7 @@ void ReleaseCheck::check()
     connect(reply, &QNetworkReply::finished, this, [this, reply]()
     {
         reply->deleteLater();
+        m_checking = false;
         if (reply->error() != QNetworkReply::NoError)
             {
                 emit failed(reply->errorString());

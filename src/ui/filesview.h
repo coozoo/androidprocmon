@@ -1,5 +1,6 @@
 /* Author: Yuriy Kuzin
- * Files tab: file activity (a folder watched, or the open files of one process), partitions, disk I/O, app storage.
+ * Files tab: file activity (a folder watched, or the open files of one process), partitions, disk I/O, the apps
+ * (their storage, installing an APK, uninstalling).
  */
 #ifndef FILESVIEW_H
 #define FILESVIEW_H
@@ -17,6 +18,7 @@
 #include <QTableView>
 #include <QToolButton>
 #include <QWidget>
+#include "appactions.h"
 #include "chartmanager.h"
 #include "devicesession.h"
 #include "diskiomonitor.h"
@@ -58,10 +60,13 @@ public:
     QTableView *disk_tableview;
     QScrollArea *diskCharts_scrollarea;
     chartManager *diskCharts() const { return charts; }
-    //app storage
+    //apps
     QPushButton *appsRefresh_pushbutton;
+    QPushButton *appsInstall_pushbutton;
     QLineEdit *appsFilter_lineedit;
+    QLabel *appsStatus_label;
     QLabel *appsSummary_label;
+    AppInstaller *installer;
     QTableView *apps_tableview;
     QStandardItemModel *apps_model;
 
@@ -75,11 +80,15 @@ signals:
 public slots:
     //the open files of this process (from the process list), as root when asked
     void monitorProcess(const QString &name, bool asRoot);
+    //installs the APK on the device (adb install -r), the apps are read again after it
+    void installApk(const QString &apk, bool allowDowngrade = false);
     //another device: what runs stops, what was read is read again when seen
     void deviceChanged(bool usable);
 
 protected:
     void showEvent(QShowEvent *event) override;
+    //APKs dropped on the apps' table
+    bool eventFilter(QObject *watched, QEvent *event) override;
 
 private:
     QWidget *activityPage();
@@ -90,6 +99,9 @@ private:
     void updateMode();
     void refreshPartitions();
     void refreshApps();
+    void chooseApk();
+    void installFinished(const QString &apk, const AppActions::InstallResult &result);
+    void appsMenu(const QPoint &pos);
     void saveEvents();
     //the tab shown reads what it shows when it is stale
     void readShownTab();

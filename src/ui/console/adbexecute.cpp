@@ -175,6 +175,8 @@ adbExecute::adbExecute(QMainWindow *parent) : QMainWindow(parent)
 
 adbExecute::~adbExecute()
 {
+    //the tabs before the AdbClient they hold (children go in the order they came, adb first)
+    delete tabs;
 }
 
 ConsoleTab *adbExecute::currentTab() const

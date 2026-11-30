@@ -2,11 +2,21 @@
  */
 #include "filesview.h"
 
+#include <QClipboard>
 #include <QDateTime>
 #include <QDir>
+#include <QDragEnterEvent>
+#include <QDropEvent>
 #include <QFile>
+#include <QFileDialog>
+#include <QFileInfo>
+#include <QGuiApplication>
 #include <QHBoxLayout>
 #include <QHeaderView>
+#include <QMenu>
+#include <QMessageBox>
+#include <QMimeData>
+#include <QSettings>
 #include <QScrollBar>
 #include <QShowEvent>
 #include <QSplitter>
@@ -14,6 +24,7 @@
 #include "apppaths.h"
 #include "filesystem.h"
 #include "loadbardelegate.h"
+#include "processactions.h"
 #include "tablefit.h"
 #include "savedtoast.h"
 
@@ -100,7 +111,7 @@ FilesView::FilesView(AdbClient *adbClient, const DeviceSession *deviceSession, Q
     tabs->addTab(activityPage(), tr("File activity"));
     tabs->addTab(partitionsPage(), tr("Partitions"));
     tabs->addTab(diskPage(), tr("Disk I/O"));
-    tabs->addTab(appsPage(), tr("App storage"));
+    tabs->addTab(appsPage(), tr("Apps"));
     auto *layout = new QVBoxLayout(this);
     layout->setContentsMargins(0, 0, 0, 0);
     layout->addWidget(tabs);
@@ -131,7 +142,8 @@ QWidget *FilesView::activityPage()
     interval_spinbox->setToolTip(tr("How often the open files are read (a file open for less time may not be seen)"));
     root_checkbox = new QCheckBox(tr("As root"));
     root_checkbox->setObjectName("filesRootCheck");
-    root_checkbox->setToolTip(tr("With su (rooted devices): apps' own folders (/data/data/...) and other apps' open files"));
+    root_checkbox->setToolTip(tr("With su (rooted devices): apps' own folders (/data/data/...) and other apps' open files.\n"
+                                 "Without it a debuggable app's are read as the app (run-as)"));
     start_pushbutton = new QPushButton(tr("Start"));
     start_pushbutton->setObjectName("filesStartButton");
     filter_lineedit = new QLineEdit();
@@ -244,12 +256,14 @@ void FilesView::updateMode()
         {
             target_combobox->addItems({"/sdcard", "/sdcard/Download", "/sdcard/DCIM", "/sdcard/Android/data", "/data/local/tmp"});
             target_combobox->lineEdit()->setPlaceholderText(tr("Folder on the device"));
-            target_combobox->setToolTip(tr("An app's own folder: /sdcard/Android/data/<package> (no root), /data/data/<package> (root)"));
+            target_combobox->setToolTip(tr("An app's own folder: /sdcard/Android/data/<package> (no root), "
+                                           "/data/data/<package> (root, or run-as for a debuggable app)"));
         }
     else
         {
             target_combobox->lineEdit()->setPlaceholderText(tr("Process name (or \"Open files...\" in the process list)"));
-            target_combobox->setToolTip(tr("Every process with this name; a restarted app is found again"));
+            target_combobox->setToolTip(tr("Every process with this name; a restarted app is found again.\n"
+                                           "Without root only the shell's own processes and debuggable apps (run-as) can be read"));
         }
     if (!typed.isEmpty() && typed.startsWith('/') == folder)
         {
@@ -502,15 +516,23 @@ QWidget *FilesView::appsPage()
     appsRefresh_pushbutton = new QPushButton(tr("Refresh"));
     appsRefresh_pushbutton->setObjectName("appsRefreshButton");
     appsRefresh_pushbutton->setToolTip(tr("dumpsys diskstats: the sizes Android counted last (it counts them now and then, not at once)"));
+    appsInstall_pushbutton = new QPushButton(QIcon::fromTheme("list-add"), tr("Install APK..."));
+    appsInstall_pushbutton->setObjectName("appsInstallButton");
+    appsInstall_pushbutton->setToolTip(tr("Install an APK from this computer (adb install; an installed app keeps its data).\n"
+                                          "An APK dropped on the list is installed too"));
     appsFilter_lineedit = new QLineEdit();
     appsFilter_lineedit->setObjectName("appsFilterEdit");
     appsFilter_lineedit->setPlaceholderText(tr("Filter: a part of the package"));
     appsFilter_lineedit->setClearButtonEnabled(true);
+    appsStatus_label = new QLabel();
+    appsStatus_label->setObjectName("appsStatusLabel");
+    appsStatus_label->setWordWrap(true);
+    appsStatus_label->setTextInteractionFlags(Qt::TextSelectableByMouse);
     appsSummary_label = new QLabel();
     appsSummary_label->setObjectName("appsSummaryLabel");
     appsSummary_label->setWordWrap(true);
     apps_model = new QStandardItemModel(0, 0, this);
-    apps_model->setHorizontalHeaderLabels({tr("Package"), tr("App"), tr("Data"), tr("Cache"), tr("Total")});
+    apps_model->setHorizontalHeaderLabels({tr("Package"), tr("Type"), tr("App"), tr("Data"), tr("Cache"), tr("Total")});
     appsSort = new QSortFilterProxyModel(this);
     appsSort->setSourceModel(apps_model);
     appsSort->setSortRole(kSortRole);
@@ -520,18 +542,29 @@ QWidget *FilesView::appsPage()
     apps_tableview->setObjectName("appsTable");
     apps_tableview->setModel(appsSort);
     apps_tableview->setSortingEnabled(true);
-    apps_tableview->sortByColumn(4, Qt::DescendingOrder);
+    apps_tableview->sortByColumn(5, Qt::DescendingOrder);
+    apps_tableview->setContextMenuPolicy(Qt::CustomContextMenu);
+    apps_tableview->setAcceptDrops(true);
+    apps_tableview->viewport()->setAcceptDrops(true);
+    apps_tableview->viewport()->installEventFilter(this);
     setUpTable(apps_tableview);
+    installer = new AppInstaller(this);
     auto *toolbar = new QHBoxLayout();
     toolbar->addWidget(appsRefresh_pushbutton);
+    toolbar->addWidget(appsInstall_pushbutton);
     toolbar->addWidget(appsFilter_lineedit, 1);
     auto *page = new QWidget();
     auto *layout = new QVBoxLayout(page);
     layout->addLayout(toolbar);
+    layout->addWidget(appsStatus_label);
     layout->addWidget(appsSummary_label);
     layout->addWidget(apps_tableview, 1);
+    appsStatus_label->hide();
     connect(appsRefresh_pushbutton, &QPushButton::clicked, this, &FilesView::refreshApps);
+    connect(appsInstall_pushbutton, &QPushButton::clicked, this, &FilesView::chooseApk);
     connect(appsFilter_lineedit, &QLineEdit::textChanged, appsSort, &QSortFilterProxyModel::setFilterFixedString);
+    connect(apps_tableview, &QTableView::customContextMenuRequested, this, &FilesView::appsMenu);
+    connect(installer, &AppInstaller::finished, this, &FilesView::installFinished);
     return page;
 }
 
@@ -546,32 +579,205 @@ void FilesView::refreshApps()
         }
     const int number = ++appsRequest;
     appsRefresh_pushbutton->setEnabled(false);
-    adb->executeAsync("-s " + session->serial + " shell dumpsys diskstats", this, [this, number](const QString &output)
+    //the sizes, then which apps the user installed (one just installed is not in diskstats until Android counts again)
+    const QString packagesMarker = "__APM_PACKAGES__";
+    adb->executeAsync("-s " + session->serial + " shell dumpsys diskstats; echo " + packagesMarker + "; " + AppActions::userPackagesCommand(), this,
+                      [this, number, packagesMarker](const QString &output)
     {
         if (number != appsRequest)
             {
                 return;
             }
         appsRefresh_pushbutton->setEnabled(true);
-        const FileSystem::AppStorage storage = FileSystem::parseAppStorage(output);
+        const int at = int(output.indexOf(packagesMarker));
+        const QString diskstats = at < 0 ? output : output.left(at);
+        const QSet<QString> userApps = at < 0 ? QSet<QString>() : AppActions::parsePackages(output.mid(at + packagesMarker.size()));
+        const FileSystem::AppStorage storage = FileSystem::parseAppStorage(diskstats);
         apps_model->setRowCount(0);
         bool hasData = false;
+        QSet<QString> listed;
+        const auto addApp = [&](const FileSystem::AppSize &app)
+        {
+            listed.insert(app.package);
+            QStandardItem *type = textItem(at < 0 ? QString() : userApps.contains(app.package) ? tr("User") : tr("System"));
+            apps_model->appendRow({textItem(app.package), type, sizeItem(double(app.app)), sizeItem(double(app.data)), sizeItem(double(app.cache)),
+                                   sizeItem(app.app < 0 && app.data < 0 && app.cache < 0 ? -1.0 : double(app.total()))});
+        };
         for (const FileSystem::AppSize &app : storage.apps)
             {
                 hasData = hasData || app.data >= 0;
-                apps_model->appendRow({textItem(app.package), sizeItem(double(app.app)), sizeItem(double(app.data)), sizeItem(double(app.cache)),
-                                       sizeItem(double(app.total()))});
+                addApp(app);
+            }
+        for (const QString &package : userApps)
+            {
+                if (!listed.contains(package))
+                    {
+                        FileSystem::AppSize app;
+                        app.package = package;
+                        addApp(app);
+                    }
             }
         //Android 8 tells no data sizes
-        apps_tableview->setColumnHidden(2, !hasData);
+        apps_tableview->setColumnHidden(3, !hasData);
         QStringList summary;
         for (const auto &item : storage.summary)
             {
                 summary << item.first + ": " + item.second;
             }
-        appsSummary_label->setText(storage.apps.isEmpty() && summary.isEmpty() ? tr("No answer: %1").arg(output.trimmed().left(200)) : summary.join(" • "));
+        appsSummary_label->setText(storage.apps.isEmpty() && summary.isEmpty() ? tr("No answer: %1").arg(diskstats.trimmed().left(200)) : summary.join(" • "));
         apps_tableview->resizeColumnsToContents();
     });
+}
+
+void FilesView::chooseApk()
+{
+    QSettings settings;
+    const QString apk = QFileDialog::getOpenFileName(this, tr("Install an APK"), settings.value("apkFolder", QDir::homePath()).toString(),
+                                                     tr("Android apps (*.apk)"));
+    if (apk.isEmpty())
+        {
+            return;
+        }
+    settings.setValue("apkFolder", QFileInfo(apk).absolutePath());
+    installApk(apk);
+}
+
+void FilesView::installApk(const QString &apk, bool allowDowngrade)
+{
+    appsStatus_label->show();
+    if (!usableDevice || session->serial.isEmpty())
+        {
+            appsStatus_label->setText(tr("No device to install to"));
+            return;
+        }
+    if (installer->isRunning())
+        {
+            appsStatus_label->setText(tr("Another APK is being installed: wait for it"));
+            return;
+        }
+    appsInstall_pushbutton->setEnabled(false);
+    appsStatus_label->setText(tr("Installing %1 on %2... (the phone may ask to confirm)").arg(QFileInfo(apk).fileName(), session->serial));
+    installer->install(adb->binary(), session->serial, apk, allowDowngrade);
+}
+
+void FilesView::installFinished(const QString &apk, const AppActions::InstallResult &result)
+{
+    appsInstall_pushbutton->setEnabled(true);
+    const QString name = QFileInfo(apk).fileName();
+    if (result.ok)
+        {
+            appsStatus_label->setText(tr("Installed %1").arg(name));
+            refreshApps();
+            return;
+        }
+    appsStatus_label->setText(tr("%1 not installed: %2").arg(name, result.message));
+    if (result.downgrade()
+        && QMessageBox::question(this, tr("Install an older version"),
+                                 tr("A newer version of this app is installed.\nInstall %1 over it anyway (adb install -d)?").arg(name),
+                                 QMessageBox::Yes | QMessageBox::No, QMessageBox::No) == QMessageBox::Yes)
+        {
+            installApk(apk, true);
+        }
+}
+
+bool FilesView::eventFilter(QObject *watched, QEvent *event)
+{
+    if (watched == apps_tableview->viewport() && (event->type() == QEvent::DragEnter || event->type() == QEvent::DragMove || event->type() == QEvent::Drop))
+        {
+            auto *drop = static_cast<QDropEvent *>(event);
+            QString apk;
+            if (drop->mimeData()->hasUrls() && drop->mimeData()->urls().size() == 1)
+                {
+                    const QString path = drop->mimeData()->urls().constFirst().toLocalFile();
+                    if (path.endsWith(".apk", Qt::CaseInsensitive))
+                        {
+                            apk = path;
+                        }
+                }
+            if (apk.isEmpty())
+                {
+                    event->ignore();
+                    return true;
+                }
+            drop->acceptProposedAction();
+            if (event->type() == QEvent::Drop)
+                {
+                    installApk(apk);
+                }
+            return true;
+        }
+    return QWidget::eventFilter(watched, event);
+}
+
+void FilesView::appsMenu(const QPoint &pos)
+{
+    const QModelIndex index = apps_tableview->indexAt(pos);
+    if (!index.isValid())
+        {
+            return;
+        }
+    //names from the device go into its shell: only a package's form
+    const QString package = ProcessActions::packageOf(appsSort->index(index.row(), 0).data().toString());
+    if (package.isEmpty())
+        {
+            return;
+        }
+    const bool userApp = appsSort->index(index.row(), 1).data().toString() == tr("User");
+    QMenu menu;
+    menu.setToolTipsVisible(true);
+    QAction *title = menu.addAction(package);
+    title->setEnabled(false);
+    menu.addSeparator();
+    QAction *openFiles = menu.addAction(tr("Open files..."));
+    openFiles->setToolTip(tr("The files its processes open and close (File activity; root, or a debuggable app)"));
+    QAction *forceStop = menu.addAction(tr("Force-stop"));
+    forceStop->setToolTip(tr("am force-stop: the app and all its processes end"));
+    QAction *uninstall = menu.addAction(tr("Uninstall..."));
+    uninstall->setToolTip(userApp ? tr("pm uninstall: the app and its data go") : tr("A part of the system: it can't be uninstalled"));
+    uninstall->setEnabled(userApp);
+    menu.addSeparator();
+    QAction *copy = menu.addAction(tr("Copy package"));
+    QAction *chosen = menu.exec(apps_tableview->viewport()->mapToGlobal(pos));
+    if (!chosen)
+        {
+            return;
+        }
+    const QString serial = session->serial;
+    if (chosen == openFiles)
+        {
+            monitorProcess(package, root_checkbox->isChecked());
+        }
+    else if (chosen == copy)
+        {
+            QGuiApplication::clipboard()->setText(package);
+        }
+    else if (chosen == forceStop || chosen == uninstall)
+        {
+            if (chosen == uninstall
+                && QMessageBox::warning(this, tr("Uninstall %1").arg(package), tr("Uninstall %1 from %2?\nIts data goes with it.").arg(package, serial),
+                                        QMessageBox::Yes | QMessageBox::No, QMessageBox::No) != QMessageBox::Yes)
+                {
+                    return;
+                }
+            const bool removing = chosen == uninstall;
+            const QString command = removing ? AppActions::uninstallCommand(package) : ProcessActions::forceStopCommand(package);
+            appsStatus_label->show();
+            appsStatus_label->setText(removing ? tr("Uninstalling %1...").arg(package) : tr("Force-stopping %1...").arg(package));
+            adb->executeAsync("-s " + serial + " shell " + command, this, [this, package, removing](const QString &output)
+            {
+                const QString said = output.trimmed();
+                if (removing)
+                    {
+                        appsStatus_label->setText(said.startsWith("Success") ? tr("Uninstalled %1").arg(package)
+                                                                              : tr("%1 not uninstalled: %2").arg(package, said.right(300)));
+                        refreshApps();
+                    }
+                else
+                    {
+                        appsStatus_label->setText(said.isEmpty() ? tr("Force-stopped %1").arg(package) : tr("%1: %2").arg(package, said.right(300)));
+                    }
+            }, 60000);
+        }
 }
 
 void FilesView::readShownTab()
@@ -604,6 +810,12 @@ void FilesView::deviceChanged(bool usable)
     ++partitionsRequest;
     ++appsRequest;
     appsRefresh_pushbutton->setEnabled(true);
+    //what was said of the device before; an install going on tells its end
+    if (!installer->isRunning())
+        {
+            appsStatus_label->clear();
+            appsStatus_label->hide();
+        }
     activity->stop();
     diskIo->stop();
     readShownTab();

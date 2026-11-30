@@ -103,6 +103,17 @@ def main():
         out(fixture("android8_toybox073/partitions.txt"))
     elif "dumpsys diskstats" in cmd:
         out(fixture("android8_toybox073/dumpsys_diskstats.txt"))
+        if "__APM_PACKAGES__" in cmd:
+            # the apps the user installed; one installed after Android last counted the sizes
+            out("__APM_PACKAGES__\npackage:com.example.app1\npackage:com.example.app2\npackage:com.example.fresh\n")
+    elif args[2:3] == ["install"]:
+        # an APK named "older" is an older version than the one installed
+        if "older" in os.path.basename(args[-1]) and "-d" not in args:
+            out("Performing Streamed Install\nadb: failed to install " + args[-1] + ": Failure [INSTALL_FAILED_VERSION_DOWNGRADE]\n")
+            sys.exit(1)
+        out("Performing Streamed Install\nSuccess\n")
+    elif "shell pm uninstall" in cmd:
+        out("Success\n")
     elif "__APM_DISK__" in cmd:
         out(fixture("android8_toybox073/diskstats_rounds.txt"))
         forever()

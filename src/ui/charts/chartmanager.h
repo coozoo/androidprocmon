@@ -30,7 +30,7 @@ class chartManager : public QWidget
     //here should be another property to store stats folder name
     //currently it's hardcoded
 public:
-    explicit chartManager(QWidget *parent = 0);
+    explicit chartManager(QWidget *parent);
     ~chartManager();
     QGridLayout *main_gridlayout;
     //all created charts list

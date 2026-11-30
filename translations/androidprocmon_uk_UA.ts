@@ -68,6 +68,72 @@
     </message>
 </context>
 <context>
+    <name>AppActions</name>
+    <message>
+        <source>A newer version of the app is installed.</source>
+        <translation>Встановлено новішу версію застосунку.</translation>
+    </message>
+    <message>
+        <source>The installed app is signed with another key: uninstall it first (its data goes with it).</source>
+        <translation>Встановлений застосунок підписано іншим ключем: спершу видаліть його (його дані теж зникнуть).</translation>
+    </message>
+    <message>
+        <source>The app is installed already.</source>
+        <translation>Застосунок уже встановлено.</translation>
+    </message>
+    <message>
+        <source>Not enough free space on the device.</source>
+        <translation>На пристрої недостатньо вільного місця.</translation>
+    </message>
+    <message>
+        <source>The app needs a newer Android.</source>
+        <translation>Застосунку потрібен новіший Android.</translation>
+    </message>
+    <message>
+        <source>The app is built for another processor (ABI).</source>
+        <translation>Застосунок зібрано для іншого процесора (ABI).</translation>
+    </message>
+    <message>
+        <source>A test-only build (android:testOnly): it installs only with adb install -t.</source>
+        <translation>Тестова збірка (android:testOnly): встановлюється лише через adb install -t.</translation>
+    </message>
+    <message>
+        <source>The phone refused: allow installing over USB in its developer options (Xiaomi: &quot;Install via USB&quot;), or confirm on the screen.</source>
+        <translation>Телефон відмовив: дозвольте встановлення через USB у параметрах розробника (Xiaomi: «Install via USB») або підтвердьте на екрані.</translation>
+    </message>
+    <message>
+        <source>Play Protect (or another verifier) refused the app.</source>
+        <translation>Play Protect (або інший перевіряльник) не пропустив застосунок.</translation>
+    </message>
+    <message>
+        <source>The APK is not signed.</source>
+        <translation>APK не підписано.</translation>
+    </message>
+    <message>
+        <source>Not an APK.</source>
+        <translation>Це не APK.</translation>
+    </message>
+    <message>
+        <source>The APK is damaged or incomplete.</source>
+        <translation>APK пошкоджений або неповний.</translation>
+    </message>
+    <message>
+        <source>The app comes in several APKs (splits): this is only one of them.</source>
+        <translation>Застосунок складається з кількох APK (splits): це лише один із них.</translation>
+    </message>
+    <message>
+        <source>adb ended with code %1</source>
+        <translation>adb завершився з кодом %1</translation>
+    </message>
+</context>
+<context>
+    <name>AppInstaller</name>
+    <message>
+        <source>adb did not start: %1</source>
+        <translation>adb не запустився: %1</translation>
+    </message>
+</context>
+<context>
     <name>ChartRulesFile</name>
     <message>
         <source>%1 at character %2</source>
@@ -343,6 +409,14 @@
         <translation>Немає такої теки (або її не прочитати: може знадобитися root)</translation>
     </message>
     <message numerus="yes">
+        <source>Watching %n folder(s) as %1 (run-as)</source>
+        <translation>
+            <numerusform>Відстежується %n тека від імені %1 (run-as)</numerusform>
+            <numerusform>Відстежуються %n теки від імені %1 (run-as)</numerusform>
+            <numerusform>Відстежується %n тек від імені %1 (run-as)</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
         <source>Watching %n folder(s)</source>
         <translation>
             <numerusform>Відстежується %n тека</numerusform>
@@ -351,8 +425,16 @@
         </translation>
     </message>
     <message>
+        <source>as %1 (run-as)</source>
+        <translation>від імені %1 (run-as)</translation>
+    </message>
+    <message>
         <source>(another user&apos;s process: root is needed)</source>
         <translation>(процес іншого користувача: потрібен root)</translation>
+    </message>
+    <message>
+        <source>(the app is not debuggable: root is needed)</source>
+        <translation>(застосунок не debuggable: потрібен root)</translation>
     </message>
     <message>
         <source>%1: reads %2 (from storage %3), writes %4 (to storage %5)</source>
@@ -445,10 +527,6 @@
         <translation>Ввід-вивід диска</translation>
     </message>
     <message>
-        <source>App storage</source>
-        <translation>Сховище застосунків</translation>
-    </message>
-    <message>
         <source>Folder</source>
         <translation>Тека</translation>
     </message>
@@ -481,10 +559,6 @@ Process: the files it has open (another app&apos;s needs root)</source>
     <message>
         <source>As root</source>
         <translation>Від root</translation>
-    </message>
-    <message>
-        <source>With su (rooted devices): apps&apos; own folders (/data/data/...) and other apps&apos; open files</source>
-        <translation>Через su (пристрої з root): власні теки застосунків (/data/data/...) і відкриті файли інших застосунків</translation>
     </message>
     <message>
         <source>Start</source>
@@ -523,16 +597,28 @@ Process: the files it has open (another app&apos;s needs root)</source>
         <translation>Тека на пристрої</translation>
     </message>
     <message>
-        <source>An app&apos;s own folder: /sdcard/Android/data/&lt;package&gt; (no root), /data/data/&lt;package&gt; (root)</source>
-        <translation>Власна тека застосунку: /sdcard/Android/data/&lt;пакет&gt; (без root), /data/data/&lt;пакет&gt; (root)</translation>
-    </message>
-    <message>
         <source>Process name (or &quot;Open files...&quot; in the process list)</source>
         <translation>Назва процесу (або «Відкриті файли...» у списку процесів)</translation>
     </message>
     <message>
-        <source>Every process with this name; a restarted app is found again</source>
-        <translation>Кожен процес з цією назвою; перезапущений застосунок знаходиться знову</translation>
+        <source>Apps</source>
+        <translation>Застосунки</translation>
+    </message>
+    <message>
+        <source>With su (rooted devices): apps&apos; own folders (/data/data/...) and other apps&apos; open files.
+Without it a debuggable app&apos;s are read as the app (run-as)</source>
+        <translation>Через su (пристрої з root): власні теки застосунків (/data/data/...) та відкриті файли інших застосунків.
+Без нього файли debuggable застосунку читаються від його імені (run-as)</translation>
+    </message>
+    <message>
+        <source>An app&apos;s own folder: /sdcard/Android/data/&lt;package&gt; (no root), /data/data/&lt;package&gt; (root, or run-as for a debuggable app)</source>
+        <translation>Власна тека застосунку: /sdcard/Android/data/&lt;package&gt; (без root), /data/data/&lt;package&gt; (root або run-as для debuggable застосунку)</translation>
+    </message>
+    <message>
+        <source>Every process with this name; a restarted app is found again.
+Without root only the shell&apos;s own processes and debuggable apps (run-as) can be read</source>
+        <translation>Усі процеси з цією назвою; перезапущений застосунок знаходиться знову.
+Без root можна читати лише власні процеси shell та debuggable застосунки (run-as)</translation>
     </message>
     <message>
         <source>What to watch?</source>
@@ -615,6 +701,16 @@ Process: the files it has open (another app&apos;s needs root)</source>
         <translation>dumpsys diskstats: розміри, які Android порахував востаннє (він рахує їх час від часу, а не одразу)</translation>
     </message>
     <message>
+        <source>Install APK...</source>
+        <translation>Встановити APK...</translation>
+    </message>
+    <message>
+        <source>Install an APK from this computer (adb install; an installed app keeps its data).
+An APK dropped on the list is installed too</source>
+        <translation>Встановити APK з цього комп&apos;ютера (adb install; встановлений застосунок зберігає свої дані).
+APK, перетягнутий на список, теж встановлюється</translation>
+    </message>
+    <message>
         <source>Filter: a part of the package</source>
         <translation>Фільтр: частина назви пакета</translation>
     </message>
@@ -639,8 +735,120 @@ Process: the files it has open (another app&apos;s needs root)</source>
         <translation>Усього</translation>
     </message>
     <message>
+        <source>User</source>
+        <translation>Користувача</translation>
+    </message>
+    <message>
+        <source>System</source>
+        <translation>Системний</translation>
+    </message>
+    <message>
         <source>No answer: %1</source>
         <translation>Немає відповіді: %1</translation>
+    </message>
+    <message>
+        <source>Install an APK</source>
+        <translation>Встановлення APK</translation>
+    </message>
+    <message>
+        <source>Android apps (*.apk)</source>
+        <translation>Застосунки Android (*.apk)</translation>
+    </message>
+    <message>
+        <source>No device to install to</source>
+        <translation>Немає пристрою, на який встановлювати</translation>
+    </message>
+    <message>
+        <source>Another APK is being installed: wait for it</source>
+        <translation>Уже встановлюється інший APK: дочекайтеся його</translation>
+    </message>
+    <message>
+        <source>Installing %1 on %2... (the phone may ask to confirm)</source>
+        <translation>Встановлення %1 на %2... (телефон може попросити підтвердження)</translation>
+    </message>
+    <message>
+        <source>Installed %1</source>
+        <translation>%1 встановлено</translation>
+    </message>
+    <message>
+        <source>%1 not installed: %2</source>
+        <translation>%1 не встановлено: %2</translation>
+    </message>
+    <message>
+        <source>Install an older version</source>
+        <translation>Встановлення старішої версії</translation>
+    </message>
+    <message>
+        <source>A newer version of this app is installed.
+Install %1 over it anyway (adb install -d)?</source>
+        <translation>Встановлено новішу версію цього застосунку.
+Усе одно встановити %1 поверх неї (adb install -d)?</translation>
+    </message>
+    <message>
+        <source>Open files...</source>
+        <translation>Відкриті файли...</translation>
+    </message>
+    <message>
+        <source>The files its processes open and close (File activity; root, or a debuggable app)</source>
+        <translation>Файли, які його процеси відкривають і закривають (Активність файлів; root або debuggable застосунок)</translation>
+    </message>
+    <message>
+        <source>Force-stop</source>
+        <translation>Примусово зупинити</translation>
+    </message>
+    <message>
+        <source>am force-stop: the app and all its processes end</source>
+        <translation>am force-stop: застосунок і всі його процеси завершуються</translation>
+    </message>
+    <message>
+        <source>Uninstall...</source>
+        <translation>Видалити...</translation>
+    </message>
+    <message>
+        <source>pm uninstall: the app and its data go</source>
+        <translation>pm uninstall: застосунок і його дані видаляються</translation>
+    </message>
+    <message>
+        <source>A part of the system: it can&apos;t be uninstalled</source>
+        <translation>Частина системи: її не можна видалити</translation>
+    </message>
+    <message>
+        <source>Copy package</source>
+        <translation>Копіювати пакет</translation>
+    </message>
+    <message>
+        <source>Uninstall %1</source>
+        <translation>Видалення %1</translation>
+    </message>
+    <message>
+        <source>Uninstall %1 from %2?
+Its data goes with it.</source>
+        <translation>Видалити %1 з %2?
+Його дані теж зникнуть.</translation>
+    </message>
+    <message>
+        <source>Uninstalling %1...</source>
+        <translation>Видалення %1...</translation>
+    </message>
+    <message>
+        <source>Force-stopping %1...</source>
+        <translation>Примусова зупинка %1...</translation>
+    </message>
+    <message>
+        <source>Uninstalled %1</source>
+        <translation>%1 видалено</translation>
+    </message>
+    <message>
+        <source>%1 not uninstalled: %2</source>
+        <translation>%1 не видалено: %2</translation>
+    </message>
+    <message>
+        <source>Force-stopped %1</source>
+        <translation>%1 примусово зупинено</translation>
+    </message>
+    <message>
+        <source>%1: %2</source>
+        <translation>%1: %2</translation>
     </message>
 </context>
 <context>
@@ -1849,6 +2057,10 @@ Toybox top рахує кожне ядро як 100% («800%cpu» на 8 ядра
     <message>
         <source>Downloading %1...</source>
         <translation>Завантаження %1...</translation>
+    </message>
+    <message>
+        <source>Neither the size nor a checksum of %1 is known: it can&apos;t be checked</source>
+        <translation>Невідомі ні розмір, ні контрольна сума %1: його не можна перевірити</translation>
     </message>
     <message>
         <source>Stop</source>

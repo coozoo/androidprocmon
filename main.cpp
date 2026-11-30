@@ -10,7 +10,7 @@
 #include <QDateTime>
 #include <QLoggingCategory>
 
-const QString APP_VERSION = "0.94";
+const QString APP_VERSION = "0.95";
 
 void qtLogger(QtMsgType type, const QMessageLogContext &context, const QString &msg)
 {

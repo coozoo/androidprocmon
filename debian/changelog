@@ -1,3 +1,13 @@
+androidprocmon (0.95) unstable; urgency=low
+
+  * Apps (Files tab): install an APK (button or drop), uninstall, force-stop, user or system app
+  * File activity without root for debuggable apps (run-as): their processes and private folders
+  * The device's status in the status bar; the AppImage starts on systems without Qt's plugins
+  * Zip links checked where they end up; downloads stop on a full disk; one update check at a time
+  * The open files of a watched process keep their rows (selection and scrolling stay)
+
+ -- Yuriy Kuzin <yuriykuzin@yahoo.com>  Mon, 30 Nov 2026 16:00:00 +0200
+
 androidprocmon (0.94) unstable; urgency=low
 
   * Devices: hot-plug, what is wrong and what to do, Wi-Fi debugging (pairing, switching from USB)
