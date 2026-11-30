@@ -95,6 +95,7 @@ adbViewer::adbViewer(QWidget *parent) : QWidget(parent)
     execute_mainwindow->setMinimumHeight(200);
     execute_mainwindow->setMinimumWidth(150);
     execute_dock = new adbExecute(execute_mainwindow);
+    views = {logcatView, processListView, topMonitorView, dumpsysMonitorView, cpuMonitorView, systemInfoView, filesView, execute_mainwindow};
     execute_dock->setadbBinary(getadbBinary());
     connect(this, &adbViewer::androidDeviceChanged, execute_dock, &adbExecute::on_androidDeviceChanged);
 
@@ -154,6 +155,12 @@ adbViewer::adbViewer(QWidget *parent) : QWidget(parent)
 /*everything should be killed hope I didn't miss something*/
 adbViewer::~adbViewer()
 {
+    //the views hold adb and session: they go first. Some sit in mainContainer's tabs (not children here) and
+    //may be gone already
+    for (const QPointer<QWidget> &view : std::as_const(views))
+        {
+            delete view.data();
+        }
 }
 
 /*connect top spinbox timeout to dumpsys*/

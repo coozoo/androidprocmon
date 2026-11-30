@@ -10,6 +10,7 @@
 #ifndef ADBVIEWER_H
 #define ADBVIEWER_H
 
+#include <QPointer>
 #include <QApplication>
 #include <QMainWindow>
 #include <QObject>
@@ -99,7 +100,7 @@ public:
     void chooseWhenListed(const QString &serial);
     //Connect over Wi-Fi (pairing, or switching over from USB)
     void openWifiDialog();
-    explicit adbViewer(QWidget *parent = nullptr);
+    explicit adbViewer(QWidget *parent);
     ~adbViewer();
 
     QGridLayout *main_gridlayout;
@@ -186,6 +187,8 @@ public:
 private:
     AdbClient *adb;
     DeviceSession session;
+    //everything holding adb or session, deleted before them
+    QList<QPointer<QWidget>> views;
     QString strDateTimeFile;
     QString androidDevice;
     QString androidSDK="";

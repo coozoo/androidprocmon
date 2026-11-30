@@ -3,6 +3,7 @@
 #include "fileactivitymonitor.h"
 
 #include <QHash>
+#include <QSet>
 #include <QTextStream>
 #include "parsers.h"
 #include "processactions.h"
@@ -135,8 +136,7 @@ void FileActivityMonitor::applyFilesRound(const QString &text, const QString &ti
             asApp = true;
         }
     const QList<FileSystem::ProcessFiles> now = FileSystem::parseProcessFiles(text);
-    //the files open now
-    files_model->setRowCount(0);
+    showOpenFiles(now);
     QStringList notes;
     if (asApp)
         {
@@ -153,15 +153,6 @@ void FileActivityMonitor::applyFilesRound(const QString &text, const QString &ti
                                                               : tr("(the app is not debuggable: root is needed)"));
                         }
                     notes << QString("%1: %2").arg(process.pid).arg(process.error) + why;
-                    continue;
-                }
-            for (auto it = process.fds.cbegin(); it != process.fds.cend(); ++it)
-                {
-                    auto *pid = new QStandardItem();
-                    pid->setData(process.pid, Qt::DisplayRole);
-                    auto *fd = new QStandardItem();
-                    fd->setData(it.key(), Qt::DisplayRole);
-                    files_model->appendRow({pid, fd, new QStandardItem(it.value())});
                 }
         }
     //how much it reads and writes: from io, between the rounds
@@ -211,6 +202,51 @@ void FileActivityMonitor::applyFilesRound(const QString &text, const QString &ti
     if (eventCount != added)
         {
             emit eventsAdded(int(eventCount - added));
+        }
+}
+
+void FileActivityMonitor::showOpenFiles(const QList<FileSystem::ProcessFiles> &now)
+{
+    //changed in place: the rows still open keep their place, so the selection and the scrolling stay
+    QHash<QPair<qint64, int>, QString> open;
+    for (const FileSystem::ProcessFiles &process : now)
+        {
+            for (auto it = process.fds.cbegin(); it != process.fds.cend(); ++it)
+                {
+                    open.insert({process.pid, it.key()}, it.value());
+                }
+        }
+    QSet<QPair<qint64, int>> shown;
+    for (int row = files_model->rowCount() - 1; row >= 0; --row)
+        {
+            const QPair<qint64, int> key{files_model->item(row, 0)->data(Qt::DisplayRole).toLongLong(),
+                                         files_model->item(row, 1)->data(Qt::DisplayRole).toInt()};
+            const auto file = open.constFind(key);
+            if (file == open.constEnd())
+                {
+                    files_model->removeRow(row);
+                    continue;
+                }
+            shown.insert(key);
+            if (files_model->item(row, 2)->text() != file.value())
+                {
+                    files_model->item(row, 2)->setText(file.value());
+                }
+        }
+    for (const FileSystem::ProcessFiles &process : now)
+        {
+            for (auto it = process.fds.cbegin(); it != process.fds.cend(); ++it)
+                {
+                    if (shown.contains({process.pid, it.key()}))
+                        {
+                            continue;
+                        }
+                    auto *pid = new QStandardItem();
+                    pid->setData(process.pid, Qt::DisplayRole);
+                    auto *fd = new QStandardItem();
+                    fd->setData(it.key(), Qt::DisplayRole);
+                    files_model->appendRow({pid, fd, new QStandardItem(it.value())});
+                }
         }
 }
 

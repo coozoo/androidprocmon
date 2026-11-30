@@ -223,7 +223,8 @@ void MainWindow::checkForUpdates(bool asked)
                 }
             return;
         }
-    m_updateAsked = asked;
+    //the daily check running when the user asks: its answer is shown; the user's stays shown when the daily one comes
+    m_updateAsked = asked || (m_updateAsked && m_releaseCheck->isChecking());
     QSettings().setValue(kLastUpdateCheck, QDateTime::currentDateTime());
     m_releaseCheck->check();
 }

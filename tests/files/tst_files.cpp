@@ -213,6 +213,24 @@ private slots:
         QVERIFY(status.last()[0].toString().endsWith("(another user's process: root is needed)"));
     }
 
+    // the open files change in place: a row still open stays the same row (the selection on it stays)
+    void openFilesInPlace()
+    {
+        AdbClient adb;
+        FileActivityMonitor monitor(&adb);
+        monitor.applyFilesRound("__APM_PROC__ 7\nlrwx------ 1 u u 64 2026-11-29 10:00 3 -> /a\nlrwx------ 1 u u 64 2026-11-29 10:00 4 -> /b\n", "t0", 0);
+        QCOMPARE(monitor.openFiles()->rowCount(), 2);
+        const QPersistentModelIndex kept(monitor.openFiles()->index(1, 2));
+        QCOMPARE(kept.data().toString(), QString("/b"));
+        monitor.applyFilesRound("__APM_PROC__ 7\nlrwx------ 1 u u 64 2026-11-29 10:00 4 -> /b\nlrwx------ 1 u u 64 2026-11-29 10:00 5 -> /c\n", "t1", 1);
+        QVERIFY(kept.isValid());
+        QCOMPARE(kept.data().toString(), QString("/b"));
+        QStringList files;
+        for (int row = 0; row < monitor.openFiles()->rowCount(); ++row)
+            files << monitor.openFiles()->index(row, 1).data().toString() + ":" + monitor.openFiles()->index(row, 2).data().toString();
+        QCOMPARE(files, QStringList({"4:/b", "5:/c"}));
+    }
+
     void appActions()
     {
         using namespace AppActions;

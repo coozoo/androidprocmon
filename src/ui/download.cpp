@@ -16,6 +16,12 @@ Download::Result Download::toFile(QWidget *parent, const QString &title, const Q
                                   const QString &path, qint64 size, QCryptographicHash::Algorithm algorithm,
                                   const QByteArray &sum, QString *error)
 {
+    //something to tell a whole file by: its checksum or at least its size
+    if (sum.isEmpty() && size <= 0)
+        {
+            *error = QCoreApplication::translate("Updater", "Neither the size nor a checksum of %1 is known: it can't be checked").arg(url.fileName());
+            return Failed;
+        }
     QFile file(path);
     if (!file.open(QIODevice::WriteOnly | QIODevice::Truncate))
         {
@@ -34,12 +40,18 @@ Download::Result Download::toFile(QWidget *parent, const QString &title, const Q
     progress.setWindowTitle(title);
     progress.setWindowModality(Qt::WindowModal);
     progress.setMinimumDuration(0);
-    QObject::connect(reply, &QNetworkReply::readyRead, reply, [&]()
+    // a full disk: the download stops there rather than ending as a file that is short
+    QString writeError;
+    const auto save = [&](const QByteArray &chunk)
     {
-        const QByteArray chunk = reply->readAll();
         hash.addData(chunk);
-        file.write(chunk);
-    });
+        if (writeError.isEmpty() && file.write(chunk) != chunk.size())
+            {
+                writeError = QCoreApplication::translate("Updater", "Could not write %1: %2").arg(path, file.errorString());
+                reply->abort();
+            }
+    };
+    QObject::connect(reply, &QNetworkReply::readyRead, reply, [&]() { save(reply->readAll()); });
     QObject::connect(reply, &QNetworkReply::downloadProgress, &progress, [&](qint64 received, qint64 total)
     {
         const qint64 whole = total > 0 ? total : size;
@@ -55,13 +67,16 @@ Download::Result Download::toFile(QWidget *parent, const QString &title, const Q
     QEventLoop loop;
     QObject::connect(reply, &QNetworkReply::finished, &loop, &QEventLoop::quit);
     loop.exec();
-    const QByteArray rest = reply->readAll();
-    hash.addData(rest);
-    file.write(rest);
+    save(reply->readAll());
+    if (writeError.isEmpty() && !file.flush())
+        {
+            writeError = QCoreApplication::translate("Updater", "Could not write %1: %2").arg(path, file.errorString());
+        }
     file.close();
     progress.reset();
-    const bool stopped = stoppedByHand && reply->error() == QNetworkReply::OperationCanceledError;
-    const QString why = reply->error() == QNetworkReply::NoError ? QString()
+    const bool stopped = stoppedByHand && writeError.isEmpty() && reply->error() == QNetworkReply::OperationCanceledError;
+    const QString why = !writeError.isEmpty() ? writeError
+                        : reply->error() == QNetworkReply::NoError ? QString()
                         : reply->error() == QNetworkReply::OperationCanceledError
                         ? QCoreApplication::translate("Updater", "nothing came for a minute")
                         : reply->errorString();
