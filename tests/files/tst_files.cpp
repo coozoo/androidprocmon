@@ -6,6 +6,7 @@
 #include "diskiomonitor.h"
 #include "fileactivitymonitor.h"
 #include "filesystem.h"
+#include "processactions.h"
 #include "parsers.h"
 #include "testutil.h"
 
@@ -188,6 +189,39 @@ private slots:
         monitor.applyFilesRound("", "2026-11-29 10:00:09.000", 3.0);
         out += "none running:\nstatus: " + status.last()[0].toString() + "\n";
         APM_COMPARE_GOLDEN("files_process_monitor", out);
+    }
+
+    // an app's process without root: run-as where the app is debuggable, the reason where it isn't
+    void processMonitorAsApp()
+    {
+        AdbClient adb;
+        adb.setBinary("/nonexistent/adb");
+        FileActivityMonitor monitor(&adb);
+        QSignalSpy status(&monitor, &FileActivityMonitor::status);
+        const QStringList rs = rounds(testutil::fixture("android8_toybox073/process_files.txt"), FileSystem::filesMarker());
+        monitor.watchProcess("serial", "com.example.app:remote", 2, false);
+        monitor.applyFilesRound(ProcessActions::runAsMarker() + "\n" + rs[0], "2026-11-29 10:00:00.000", 0);
+        QVERIFY(status.last()[0].toString().startsWith("as com.example.app (run-as); "));
+        QVERIFY(monitor.openFiles()->rowCount() > 0);
+        monitor.watchProcess("serial", "com.example.app", 2, false);
+        monitor.applyFilesRound(rs[2], "2026-11-29 10:00:03.000", 0);
+        QVERIFY2(status.last()[0].toString().endsWith("Permission denied (the app is not debuggable: root is needed)"), qPrintable(status.last()[0].toString()));
+        // as root: no run-as
+        monitor.watchProcess("serial", "com.example.app", 2, true);
+        monitor.applyFilesRound(rs[2], "2026-11-29 10:00:03.000", 0);
+        QVERIFY(status.last()[0].toString().endsWith("(another user's process: root is needed)"));
+    }
+
+    void folderWatchAsApp()
+    {
+        AdbClient adb;
+        adb.setBinary("/nonexistent/adb");
+        FileActivityMonitor monitor(&adb);
+        QSignalSpy status(&monitor, &FileActivityMonitor::status);
+        monitor.watchFolder("serial", "/data/data/com.example.app", true, false);
+        monitor.applyWatchLines({ProcessActions::runAsMarker(), FileSystem::watchMarker() + " 3"});
+        QCOMPARE(status.last()[0].toString(), QString("Watching 3 folder(s) as com.example.app (run-as)"));
+        QCOMPARE(monitor.events()->rowCount(), 0);
     }
 };
 

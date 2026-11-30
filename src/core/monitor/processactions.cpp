@@ -10,6 +10,7 @@ namespace ProcessActions {
 
 namespace {
 const char kExitMarker[] = "__APM_RC__";
+const char kRunAsMarker[] = "__APM_RUNAS__";
 }
 
 QString signalName(Signal signal)
@@ -88,6 +89,26 @@ QString packageOf(const QString &processName)
     //java packages: two or more dot separated parts, no paths, no kernel threads in brackets
     static const QRegularExpression package("^[A-Za-z][A-Za-z0-9_]*(\\.[A-Za-z0-9_]+)+$");
     return package.match(name).hasMatch() ? name : QString();
+}
+
+QString packageOfFolder(const QString &folder)
+{
+    static const QRegularExpression privateFolder("^/data/(?:data|user/\\d+|user_de/\\d+)/([^/]+)(?:/|$)");
+    const QRegularExpressionMatch match = privateFolder.match(folder.trimmed());
+    return match.hasMatch() ? packageOf(match.captured(1)) : QString();
+}
+
+QString asAppOrShell(const QString &package, const QString &command)
+{
+    //run-as answers "package not debuggable" (or is not there) for the others
+    const QString app = Shell::quote(package);
+    return QString("if run-as %1 true >/dev/null 2>&1; then echo %2; exec run-as %1 sh -c %3; else %4; fi")
+        .arg(app, kRunAsMarker, Shell::quote(command), command);
+}
+
+QString runAsMarker()
+{
+    return kRunAsMarker;
 }
 
 } // namespace ProcessActions

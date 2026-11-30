@@ -37,6 +37,12 @@ QString withExitCode(const QString &command);
 Outcome interpret(const QString &output);
 //the package of an app process ("com.example.app:remote" -> "com.example.app"); empty for others
 QString packageOf(const QString &processName);
+//the package whose private folder this is (/data/data/<package>/..., /data/user/0/<package>/...); empty for others
+QString packageOfFolder(const QString &folder);
+//The command as the app's own user (run-as), where the app is debuggable: without root that is the only way
+//into another app's files and /proc/PID/fd. As the shell elsewhere. Runs as the app: runAsMarker() is the first line.
+QString asAppOrShell(const QString &package, const QString &command);
+QString runAsMarker();
 
 } // namespace ProcessActions
 

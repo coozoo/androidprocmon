@@ -131,7 +131,8 @@ QWidget *FilesView::activityPage()
     interval_spinbox->setToolTip(tr("How often the open files are read (a file open for less time may not be seen)"));
     root_checkbox = new QCheckBox(tr("As root"));
     root_checkbox->setObjectName("filesRootCheck");
-    root_checkbox->setToolTip(tr("With su (rooted devices): apps' own folders (/data/data/...) and other apps' open files"));
+    root_checkbox->setToolTip(tr("With su (rooted devices): apps' own folders (/data/data/...) and other apps' open files.\n"
+                                 "Without it a debuggable app's are read as the app (run-as)"));
     start_pushbutton = new QPushButton(tr("Start"));
     start_pushbutton->setObjectName("filesStartButton");
     filter_lineedit = new QLineEdit();
@@ -244,12 +245,14 @@ void FilesView::updateMode()
         {
             target_combobox->addItems({"/sdcard", "/sdcard/Download", "/sdcard/DCIM", "/sdcard/Android/data", "/data/local/tmp"});
             target_combobox->lineEdit()->setPlaceholderText(tr("Folder on the device"));
-            target_combobox->setToolTip(tr("An app's own folder: /sdcard/Android/data/<package> (no root), /data/data/<package> (root)"));
+            target_combobox->setToolTip(tr("An app's own folder: /sdcard/Android/data/<package> (no root), "
+                                           "/data/data/<package> (root, or run-as for a debuggable app)"));
         }
     else
         {
             target_combobox->lineEdit()->setPlaceholderText(tr("Process name (or \"Open files...\" in the process list)"));
-            target_combobox->setToolTip(tr("Every process with this name; a restarted app is found again"));
+            target_combobox->setToolTip(tr("Every process with this name; a restarted app is found again.\n"
+                                           "Without root only the shell's own processes and debuggable apps (run-as) can be read"));
         }
     if (!typed.isEmpty() && typed.startsWith('/') == folder)
         {
