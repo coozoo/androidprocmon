@@ -74,9 +74,10 @@ adbViewer::adbViewer(QWidget *parent) : QWidget(parent)
     main_gridlayout->addLayout(toolbar_hboxlayout, 0, 0);
     deviceStatus_label = new QLabel();
     deviceStatus_label->setObjectName("deviceStatusLabel");
-    deviceStatus_label->setWordWrap(true);
     deviceStatus_label->setTextFormat(Qt::RichText);
-    deviceStatus_label->setStyleSheet("QLabel { background-color : #fff3cd; color : black; padding: 3px; }");
+    deviceStatus_label->setStyleSheet("QLabel { background-color : #fff3cd; color : black; padding: 1px 3px; }");
+    //one line in the window's status bar (MainWindow moves it there): a long text is cut, whole in the tooltip
+    deviceStatus_label->setSizePolicy(QSizePolicy::Ignored, QSizePolicy::Preferred);
     deviceStatus_label->setVisible(false);
     main_gridlayout->addWidget(deviceStatus_label, 1, 0);
     //and add toolbox to main layout
@@ -340,6 +341,7 @@ void adbViewer::updateDeviceStatus()
             text += (text.isEmpty() ? QString() : " ") + tr("The monitors stopped with %1 and start again when it is back.").arg(resumeSerial);
         }
     deviceStatus_label->setText("<img src=\":/images/alert.png\" width=\"16\" height=\"16\"> " + text.toHtmlEscaped());
+    deviceStatus_label->setToolTip(text);
     deviceStatus_label->setVisible(!text.isEmpty());
 }
 

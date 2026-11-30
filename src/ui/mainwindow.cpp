@@ -130,6 +130,8 @@ MainWindow::MainWindow(QWidget *parent) :
     m_adbMissingLabel->setVisible(PlatformToolsDialog::adbMissing());
     connect(m_adbMissingLabel, &QLabel::linkActivated, this, &MainWindow::getPlatformTools);
     ui->statusBar->addPermanentWidget(m_adbMissingLabel);
+    //what is wrong with adb or the device: on the left of the status bar rather than above the tabs
+    ui->statusBar->addWidget(form->adbViewer_cont->deviceStatus_label, 1);
     // once a day, a while after the start: the window first
     QSettings s;
     const QDateTime lastCheck = s.value(kLastUpdateCheck).toDateTime();
