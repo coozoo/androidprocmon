@@ -686,9 +686,19 @@ private slots:
         tabs->setCurrentIndex(3);
         QTRY_VERIFY_WITH_TIMEOUT(files->apps_tableview->model()->rowCount() > 0, 5000);
         QAbstractItemModel *apps = files->apps_tableview->model();
-        out << QString("apps: %1, data column hidden: %2").arg(apps->rowCount()).arg(files->apps_tableview->isColumnHidden(2));
-        out << "biggest: " + apps->index(0, 0).data().toString() + " " + apps->index(0, 4).data().toString();
+        out << QString("apps: %1, data column hidden: %2").arg(apps->rowCount()).arg(files->apps_tableview->isColumnHidden(3));
+        out << "biggest: " + apps->index(0, 0).data().toString() + " " + apps->index(0, 1).data().toString() + " " + apps->index(0, 5).data().toString();
         out << "summary starts: " + w<QLabel>("appsSummaryLabel")->text().section(QChar(0x2022), 0, 1);
+        QStringList userApps;
+        for (int r = 0; r < apps->rowCount(); ++r)
+            if (apps->index(r, 1).data().toString() == "User")
+                userApps << apps->index(r, 0).data().toString() + " [" + apps->index(r, 5).data().toString() + "]";
+        userApps.sort();
+        out << "user apps: " + userApps.join(", ");
+        // an APK from this computer: its path as one argument, the list read again after it
+        files->installApk("/home/me/apks/My App.apk");
+        QTRY_COMPARE_WITH_TIMEOUT(w<QLabel>("appsStatusLabel")->text(), QString("Installed My App.apk"), 5000);
+        QTRY_VERIFY_WITH_TIMEOUT(files->apps_tableview->model()->rowCount() > 0 && w<QPushButton>("appsRefreshButton")->isEnabled(), 5000);
         // disk I/O: the two recorded readings
         tabs->setCurrentIndex(2);
         w<QPushButton>("diskStartButton")->click();

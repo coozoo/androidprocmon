@@ -9,9 +9,10 @@ partitions: 9 (memory ones and the same storage twice hidden)
   /data/enc_user ecryptfs 24.8 GiB 35%
   /data/knox/secure_fs/enc_media ecryptfs 24.8 GiB 35%
 all: 15
-apps: 330, data column hidden: 1
-biggest: com.google.android.gms 1.3 GiB
+apps: 331, data column hidden: 1
+biggest: com.google.android.gms System 1.3 GiB
 summary starts: Latency: 3ms [512B Data Write] • Data-Free: 16.0 GiB free of 24.8 GiB (64%) 
+user apps: com.example.app1 [48.0 kB], com.example.app2 [206 MiB], com.example.fresh []
 disk sda rates: yes, read since boot 145 GiB
 disk sdd rates: yes, read since boot 556 kB
 disk dm-0 rates: yes, read since boot 20.5 GiB
@@ -35,7 +36,8 @@ open now: 4
 status: 17102: reads <rate> (from storage <rate>), writes <rate> (to storage <rate>)
 adb calls:
 -s 0123456789abcdef shell echo __APM_FS__ df; df -k; echo __APM_FS__ mounts; cat /proc/mounts; echo __APM_FS__ end
--s 0123456789abcdef shell dumpsys diskstats
+-s 0123456789abcdef shell dumpsys diskstats; echo __APM_PACKAGES__; pm list packages -3
+-s 0123456789abcdef install -r /home/me/apks/My App.apk
 -s 0123456789abcdef shell while true; do cat /proc/diskstats; echo __APM_DISK__; sleep 2; done
 -s 0123456789abcdef shell trap "" PIPE; nl=$(printf "\nx"); IFS=${nl%x}; set -f; d=$(find "/sdcard/Download" -type d 2>/dev/null | head -n 500); set --; for x in $d; do set -- "$@" "$x:acewrDMmynd0ux"; done; echo "__APM_WATCH__ $#"; inotifyd - "$@" & w=$!; while sleep 2; do echo __APM_WATCH__ || break; done; kill $w
 -s 0123456789abcdef shell if run-as 'com.android.systemui' true >/dev/null 2>&1; then echo __APM_RUNAS__; exec run-as 'com.android.systemui' sh -c 'while true; do for p in $(pidof "com.android.systemui"); do echo "__APM_PROC__ $p"; ls -l /proc/$p/fd 2>&1; echo __APM_IO__; cat /proc/$p/io 2>&1; done; echo __APM_FILES__; sleep 2; done'; else while true; do for p in $(pidof "com.android.systemui"); do echo "__APM_PROC__ $p"; ls -l /proc/$p/fd 2>&1; echo __APM_IO__; cat /proc/$p/io 2>&1; done; echo __APM_FILES__; sleep 2; done; fi

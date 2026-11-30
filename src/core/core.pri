@@ -31,6 +31,7 @@ CORE_HEADERS = \
     $$PWD/monitor/cpumonitor.h \
     $$PWD/monitor/threadmonitor.h \
     $$PWD/monitor/processactions.h \
+    $$PWD/monitor/appactions.h \
     $$PWD/monitor/rowcap.h \
     $$PWD/monitor/diskiomonitor.h \
     $$PWD/monitor/fileactivitymonitor.h \
@@ -62,6 +63,7 @@ CORE_SOURCES = \
     $$PWD/monitor/cpumonitor.cpp \
     $$PWD/monitor/threadmonitor.cpp \
     $$PWD/monitor/processactions.cpp \
+    $$PWD/monitor/appactions.cpp \
     $$PWD/monitor/diskiomonitor.cpp \
     $$PWD/monitor/fileactivitymonitor.cpp \
     $$PWD/update/releasecheck.cpp

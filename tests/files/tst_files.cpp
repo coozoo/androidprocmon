@@ -3,6 +3,7 @@
  */
 #include <QSignalSpy>
 #include <QTest>
+#include "appactions.h"
 #include "diskiomonitor.h"
 #include "fileactivitymonitor.h"
 #include "filesystem.h"
@@ -210,6 +211,29 @@ private slots:
         monitor.watchProcess("serial", "com.example.app", 2, true);
         monitor.applyFilesRound(rs[2], "2026-11-29 10:00:03.000", 0);
         QVERIFY(status.last()[0].toString().endsWith("(another user's process: root is needed)"));
+    }
+
+    void appActions()
+    {
+        using namespace AppActions;
+        QCOMPARE(installArguments("SER", "/home/me/My App.apk", false), QStringList({"-s", "SER", "install", "-r", "/home/me/My App.apk"}));
+        QCOMPARE(installArguments("SER", "a.apk", true), QStringList({"-s", "SER", "install", "-r", "-d", "a.apk"}));
+        QVERIFY(interpretInstall("Performing Streamed Install\nSuccess\n", 0).ok);
+        // adb before 1.0.40 ends with 0 after a failure
+        const InstallResult older = interpretInstall("Performing Streamed Install\nadb: failed to install a.apk: Failure [INSTALL_FAILED_VERSION_DOWNGRADE]\n", 0);
+        QVERIFY(!older.ok);
+        QVERIFY(older.downgrade());
+        QCOMPARE(older.message, QString("A newer version of the app is installed."));
+        const InstallResult signedOther = interpretInstall("Failure [INSTALL_FAILED_UPDATE_INCOMPATIBLE: Package com.example.app signatures do not match previously installed version; ignoring!]", 1);
+        QCOMPARE(signedOther.code, QString("INSTALL_FAILED_UPDATE_INCOMPATIBLE"));
+        QCOMPARE(signedOther.message, QString("The installed app is signed with another key: uninstall it first (its data goes with it). "
+                                              "(Package com.example.app signatures do not match previously installed version; ignoring!)"));
+        QCOMPARE(interpretInstall("Failure [INSTALL_FAILED_SOMETHING_NEW: what Android said]", 1).message, QString("what Android said"));
+        QCOMPARE(interpretInstall("adb: failed to stat x.apk: No such file or directory\n", 1).message, QString("adb: failed to stat x.apk: No such file or directory"));
+        QCOMPARE(interpretInstall("", 1).message, QString("adb ended with code 1"));
+        QCOMPARE(parsePackages("package:com.example.a\r\npackage:com.example.b uid:10180\n\nWARNING: linker: x\n"), QSet<QString>({"com.example.a", "com.example.b"}));
+        QCOMPARE(uninstallCommand("com.example.app"), QString("pm uninstall 'com.example.app'"));
+        QCOMPARE(uninstallCommand("x'; reboot; '"), QString("pm uninstall 'x'\\''; reboot; '\\'''"));
     }
 
     void folderWatchAsApp()
