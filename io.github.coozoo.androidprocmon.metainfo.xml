@@ -18,7 +18,8 @@
       <li>A console to run shell commands on the device, in tabs, with history and path completion</li>
       <li>The process list as a task manager, and CPU and memory of a process from top and dumpsys meminfo</li>
       <li>CPU load, frequency and temperature of each core; the device's system information</li>
-      <li>File activity of a folder or a process, partitions, disk I/O and app storage</li>
+      <li>File activity of a folder or a process, partitions, disk I/O</li>
+      <li>The apps with their sizes: install an APK, uninstall, force-stop</li>
       <li>Live charts of the collected data, saved as CSV logs and images</li>
       <li>Devices over USB or Wi-Fi, with what to do when one cannot be used</li>
     </ul>
@@ -50,6 +51,7 @@
   </categories>
   <content_rating type="oars-1.1"/>
   <releases>
+    <release version="0.95" date="2026-11-30"/>
     <release version="0.94" date="2026-11-29"/>
     <release version="0.93" date="2026-11-29"/>
     <release version="0.92" date="2025-09-07"/>

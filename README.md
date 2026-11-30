@@ -362,11 +362,13 @@ If everything fine you will see devices list on the top of "ADB manager" tab aft
    ### Files
    The "Files" tab:
    * **File activity**, what happens to files, live, with a filter by path and csv export:
-     * a folder (and its subfolders): files created, written, renamed, deleted, by any app. Shared storage (`/sdcard`, an app's `/sdcard/Android/data/<package>`) needs no root; an app's private folder (`/data/data/<package>`) needs "As root" on a rooted device. Reads and closes (a lot of them) are shown when asked.
-     * a process: the files it has open, which it opens and closes, how much it reads and writes. "Open files..." in the process list's menu starts it for that process. Without root Android shows only the shell's own processes; an app's needs "As root". A restarted app is found again by its name.
+     * a folder (and its subfolders): files created, written, renamed, deleted, by any app. Shared storage (`/sdcard`, an app's `/sdcard/Android/data/<package>`) needs no root; an app's private folder (`/data/data/<package>`) needs "As root" on a rooted device, or is read as the app (`run-as`) when the app is debuggable. Reads and closes (a lot of them) are shown when asked.
+     * a process: the files it has open, which it opens and closes, how much it reads and writes. "Open files..." in the process list's menu starts it for that process. Without root Android shows only the shell's own processes and those of debuggable apps (read as the app with `run-as`, as a developer's own build is); any other app's needs "As root". A restarted app is found again by its name.
    * **Partitions**: every mounted one with its type, read-only or not, size, used, free and a usage bar ("All" also shows the ones in memory).
    * **Disk I/O**: read and write rate and busy time of each disk, charts and `diskio.csv`.
-   * **App storage**: the size of every app (code, data on Android 9+, cache) as Android counted it last, sortable and filterable, and the totals.
+   * **Apps**: every app with its size (code, data on Android 9+, cache) as Android counted it last, whether the user installed it or it is a part of the system, sortable and filterable, and the totals.
+     * **Install APK...**, or an APK dropped on the list: `adb install` keeping the app's data; why it failed in words, and an older version over a newer one when you agree.
+     * right click: the app's open files, force-stop, uninstall (apps the user installed, asked first), copy the package.
 
    <img src="docs/screenshots/files.png" width="49%"></img> <img src="docs/screenshots/partitions.png" width="49%"></img>
 
