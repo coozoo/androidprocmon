@@ -88,7 +88,8 @@ CpuMonitorView::CpuMonitorView(AdbClient *adbClient, const DeviceSession *device
     auto *topLayout = new QVBoxLayout(top);
     topLayout->setContentsMargins(0, 0, 0, 0);
     topLayout->addLayout(toolbar);
-    topLayout->addWidget(tables);
+    //the tables take the height, the toolbar stays one row
+    topLayout->addWidget(tables, 1);
     auto *splitter = new QSplitter(Qt::Vertical);
     splitter->addWidget(top);
     splitter->addWidget(charts_scrollarea);

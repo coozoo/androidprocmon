@@ -33,6 +33,7 @@
 #include "chartmanager.h"
 #include "chartrealtime.h"
 #include "maincontainer.h"
+#include "cpumonitorview.h"
 #include "processlistview.h"
 #include "logcatview.h"
 #include "adbexecute.h"
@@ -609,6 +610,16 @@ private slots:
         QCOMPARE(w<QPushButton>("cpuStartStopButton")->text(), QString("Stop"));
         w<QPushButton>("cpuStartStopButton")->click();
         QTRY_COMPARE_WITH_TIMEOUT(w<QPushButton>("cpuStartStopButton")->text(), QString("Start"), 5000);
+        // a tall window: the tables get the height, the toolbar keeps to its row at the top
+        {
+            DeviceSession session;
+            CpuMonitorView tall(container->adbViewer_cont->adbClient(), &session);
+            tall.resize(900, 1600);
+            tall.show();
+            QVERIFY(QTest::qWaitForWindowExposed(&tall));
+            auto *start = tall.findChild<QPushButton *>("cpuStartStopButton");
+            QVERIFY2(start->y() < 20, qPrintable(QString::number(start->y())));
+        }
         QString out = dumpTable("cpuCoresTable", 9);
         out += "thermal: label shown=" + QString::number(!w<QLabel>("cpuThermalLabel")->isHidden())
                + " status=[" + w<QLabel>("cpuStatusLabel")->text() + "]\n";
