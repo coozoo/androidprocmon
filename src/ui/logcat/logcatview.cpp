@@ -22,6 +22,7 @@
 #include <QStyle>
 #include <QTextStream>
 #include <QVBoxLayout>
+#include <memory>
 #include "logcathighlighter.h"
 #include "shellquote.h"
 #include "parsers.h"
@@ -41,6 +42,33 @@ QToolButton *toolButton(const QString &objectName, const QIcon &icon, const QStr
     button->setToolTip(toolTip);
     button->setAutoRaise(true);
     return button;
+}
+
+/* keeps a log view at its end while it is there: from the first lines on, also when the text
+ * comes while the view is hidden or not laid out yet (QPlainTextEdit follows only when visible
+ * and already at the bottom). Scrolled up, it stays; back at the bottom, it follows again.
+ */
+void followEnd(QPlainTextEdit *edit)
+{
+    QScrollBar *bar = edit->verticalScrollBar();
+    auto following = std::make_shared<bool>(true);
+    auto moving = std::make_shared<bool>(false);
+    QObject::connect(bar, &QScrollBar::valueChanged, edit, [bar, following, moving](int value) {
+        if (!*moving)
+            {
+                *following = value >= bar->maximum();
+            }
+    });
+    QObject::connect(bar, &QScrollBar::rangeChanged, edit, [bar, following, moving](int, int maximum) {
+        //cleared, or shorter than the view: at the end again
+        if (*following || bar->value() >= maximum)
+            {
+                *following = true;
+                *moving = true;
+                bar->setValue(maximum);
+                *moving = false;
+            }
+    });
 }
 }
 
@@ -143,6 +171,7 @@ LogcatView::LogcatView(AdbClient *adbClient, QWidget *parent) : QGroupBox(parent
     logcatAllResultADB_plaintextedit->setLineWrapMode(QPlainTextEdit::NoWrap);
     logcatAllResultADB_plaintextedit->setFont(QFontDatabase::systemFont(QFontDatabase::FixedFont));
     highlighter = new LogcatHighlighter(logcatAllResultADB_plaintextedit->document());
+    followEnd(logcatAllResultADB_plaintextedit);
     unfocus_toolbutton = toolButton("logcatUnfocusButton", st->standardIcon(QStyle::SP_TitleBarNormalButton), QString(),
                                     tr("Show the controls again (Esc)"));
     unfocus_toolbutton->setParent(logcatAllResultADB_plaintextedit);
@@ -154,6 +183,7 @@ LogcatView::LogcatView(AdbClient *adbClient, QWidget *parent) : QGroupBox(parent
     logcatFiltered_plaintextedit = new QPlainTextEdit();
     logcatFiltered_plaintextedit->setObjectName("logcatFilteredText");
     logcatFiltered_plaintextedit->setReadOnly(true);
+    followEnd(logcatFiltered_plaintextedit);
     //chekcbox to enable filtering
     enableFilter_checkbox = new QCheckBox();
     enableFilter_checkbox->setObjectName("logcatFilterEnableCheck");

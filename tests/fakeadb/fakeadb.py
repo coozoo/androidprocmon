@@ -162,6 +162,10 @@ def main():
         out({"com.example.app": "4321\n"}.get(app, ""))
     elif "logcat" in cmd:
         out(fixture("synthetic/logcat_threadtime.txt"))
+        # a busy device: the log keeps coming, a chunk every 0.2 s
+        for _ in range(int(os.environ.get("FAKEADB_LOGCAT_CHUNKS", "0"))):
+            time.sleep(0.2)
+            out(fixture("synthetic/logcat_threadtime.txt") * 20)
         forever()
     elif "dumpsys meminfo" in cmd:
         app = shlex.split(args[-1])[0]

@@ -809,6 +809,37 @@ private slots:
         APM_COMPARE_GOLDEN("ui_logcat", out + takeAdbCalls());
     }
 
+    // the log follows its end while the view is at the bottom, from the first lines on;
+    // scrolled up it stays where the user looks, and follows again once back at the bottom
+    void logcatFollowsTheEnd()
+    {
+        qputenv("FAKEADB_LOGCAT_CHUNKS", "1000");
+        QPlainTextEdit *all = w<QPlainTextEdit>("logcatAllText");
+        QScrollBar *bar = all->verticalScrollBar();
+        all->clear();
+        w<QCheckBox>("logcatEnableCheck")->click();
+        const auto lines = [all] { return all->blockCount(); };
+        QTRY_VERIFY_WITH_TIMEOUT(lines() > 500, 10000);
+        QTRY_VERIFY(bar->maximum() > 0);
+
+        QCOMPARE(bar->value(), bar->maximum());
+        // scrolled up by the user
+        bar->triggerAction(QAbstractSlider::SliderToMinimum);
+        const int before = lines();
+        QTRY_VERIFY_WITH_TIMEOUT(lines() > before + 300, 10000);
+        QCOMPARE(bar->value(), 0);
+        // back at the bottom
+        bar->triggerAction(QAbstractSlider::SliderToMaximum);
+        const int again = lines();
+        QTRY_VERIFY_WITH_TIMEOUT(lines() > again + 300, 10000);
+        QCOMPARE(bar->value(), bar->maximum());
+        w<QCheckBox>("logcatEnableCheck")->click();
+        QTRY_VERIFY_WITH_TIMEOUT(all->toPlainText().contains("Adb closed"), 5000);
+        qunsetenv("FAKEADB_LOGCAT_CHUNKS");
+        all->clear();
+        takeAdbCalls();
+    }
+
     void console()
     {
         QLineEdit *input = w<QLineEdit>("consoleInput");
