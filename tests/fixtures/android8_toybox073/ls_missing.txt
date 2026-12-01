@@ -1,0 +1,2 @@
+/system/bin/sh: cd: /nope: No such file or directory
+__APM_NODIR__

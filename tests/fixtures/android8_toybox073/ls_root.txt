@@ -1,0 +1,89 @@
+__APM_LS__
+directory|0|1794563939|dr-xr-xr-x|root|root|acct
+regular file|225|0|-rw-r--r--|root|root|android.hardware.drm@1.0-service.widevine.rc
+regular file|45005|0|-rw-r--r--|root|root|audit_filter_table
+symbolic link|50|0|lrwxrwxrwx|root|root|bugreports
+directory|4096|1640988325|drwxrwx---|system|cache|cache
+symbolic link|13|0|lrwxrwxrwx|root|root|charger
+directory|0|1|drwxr-xr-x|root|root|config
+symbolic link|17|0|lrwxrwxrwx|root|root|d
+directory|4096|1794563941|drwxrwx--x|system|system|data
+regular file|996|0|-rw-------|root|root|default.prop
+directory|4740|1794563940|drwxr-xr-x|root|root|dev
+directory|4096|1640988198|drwxrwx--x|radio|system|efs
+symbolic link|11|0|lrwxrwxrwx|root|root|etc
+symbolic link|9|1794563939|lrwxrwxrwx|root|root|factory
+regular file|943|0|-rw-r-----|root|root|fstab.goldfish
+regular file|1002|0|-rw-r-----|root|root|fstab.ranchu
+regular file|1609|0|-rw-r-----|root|root|fstab.samsungexynos8890
+regular file|1058|0|-rw-r-----|root|root|fstab.samsungexynos8890.fwup
+regular file|3213400|0|-rwxr-x---|root|root|init
+regular file|3319|0|-rwxr-x---|root|root|init.baseband.rc
+regular file|3201|0|-rwxr-x---|root|root|init.container.rc
+regular file|1595|0|-rwxr-x---|root|root|init.environ.rc
+regular file|3535|0|-rwxr-x---|root|root|init.goldfish.rc
+regular file|1509|0|-rwxr-x---|root|root|init.gps.rc
+regular file|3397|0|-rwxr-x---|root|root|init.ranchu.rc
+regular file|61979|0|-rwxr-x---|root|root|init.rc
+regular file|377|0|-rwxr-x---|root|root|init.rilmptcp.rc
+regular file|39870|0|-rwxr-x---|root|root|init.samsungexynos8890.rc
+regular file|12329|0|-rwxr-x---|root|root|init.samsungexynos8890.usb.rc
+regular file|6774|0|-rwxr-x---|root|root|init.usb.configfs.rc
+regular file|6924|0|-rwxr-x---|root|root|init.usb.rc
+regular file|4280|0|-rwxr-x---|root|root|init.wifi.rc
+regular file|497|0|-rwxr-x---|root|root|init.zygote32.rc
+regular file|2108|0|-rwxr-x---|root|root|init.zygote64_32.rc
+directory|60|0|drwxr-xr-x|root|root|lib
+directory|260|1794563939|drwxr-xr-x|root|system|mnt
+regular file|54390|0|-rw-r--r--|root|root|nonplat_file_contexts
+regular file|1834|0|-rw-r--r--|root|root|nonplat_hwservice_contexts
+regular file|7048|0|-rw-r--r--|root|root|nonplat_property_contexts
+regular file|7951|0|-rw-r--r--|root|root|nonplat_seapp_contexts
+regular file|25049|0|-rw-r--r--|root|root|nonplat_service_contexts
+directory|60|0|drwxr-xr-x|root|root|oem
+directory|60|1794563939|drwxr-xr-x|system|system|persdata
+regular file|25645|0|-rw-r--r--|root|root|plat_file_contexts
+regular file|5243|0|-rw-r--r--|root|root|plat_hwservice_contexts
+regular file|4323|0|-rw-r--r--|root|root|plat_property_contexts
+regular file|860|0|-rw-r--r--|root|root|plat_seapp_contexts
+regular file|12848|0|-rw-r--r--|root|root|plat_service_contexts
+regular file|2088|0|-rw-r--r--|root|root|postrecovery.do
+directory|40|1794563939|drwxrwx--x|system|system|preload
+directory|0|0|dr-xr-xr-x|root|root|proc
+regular file|1509|0|-rw-r--r--|root|root|publiccert.pem
+directory|40|1659672789|drwx------|root|root|root
+directory|200|0|drwxr-x---|root|root|sbin
+symbolic link|21|0|lrwxrwxrwx|root|root|sdcard
+regular file|596993|0|-rw-r--r--|root|root|sepolicy
+regular file|1030|0|-rw-r--r--|root|root|sepolicy_version
+directory|120|1794563949|drwxr-xr-x|root|root|storage
+directory|0|1794563938|dr-xr-xr-x|root|root|sys
+directory|4096|1640988143|drwxr-xr-x|root|root|system
+regular file|323|0|-rw-r--r--|root|root|ueventd.goldfish.rc
+regular file|323|0|-rw-r--r--|root|root|ueventd.ranchu.rc
+regular file|5361|0|-rw-r--r--|root|root|ueventd.rc
+regular file|9447|0|-rw-r--r--|root|root|ueventd.samsungexynos8890.rc
+symbolic link|14|0|lrwxrwxrwx|root|root|vendor
+regular file|289|0|-rw-r--r--|root|root|vndservice_contexts
+__APM_LINK__ f
+/data/user_de/0/com.android.shell/files/bugreports
+bugreports
+__APM_LINK__ f
+/sbin/charger
+charger
+__APM_LINK__ d
+/sys/kernel/debug
+d
+__APM_LINK__ d
+/system/etc
+etc
+__APM_LINK__ d
+/data/app
+factory
+__APM_LINK__ d
+/storage/self/primary
+sdcard
+__APM_LINK__ d
+/system/vendor
+vendor
+__APM_END__

@@ -9,6 +9,7 @@ CORE_HEADERS = \
     $$PWD/parsers/logcatentry.h \
     $$PWD/parsers/systeminfo.h \
     $$PWD/parsers/filesystem.h \
+    $$PWD/parsers/remotefiles.h \
     $$PWD/adb/adbclient.h \
     $$PWD/adb/adberror.h \
     $$PWD/adb/devicewatcher.h \
@@ -35,6 +36,7 @@ CORE_HEADERS = \
     $$PWD/monitor/rowcap.h \
     $$PWD/monitor/diskiomonitor.h \
     $$PWD/monitor/fileactivitymonitor.h \
+    $$PWD/monitor/filetransfer.h \
     $$PWD/update/releasecheck.h
 
 CORE_SOURCES = \
@@ -43,6 +45,7 @@ CORE_SOURCES = \
     $$PWD/parsers/logcatentry.cpp \
     $$PWD/parsers/systeminfo.cpp \
     $$PWD/parsers/filesystem.cpp \
+    $$PWD/parsers/remotefiles.cpp \
     $$PWD/adb/adbclient.cpp \
     $$PWD/adb/adberror.cpp \
     $$PWD/adb/devicewatcher.cpp \
@@ -66,6 +69,7 @@ CORE_SOURCES = \
     $$PWD/monitor/appactions.cpp \
     $$PWD/monitor/diskiomonitor.cpp \
     $$PWD/monitor/fileactivitymonitor.cpp \
+    $$PWD/monitor/filetransfer.cpp \
     $$PWD/update/releasecheck.cpp
 
 HEADERS += $$CORE_HEADERS
