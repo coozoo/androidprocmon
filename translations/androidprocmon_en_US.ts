@@ -997,11 +997,19 @@ Its data goes with it.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>%1 is not running</source>
+        <source>%1 crashed (PID %2)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>%1: PID %2</source>
+        <source>%1 is not responding</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 is not running; its lines are shown once it starts</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1: PID %2; followed when it starts again</source>
         <translation type="unfinished"></translation>
     </message>
     <message>

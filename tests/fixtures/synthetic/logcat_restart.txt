@@ -1,0 +1,16 @@
+11-28 19:40:01.123  4076  4090 I ActivityManager: Start proc 4321:com.example.app/u0a77 for activity com.example.app/.Main
+11-28 19:40:01.200  4321  4321 D Main    : first run
+11-28 19:40:01.250  5000  5000 I Other   : not the app
+11-28 19:40:02.330  4321  4321 E AndroidRuntime: FATAL EXCEPTION: main
+11-28 19:40:02.331  4321  4321 E AndroidRuntime: Process: com.example.app, PID: 4321
+11-28 19:40:02.332  4321  4321 E AndroidRuntime: java.lang.IllegalStateException: boom
+11-28 19:40:02.333  4321  4321 E AndroidRuntime: 	at com.example.app.Main.onCreate(Main.java:12)
+11-28 19:40:02.400  4076  4092 W ActivityManager:   Force finishing activity com.example.app/.Main
+11-28 19:40:02.500  4076  4101 I ActivityManager: Process com.example.app (pid 4321) has died: fg  TOP
+11-28 19:40:03.000  4076  4090 I ActivityManager: Start proc 4500:com.example.app/u0a77 for activity com.example.app/.Main
+11-28 19:40:03.100  4500  4500 D Main    : second run
+11-28 19:40:03.150  4510  4510 I ActivityManager: Start proc 4510:com.example.application/u0a78 for service com.example.application/.Sync
+11-28 19:40:03.200  5000  5000 I Other   : still not the app
+11-28 19:40:04.000  4076  4095 E ActivityManager: ANR in com.example.app (com.example.app/.Main)
+11-28 19:40:04.001  4076  4095 E ActivityManager: PID: 4500
+11-28 19:40:05.000  4600  4600 F DEBUG   : pid: 4600, tid: 4600, name: other  >>> com.example.other <<<

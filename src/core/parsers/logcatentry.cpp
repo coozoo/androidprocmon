@@ -68,13 +68,14 @@ bool Filter::matches(const Entry &entry) const
 {
     if (!entry.valid)
         {
-            return tags.isEmpty() && pids.isEmpty();
+            return tags.isEmpty() && pids.isEmpty() && package.isEmpty();
         }
     if (levelRank(entry.level) < levelRank(minLevel))
         {
             return false;
         }
-    if (!pids.isEmpty() && !pids.contains(entry.pid))
+    if (!pids.isEmpty() && !pids.contains(entry.pid)
+        && (package.isEmpty() || appEvent(entry, package).kind == AppEvent::Kind::None))
         {
             return false;
         }
@@ -90,6 +91,72 @@ bool Filter::matches(const Entry &entry) const
             return false;
         }
     return true;
+}
+
+namespace {
+bool isOf(const QString &process, const QString &package)
+{
+    return process == package || (process.startsWith(package) && process.at(package.size()) == QLatin1Char(':'));
+}
+}
+
+AppEvent appEvent(const Entry &entry, const QString &package)
+{
+    AppEvent event;
+    if (!entry.valid || package.isEmpty() || !entry.message.contains(package))
+        {
+            return event;
+        }
+    const auto found = [&](AppEvent::Kind kind, const QRegularExpressionMatch &match, int pidGroup, int nameGroup)
+    {
+        if (match.hasMatch() && isOf(match.captured(nameGroup), package))
+            {
+                event.kind = kind;
+                event.pid = pidGroup > 0 ? match.captured(pidGroup).toInt() : -1;
+                return true;
+            }
+        return false;
+    };
+    if (entry.tag == QLatin1String("ActivityManager"))
+        {
+            //"Start proc 4321:com.example.app/u0a77 for activity ...", before Android 7: "Start proc com.example.app for activity ...: pid=4321 uid=..."
+            static const QRegularExpression started("^Start proc (\\d+):([^/\\s]+)/");
+            static const QRegularExpression startedOld("^Start proc ([^\\s]+) for .*\\bpid=(\\d+)");
+            //"Process com.example.app (pid 4321) has died", "Killing 4321:com.example.app/u0a77 (adj 906): empty"
+            static const QRegularExpression died("^Process ([^\\s]+) \\(pid (\\d+)\\) has died");
+            static const QRegularExpression killed("^Killing (\\d+):([^/\\s]+)/");
+            //"ANR in com.example.app (com.example.app/.Main)"
+            static const QRegularExpression anr("^ANR in ([^\\s]+)");
+            found(AppEvent::Kind::Started, started.match(entry.message), 1, 2)
+                || found(AppEvent::Kind::Started, startedOld.match(entry.message), 2, 1)
+                || found(AppEvent::Kind::Died, died.match(entry.message), 2, 1)
+                || found(AppEvent::Kind::Died, killed.match(entry.message), 1, 2)
+                || found(AppEvent::Kind::NotResponding, anr.match(entry.message), 0, 1);
+        }
+    else if (entry.tag == QLatin1String("AndroidRuntime"))
+        {
+            //after "FATAL EXCEPTION: main": "Process: com.example.app, PID: 4321"
+            static const QRegularExpression crashed("^Process: ([^,\\s]+), PID: (\\d+)");
+            found(AppEvent::Kind::Crashed, crashed.match(entry.message), 2, 1);
+        }
+    else if (entry.tag == QLatin1String("DEBUG"))
+        {
+            //a native crash: "pid: 4321, tid: 4400, name: RenderThread  >>> com.example.app <<<"
+            static const QRegularExpression native("^pid: (\\d+), tid: \\d+, name: .*>>> ([^\\s]+) <<<");
+            found(AppEvent::Kind::Crashed, native.match(entry.message), 1, 2);
+        }
+    return event;
+}
+
+bool isCrash(const Entry &entry)
+{
+    if (!entry.valid)
+        {
+            return false;
+        }
+    const int rank = levelRank(entry.level);
+    return rank == 5 || (rank == 4 && entry.tag == QLatin1String("AndroidRuntime"))
+           || (rank == 4 && entry.tag == QLatin1String("ActivityManager") && entry.message.startsWith(QLatin1String("ANR in ")));
 }
 
 QStringList Filter::splitTags(const QString &text)
