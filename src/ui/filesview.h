@@ -1,6 +1,6 @@
 /* Author: Yuriy Kuzin
  * Files tab: file activity (a folder watched, or the open files of one process), partitions, disk I/O, the apps
- * (their storage, installing an APK, uninstalling).
+ * (their storage, installing an APK, uninstalling), the device's folders (Browse).
  */
 #ifndef FILESVIEW_H
 #define FILESVIEW_H
@@ -23,6 +23,7 @@
 #include "devicesession.h"
 #include "diskiomonitor.h"
 #include "fileactivitymonitor.h"
+#include "filebrowserview.h"
 
 class FilesView : public QWidget
 {
@@ -69,6 +70,8 @@ public:
     AppInstaller *installer;
     QTableView *apps_tableview;
     QStandardItemModel *apps_model;
+    //browse
+    FileBrowserView *browser;
 
     void setSessionFolder(const QString &folder);
     void setChartRange(int seconds);
@@ -80,6 +83,10 @@ signals:
 public slots:
     //the open files of this process (from the process list), as root when asked
     void monitorProcess(const QString &name, bool asRoot);
+    //what happens in this folder (and its subfolders), as root when asked
+    void watchFolder(const QString &folder, bool asRoot);
+    //the device's folders, at this one
+    void browse(const QString &folder);
     //installs the APK on the device (adb install -r), the apps are read again after it
     void installApk(const QString &apk, bool allowDowngrade = false);
     //another device: what runs stops, what was read is read again when seen
