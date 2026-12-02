@@ -191,6 +191,12 @@ def main():
             out("Performing Streamed Install\nadb: failed to install " + args[-1] + ": Failure [INSTALL_FAILED_VERSION_DOWNGRADE]\n")
             sys.exit(1)
         out("Performing Streamed Install\nSuccess\n")
+    elif "pm list packages -s -u; echo __APM_INSTALLED__" in cmd:
+        # the system's apps; one uninstalled for the user
+        out("package:android\npackage:com.example.bloat\npackage:com.android.systemui\n__APM_INSTALLED__\n"
+            "package:android\npackage:com.android.systemui\n")
+    elif "shell cmd package install-existing" in cmd:
+        out("Package " + shlex.split(args[-1])[0] + " installed for user: 0\n")
     elif "shell pm uninstall" in cmd:
         out("Success\n")
     elif "__APM_DISK__" in cmd:

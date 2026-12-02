@@ -905,6 +905,22 @@ Process: the files it has open (another app&apos;s needs root)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>&lt;b&gt;%1&lt;/b&gt; is a part of the system of %2.&lt;br&gt;&lt;br&gt;It is removed for the phone&apos;s user (pm uninstall --user 0) and its data goes; its copy in the system stays, so &quot;Restore system app...&quot; (or a factory reset) brings it back.&lt;br&gt;&lt;br&gt;Without some parts of the system the phone can misbehave or not start: remove only what you know.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>&lt;b&gt;%1&lt;/b&gt; is uninstalled from %2 (pm uninstall).&lt;br&gt;&lt;br&gt;Its data goes with it.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Yes, uninstall %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Uninstall</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Browse</source>
         <translation type="unfinished"></translation>
     </message>
@@ -1008,6 +1024,14 @@ Without root only the shell&apos;s own processes and debuggable apps (run-as) ca
     <message>
         <source>Install an APK from this computer (adb install; an installed app keeps its data).
 An APK dropped on the list is installed too</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Restore system app...</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>A system app uninstalled for the phone&apos;s user back (cmd package install-existing)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -1116,7 +1140,27 @@ Install %1 over it anyway (adb install -d)?</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>A part of the system: it can&apos;t be uninstalled</source>
+        <source>No system app is uninstalled for the phone&apos;s user</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Restore system app</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Uninstalled for the phone&apos;s user:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Restoring %1...</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Restored %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 not restored: %2</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -1128,16 +1172,19 @@ Install %1 over it anyway (adb install -d)?</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Uninstall %1 from %2?
-Its data goes with it.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <source>Uninstalling %1...</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Force-stopping %1...</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>A part of the system: removed for the phone&apos;s user, it can be restored</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Uninstalled %1 for the phone&apos;s user (Restore system app... brings it back)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>

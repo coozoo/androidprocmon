@@ -64,6 +64,7 @@ public:
     //apps
     QPushButton *appsRefresh_pushbutton;
     QPushButton *appsInstall_pushbutton;
+    QPushButton *appsRestore_pushbutton;
     QLineEdit *appsFilter_lineedit;
     QLabel *appsStatus_label;
     QLabel *appsSummary_label;
@@ -91,6 +92,10 @@ public slots:
     void installApk(const QString &apk, bool allowDowngrade = false);
     //another device: what runs stops, what was read is read again when seen
     void deviceChanged(bool usable);
+    //asks first (a box to tick); a part of the system is removed for the phone's user only
+    void uninstallApp(const QString &package);
+    //a system app uninstalled for the user back: the removed ones are listed to choose from
+    void restoreSystemApp();
 
 protected:
     void showEvent(QShowEvent *event) override;
@@ -125,6 +130,9 @@ private:
     bool usableDevice = false;
     bool partitionsStale = true;
     bool appsStale = true;
+    //the apps the user installed (the rest is the system's), as the list was read last
+    QSet<QString> userPackages;
+    bool packagesKnown = false;
     //an answer for a device chosen before is dropped
     int partitionsRequest = 0;
     int appsRequest = 0;

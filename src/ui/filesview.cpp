@@ -3,7 +3,10 @@
 #include "filesview.h"
 
 #include <QClipboard>
+#include <QCheckBox>
 #include <QDateTime>
+#include <QDialog>
+#include <QDialogButtonBox>
 #include <QDir>
 #include <QDragEnterEvent>
 #include <QDropEvent>
@@ -13,6 +16,9 @@
 #include <QGuiApplication>
 #include <QHBoxLayout>
 #include <QHeaderView>
+#include <QInputDialog>
+#include <QLabel>
+#include <QPushButton>
 #include <QMenu>
 #include <QMessageBox>
 #include <QMimeData>
@@ -82,6 +88,43 @@ void setUpTable(QTableView *table)
     table->setSelectionBehavior(QAbstractItemView::SelectRows);
     table->setEditTriggers(QAbstractItemView::NoEditTriggers);
     table->horizontalHeader()->setStretchLastSection(true);
+}
+
+/* uninstalling asks with a box to tick: Enter or a quick click on a default button can't remove an app.
+ * A system app is removed for the phone's user and can be put back (Restore system app...)
+ */
+bool confirmUninstall(QWidget *parent, const QString &package, const QString &serial, bool systemApp)
+{
+    QDialog dialog(parent);
+    dialog.setObjectName("uninstallDialog");
+    dialog.setWindowTitle(FilesView::tr("Uninstall %1").arg(package));
+    auto *text = new QLabel(systemApp
+        ? FilesView::tr("<b>%1</b> is a part of the system of %2.<br><br>It is removed for the phone's user "
+                        "(pm uninstall --user 0) and its data goes; its copy in the system stays, so "
+                        "\"Restore system app...\" (or a factory reset) brings it back.<br><br>"
+                        "Without some parts of the system the phone can misbehave or not start: "
+                        "remove only what you know.").arg(package.toHtmlEscaped(), serial.toHtmlEscaped())
+        : FilesView::tr("<b>%1</b> is uninstalled from %2 (pm uninstall).<br><br>Its data goes with it.")
+              .arg(package.toHtmlEscaped(), serial.toHtmlEscaped()));
+    text->setWordWrap(true);
+    text->setTextFormat(Qt::RichText);
+    auto *sure = new QCheckBox(FilesView::tr("Yes, uninstall %1").arg(package));
+    sure->setObjectName("uninstallConfirmCheck");
+    auto *buttons = new QDialogButtonBox(QDialogButtonBox::Cancel);
+    QPushButton *remove = buttons->addButton(FilesView::tr("Uninstall"), QDialogButtonBox::DestructiveRole);
+    remove->setObjectName("uninstallButton");
+    remove->setEnabled(false);
+    remove->setAutoDefault(false);
+    buttons->button(QDialogButtonBox::Cancel)->setDefault(true);
+    QObject::connect(sure, &QCheckBox::toggled, remove, &QPushButton::setEnabled);
+    QObject::connect(remove, &QPushButton::clicked, &dialog, &QDialog::accept);
+    QObject::connect(buttons, &QDialogButtonBox::rejected, &dialog, &QDialog::reject);
+    auto *layout = new QVBoxLayout(&dialog);
+    layout->addWidget(text);
+    layout->addWidget(sure);
+    layout->addWidget(buttons);
+    dialog.resize(460, dialog.sizeHint().height());
+    return dialog.exec() == QDialog::Accepted && sure->isChecked();
 }
 
 //bytes shown readable, sorted as numbers
@@ -542,6 +585,9 @@ QWidget *FilesView::appsPage()
     appsInstall_pushbutton->setObjectName("appsInstallButton");
     appsInstall_pushbutton->setToolTip(tr("Install an APK from this computer (adb install; an installed app keeps its data).\n"
                                           "An APK dropped on the list is installed too"));
+    appsRestore_pushbutton = new QPushButton(tr("Restore system app..."));
+    appsRestore_pushbutton->setObjectName("appsRestoreButton");
+    appsRestore_pushbutton->setToolTip(tr("A system app uninstalled for the phone's user back (cmd package install-existing)"));
     appsFilter_lineedit = new QLineEdit();
     appsFilter_lineedit->setObjectName("appsFilterEdit");
     appsFilter_lineedit->setPlaceholderText(tr("Filter: a part of the package"));
@@ -574,6 +620,7 @@ QWidget *FilesView::appsPage()
     auto *toolbar = new QHBoxLayout();
     toolbar->addWidget(appsRefresh_pushbutton);
     toolbar->addWidget(appsInstall_pushbutton);
+    toolbar->addWidget(appsRestore_pushbutton);
     toolbar->addWidget(appsFilter_lineedit, 1);
     auto *page = new QWidget();
     auto *layout = new QVBoxLayout(page);
@@ -584,6 +631,7 @@ QWidget *FilesView::appsPage()
     appsStatus_label->hide();
     connect(appsRefresh_pushbutton, &QPushButton::clicked, this, &FilesView::refreshApps);
     connect(appsInstall_pushbutton, &QPushButton::clicked, this, &FilesView::chooseApk);
+    connect(appsRestore_pushbutton, &QPushButton::clicked, this, &FilesView::restoreSystemApp);
     connect(appsFilter_lineedit, &QLineEdit::textChanged, appsSort, &QSortFilterProxyModel::setFilterFixedString);
     connect(apps_tableview, &QTableView::customContextMenuRequested, this, &FilesView::appsMenu);
     connect(installer, &AppInstaller::finished, this, &FilesView::installFinished);
@@ -614,6 +662,8 @@ void FilesView::refreshApps()
         const int at = int(output.indexOf(packagesMarker));
         const QString diskstats = at < 0 ? output : output.left(at);
         const QSet<QString> userApps = at < 0 ? QSet<QString>() : AppActions::parsePackages(output.mid(at + packagesMarker.size()));
+        userPackages = userApps;
+        packagesKnown = at >= 0;
         const FileSystem::AppStorage storage = FileSystem::parseAppStorage(diskstats);
         apps_model->setRowCount(0);
         bool hasData = false;
@@ -757,8 +807,8 @@ void FilesView::appsMenu(const QPoint &pos)
     QAction *forceStop = menu.addAction(tr("Force-stop"));
     forceStop->setToolTip(tr("am force-stop: the app and all its processes end"));
     QAction *uninstall = menu.addAction(tr("Uninstall..."));
-    uninstall->setToolTip(userApp ? tr("pm uninstall: the app and its data go") : tr("A part of the system: it can't be uninstalled"));
-    uninstall->setEnabled(userApp);
+    uninstall->setToolTip(userApp ? tr("pm uninstall: the app and its data go")
+                                  : tr("A part of the system: removed for the phone's user, it can be restored"));
     menu.addSeparator();
     QAction *copy = menu.addAction(tr("Copy package"));
     QAction *chosen = menu.exec(apps_tableview->viewport()->mapToGlobal(pos));
@@ -779,33 +829,92 @@ void FilesView::appsMenu(const QPoint &pos)
         {
             QGuiApplication::clipboard()->setText(package);
         }
-    else if (chosen == forceStop || chosen == uninstall)
+    else if (chosen == uninstall)
         {
-            if (chosen == uninstall
-                && QMessageBox::warning(this, tr("Uninstall %1").arg(package), tr("Uninstall %1 from %2?\nIts data goes with it.").arg(package, serial),
-                                        QMessageBox::Yes | QMessageBox::No, QMessageBox::No) != QMessageBox::Yes)
-                {
-                    return;
-                }
-            const bool removing = chosen == uninstall;
-            const QString command = removing ? AppActions::uninstallCommand(package) : ProcessActions::forceStopCommand(package);
+            uninstallApp(package);
+        }
+    else if (chosen == forceStop)
+        {
             appsStatus_label->show();
-            appsStatus_label->setText(removing ? tr("Uninstalling %1...").arg(package) : tr("Force-stopping %1...").arg(package));
-            adb->executeAsync("-s " + serial + " shell " + command, this, [this, package, removing](const QString &output)
+            appsStatus_label->setText(tr("Force-stopping %1...").arg(package));
+            adb->executeAsync("-s " + serial + " shell " + ProcessActions::forceStopCommand(package), this, [this, package](const QString &output)
             {
                 const QString said = output.trimmed();
-                if (removing)
-                    {
-                        appsStatus_label->setText(said.startsWith("Success") ? tr("Uninstalled %1").arg(package)
-                                                                              : tr("%1 not uninstalled: %2").arg(package, said.right(300)));
-                        refreshApps();
-                    }
-                else
-                    {
-                        appsStatus_label->setText(said.isEmpty() ? tr("Force-stopped %1").arg(package) : tr("%1: %2").arg(package, said.right(300)));
-                    }
+                appsStatus_label->setText(said.isEmpty() ? tr("Force-stopped %1").arg(package) : tr("%1: %2").arg(package, said.right(300)));
             }, 60000);
         }
+}
+
+void FilesView::uninstallApp(const QString &package)
+{
+    if (!usableDevice || ProcessActions::packageOf(package) != package)
+        {
+            return;
+        }
+    //not known as the user's (the list not read): asked as a part of the system, removed only for the user
+    const bool systemApp = !packagesKnown || !userPackages.contains(package);
+    const QString serial = session->serial;
+    if (!confirmUninstall(this, package, serial, systemApp))
+        {
+            return;
+        }
+    appsStatus_label->show();
+    appsStatus_label->setText(tr("Uninstalling %1...").arg(package));
+    const QString command = systemApp ? AppActions::uninstallSystemCommand(package) : AppActions::uninstallCommand(package);
+    adb->executeAsync("-s " + serial + " shell " + command, this, [this, package, systemApp](const QString &output)
+    {
+        const QString said = output.trimmed();
+        if (said.startsWith("Success"))
+            {
+                appsStatus_label->setText(systemApp ? tr("Uninstalled %1 for the phone's user (Restore system app... brings it back)").arg(package)
+                                                    : tr("Uninstalled %1").arg(package));
+            }
+        else
+            {
+                appsStatus_label->setText(tr("%1 not uninstalled: %2").arg(package, said.right(300)));
+            }
+        refreshApps();
+    }, 60000);
+}
+
+void FilesView::restoreSystemApp()
+{
+    if (!usableDevice)
+        {
+            return;
+        }
+    const QString serial = session->serial;
+    appsRestore_pushbutton->setEnabled(false);
+    adb->executeAsync("-s " + serial + " shell " + AppActions::removedSystemPackagesCommand(), this, [this, serial](const QString &output)
+    {
+        appsRestore_pushbutton->setEnabled(true);
+        if (serial != session->serial)
+            {
+                return;
+            }
+        const QStringList removed = AppActions::parseRemovedSystemPackages(output);
+        appsStatus_label->show();
+        if (removed.isEmpty())
+            {
+                appsStatus_label->setText(tr("No system app is uninstalled for the phone's user"));
+                return;
+            }
+        bool ok = false;
+        const QString package = QInputDialog::getItem(this, tr("Restore system app"), tr("Uninstalled for the phone's user:"), removed, 0, false, &ok);
+        if (!ok || package.isEmpty() || serial != session->serial)
+            {
+                return;
+            }
+        appsStatus_label->setText(tr("Restoring %1...").arg(package));
+        adb->executeAsync("-s " + serial + " shell " + AppActions::restoreCommand(package), this, [this, package](const QString &answer)
+        {
+            const QString said = answer.trimmed();
+            //"Package com.example installed for user: 0"
+            appsStatus_label->setText(said.contains("installed for user") ? tr("Restored %1").arg(package)
+                                                                          : tr("%1 not restored: %2").arg(package, said.right(300)));
+            refreshApps();
+        }, 60000);
+    });
 }
 
 void FilesView::readShownTab()
@@ -835,6 +944,9 @@ void FilesView::deviceChanged(bool usable)
     usableDevice = usable;
     partitionsStale = true;
     appsStale = true;
+    //which apps are the user's is read again for this device
+    packagesKnown = false;
+    userPackages.clear();
     ++partitionsRequest;
     ++appsRequest;
     appsRefresh_pushbutton->setEnabled(true);

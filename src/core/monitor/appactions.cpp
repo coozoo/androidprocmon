@@ -95,6 +95,45 @@ QString uninstallCommand(const QString &package)
     return "pm uninstall " + Shell::quote(package);
 }
 
+QString uninstallSystemCommand(const QString &package)
+{
+    return "pm uninstall --user 0 " + Shell::quote(package);
+}
+
+QString restoreCommand(const QString &package)
+{
+    return "cmd package install-existing " + Shell::quote(package);
+}
+
+namespace {
+const char kInstalledMarker[] = "__APM_INSTALLED__";
+}
+
+QString removedSystemPackagesCommand()
+{
+    return QString("pm list packages -s -u; echo %1; pm list packages -s").arg(kInstalledMarker);
+}
+
+QStringList parseRemovedSystemPackages(const QString &output)
+{
+    const int at = int(output.indexOf(kInstalledMarker));
+    if (at < 0)
+        {
+            return {};
+        }
+    const QSet<QString> installed = parsePackages(output.mid(at + int(qstrlen(kInstalledMarker))));
+    QStringList removed;
+    for (const QString &package : parsePackages(output.left(at)))
+        {
+            if (!installed.contains(package))
+                {
+                    removed << package;
+                }
+        }
+    removed.sort();
+    return removed;
+}
+
 } // namespace AppActions
 
 AppInstaller::AppInstaller(QObject *parent) : QObject(parent)

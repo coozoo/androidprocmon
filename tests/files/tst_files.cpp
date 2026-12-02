@@ -282,6 +282,16 @@ private slots:
         QCOMPARE(parsePackages("package:com.example.a\r\npackage:com.example.b uid:10180\n\nWARNING: linker: x\n"), QSet<QString>({"com.example.a", "com.example.b"}));
         QCOMPARE(uninstallCommand("com.example.app"), QString("pm uninstall 'com.example.app'"));
         QCOMPARE(uninstallCommand("x'; reboot; '"), QString("pm uninstall 'x'\\''; reboot; '\\'''"));
+        QCOMPARE(uninstallSystemCommand("com.example.bloat"), QString("pm uninstall --user 0 'com.example.bloat'"));
+        QCOMPARE(restoreCommand("com.example.bloat"), QString("cmd package install-existing 'com.example.bloat'"));
+        QCOMPARE(removedSystemPackagesCommand(), QString("pm list packages -s -u; echo __APM_INSTALLED__; pm list packages -s"));
+        // removed for the user: listed with -u, not without
+        QCOMPARE(parseRemovedSystemPackages("package:com.example.z\npackage:android\npackage:com.example.bloat\r\n"
+                                            "__APM_INSTALLED__\npackage:android\n"),
+                 QStringList({"com.example.bloat", "com.example.z"}));
+        QVERIFY(parseRemovedSystemPackages("package:android\n__APM_INSTALLED__\npackage:android\n").isEmpty());
+        // no marker (adb failed): nothing, not all of them
+        QVERIFY(parseRemovedSystemPackages("package:com.example.bloat\n").isEmpty());
     }
 
     void folderWatchAsApp()
