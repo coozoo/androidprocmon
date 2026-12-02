@@ -1,0 +1,11 @@
+columns=23 rows=6
+H | [Time] | [CPU(cpu)] | [CPU(user)] | [CPU(nice)] | [CPU(sys)] | [CPU(idle)] | [CPU(iow)] | [CPU(irq)] | [CPU(sirq)] | [CPU(host)] | [PID] | [USER] | [PR] | [NI] | [VIRT] | [RES] | [SHR] | [S] | [%CPU] | [%MEM] | [PCY] | [NAME] | [#THR]
+0 | s:2026-11-29 10:00:00.000 | i:800 | i:17 | i:0 | i:14 | i:769 | i:0 | i:0 | i:0 | i:0 | i:4076 | s:u0_a38 | i:10 | i:-10 | i:3145728 | i:130048 | i:109568 | s:S | i:0 | i:4 | s:ta | s:com.android.systemui | s:63
+1 | s:2026-11-29 10:00:00.000 | i:800 | i:17 | i:0 | i:14 | i:769 | i:0 | i:0 | i:0 | i:0 | i:4379 | s:radio | i:20 | i:0 | i:2516582 | i:77824 | i:69632 | s:S | i:1 | i:2 | s:fg | s:com.android.phone | s:41
+2 | s:2026-11-29 10:00:00.000 | i:800 | i:17 | i:0 | i:14 | i:769 | i:0 | i:0 | i:0 | i:0 | i:4400 | s:radio | i:20 | i:0 | i:2202010 | i:40960 | i:30720 | s:S | i:1 | i:1 | s:bg | s:com.android.phone:remote | s:12
+3 | s:2026-11-29 10:00:05.000 | i:800 | i:20 | i:0 | i:17 | i:763 | i:0 | i:0 | i:0 | i:0 | i:4076 | s:u0_a38 | i:10 | i:-10 | i:3145728 | i:132096 | i:111616 | s:S | i:2 | i:4 | s:ta | s:com.android.systemui | s:64
+4 | s:2026-11-29 10:00:05.000 | i:800 | i:20 | i:0 | i:17 | i:763 | i:0 | i:0 | i:0 | i:0 | i:4379 | s:radio | i:20 | i:0 | i:2516582 | i:78848 | i:69632 | s:S | i:3 | i:2 | s:fg | s:com.android.phone | s:41
+5 | s:2026-11-29 10:00:05.000 | i:800 | i:20 | i:0 | i:17 | i:763 | i:0 | i:0 | i:0 | i:0 | i:4400 | s:radio | i:20 | i:0 | i:2202010 | i:41984 | i:30720 | s:S | i:0 | i:1 | s:bg | s:com.android.phone:remote | s:13
+chart lines (systemui, then phone:remote):
+2026-11-29 10:00:00.000,800,17,0,14,769,0,0,0,0,4076,u0_a38,10,-10,3145728,130048,109568,S,0,4,ta,com.android.systemui,63
+2026-11-29 10:00:05.000,800,20,0,17,763,0,0,0,0,4400,radio,20,0,2202010,41984,30720,S,0,1,bg,com.android.phone:remote,13

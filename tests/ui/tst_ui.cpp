@@ -1356,6 +1356,56 @@ private slots:
         QSettings().remove("statsDir");
     }
 
+    // several processes in one top monitor: the charts follow the one chosen, the process list's
+    // "Monitor process" adds one while it runs (top starts again with it)
+    void topSeveralProcesses()
+    {
+        TopMonitorView *view = container->adbViewer_cont->topMonitorView;
+        auto *combo = w<QComboBox>("topChartProcessCombo");
+        auto *button = w<QPushButton>("topStartStopButton");
+        auto *model = w<QTableView>("topTable")->model();
+        QSignalSpy chartsAgain(view, &TopMonitorView::chartProcessChanged);
+        w<QToolButton>("topClearButton")->click();
+        QVERIFY(!combo->isVisibleTo(view));
+        takeAdbCalls();
+        w<QLineEdit>("topFilterEdit")->setText("com.android.systemui, com.android.phone");
+        button->click();
+        QTRY_VERIFY_WITH_TIMEOUT(model->rowCount() >= 2, 15000);
+        QVERIFY(combo->isVisibleTo(view));
+        QStringList items;
+        for (int i = 0; i < combo->count(); ++i)
+            items << combo->itemText(i);
+        QCOMPARE(items, QStringList({"com.android.systemui", "com.android.phone"}));
+        QCOMPARE(combo->currentText(), QString("com.android.systemui"));
+        QCOMPARE(chartsAgain.size(), 0);
+        combo->setCurrentText("com.android.phone");
+        QCOMPARE(chartsAgain.size(), 1);
+        QCOMPARE(view->monitor->chartProcess(), QString("com.android.phone"));
+        // one more from the process list
+        view->monitorProcess("com.android.phone:remote");
+        QTRY_COMPARE_WITH_TIMEOUT(view->monitor->processes().size(), 3, 10000);
+        QTRY_COMPARE(button->text(), QString("Stop"));
+        QCOMPARE(w<QLineEdit>("topFilterEdit")->text(), QString("com.android.systemui, com.android.phone, com.android.phone:remote"));
+        QCOMPARE(combo->count(), 3);
+        QCOMPARE(combo->currentText(), QString("com.android.phone"));
+        // one it has already: nothing happens
+        view->monitorProcess("com.android.phone");
+        QCOMPARE(view->monitor->processes().size(), 3);
+        // top of both runs (the fake adb writes its call once it runs)
+        const auto log = [this] {
+            QFile f(logPath());
+            return f.open(QIODevice::ReadOnly) ? QString::fromUtf8(f.readAll()) : QString();
+        };
+        QTRY_VERIFY_WITH_TIMEOUT(log().contains("grep --line-buffered -E '(com\\.android\\.systemui|com\\.android\\.phone|com\\.android\\.phone:remote)$|user.*sys'"), 10000);
+        QVERIFY(log().contains("grep --line-buffered -E '(com\\.android\\.systemui|com\\.android\\.phone)$|user.*sys'"));
+        button->click();
+        QTRY_COMPARE_WITH_TIMEOUT(button->text(), QString("Start"), 5000);
+        takeAdbCalls();
+        w<QToolButton>("topClearButton")->click();
+        // the tests after this one start top with the process of before
+        w<QLineEdit>("topFilterEdit")->setText("com.android.systemui");
+    }
+
     void refreshDevicesKeepsMonitors()
     {
         takeAdbCalls();

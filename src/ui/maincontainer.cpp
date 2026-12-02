@@ -41,6 +41,8 @@ mainContainer::mainContainer(QWidget *parent) : QWidget(parent), ui(new Ui::main
     chartsTop->setjsonChartRuleObject(jsonTopRuleStr);
     chartsTop->connectTracers();
     connect(adbViewer_cont, &adbViewer::processTopStatNewData, chartsTop, &chartManager::dataIncome);
+    //several processes in the top monitor: the charts start again with the one chosen
+    connect(adbViewer_cont->topMonitorView, &TopMonitorView::chartProcessChanged, chartsTop, &chartManager::resetAllCharts);
     //create chart manager for dumpsys table and connect data slot to signal from adbviwer
     chartsDumpsys = new chartManager(ui->chartsDumpsys_scrollArea->widget());
     chartsDumpsys->setObjectName("dumpsysCharts");

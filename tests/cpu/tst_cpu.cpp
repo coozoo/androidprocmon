@@ -464,6 +464,55 @@ private slots:
         out += "chart lines (the second normalised):\n" + data[0][1].toString() + "\n" + data[1][1].toString() + "\n";
         APM_COMPARE_GOLDEN("cpu_top_round_loop", out);
     }
+
+    // several processes: one top for all of them, a row of each a round, the charts follow one of them
+    void topSeveralProcesses()
+    {
+        QCOMPARE(TopMonitor::processNames(" com.a, com.b,,com.a ,"), QStringList({"com.a", "com.b"}));
+        QVERIFY(TopMonitor::processNames(" , ").isEmpty());
+        // one name (also with a comma or spaces around): the command as it always was
+        for (const QString &version : {topversions::toybox073, topversions::toybox08, topversions::busybox})
+            QCOMPARE(TopMonitor::streamCommand(" top ", version, " com.android.systemui ,", "5"),
+                     TopMonitor::streamCommand(" top ", version, "com.android.systemui", "5"));
+        const QString names = "com.android.systemui, com.android.phone";
+        const QString any = "(com\\.android\\.systemui|com\\.android\\.phone)";
+        QVERIFY(TopMonitor::streamCommand(" top ", topversions::toybox08, names, "5").contains("grep --line-buffered -E '" + any + "$|user.*sys'"));
+        QVERIFY(TopMonitor::streamCommand(" top ", topversions::busybox, names, "5").contains("grep --line-buffered -E '" + any + "$|usr.*sys'"));
+        const QString loop = TopMonitor::streamCommand(" top ", topversions::toybox073, names, "5");
+        QVERIFY(loop.contains("grep -E '" + any + "$|user.*sys'"));
+        QVERIFY(loop.contains("grep -E '" + any + "$' | while read p r"));
+
+        AdbClient adb;
+        adb.setBinary("/nonexistent/adb");
+        DeviceSession session;
+        session.serial = "0123456789abcdef";
+        session.topVersion = topversions::toybox073;
+        session.topCommand = " top ";
+        TopMonitor monitor(&adb, &session);
+        monitor.setLogEnabled(false);
+        monitor.setHeaders(testutil::fixture("android8_toybox073/toybox_header.txt"), testutil::fixture("android8_toybox073/toybox_totalcpu.txt"));
+        QSignalSpy data(&monitor, &TopMonitor::newData);
+        // "com.android.phone" is in the name of "com.android.phone:remote": each gets its own line
+        monitor.setFilter("com.android.systemui, com.android.phone, com.android.phone:remote");
+        QCOMPARE(monitor.processes(), QStringList({"com.android.systemui", "com.android.phone", "com.android.phone:remote"}));
+        QCOMPARE(monitor.chartProcess(), QString("com.android.systemui"));
+        const QStringList two = rounds(testutil::fixture("synthetic/toybox_loop_three.txt"), TopMonitor::roundMarker());
+        QCOMPARE(two.size(), 2);
+        QCOMPARE(monitor.applyChunk(two[0], "2026-11-29_10:00:00.000"), 2);
+        monitor.setChartProcess("com.android.phone:remote");
+        QCOMPARE(monitor.applyChunk(two[1], "2026-11-29_10:00:05.000"), 5);
+        QString out = testutil::dumpModel(monitor.model());
+        out += "chart lines (systemui, then phone:remote):\n";
+        for (const QList<QVariant> &line : std::as_const(data))
+            out += line[1].toString() + "\n";
+        APM_COMPARE_GOLDEN("cpu_top_several", out);
+        QCOMPARE(data.size(), 2);
+        // the filter again: the chart process stays when it is still one of them, else the first
+        monitor.setFilter("com.android.phone:remote, com.android.phone");
+        QCOMPARE(monitor.chartProcess(), QString("com.android.phone:remote"));
+        monitor.setFilter("com.android.phone");
+        QCOMPARE(monitor.chartProcess(), QString("com.android.phone"));
+    }
 };
 
 QTEST_GUILESS_MAIN(TestCpu)

@@ -2386,7 +2386,15 @@ End it anyway?</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Enter part of app name</source>
+        <source>Enter part of app name; several: a, b</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The end of the process name; several processes separated by commas</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The process the charts show (the table and the csv files have all of them)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>

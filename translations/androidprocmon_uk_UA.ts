@@ -2409,8 +2409,16 @@ End it anyway?</source>
         <translation>Старт</translation>
     </message>
     <message>
-        <source>Enter part of app name</source>
-        <translation>Введіть частину імені застосунку</translation>
+        <source>Enter part of app name; several: a, b</source>
+        <translation>Кінець назви застосунку; кілька: a, b</translation>
+    </message>
+    <message>
+        <source>The end of the process name; several processes separated by commas</source>
+        <translation>Кінець назви процесу; кілька процесів через кому</translation>
+    </message>
+    <message>
+        <source>The process the charts show (the table and the csv files have all of them)</source>
+        <translation>Процес, який показують графіки (у таблиці та csv-файлах є всі)</translation>
     </message>
     <message>
         <source>Log</source>
