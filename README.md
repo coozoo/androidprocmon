@@ -1,3 +1,7 @@
+[<img src="https://github.com/coozoo/androidprocmon/actions/workflows/build_all.yml/badge.svg"></img>](https://github.com/coozoo/androidprocmon/releases/latest)
+[<img src="https://github.com/coozoo/androidprocmon/actions/workflows/tests.yml/badge.svg"></img>](https://github.com/coozoo/androidprocmon/actions/workflows/tests.yml)
+[<img src="https://copr.fedorainfracloud.org/coprs/yura/androidprocmon/package/androidprocmon/status_image/last_build.png"></img>](https://copr.fedorainfracloud.org/coprs/yura/androidprocmon/)
+
 # Android Process Monitor (androidprocmon)
 
 ## Summary
