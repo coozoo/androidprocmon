@@ -130,6 +130,68 @@ private slots:
         QVERIFY(Logcat::parsePids("/system/bin/sh: pidof: not found\n", "com.example.app").isEmpty());
     }
 
+    // what the system says about an app: started (also its other processes), died, killed, crashed, not responding
+    void appEvents()
+    {
+        using Kind = Logcat::AppEvent::Kind;
+        const auto event = [](const QString &line, const QString &package = "com.example.app") {
+            const Logcat::AppEvent e = Logcat::appEvent(Logcat::parse(line), package);
+            return QString::number(int(e.kind)) + " " + QString::number(e.pid);
+        };
+        const auto is = [](Kind kind, int pid) { return QString::number(int(kind)) + " " + QString::number(pid); };
+        QStringList fixture;
+        for (const QString &line : testutil::fixture("synthetic/logcat_restart.txt").split('\n', Qt::SkipEmptyParts))
+            fixture << event(line);
+        QCOMPARE(fixture, (QStringList{is(Kind::Started, 4321), is(Kind::None, -1), is(Kind::None, -1), is(Kind::None, -1),
+                                       is(Kind::Crashed, 4321), is(Kind::None, -1), is(Kind::None, -1), is(Kind::None, -1),
+                                       is(Kind::Died, 4321), is(Kind::Started, 4500), is(Kind::None, -1),
+                                       is(Kind::None, -1),  // com.example.application is another app
+                                       is(Kind::None, -1), is(Kind::NotResponding, -1), is(Kind::None, -1), is(Kind::None, -1)}));
+        // its other processes, the older Androids' words, the phone's own (SM-G930F)
+        QCOMPARE(event("12-01 12:40:21.741  3631  7801 I ActivityManager: Start proc 1379:com.google.android.googlequicksearchbox:train/u0a76 for service x",
+                       "com.google.android.googlequicksearchbox"), is(Kind::Started, 1379));
+        QCOMPARE(event("I/ActivityManager(  612): Start proc com.example.app for activity com.example.app/.Main: pid=4321 uid=10077 gids={50077}"),
+                 is(Kind::Started, 4321));
+        QCOMPARE(event("12-01 12:40:21.745  3631  4409 I ActivityManager: Killing 32406:com.example.app/u0a108 (adj 902): empty for 2041s"),
+                 is(Kind::Died, 32406));
+        // a native crash
+        QCOMPARE(event("11-28 19:40:05.000  4600  4600 F DEBUG   : pid: 4321, tid: 4400, name: RenderThread  >>> com.example.app <<<"),
+                 is(Kind::Crashed, 4321));
+        // the name elsewhere in the line, another tag: nothing
+        QCOMPARE(event("11-28 19:40:05.000  4076  4076 I ActivityManager: Displayed com.example.app/.Main: +300ms"), is(Kind::None, -1));
+        QCOMPARE(event("11-28 19:40:05.000  4321  4321 E Main    : Process: com.example.app, PID: 4321"), is(Kind::None, -1));
+        QCOMPARE(event("--------- beginning of crash"), is(Kind::None, -1));
+    }
+
+    void crashLines()
+    {
+        QStringList crash;
+        for (const QString &line : testutil::fixture("synthetic/logcat_restart.txt").split('\n', Qt::SkipEmptyParts))
+            if (Logcat::isCrash(Logcat::parse(line)))
+                crash << Logcat::parse(line).message.left(12);
+        QCOMPARE(crash, (QStringList{"FATAL EXCEPT", "Process: com", "java.lang.Il", "\tat com.exam", "ANR in com.e", "pid: 4600, t"}));
+        // AndroidRuntime's own lines when a tool starts are not
+        QVERIFY(!Logcat::isCrash(Logcat::parse("12-01 10:34:29.135 28817 28817 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<")));
+        QVERIFY(!Logcat::isCrash(Logcat::parse("12-01 10:34:29.135 28817 28817 E Main: x")));
+    }
+
+    // an app followed: its processes, and the system's lines about it
+    void filterOfAnApp()
+    {
+        Logcat::Filter f;
+        f.package = "com.example.app";
+        QVERIFY(!f.isEmpty());
+        f.pids = {-2};
+        QStringList shown;
+        for (const QString &line : testutil::fixture("synthetic/logcat_restart.txt").split('\n', Qt::SkipEmptyParts))
+            if (f.matches(Logcat::parse(line)))
+                shown << Logcat::parse(line).message.left(12);
+        QCOMPARE(shown, (QStringList{"Start proc 4", "Process: com", "Process com.", "Start proc 4", "ANR in com.e"}));
+        QVERIFY(!f.matches(Logcat::parse("--------- beginning of crash")));
+        f.minLevel = 'E';
+        QVERIFY(!f.matches(Logcat::parse("11-28 19:40:01.123  4076  4090 I ActivityManager: Start proc 4321:com.example.app/u0a77 for activity")));
+    }
+
     // was a known bug: matched lines went into appendHtml unescaped, "<0>" disappeared
     void simpleMatchIsHtmlEscaped()
     {

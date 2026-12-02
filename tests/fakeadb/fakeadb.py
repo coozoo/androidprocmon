@@ -8,6 +8,8 @@ Environment:
   FAKEADB_FIXTURES  tests/fixtures directory
   FAKEADB_LOG       file every invocation is appended to (arguments joined by spaces, as adb does)
   FAKEADB_DEVICES   optional file: when it exists, "adb devices -l" (and track-devices) answer it
+  FAKEADB_LOGCAT    optional: the fixture logcat answers (synthetic/logcat_threadtime.txt)
+  FAKEADB_PIDOF     optional: what pidof answers for com.example.app (4321; empty: not running)
 """
 import json
 import os
@@ -191,9 +193,13 @@ def main():
     elif "pidof" in cmd:
         # the device's sh takes the quotes off the name
         app = shlex.split(args[args.index("pidof") + 1])[0]
-        out({"com.example.app": "4321\n"}.get(app, ""))
+        running = {"com.example.app": "4321\n"}
+        # the app as a test has it now (started again with another pid, not running: empty)
+        if "FAKEADB_PIDOF" in os.environ:
+            running["com.example.app"] = os.environ["FAKEADB_PIDOF"].replace(",", "\n")
+        out(running.get(app, ""))
     elif "logcat" in cmd:
-        out(fixture("synthetic/logcat_threadtime.txt"))
+        out(fixture(os.environ.get("FAKEADB_LOGCAT", "synthetic/logcat_threadtime.txt")))
         # a busy device: the log keeps coming, a chunk every 0.2 s
         for _ in range(int(os.environ.get("FAKEADB_LOGCAT_CHUNKS", "0"))):
             time.sleep(0.2)

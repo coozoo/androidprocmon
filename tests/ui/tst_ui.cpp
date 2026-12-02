@@ -28,7 +28,9 @@
 #include <QTableView>
 #include <QTemporaryDir>
 #include <QTest>
+#include <QTextBlock>
 #include <QTextDocumentFragment>
+#include <QTextLayout>
 #include <QToolButton>
 #include "chartmanager.h"
 #include "chartrealtime.h"
@@ -372,10 +374,10 @@ private slots:
         // an app: its processes asked for (the fake phone runs com.example.app as 4321)
         w<QLineEdit>("logcatAppEdit")->setText("com.example.app");
         QMetaObject::invokeMethod(w<QLineEdit>("logcatAppEdit"), "returnPressed");
-        QTRY_VERIFY(!shown().contains("ActivityManager"));
+        QTRY_VERIFY(w<QLineEdit>("logcatAppEdit")->toolTip().contains("PID 4321"));
         out << "app com.example.app: " + shown();
         w<QLineEdit>("logcatAppEdit")->clear();
-        QTRY_VERIFY(shown().contains("ActivityManager"));
+        QTRY_COMPARE(shown(), everything);
         // paused: the view stays as it is until it goes on
         w<QToolButton>("logcatPauseButton")->click();
         level->setCurrentIndex(level->findData("E"));
@@ -966,6 +968,82 @@ private slots:
         QTest::mouseClick(w<QPushButton>("consoleExecuteButton"), Qt::LeftButton);
         QTRY_VERIFY_WITH_TIMEOUT(output->toPlainText().contains("\ntwo"), 5000);
         APM_COMPARE_GOLDEN("ui_console", "output:\n" + output->toPlainText() + '\n' + takeAdbCalls());
+    }
+
+    // an app asked for before it runs: followed when it starts, crashes and starts again with another
+    // pid; what it wrote before the crash stays, the crash stands out and is said in a toast
+    void logcatFollowsAnApp()
+    {
+        qputenv("FAKEADB_LOGCAT", "synthetic/logcat_restart.txt");
+        qputenv("FAKEADB_PIDOF", "");
+        QPlainTextEdit *all = w<QPlainTextEdit>("logcatAllText");
+        QLineEdit *app = w<QLineEdit>("logcatAppEdit");
+        // the lines of the tests before gone
+        w<QToolButton>("logcatClearViewButton")->click();
+        const auto messages = [all] {
+            QStringList shown;
+            for (const QString &line : all->toPlainText().split('\n', Qt::SkipEmptyParts))
+                {
+                    const Logcat::Entry e = Logcat::parse(line);
+                    if (e.valid)
+                        shown << QString::number(e.pid) + " " + e.message.trimmed().left(30);
+                }
+            return shown;
+        };
+        const auto toasts = [] {
+            QStringList texts;
+            for (QWidget *top : QApplication::topLevelWidgets())
+                if (auto *label = qobject_cast<QLabel *>(top); label && label->isVisible() && (label->windowFlags() & Qt::ToolTip))
+                    texts << label->text();
+            return texts.join('|');
+        };
+        app->setText("com.example.app");
+        QMetaObject::invokeMethod(app, "returnPressed");
+        QTRY_VERIFY(app->toolTip().contains("not running"));
+        w<QCheckBox>("logcatEnableCheck")->click();
+        QTRY_VERIFY_WITH_TIMEOUT(all->toPlainText().contains("second run"), 10000);
+        QCOMPARE(messages(), (QStringList{
+                     "4076 Start proc 4321:com.example.ap",
+                     "4321 first run",
+                     "4321 FATAL EXCEPTION: main",
+                     "4321 Process: com.example.app, PID:",
+                     "4321 java.lang.IllegalStateExceptio",
+                     "4321 at com.example.app.Main.onCrea",
+                     "4076 Process com.example.app (pid 4",
+                     "4076 Start proc 4500:com.example.ap",
+                     "4500 second run",
+                     "4076 ANR in com.example.app (com.ex"}));
+        QCOMPARE(app->toolTip(), QString("com.example.app: PID 4500; followed when it starts again"));
+        QTRY_VERIFY(toasts().contains("com.example.app crashed (PID 4321)"));
+        QTRY_VERIFY(toasts().contains("com.example.app is not responding"));
+        // the crash on a red ground, the rest not
+        QStringList red;
+        for (QTextBlock block = all->document()->begin(); block.isValid(); block = block.next())
+            for (const QTextLayout::FormatRange &range : block.layout()->formats())
+                if (range.format.hasProperty(QTextFormat::BackgroundBrush) && range.start == 0)
+                    red << Logcat::parse(block.text()).message.left(16);
+        QCOMPARE(red, (QStringList{"FATAL EXCEPTION:", "Process: com.exa", "java.lang.Illega", "\tat com.example.", "ANR in com.examp"}));
+        // the device's pidof: the earlier pid is kept, the view not drawn again
+        qputenv("FAKEADB_PIDOF", "4500");
+        const int blocks = all->blockCount();
+        QMetaObject::invokeMethod(app, "returnPressed");
+        QTest::qWait(500);
+        QCOMPARE(all->blockCount(), blocks);
+        QVERIFY(all->toPlainText().contains("first run"));
+        // another app: only its own
+        app->setText("com.example.application");
+        QMetaObject::invokeMethod(app, "returnPressed");
+        QTRY_VERIFY(!all->toPlainText().contains("first run"));
+        QTRY_VERIFY(app->toolTip().contains("com.example.application is not running"));
+        QCOMPARE(messages(), QStringList{"4510 Start proc 4510:com.example.ap"});
+        app->clear();
+        QTRY_VERIFY(all->toPlainText().contains("not the app"));
+        w<QCheckBox>("logcatEnableCheck")->click();
+        QTRY_VERIFY_WITH_TIMEOUT(all->toPlainText().contains("Adb closed"), 5000);
+        qunsetenv("FAKEADB_LOGCAT");
+        qunsetenv("FAKEADB_PIDOF");
+        all->clear();
+        takeAdbCalls();
     }
 
     // the two monitor intervals follow each other

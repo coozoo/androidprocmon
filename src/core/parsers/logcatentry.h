@@ -30,6 +30,27 @@ Entry parse(const QString &line);
 // V 0, D 1, I 2, W 3, E 4, F/A 5; -1 for anything else
 int levelRank(QChar level);
 
+// What a line of the system says about an app's process (package, or one of its processes
+// "package:remote"): started, died or killed, crashed (Java or native), not responding
+struct AppEvent
+{
+    enum class Kind {
+        None,
+        Started,
+        Died,
+        Crashed,
+        NotResponding,
+    };
+    Kind kind = Kind::None;
+    int pid = -1;        // -1 when the line has none (ANR in ...)
+};
+
+AppEvent appEvent(const Entry &entry, const QString &package);
+
+// A line of a crash: what ended an app (AndroidRuntime's errors), a fatal line (a native crash,
+// an abort), an app not responding
+bool isCrash(const Entry &entry);
+
 // What the view shows: lines from minLevel up, of these tags and processes. A line logcat writes
 // itself (not a log line) is kept unless tags or processes are asked for.
 struct Filter
@@ -37,8 +58,9 @@ struct Filter
     QChar minLevel = QLatin1Char('V');
     QStringList tags;    // any of them, part of the tag, case-insensitive; empty: all
     QSet<int> pids;      // empty: all
+    QString package;     // with pids: also the system's lines about this app (started, died, crashed)
 
-    bool isEmpty() const { return levelRank(minLevel) <= 0 && tags.isEmpty() && pids.isEmpty(); }
+    bool isEmpty() const { return levelRank(minLevel) <= 0 && tags.isEmpty() && pids.isEmpty() && package.isEmpty(); }
     bool matches(const Entry &entry) const;
     bool operator==(const Filter &other) const = default;
     // "ActivityManager, Gcm" -> tags

@@ -1332,12 +1332,20 @@ Its data goes with it.</source>
         <translation>Журнал пристрою очищено</translation>
     </message>
     <message>
-        <source>%1 is not running</source>
-        <translation>%1 не запущено</translation>
+        <source>%1 crashed (PID %2)</source>
+        <translation>%1 впав (PID %2)</translation>
     </message>
     <message>
-        <source>%1: PID %2</source>
-        <translation>%1: PID %2</translation>
+        <source>%1 is not responding</source>
+        <translation>%1 не відповідає</translation>
+    </message>
+    <message>
+        <source>%1 is not running; its lines are shown once it starts</source>
+        <translation>%1 не запущено; його рядки з&apos;являться, щойно він запуститься</translation>
+    </message>
+    <message>
+        <source>%1: PID %2; followed when it starts again</source>
+        <translation>%1: PID %2; відстежується й після перезапуску</translation>
     </message>
     <message>
         <source>Not saved: %1</source>
