@@ -1,0 +1,16 @@
+800%cpu  17%user   0%nice  14%sys 769%idle   0%iow   0%irq   0%sirq   0%host
+ 4076 u0_a38       10 -10 3.0G 127M 107M S  0.0   3.5  ta com.android.systemui
+ 4379 radio        20   0 2.4G  76M  68M S  1.0   2.1  fg com.android.phone
+ 4400 radio        20   0 2.1G  40M  30M S  0.5   1.1  bg com.android.phone:remote
+__APM_THR__ 4076 63
+__APM_THR__ 4379 41
+__APM_THR__ 4400 12
+__APM_TOP__
+800%cpu  20%user   0%nice  17%sys 763%idle   0%iow   0%irq   0%sirq   0%host
+ 4076 u0_a38       10 -10 3.0G 129M 109M S  2.0   3.6  ta com.android.systemui
+ 4379 radio        20   0 2.4G  77M  68M S  3.0   2.1  fg com.android.phone
+ 4400 radio        20   0 2.1G  41M  30M S  0.0   1.1  bg com.android.phone:remote
+__APM_THR__ 4076 64
+__APM_THR__ 4379 41
+__APM_THR__ 4400 13
+__APM_TOP__

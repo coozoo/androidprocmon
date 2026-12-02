@@ -314,7 +314,7 @@ If everything fine you will see devices list on the top of "ADB manager" tab aft
  
 
  4. This process will be automatically added "Top Process Stat Log" and "Dumpsys Proc meminfo" sections. Arrows on them will be green to indicate that monitoring active.
-   * lineedit to enter process name;
+   * lineedit to enter process name; several processes separated by commas (`com.example.app, com.example.app:remote`) are monitored by one top, a row of each every round and a csv file of each. The charts follow one of them, chosen in the box next to the names (choosing another starts the charts again). "Monitor Process" in the process list while the top monitor runs adds that process;
    * delay how often request data, default is 5 seconds;
    * "Stop" button to stop monitoring;
    * "Log" checkbox if marked then write to file (marked by default);
