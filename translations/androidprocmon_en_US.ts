@@ -448,6 +448,286 @@
     </message>
 </context>
 <context>
+    <name>FileBrowserView</name>
+    <message>
+        <source>The folder above (Backspace)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Read the folder again (F5)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Shared storage; the arrow: other places</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Shared storage</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Downloads</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Camera</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Temporary (adb&apos;s own)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Root of the device</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The folder on the device; type one and press Enter</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Root</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Read and change everything as root (su; a rooted device).
+Without it an app&apos;s own folder (/data/data/&lt;package&gt;) is read as the app when it is debuggable.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Pull...</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Copy the chosen files and folders to the computer</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Push...</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Copy files of the computer into this folder (or drop them on the list)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>New folder here</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Stop copying (what is copied stays)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Name</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Size</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Modified</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Permissions</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Owner</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>adb push writes as the shell: push into /sdcard or /data/local/tmp, then move it in the console</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No device</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Reading %1...</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source> (the app is not debuggable: root is needed)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Can&apos;t open %1: %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message numerus="yes">
+        <source>%n item(s)</source>
+        <translation type="unfinished">
+            <numerusform></numerusform>
+            <numerusform></numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>, read as %1 (run-as)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>, read as root</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Its names can&apos;t be read (Permission denied)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>; root can</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Open</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Rename...</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Delete...</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Copy path</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>New folder...</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Watch file activity in %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Pull into</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Pull</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 already has %2.
+Replace?</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Folders can be pulled only where the shell can read them (not through run-as or root)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Folders left out (only files through run-as or root): %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Push into %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Push</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Pushing %1 of %2: %3</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Pulling %1 of %2: %3</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message numerus="yes">
+        <source>Pushed %n file(s)</source>
+        <translation type="unfinished">
+            <numerusform></numerusform>
+            <numerusform></numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>Pulled %n item(s)</source>
+        <translation type="unfinished">
+            <numerusform></numerusform>
+            <numerusform></numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>not copied: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Pulled into %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Failed: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Rename</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>New name:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Not a name: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 is already there</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Renamed %1 to %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>New folder</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Name:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Made %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message numerus="yes">
+        <source>and %n more</source>
+        <translation type="unfinished">
+            <numerusform></numerusform>
+            <numerusform></numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Delete from %1 on the device, folders with all in them?
+
+%2
+
+This can&apos;t be undone.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Delete</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message numerus="yes">
+        <source>Deleted %n item(s)</source>
+        <translation type="unfinished">
+            <numerusform></numerusform>
+            <numerusform></numerusform>
+        </translation>
+    </message>
+</context>
+<context>
     <name>FileSystem</name>
     <message>
         <source>%1 free of %2 (%3%)</source>
@@ -507,6 +787,29 @@
     </message>
     <message>
         <source>created</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>FileTransfer</name>
+    <message>
+        <source>adb stopped</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>adb ended with code %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>adb did not start: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>nothing came (the app or root can&apos;t read it?)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 of %2 bytes came</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -599,6 +902,10 @@ Process: the files it has open (another app&apos;s needs root)</source>
     </message>
     <message>
         <source>Apps</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Browse</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -782,6 +1089,14 @@ Install %1 over it anyway (adb install -d)?</source>
     </message>
     <message>
         <source>The files its processes open and close (File activity; root, or a debuggable app)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Browse its folder</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>/data/data/&lt;package&gt; in Browse (root, or a debuggable app)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -1542,6 +1857,17 @@ End it anyway?</source>
     <name>ReleaseCheck</name>
     <message>
         <source>The answer about the latest release could not be read.</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>RemoteFiles</name>
+    <message>
+        <source>No answer from the device</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>It ended with code %1</source>
         <translation type="unfinished"></translation>
     </message>
 </context>

@@ -450,6 +450,297 @@
     </message>
 </context>
 <context>
+    <name>FileBrowserView</name>
+    <message>
+        <source>The folder above (Backspace)</source>
+        <translation>Тека вище (Backspace)</translation>
+    </message>
+    <message>
+        <source>Read the folder again (F5)</source>
+        <translation>Прочитати теку ще раз (F5)</translation>
+    </message>
+    <message>
+        <source>Shared storage; the arrow: other places</source>
+        <translation>Спільне сховище; стрілка: інші місця</translation>
+    </message>
+    <message>
+        <source>Shared storage</source>
+        <translation>Спільне сховище</translation>
+    </message>
+    <message>
+        <source>Downloads</source>
+        <translation>Завантаження</translation>
+    </message>
+    <message>
+        <source>Camera</source>
+        <translation>Камера</translation>
+    </message>
+    <message>
+        <source>Temporary (adb&apos;s own)</source>
+        <translation>Тимчасова (власна тека adb)</translation>
+    </message>
+    <message>
+        <source>Root of the device</source>
+        <translation>Корінь пристрою</translation>
+    </message>
+    <message>
+        <source>The folder on the device; type one and press Enter</source>
+        <translation>Тека на пристрої; введіть шлях і натисніть Enter</translation>
+    </message>
+    <message>
+        <source>Root</source>
+        <translation>Root</translation>
+    </message>
+    <message>
+        <source>Read and change everything as root (su; a rooted device).
+Without it an app&apos;s own folder (/data/data/&lt;package&gt;) is read as the app when it is debuggable.</source>
+        <translation>Читати й змінювати все як root (su; пристрій з root).
+Без нього власна тека застосунку (/data/data/&lt;package&gt;) читається від його імені, якщо він debuggable.</translation>
+    </message>
+    <message>
+        <source>Pull...</source>
+        <translation>На комп&apos;ютер...</translation>
+    </message>
+    <message>
+        <source>Copy the chosen files and folders to the computer</source>
+        <translation>Скопіювати вибрані файли й теки на комп&apos;ютер</translation>
+    </message>
+    <message>
+        <source>Push...</source>
+        <translation>На пристрій...</translation>
+    </message>
+    <message>
+        <source>Copy files of the computer into this folder (or drop them on the list)</source>
+        <translation>Скопіювати файли з комп&apos;ютера в цю теку (або перетягніть їх на список)</translation>
+    </message>
+    <message>
+        <source>New folder here</source>
+        <translation>Нова тека тут</translation>
+    </message>
+    <message>
+        <source>Stop copying (what is copied stays)</source>
+        <translation>Зупинити копіювання (скопійоване лишається)</translation>
+    </message>
+    <message>
+        <source>Name</source>
+        <translation>Назва</translation>
+    </message>
+    <message>
+        <source>Size</source>
+        <translation>Розмір</translation>
+    </message>
+    <message>
+        <source>Modified</source>
+        <translation>Змінено</translation>
+    </message>
+    <message>
+        <source>Permissions</source>
+        <translation>Права</translation>
+    </message>
+    <message>
+        <source>Owner</source>
+        <translation>Власник</translation>
+    </message>
+    <message>
+        <source>adb push writes as the shell: push into /sdcard or /data/local/tmp, then move it in the console</source>
+        <translation>adb push пише від імені shell: надішліть у /sdcard або /data/local/tmp, а потім перемістіть у консолі</translation>
+    </message>
+    <message>
+        <source>No device</source>
+        <translation>Немає пристрою</translation>
+    </message>
+    <message>
+        <source>Reading %1...</source>
+        <translation>Читання %1...</translation>
+    </message>
+    <message>
+        <source> (the app is not debuggable: root is needed)</source>
+        <translation> (застосунок не debuggable: потрібен root)</translation>
+    </message>
+    <message>
+        <source>Can&apos;t open %1: %2</source>
+        <translation>Не вдається відкрити %1: %2</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n item(s)</source>
+        <translation>
+            <numerusform>%n елемент</numerusform>
+            <numerusform>%n елементи</numerusform>
+            <numerusform>%n елементів</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>, read as %1 (run-as)</source>
+        <translation>, прочитано від імені %1 (run-as)</translation>
+    </message>
+    <message>
+        <source>, read as root</source>
+        <translation>, прочитано як root</translation>
+    </message>
+    <message>
+        <source>Its names can&apos;t be read (Permission denied)</source>
+        <translation>Її вміст не прочитати (Permission denied)</translation>
+    </message>
+    <message>
+        <source>; root can</source>
+        <translation>; root може</translation>
+    </message>
+    <message>
+        <source>Open</source>
+        <translation>Відкрити</translation>
+    </message>
+    <message>
+        <source>Rename...</source>
+        <translation>Перейменувати...</translation>
+    </message>
+    <message>
+        <source>Delete...</source>
+        <translation>Видалити...</translation>
+    </message>
+    <message>
+        <source>Copy path</source>
+        <translation>Копіювати шлях</translation>
+    </message>
+    <message>
+        <source>New folder...</source>
+        <translation>Нова тека...</translation>
+    </message>
+    <message>
+        <source>Watch file activity in %1</source>
+        <translation>Стежити за активністю файлів у %1</translation>
+    </message>
+    <message>
+        <source>Pull into</source>
+        <translation>Скопіювати в</translation>
+    </message>
+    <message>
+        <source>Pull</source>
+        <translation>Копіювання з пристрою</translation>
+    </message>
+    <message>
+        <source>%1 already has %2.
+Replace?</source>
+        <translation>У %1 вже є %2.
+Замінити?</translation>
+    </message>
+    <message>
+        <source>Folders can be pulled only where the shell can read them (not through run-as or root)</source>
+        <translation>Теки можна скопіювати лише там, де їх читає shell (не через run-as чи root)</translation>
+    </message>
+    <message>
+        <source>Folders left out (only files through run-as or root): %1</source>
+        <translation>Теки пропущено (через run-as чи root лише файли): %1</translation>
+    </message>
+    <message>
+        <source>Push into %1</source>
+        <translation>Надіслати в %1</translation>
+    </message>
+    <message>
+        <source>Push</source>
+        <translation>Надсилання на пристрій</translation>
+    </message>
+    <message>
+        <source>Pushing %1 of %2: %3</source>
+        <translation>Надсилання %1 з %2: %3</translation>
+    </message>
+    <message>
+        <source>Pulling %1 of %2: %3</source>
+        <translation>Копіювання %1 з %2: %3</translation>
+    </message>
+    <message numerus="yes">
+        <source>Pushed %n file(s)</source>
+        <translation>
+            <numerusform>Надіслано %n файл</numerusform>
+            <numerusform>Надіслано %n файли</numerusform>
+            <numerusform>Надіслано %n файлів</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>Pulled %n item(s)</source>
+        <translation>
+            <numerusform>Скопійовано %n елемент</numerusform>
+            <numerusform>Скопійовано %n елементи</numerusform>
+            <numerusform>Скопійовано %n елементів</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>not copied: %1</source>
+        <translation>не скопійовано: %1</translation>
+    </message>
+    <message>
+        <source>Pulled into %1</source>
+        <translation>Скопійовано в %1</translation>
+    </message>
+    <message>
+        <source>Failed: %1</source>
+        <translation>Не вдалося: %1</translation>
+    </message>
+    <message>
+        <source>Rename</source>
+        <translation>Перейменування</translation>
+    </message>
+    <message>
+        <source>New name:</source>
+        <translation>Нова назва:</translation>
+    </message>
+    <message>
+        <source>Not a name: %1</source>
+        <translation>Неприпустима назва: %1</translation>
+    </message>
+    <message>
+        <source>%1 is already there</source>
+        <translation>%1 уже є</translation>
+    </message>
+    <message>
+        <source>Renamed %1 to %2</source>
+        <translation>%1 перейменовано на %2</translation>
+    </message>
+    <message>
+        <source>New folder</source>
+        <translation>Нова тека</translation>
+    </message>
+    <message>
+        <source>Name:</source>
+        <translation>Назва:</translation>
+    </message>
+    <message>
+        <source>Made %1</source>
+        <translation>Створено %1</translation>
+    </message>
+    <message numerus="yes">
+        <source>and %n more</source>
+        <translation>
+            <numerusform>і ще %n</numerusform>
+            <numerusform>і ще %n</numerusform>
+            <numerusform>і ще %n</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Delete from %1 on the device, folders with all in them?
+
+%2
+
+This can&apos;t be undone.</source>
+        <translation>Видалити з %1 на пристрої (теки з усім вмістом)?
+
+%2
+
+Це не можна скасувати.</translation>
+    </message>
+    <message>
+        <source>Delete</source>
+        <translation>Видалення</translation>
+    </message>
+    <message numerus="yes">
+        <source>Deleted %n item(s)</source>
+        <translation>
+            <numerusform>Видалено %n елемент</numerusform>
+            <numerusform>Видалено %n елементи</numerusform>
+            <numerusform>Видалено %n елементів</numerusform>
+        </translation>
+    </message>
+</context>
+<context>
     <name>FileSystem</name>
     <message>
         <source>%1 free of %2 (%3%)</source>
@@ -510,6 +801,29 @@
     <message>
         <source>created</source>
         <translation>створено</translation>
+    </message>
+</context>
+<context>
+    <name>FileTransfer</name>
+    <message>
+        <source>adb stopped</source>
+        <translation>adb зупинено</translation>
+    </message>
+    <message>
+        <source>adb ended with code %1</source>
+        <translation>adb завершився з кодом %1</translation>
+    </message>
+    <message>
+        <source>adb did not start: %1</source>
+        <translation>adb не запустився: %1</translation>
+    </message>
+    <message>
+        <source>nothing came (the app or root can&apos;t read it?)</source>
+        <translation>нічого не прийшло (застосунок чи root не може це прочитати?)</translation>
+    </message>
+    <message>
+        <source>%1 of %2 bytes came</source>
+        <translation>прийшло %1 з %2 байтів</translation>
     </message>
 </context>
 <context>
@@ -603,6 +917,10 @@ Process: the files it has open (another app&apos;s needs root)</source>
     <message>
         <source>Apps</source>
         <translation>Застосунки</translation>
+    </message>
+    <message>
+        <source>Browse</source>
+        <translation>Огляд</translation>
     </message>
     <message>
         <source>With su (rooted devices): apps&apos; own folders (/data/data/...) and other apps&apos; open files.
@@ -791,6 +1109,14 @@ Install %1 over it anyway (adb install -d)?</source>
     <message>
         <source>The files its processes open and close (File activity; root, or a debuggable app)</source>
         <translation>Файли, які його процеси відкривають і закривають (Активність файлів; root або debuggable застосунок)</translation>
+    </message>
+    <message>
+        <source>Browse its folder</source>
+        <translation>Переглянути його теку</translation>
+    </message>
+    <message>
+        <source>/data/data/&lt;package&gt; in Browse (root, or a debuggable app)</source>
+        <translation>/data/data/&lt;package&gt; в Огляді (root або debuggable застосунок)</translation>
     </message>
     <message>
         <source>Force-stop</source>
@@ -1554,6 +1880,17 @@ End it anyway?</source>
     <message>
         <source>The answer about the latest release could not be read.</source>
         <translation>Не вдалося прочитати відповідь про останній випуск.</translation>
+    </message>
+</context>
+<context>
+    <name>RemoteFiles</name>
+    <message>
+        <source>No answer from the device</source>
+        <translation>Пристрій не відповів</translation>
+    </message>
+    <message>
+        <source>It ended with code %1</source>
+        <translation>Завершилося з кодом %1</translation>
     </message>
 </context>
 <context>

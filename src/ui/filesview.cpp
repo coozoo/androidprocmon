@@ -112,6 +112,9 @@ FilesView::FilesView(AdbClient *adbClient, const DeviceSession *deviceSession, Q
     tabs->addTab(partitionsPage(), tr("Partitions"));
     tabs->addTab(diskPage(), tr("Disk I/O"));
     tabs->addTab(appsPage(), tr("Apps"));
+    browser = new FileBrowserView(adbClient, deviceSession);
+    tabs->addTab(browser, tr("Browse"));
+    connect(browser, &FileBrowserView::watchFolder, this, &FilesView::watchFolder);
     auto *layout = new QVBoxLayout(this);
     layout->setContentsMargins(0, 0, 0, 0);
     layout->addWidget(tabs);
@@ -308,6 +311,25 @@ void FilesView::monitorProcess(const QString &name, bool asRoot)
     target_combobox->setEditText(name);
     root_checkbox->setChecked(asRoot);
     startStop();
+}
+
+void FilesView::watchFolder(const QString &folder, bool asRoot)
+{
+    tabs->setCurrentIndex(0);
+    if (activity->isRunning())
+        {
+            activity->stop();
+        }
+    mode_combobox->setCurrentIndex(0);
+    target_combobox->setEditText(folder);
+    root_checkbox->setChecked(asRoot);
+    startStop();
+}
+
+void FilesView::browse(const QString &folder)
+{
+    tabs->setCurrentWidget(browser);
+    browser->open(folder);
 }
 
 void FilesView::saveEvents()
@@ -730,6 +752,8 @@ void FilesView::appsMenu(const QPoint &pos)
     menu.addSeparator();
     QAction *openFiles = menu.addAction(tr("Open files..."));
     openFiles->setToolTip(tr("The files its processes open and close (File activity; root, or a debuggable app)"));
+    QAction *browseFiles = menu.addAction(tr("Browse its folder"));
+    browseFiles->setToolTip(tr("/data/data/<package> in Browse (root, or a debuggable app)"));
     QAction *forceStop = menu.addAction(tr("Force-stop"));
     forceStop->setToolTip(tr("am force-stop: the app and all its processes end"));
     QAction *uninstall = menu.addAction(tr("Uninstall..."));
@@ -746,6 +770,10 @@ void FilesView::appsMenu(const QPoint &pos)
     if (chosen == openFiles)
         {
             monitorProcess(package, root_checkbox->isChecked());
+        }
+    else if (chosen == browseFiles)
+        {
+            browse("/data/data/" + package);
         }
     else if (chosen == copy)
         {
@@ -818,6 +846,7 @@ void FilesView::deviceChanged(bool usable)
         }
     activity->stop();
     diskIo->stop();
+    browser->deviceChanged(usable);
     readShownTab();
 }
 

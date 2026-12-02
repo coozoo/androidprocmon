@@ -47,6 +47,7 @@
 #include <QTimer>
 #include "threadsdialog.h"
 #include "filesview.h"
+#include "filebrowserview.h"
 #include "logcatentry.h"
 #include <QSplitter>
 #include "wifidialog.h"
@@ -760,6 +761,120 @@ private slots:
         w<QPushButton>("filesStartButton")->click();
         QTRY_VERIFY(!files->activity->isRunning());
         APM_COMPARE_GOLDEN("ui_files", out.join('\n') + '\n' + takeAdbCalls());
+    }
+
+    // Browse: the device's folders (a folder of the test machine stands in, the browser's real commands run on it
+    // in sh): folders first, links to folders open, new folder, rename, pull, push, delete, a folder that isn't there
+    void fileBrowser()
+    {
+        const QString storage = tmp.path() + "/storage";
+        QVERIFY(QDir().mkpath(storage + "/sdcard/Download"));
+        const auto write = [](const QString &path, const QByteArray &bytes)
+        {
+            QFile file(path);
+            QVERIFY(file.open(QIODevice::WriteOnly));
+            file.write(bytes);
+        };
+        write(storage + "/sdcard/notes.txt", "remember");
+        write(storage + "/sdcard/Download/a b.txt", "12345");
+        QVERIFY(QFile::link("Download", storage + "/sdcard/Docs"));
+        qputenv("FAKEADB_STORAGE", storage.toUtf8());
+        const auto unset = qScopeGuard([] { qunsetenv("FAKEADB_STORAGE"); });
+
+        auto *mainTabs = container->findChild<QTabWidget *>("adbviewer_tabWidget");
+        FilesView *files = container->adbViewer_cont->filesView;
+        FileBrowserView *browser = files->browser;
+        host.show();
+        const auto hide = qScopeGuard([this, mainTabs] { mainTabs->setCurrentIndex(0); host.hide(); });
+        QVERIFY(QTest::qWaitForWindowExposed(&host));
+        mainTabs->setCurrentWidget(files);
+        QAbstractItemModel *shown = browser->files_tableview->model();
+        const auto names = [shown] {
+            QStringList list;
+            for (int r = 0; r < shown->rowCount(); ++r)
+                list << shown->index(r, 0).data().toString();
+            return list.join(", ");
+        };
+        const auto choose = [browser, shown](const QString &name) {
+            browser->files_tableview->clearSelection();
+            for (int r = 0; r < shown->rowCount(); ++r)
+                if (shown->index(r, 0).data().toString() == name)
+                    browser->files_tableview->selectRow(r);
+            return browser->selectedNames() == QStringList{name};
+        };
+        QLabel *status = w<QLabel>("browserStatusLabel");
+
+        // read when seen, at shared storage
+        files->tabs->setCurrentWidget(browser);
+        QTRY_COMPARE_WITH_TIMEOUT(names(), QString("Docs, Download, notes.txt"), 5000);
+        QCOMPARE(browser->currentPath(), QString("/sdcard"));
+        QCOMPARE(status->text(), QString("3 item(s)"));
+        QCOMPARE(shown->index(2, 1).data().toString(), QString("8 B"));
+        QVERIFY(shown->index(0, 0).data(Qt::ToolTipRole).toString().endsWith("→ Download"));
+        // a link to a folder opens; up again
+        browser->files_tableview->setCurrentIndex(shown->index(0, 0));
+        emit browser->files_tableview->activated(shown->index(0, 0));
+        QTRY_COMPARE_WITH_TIMEOUT(names(), QString("a b.txt"), 5000);
+        QCOMPARE(w<QLineEdit>("browserPathEdit")->text(), QString("/sdcard/Docs"));
+        w<QToolButton>("browserUpButton")->click();
+        QTRY_COMPARE_WITH_TIMEOUT(names(), QString("Docs, Download, notes.txt"), 5000);
+
+        // new folder, renamed
+        browser->makeFolder("it's new");
+        QTRY_VERIFY_WITH_TIMEOUT(names().contains("it's new"), 5000);
+        QCOMPARE(status->text(), QString("Made it's new"));
+        QVERIFY(QFileInfo(storage + "/sdcard/it's new").isDir());
+        browser->rename("it's new", "Docs");
+        QCOMPARE(status->text(), QString("Docs is already there"));
+        browser->rename("it's new", "renamed");
+        QTRY_VERIFY_WITH_TIMEOUT(names().contains("renamed"), 5000);
+        QVERIFY(QFileInfo(storage + "/sdcard/renamed").isDir());
+
+        // pulled to the computer
+        const QString pulled = tmp.path() + "/pulled";
+        QVERIFY(QDir().mkpath(pulled));
+        QVERIFY(choose("notes.txt"));
+        QVERIFY(w<QPushButton>("browserPullButton")->isEnabled());
+        browser->pullTo(pulled);
+        QTRY_COMPARE_WITH_TIMEOUT(status->text(), QString("Pulled 1 item(s)"), 5000);
+        QFile copy(pulled + "/notes.txt");
+        QVERIFY(copy.open(QIODevice::ReadOnly));
+        QCOMPARE(copy.readAll(), QByteArray("remember"));
+
+        // pushed to the device, the folder read again
+        const QString upload = tmp.path() + "/up load.txt";
+        write(upload, "abc");
+        browser->pushFiles({upload});
+        QTRY_VERIFY_WITH_TIMEOUT(names().contains("up load.txt"), 5000);
+        QCOMPARE(status->text(), QString("Pushed 1 file(s)"));
+        QVERIFY(QFileInfo::exists(storage + "/sdcard/up load.txt"));
+
+        // deleted after a yes; a no keeps it
+        const auto answer = [](QMessageBox::StandardButton button) {
+            QTimer::singleShot(300, [button]() {
+                if (auto *box = qobject_cast<QMessageBox *>(QApplication::activeModalWidget()))
+                    box->button(button)->click();
+            });
+        };
+        answer(QMessageBox::No);
+        browser->remove({"renamed"});
+        QVERIFY(QFileInfo(storage + "/sdcard/renamed").isDir());
+        answer(QMessageBox::Yes);
+        browser->remove({"renamed", "up load.txt"});
+        QTRY_VERIFY_WITH_TIMEOUT(!names().contains("renamed"), 5000);
+        QCOMPARE(status->text(), QString("Deleted 2 item(s)"));
+        QVERIFY(!QFileInfo::exists(storage + "/sdcard/renamed"));
+        QVERIFY(!QFileInfo::exists(storage + "/sdcard/up load.txt"));
+
+        // a folder that isn't there; an app's folder is read through run-as when it can be
+        browser->open("/nope");
+        QTRY_VERIFY_WITH_TIMEOUT(status->text().startsWith("Can't open /nope: "), 5000);
+        QCOMPARE(shown->rowCount(), 0);
+        QVERIFY(!w<QPushButton>("browserPushButton")->isEnabled());
+        browser->open("/sdcard");
+        QTRY_COMPARE_WITH_TIMEOUT(names(), QString("Docs, Download, notes.txt"), 5000);
+        files->tabs->setCurrentIndex(0);
+        takeAdbCalls();
     }
 
     void topMonitor()

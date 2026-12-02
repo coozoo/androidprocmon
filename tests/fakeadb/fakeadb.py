@@ -12,6 +12,8 @@ Environment:
 import json
 import os
 import shlex
+import shutil
+import subprocess
 import sys
 import time
 
@@ -47,6 +49,20 @@ def forever():
         time.sleep(1)
 
 
+def storage(path):
+    """a device path in the stand-in storage (FAKEADB_STORAGE, a folder of the test machine)"""
+    return os.environ["FAKEADB_STORAGE"] + path
+
+
+def browser_command(cmd):
+    """the file browser's own commands: run by a real sh on the stand-in storage, its paths moved into it"""
+    script = cmd.split(" shell ", 1)[1].replace("'/", "'" + os.environ["FAKEADB_STORAGE"] + "/")
+    sys.stdout.flush()
+    result = subprocess.run(["/bin/sh", "-c", script], stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+    # the device's paths as the device has them
+    out(result.stdout.decode().replace(os.environ["FAKEADB_STORAGE"], ""))
+
+
 def main():
     args = sys.argv[1:]
     cmd = " ".join(args)
@@ -79,6 +95,22 @@ def main():
             out("disconnected " + args[1] + "\n")
         else:
             out("error: no such device '" + args[1] + "'\n")
+    elif "FAKEADB_STORAGE" in os.environ and " shell " in cmd and (
+            "__APM_LS__" in cmd or any(c in cmd for c in ("rm -rf -- ", "mv -- ", "mkdir -- "))):
+        browser_command(cmd)
+    elif args[2:3] == ["pull"] and "FAKEADB_STORAGE" in os.environ:
+        src = storage(args[3])
+        if not os.path.exists(src):
+            out("adb: error: failed to stat remote object '" + args[3] + "': No such file or directory\n")
+            sys.exit(1)
+        if os.path.isdir(src):
+            shutil.copytree(src, args[4], dirs_exist_ok=True)
+        else:
+            shutil.copyfile(src, args[4])
+        out(args[3] + ": 1 file pulled, 0 skipped.\n")
+    elif args[2:3] == ["push"] and "FAKEADB_STORAGE" in os.environ:
+        shutil.copy(args[3], storage(args[4]))
+        out(args[3] + ": 1 file pushed, 0 skipped.\n")
     elif "shell ip -f inet addr show wlan0" in cmd:
         out(fixture("synthetic/ip_addr_wlan0.txt"))
     elif args[2:] == ["tcpip", "5555"]:
