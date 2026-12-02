@@ -33,6 +33,7 @@
 #include "chartmanager.h"
 #include "chartrealtime.h"
 #include "maincontainer.h"
+#include "cpumonitorview.h"
 #include "processlistview.h"
 #include "logcatview.h"
 #include "adbexecute.h"
@@ -609,6 +610,16 @@ private slots:
         QCOMPARE(w<QPushButton>("cpuStartStopButton")->text(), QString("Stop"));
         w<QPushButton>("cpuStartStopButton")->click();
         QTRY_COMPARE_WITH_TIMEOUT(w<QPushButton>("cpuStartStopButton")->text(), QString("Start"), 5000);
+        // a tall window: the tables get the height, the toolbar keeps to its row at the top
+        {
+            DeviceSession session;
+            CpuMonitorView tall(container->adbViewer_cont->adbClient(), &session);
+            tall.resize(900, 1600);
+            tall.show();
+            QVERIFY(QTest::qWaitForWindowExposed(&tall));
+            auto *start = tall.findChild<QPushButton *>("cpuStartStopButton");
+            QVERIFY2(start->y() < 20, qPrintable(QString::number(start->y())));
+        }
         QString out = dumpTable("cpuCoresTable", 9);
         out += "thermal: label shown=" + QString::number(!w<QLabel>("cpuThermalLabel")->isHidden())
                + " status=[" + w<QLabel>("cpuStatusLabel")->text() + "]\n";
@@ -796,6 +807,37 @@ private slots:
         QTRY_VERIFY_WITH_TIMEOUT(all->toPlainText().contains("Adb closed"), 5000);
         QString out = "all:\n" + all->toPlainText() + "\nfiltered:\n" + w<QPlainTextEdit>("logcatFilteredText")->toPlainText() + '\n';
         APM_COMPARE_GOLDEN("ui_logcat", out + takeAdbCalls());
+    }
+
+    // the log follows its end while the view is at the bottom, from the first lines on;
+    // scrolled up it stays where the user looks, and follows again once back at the bottom
+    void logcatFollowsTheEnd()
+    {
+        qputenv("FAKEADB_LOGCAT_CHUNKS", "1000");
+        QPlainTextEdit *all = w<QPlainTextEdit>("logcatAllText");
+        QScrollBar *bar = all->verticalScrollBar();
+        all->clear();
+        w<QCheckBox>("logcatEnableCheck")->click();
+        const auto lines = [all] { return all->blockCount(); };
+        QTRY_VERIFY_WITH_TIMEOUT(lines() > 500, 10000);
+        QTRY_VERIFY(bar->maximum() > 0);
+
+        QCOMPARE(bar->value(), bar->maximum());
+        // scrolled up by the user
+        bar->triggerAction(QAbstractSlider::SliderToMinimum);
+        const int before = lines();
+        QTRY_VERIFY_WITH_TIMEOUT(lines() > before + 300, 10000);
+        QCOMPARE(bar->value(), 0);
+        // back at the bottom
+        bar->triggerAction(QAbstractSlider::SliderToMaximum);
+        const int again = lines();
+        QTRY_VERIFY_WITH_TIMEOUT(lines() > again + 300, 10000);
+        QCOMPARE(bar->value(), bar->maximum());
+        w<QCheckBox>("logcatEnableCheck")->click();
+        QTRY_VERIFY_WITH_TIMEOUT(all->toPlainText().contains("Adb closed"), 5000);
+        qunsetenv("FAKEADB_LOGCAT_CHUNKS");
+        all->clear();
+        takeAdbCalls();
     }
 
     void console()
