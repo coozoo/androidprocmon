@@ -37,6 +37,7 @@ CORE_HEADERS = \
     $$PWD/monitor/diskiomonitor.h \
     $$PWD/monitor/fileactivitymonitor.h \
     $$PWD/monitor/filetransfer.h \
+    $$PWD/monitor/screencapture.h \
     $$PWD/update/releasecheck.h
 
 CORE_SOURCES = \
@@ -70,6 +71,7 @@ CORE_SOURCES = \
     $$PWD/monitor/diskiomonitor.cpp \
     $$PWD/monitor/fileactivitymonitor.cpp \
     $$PWD/monitor/filetransfer.cpp \
+    $$PWD/monitor/screencapture.cpp \
     $$PWD/update/releasecheck.cpp
 
 HEADERS += $$CORE_HEADERS

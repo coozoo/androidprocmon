@@ -198,6 +198,12 @@ The device list follows plugging in and out by itself (no Refresh needed) and sh
 * Android 11 and newer: on the phone open Developer options > Wireless debugging > "Pair device with pairing code", type the address and the code, Pair. The address to connect to is found by itself when the network allows (mDNS), otherwise type the one shown on the Wireless debugging screen and Connect.
 * Any Android: with the phone on USB and on Wi-Fi, "Switch to Wi-Fi" makes it listen on port 5555 and connects to it; the cable can go. It listens until the phone restarts.
 
+### Screenshots and screen recording
+
+**Screenshot** next to the device list (or Tools > Take a screenshot, Ctrl+Shift+S) saves the device's screen as a PNG into the data folder of this run and copies it to the clipboard; the notice opens it.
+
+**Record** (Tools > Record the device's screen, Ctrl+Shift+R) records the screen with the device's `screenrecord`; the button counts the time and stops it, at the latest after 3 minutes (screenrecord's own limit). The video is made in `/data/local/tmp`, copied into the data folder as an MP4 and removed from the device. A screen that does not change gives few frames: screenrecord only records what moves.
+
 ### Console (Execute)
 
 The console keeps a shell open on the device, so `cd` and variables stay between commands; the prompt shows the device, the folder and `$` (`#` as root).

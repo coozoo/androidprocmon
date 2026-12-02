@@ -1363,6 +1363,14 @@ Its data goes with it.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Take a &amp;screenshot of the device</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>&amp;Record the device&apos;s screen / stop</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>&amp;Help</source>
         <translation type="unfinished"></translation>
     </message>
@@ -1876,6 +1884,60 @@ End it anyway?</source>
     </message>
     <message>
         <source>It ended with code %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>ScreenCapture</name>
+    <message>
+        <source>No picture came from the device</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>adb did not start: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>ScreenCaptureView</name>
+    <message>
+        <source>Screenshot</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>A screenshot of the device: saved into the data folder and copied to the clipboard</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Saved %1 (copied to the clipboard)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Saved %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Nothing saved: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Saving...</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Stop %1:%2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Stop the recording and save it (it stops by itself after %1 minutes)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Record</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Record the device&apos;s screen into the data folder (up to %1 minutes)</source>
         <translation type="unfinished"></translation>
     </message>
 </context>

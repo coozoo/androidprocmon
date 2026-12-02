@@ -13,6 +13,7 @@
 #include <QComboBox>
 #include <QDirIterator>
 #include <QHeaderView>
+#include <QImage>
 #include <QLabel>
 #include <QLineEdit>
 #include <QPlainTextEdit>
@@ -49,6 +50,7 @@
 #include <QTimer>
 #include "threadsdialog.h"
 #include "filesview.h"
+#include "screencaptureview.h"
 #include "filebrowserview.h"
 #include "logcatentry.h"
 #include <QSplitter>
@@ -1286,6 +1288,71 @@ private slots:
         SettingsWindow settings(&host);
         settings.accept();
         QTRY_VERIFY(toasts().join('|').contains("Settings saved"));
+        QSettings().remove("statsDir");
+    }
+
+    // the device's screen: a screenshot into the data folder and the clipboard, a recording that counts its
+    // time, is stopped with Ctrl+C, copied and removed from the device; the device's complaint is said
+    void screenCapture()
+    {
+        ScreenCaptureView *screen = container->adbViewer_cont->screenCaptureView;
+        const auto toasts = [] {
+            QStringList texts;
+            for (QWidget *top : QApplication::topLevelWidgets())
+                if (auto *label = qobject_cast<QLabel *>(top); label && label->isVisible() && (label->windowFlags() & Qt::ToolTip))
+                    texts << label->text();
+            return texts.join('|');
+        };
+        const QString dataFolder = tmp.path() + "/screens";
+        QSettings().setValue("statsDir", dataFolder);
+        takeAdbCalls();
+        QVERIFY(screen->screenshot_toolbutton->isEnabled());
+        QCOMPARE(screen->record_toolbutton->text(), QString("Record"));
+        screen->screenshot_toolbutton->click();
+        QTRY_VERIFY(screen->lastSaved().endsWith(".png"));
+        QVERIFY(screen->lastSaved().startsWith(dataFolder + "/"));
+        QVERIFY(QFileInfo(screen->lastSaved()).fileName().startsWith("screenshot_"));
+        QCOMPARE(QImage(screen->lastSaved()).size(), QSize(36, 64));
+        QCOMPARE(QApplication::clipboard()->image().size(), QSize(36, 64));
+        QTRY_VERIFY(toasts().contains("(copied to the clipboard)"));
+        // a device that gives no picture
+        qputenv("FAKEADB_SCREENCAP", "broken");
+        const QString shot = screen->lastSaved();
+        screen->screenshot_toolbutton->click();
+        QTRY_VERIFY(toasts().contains("Nothing saved: Error: Unable to get the display"));
+        qunsetenv("FAKEADB_SCREENCAP");
+        QCOMPARE(screen->lastSaved(), shot);
+        QCOMPARE(QDir(QFileInfo(shot).path()).entryList(QDir::Files).size(), 1);
+        // a recording
+        screen->record_toolbutton->click();
+        QTRY_VERIFY(screen->capture->isRecording());
+        QTRY_COMPARE(screen->record_toolbutton->text(), QString("Stop 0:01"));
+        QVERIFY(QFileInfo::exists(logPath() + ".mp4"));
+        screen->record_toolbutton->click();
+        QCOMPARE(screen->record_toolbutton->text(), QString("Saving..."));
+        QVERIFY(!screen->record_toolbutton->isEnabled());
+        QTRY_VERIFY_WITH_TIMEOUT(screen->lastSaved().endsWith(".mp4"), 5000);
+        QVERIFY(QFileInfo(screen->lastSaved()).fileName().startsWith("screenrecord_"));
+        QVERIFY(QFileInfo(screen->lastSaved()).size() > 0);
+        QCOMPARE(screen->record_toolbutton->text(), QString("Record"));
+        QVERIFY(screen->record_toolbutton->isEnabled());
+        // nothing left on the device
+        QTRY_VERIFY(!QFileInfo::exists(logPath() + ".mp4"));
+        QStringList calls;
+        static const QRegularExpression stamp("apm_screen_\\d+");
+        for (const QString &call : takeAdbCalls().split('\n', Qt::SkipEmptyParts).mid(1))
+            calls << QString(call).replace(stamp, "apm_screen_N").replace(dataFolder, "DATA").replace(QRegularExpression("/[^/]+/screenrecord_\\d+_\\d+"), "/S/screenrecord_T");
+        // (the two screenshots are one line: the calls come without duplicates)
+        QCOMPARE(calls, (QStringList{
+                     "-s 0123456789abcdef exec-out screencap -p",
+                     "-s 0123456789abcdef shell screenrecord --time-limit 180 '/data/local/tmp/apm_screen_N.mp4'",
+                     "-s 0123456789abcdef shell pkill -INT -f 'screenrecord .*/data/local/tmp/apm_screen_N\\.mp4'",
+                     "-s 0123456789abcdef pull /data/local/tmp/apm_screen_N.mp4 DATA/S/screenrecord_T.mp4",
+                     "-s 0123456789abcdef shell rm -f '/data/local/tmp/apm_screen_N.mp4'"}));
+        // no device that answers: nothing to press
+        screen->deviceChanged("0123456789abcdef", false);
+        QVERIFY(!screen->screenshot_toolbutton->isEnabled() && !screen->record_toolbutton->isEnabled());
+        screen->deviceChanged("0123456789abcdef", true);
         QSettings().remove("statsDir");
     }
 
