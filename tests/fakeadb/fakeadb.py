@@ -10,14 +10,17 @@ Environment:
   FAKEADB_DEVICES   optional file: when it exists, "adb devices -l" (and track-devices) answer it
   FAKEADB_LOGCAT    optional: the fixture logcat answers (synthetic/logcat_threadtime.txt)
   FAKEADB_PIDOF     optional: what pidof answers for com.example.app (4321; empty: not running)
+  FAKEADB_SCREENCAP optional: "broken" makes screencap answer an error instead of a picture
 """
 import json
 import os
 import shlex
 import shutil
+import struct
 import subprocess
 import sys
 import time
+import zlib
 
 FIX = os.environ["FAKEADB_FIXTURES"]
 SERIAL = "0123456789abcdef"
@@ -49,6 +52,20 @@ def set_devices(text):
 def forever():
     while True:
         time.sleep(1)
+
+
+def png(width, height):
+    """a picture of one colour, as screencap -p gives it"""
+    def chunk(kind, data):
+        return struct.pack(">I", len(data)) + kind + data + struct.pack(">I", zlib.crc32(kind + data))
+    rows = b"".join(b"\x00" + b"\x30\x80\xd0" * width for _ in range(height))
+    return (b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", struct.pack(">IIBBBBB", width, height, 8, 2, 0, 0, 0))
+            + chunk(b"IDAT", zlib.compress(rows)) + chunk(b"IEND", b""))
+
+
+def screen_video():
+    """the video screenrecord is making (one at a time), next to the call log"""
+    return os.environ["FAKEADB_LOG"] + ".mp4"
 
 
 def storage(path):
@@ -97,6 +114,34 @@ def main():
             out("disconnected " + args[1] + "\n")
         else:
             out("error: no such device '" + args[1] + "'\n")
+    elif args[2:] == ["exec-out", "screencap -p"]:
+        if os.environ.get("FAKEADB_SCREENCAP") == "broken":
+            out("Error: Unable to get the display\n")
+        else:
+            sys.stdout.buffer.write(png(36, 64))
+            sys.stdout.flush()
+    elif "shell screenrecord --time-limit " in cmd:
+        # recording until Ctrl+C (pkill -INT) or the time is up; the video is there from the start
+        video = screen_video()
+        with open(video, "wb") as f:
+            f.write(b"\x00\x00\x00\x18ftypmp42" + b"\x00" * 64)
+        limit = int(cmd.split("--time-limit ")[1].split()[0])
+        started = time.time()
+        while not os.path.exists(video + ".stop") and time.time() - started < limit:
+            time.sleep(0.1)
+        if os.path.exists(video + ".stop"):
+            os.remove(video + ".stop")
+    elif "shell pkill -INT -f " in cmd and "screenrecord" in cmd:
+        open(screen_video() + ".stop", "w").close()
+    elif args[2:3] == ["pull"] and "/apm_screen_" in args[3]:
+        if not os.path.exists(screen_video()):
+            out("adb: error: failed to stat remote object '" + args[3] + "': No such file or directory\n")
+            sys.exit(1)
+        shutil.copyfile(screen_video(), args[4])
+        out(args[3] + ": 1 file pulled, 0 skipped.\n")
+    elif "shell rm -f '/data/local/tmp/apm_screen_" in cmd:
+        if os.path.exists(screen_video()):
+            os.remove(screen_video())
     elif "FAKEADB_STORAGE" in os.environ and " shell " in cmd and (
             "__APM_LS__" in cmd or any(c in cmd for c in ("rm -rf -- ", "mv -- ", "mkdir -- "))):
         browser_command(cmd)

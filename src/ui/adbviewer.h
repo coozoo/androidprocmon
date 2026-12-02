@@ -56,6 +56,7 @@
 #include "cpumonitorview.h"
 #include "systeminfoview.h"
 #include "filesview.h"
+#include "screencaptureview.h"
 #include "devicesession.h"
 #include "parsers.h"
 #include "adbclient.h"
@@ -120,6 +121,8 @@ public:
     SystemInfoView *systemInfoView;
     //the Files tab (mainContainer)
     FilesView *filesView;
+    //screenshot and screen recording, next to the device list
+    ScreenCaptureView *screenCaptureView;
 
     QComboBox *devicesList_combobox;
     QLabel *androidVersion_label;
@@ -140,6 +143,7 @@ public:
         cpuMonitorView->monitor->setSessionFolder(strDateTimeFile);
         systemInfoView->setSessionFolder(strDateTimeFile);
         filesView->setSessionFolder(strDateTimeFile);
+        screenCaptureView->setSessionFolder(strDateTimeFile);
     }
     QString getstrDateTimeFile() const
     { return strDateTimeFile; }

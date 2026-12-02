@@ -70,6 +70,8 @@ adbViewer::adbViewer(QWidget *parent) : QWidget(parent)
     toolbar_hboxlayout->addWidget(androidSDK_label);
     toolbar_hboxlayout->addWidget(refreshDevices_toolbutton);
     toolbar_hboxlayout->addWidget(wifi_toolbutton);
+    screenCaptureView = new ScreenCaptureView(adb);
+    toolbar_hboxlayout->addWidget(screenCaptureView);
     //add it to main layout
     main_gridlayout->addLayout(toolbar_hboxlayout, 0, 0);
     deviceStatus_label = new QLabel();
@@ -379,6 +381,7 @@ void adbViewer::getDeviceInfo(int)
             processListView->deviceChanged();
             systemInfoView->deviceChanged(false);
             filesView->deviceChanged(false);
+            screenCaptureView->deviceChanged(devicesList_combobox->currentText(), false);
             return;
         }
 
@@ -411,6 +414,7 @@ void adbViewer::getDeviceInfo(int)
     processListView->deviceChanged();
     systemInfoView->deviceChanged(true);
     filesView->deviceChanged(true);
+    screenCaptureView->deviceChanged(devicesList_combobox->currentText(), true);
 }
 
 void adbViewer::on_androidSDKChanged(QString androidSDK)

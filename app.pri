@@ -31,6 +31,7 @@ SOURCES += \
     $$PWD/src/ui/systeminfoview.cpp \
     $$PWD/src/ui/filesview.cpp \
     $$PWD/src/ui/filebrowserview.cpp \
+    $$PWD/src/ui/screencaptureview.cpp \
     $$PWD/src/ui/processes/threadsdialog.cpp \
     $$PWD/src/ui/updater.cpp \
     $$PWD/src/ui/download.cpp \
@@ -59,6 +60,7 @@ HEADERS += \
     $$PWD/src/ui/systeminfoview.h \
     $$PWD/src/ui/filesview.h \
     $$PWD/src/ui/filebrowserview.h \
+    $$PWD/src/ui/screencaptureview.h \
     $$PWD/src/ui/loadbardelegate.h \
     $$PWD/src/ui/tablefit.h \
     $$PWD/src/ui/processes/threadsdialog.h \

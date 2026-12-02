@@ -61,6 +61,22 @@ MainWindow::MainWindow(QWidget *parent) :
     QAction *wifi_action = tools_menu->addAction(QIcon::fromTheme("network-wireless"), tr("Connect over &Wi-Fi..."));
     wifi_action->setObjectName("wifi_action");
     connect(wifi_action, &QAction::triggered, this, [this] { form->adbViewer_cont->openWifiDialog(); });
+    tools_menu->addSeparator();
+    ScreenCaptureView *screen = form->adbViewer_cont->screenCaptureView;
+    QAction *screenshot_action = tools_menu->addAction(tr("Take a &screenshot of the device"));
+    screenshot_action->setObjectName("screenshot_action");
+    screenshot_action->setShortcut(QKeySequence(Qt::CTRL | Qt::SHIFT | Qt::Key_S));
+    connect(screenshot_action, &QAction::triggered, screen, &ScreenCaptureView::screenshot);
+    QAction *record_action = tools_menu->addAction(tr("&Record the device's screen / stop"));
+    record_action->setObjectName("recordScreen_action");
+    record_action->setShortcut(QKeySequence(Qt::CTRL | Qt::SHIFT | Qt::Key_R));
+    connect(record_action, &QAction::triggered, screen, &ScreenCaptureView::toggleRecording);
+    //the menu as the buttons: not without a device
+    connect(tools_menu, &QMenu::aboutToShow, this, [screen, screenshot_action, record_action]()
+    {
+        screenshot_action->setEnabled(screen->screenshot_toolbutton->isEnabled());
+        record_action->setEnabled(screen->record_toolbutton->isEnabled());
+    });
 
     //Help menu (as in trackrideviz)
     QMenu *help_menu = ui->menuBar->addMenu(tr("&Help"));

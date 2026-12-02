@@ -6,6 +6,7 @@
 #include <QFileInfo>
 #include <QMap>
 #include <QProcess>
+#include <QRegularExpression>
 #include <QSignalSpy>
 #include <QTemporaryDir>
 #include <QTest>
@@ -15,6 +16,7 @@
 #include "filesystem.h"
 #include "filetransfer.h"
 #include "remotefiles.h"
+#include "screencapture.h"
 #include "processactions.h"
 #include "parsers.h"
 #include "testutil.h"
@@ -448,6 +450,61 @@ private slots:
         QCOMPARE(a.readAll(), QByteArray("12345"));
         QVERIFY(!QFileInfo::exists(tmp.path() + "/big.bin"));
         QVERIFY(!transfer.isRunning());
+    }
+
+    // the device's screen: screencap's PNG, screenrecord into /data/local/tmp, stopped with Ctrl+C
+    void screenCommands()
+    {
+        QCOMPARE(ScreenCapture::screenshotArguments("SER"), QStringList({"-s", "SER", "exec-out", "screencap -p"}));
+        const QString remote = ScreenCapture::remotePath(1764670000123);
+        QCOMPARE(remote, QString("/data/local/tmp/apm_screen_1764670000123.mp4"));
+        QCOMPARE(ScreenCapture::recordCommand(remote, 30), "screenrecord --time-limit 30 '" + remote + "'");
+        // screenrecord's own limit
+        QVERIFY(ScreenCapture::recordCommand(remote, 500).contains("--time-limit 180 "));
+        QVERIFY(ScreenCapture::recordCommand(remote, 0).contains("--time-limit 1 "));
+        QCOMPARE(ScreenCapture::removeCommand(remote), "rm -f '" + remote + "'");
+        // the pattern pkill gets, as the device's sh hands it over
+        QProcess sh;
+        sh.start("/bin/sh", {"-c", "pkill() { printf '%s' \"$3\"; }; " + ScreenCapture::stopCommand(remote)});
+        QVERIFY(sh.waitForFinished(5000));
+        const QRegularExpression pattern(QString::fromUtf8(sh.readAllStandardOutput()));
+        QVERIFY(pattern.isValid());
+        // this recording, not another one, not the shell that runs pkill (its command line has the pattern)
+        QVERIFY(pattern.match("screenrecord --time-limit 180 " + remote).hasMatch());
+        QVERIFY(!pattern.match("screenrecord --time-limit 180 /data/local/tmp/apm_screen_17646700001234.mp4").hasMatch());
+        QVERIFY(!pattern.match("screenrecord /sdcard/mine.mp4").hasMatch());
+        QVERIFY(!pattern.match("sh -c " + ScreenCapture::stopCommand(remote)).hasMatch());
+        QVERIFY(ScreenCapture::isPng(QByteArray("\x89PNG\r\n\x1a\n\0\0", 10)));
+        QVERIFY(!ScreenCapture::isPng("Error: Unable to get the display\n"));
+    }
+
+    // a picture is kept, a complaint is said and leaves no file
+    void screenshotThroughAdb()
+    {
+        QTemporaryDir tmp;
+        QVERIFY(tmp.isValid());
+        const QString adb = tmp.path() + "/adb";
+        QFile script(adb);
+        QVERIFY(script.open(QIODevice::WriteOnly));
+        script.write("#!/bin/sh\n[ \"$2\" = SER ] && printf '\\211PNG\\r\\n\\032\\npicture' && exit 0\n"
+                     "echo 'Error: Unable to get the display'\n");
+        script.close();
+        script.setPermissions(script.permissions() | QFileDevice::ExeOwner);
+        ScreenCapture capture;
+        QSignalSpy saved(&capture, &ScreenCapture::screenshotSaved);
+        QSignalSpy failed(&capture, &ScreenCapture::failed);
+        capture.screenshot(adb, "SER", tmp.path() + "/shot.png");
+        QVERIFY(capture.isTakingScreenshot());
+        QVERIFY(saved.wait(5000));
+        QCOMPARE(saved.first().at(0).toString(), tmp.path() + "/shot.png");
+        QFile shot(tmp.path() + "/shot.png");
+        QVERIFY(shot.open(QIODevice::ReadOnly));
+        QCOMPARE(shot.readAll(), QByteArray("\x89PNG\r\n\x1a\npicture"));
+        capture.screenshot(adb, "OTHER", tmp.path() + "/no.png");
+        QVERIFY(failed.wait(5000));
+        QCOMPARE(failed.first().at(0).toString(), QString("Error: Unable to get the display"));
+        QVERIFY(!QFileInfo::exists(tmp.path() + "/no.png"));
+        QCOMPARE(saved.size(), 1);
     }
 };
 

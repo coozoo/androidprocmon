@@ -1383,6 +1383,14 @@ Its data goes with it.</source>
         <translation>Під&apos;єднати через &amp;Wi-Fi...</translation>
     </message>
     <message>
+        <source>Take a &amp;screenshot of the device</source>
+        <translation>Зробити &amp;знімок екрана пристрою</translation>
+    </message>
+    <message>
+        <source>&amp;Record the device&apos;s screen / stop</source>
+        <translation>&amp;Записати екран пристрою / зупинити</translation>
+    </message>
+    <message>
         <source>&amp;Help</source>
         <translation>&amp;Довідка</translation>
     </message>
@@ -1899,6 +1907,60 @@ End it anyway?</source>
     <message>
         <source>It ended with code %1</source>
         <translation>Завершилося з кодом %1</translation>
+    </message>
+</context>
+<context>
+    <name>ScreenCapture</name>
+    <message>
+        <source>No picture came from the device</source>
+        <translation>Від пристрою не прийшло зображення</translation>
+    </message>
+    <message>
+        <source>adb did not start: %1</source>
+        <translation>adb не запустився: %1</translation>
+    </message>
+</context>
+<context>
+    <name>ScreenCaptureView</name>
+    <message>
+        <source>Screenshot</source>
+        <translation>Знімок екрана</translation>
+    </message>
+    <message>
+        <source>A screenshot of the device: saved into the data folder and copied to the clipboard</source>
+        <translation>Знімок екрана пристрою: зберігається в папку даних і копіюється в буфер обміну</translation>
+    </message>
+    <message>
+        <source>Saved %1 (copied to the clipboard)</source>
+        <translation>Збережено %1 (скопійовано в буфер обміну)</translation>
+    </message>
+    <message>
+        <source>Saved %1</source>
+        <translation>Збережено %1</translation>
+    </message>
+    <message>
+        <source>Nothing saved: %1</source>
+        <translation>Нічого не збережено: %1</translation>
+    </message>
+    <message>
+        <source>Saving...</source>
+        <translation>Збереження...</translation>
+    </message>
+    <message>
+        <source>Stop %1:%2</source>
+        <translation>Стоп %1:%2</translation>
+    </message>
+    <message>
+        <source>Stop the recording and save it (it stops by itself after %1 minutes)</source>
+        <translation>Зупинити запис і зберегти його (він зупиниться сам через %1 хв)</translation>
+    </message>
+    <message>
+        <source>Record</source>
+        <translation>Запис</translation>
+    </message>
+    <message>
+        <source>Record the device&apos;s screen into the data folder (up to %1 minutes)</source>
+        <translation>Записати екран пристрою в папку даних (до %1 хв)</translation>
     </message>
 </context>
 <context>
