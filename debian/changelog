@@ -1,3 +1,14 @@
+androidprocmon (0.96) unstable; urgency=low
+
+  * Files > Browse: the device's folders, copy files to the computer and back, rename, delete, new folder
+  * Logcat: an app is followed across restarts, crashes and ANRs stand out and are told; it scrolls with the log from the start
+  * Screenshot and screen recording of the device (Tools, or the buttons next to the device list)
+  * Top monitor: several processes at once, the charts follow the one chosen
+  * Apps: uninstall after ticking "Yes"; system apps for the phone's user, and restore them
+  * CPU tab: the toolbar keeps to one row; the manual and the contributor rules moved out of the README
+
+ -- Yuriy Kuzin <yuriykuzin@yahoo.com>  Wed, 02 Dec 2026 12:00:00 +0200
+
 androidprocmon (0.95) unstable; urgency=low
 
   * Apps (Files tab): install an APK (button or drop), uninstall, force-stop, user or system app
