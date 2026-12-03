@@ -764,6 +764,8 @@ DumpsysLines parseDumpsysMeminfo(QString result, const QString &appName, const Q
     DumpsysLines lines;
     if (!result.toLower().contains("no process found") && result != "")
         {
+            //system_server's meminfo has no "** MEMINFO in pid" line: its table starts at the "Pss" header
+            const bool noMeminfoLine = !result.contains("MEMINFO in pid");
             result.replace(kDumpsysUnknown, "Unknown:    0   ");
             result.replace(kDumpsysInnerSpace, "\\1_\\2");
             //result=result.trimmed();
@@ -792,6 +794,10 @@ DumpsysLines parseDumpsysMeminfo(QString result, const QString &appName, const Q
                 {
 
                     qCDebug(lcMonitor).noquote() << str;
+                    if (noMeminfoLine && currentsection == "" && headerstrflag == 0 && str.startsWith("Pss "))
+                        {
+                            currentsection = "bigheader";
+                        }
                     if (str.toLower().contains("pid") && str.contains(appName))
                         {
                             QStringList columnsStrings = str.split("_");

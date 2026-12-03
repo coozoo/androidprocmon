@@ -48,9 +48,7 @@ and review the diff like code: it is the behaviour change.
 Each one gets fixed in its own commit. When it is fixed the test turns XPASS (a failure), so
 remove the QEXPECT_FAIL and update the golden in the same commit.
 
-| Test | Bug |
-|---|---|
-| `tst_dumpsys::bug_systemServerGivesNoRow` | system_server's meminfo has no "** MEMINFO in pid" line: no row (the monitor writes no file for it since 0.93) |
+None at the moment.
 
 Pinned in golden files (no separate test yet):
 
