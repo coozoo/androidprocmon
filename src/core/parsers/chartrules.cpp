@@ -1,5 +1,5 @@
 /* Author: Yuriy Kuzin
- * Chart rule math, moved verbatim out of chartManager.
+ * Chart rule math, moved out of chartManager.
  * Behaviour is pinned by golden tests in tests/; don't change logic here without updating them.
  */
 #include "chartrules.h"
@@ -10,92 +10,52 @@
 
 namespace parsers {
 
-/* from chartManager::dataIncome: value of one graph rule */
+/* from chartManager::dataIncome: value of one graph rule
+ * A\+B sums, A\/B divides (sums first: A\+B\/C is (A+B)/C), A\|B is the first of the columns found
+ * (in the json file the backslash is doubled);
+ * an operand is a column or a number. Worked out in double; a value missing (-1) or a division by 0
+ * gives -1, which the chart draws as a gap.
+ */
 double evaluateChartRule(const QString &graphrule, const QString &headersString, const QString &dataString)
 {
-            if(graphrule.contains("\\/") || graphrule.contains("\\+"))
-            {
-                int calcresult=0;
-                if(graphrule.contains("\\/"))
+    if (!graphrule.contains("\\/") && !graphrule.contains("\\+"))
+        {
+            return getValueByHeader(graphrule, headersString, dataString);
+        }
+    double result = 0;
+    bool first = true;
+    for (const QString &divPart : graphrule.split("\\/"))
+        {
+            double sum = 0;
+            for (const QString &operand : divPart.split("\\+"))
                 {
-                QStringList divPartsList=graphrule.split("\\/");
-                 foreach (QString divstr, divPartsList)
-                {
-                    bool ok;
-                    int divel = divstr.toInt(&ok);
-                    if (ok)
-                    {
-                        if(calcresult!=0)
+                    bool isNumber;
+                    double value = operand.toDouble(&isNumber);
+                    if (!isNumber)
                         {
-                            calcresult=calcresult/divel;
-                        }
-                        else
-                        {
-                            calcresult=divel;
-                        }
-                    }
-                    else
-                    {
-                        int sumresult=0;
-                        if(divstr.contains("\\+"))
-                        {
-                            QStringList sumPartsList=graphrule.split("\\+");
-                            foreach (QString sumstr, sumPartsList)
-                            {
-                                bool ok;
-                                int sumel = sumstr.toInt(&ok);
-                                if (ok)
+                            value = getValueByHeader(operand, headersString, dataString);
+                            if (value == -1)
                                 {
-                                    sumresult=sumresult+sumel;
+                                    return -1;
                                 }
-                                else
-                                {
-                                    sumresult=sumresult+getValueByHeader(sumstr,headersString,dataString);
-                                }
-                            }
-
                         }
-                        else
-                        {
-                            if(calcresult!=0)
-                            {
-                            calcresult=calcresult/getValueByHeader(divstr,headersString,dataString);
-                            }
-                            else
-                            {
-                                calcresult=getValueByHeader(divstr,headersString,dataString);
-                            }
-                        }
-                    }
-
-
+                    sum += value;
                 }
-                }
-                else if(!graphrule.contains("\\/") && graphrule.contains("\\+"))
+            if (first)
                 {
-                    QStringList sumPartsList=graphrule.split("\\+");
-                    foreach (QString sumstr, sumPartsList)
-                    {
-                        bool ok;
-                        int sumel = sumstr.toInt(&ok);
-                        if (ok)
-                        {
-                            calcresult=calcresult+sumel;
-                        }
-                        else
-                        {
-                            calcresult=calcresult+getValueByHeader(sumstr,headersString,dataString);
-                        }
-                    }
+                    result = sum;
+                    first = false;
                 }
-
-                return (calcresult);
-            }
-
+            else if (sum == 0)
+                {
+                    return -1;
+                }
             else
-            {
-                return (getValueByHeader(graphrule,headersString,dataString));
-            }
+                {
+                    result /= sum;
+                }
+        }
+    return result;
 }
 
 /* from chartManager::getValueByHeader */

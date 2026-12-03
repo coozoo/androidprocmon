@@ -52,10 +52,7 @@ None at the moment.
 
 Pinned in golden files (no separate test yet):
 
-- `%CPU`/`%MEM` (and any decimal) are rounded to whole numbers in the top monitor
 - busybox: the csv file is named after the PPID (`"pid"` header match also hits `PPID`)
-- old top printing usage for `--version`: no total CPU columns, the CPU chart gets -1 + -1 = -2
-- chart rule sums are done in int (fractions dropped)
 - process list: values like `3.9M` become text items (`3993.6`); the table sorts them as numbers anyway (ProcessSortFilter)
 - dumpsys: `static QStringList appSummaryHeaders` is shared between calls
 

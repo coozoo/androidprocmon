@@ -1,19 +1,19 @@
 row 0
-  CPU / [CPU User+System] = -2
+  CPU / [CPU User+System] = -1
   CPU / [CPU User] = -1
   CPU / CPU process = 3
   CPU Process / CPU process = 3
   Threads / Threads = 56
   RSS / RSS = 123456
 row 1
-  CPU / [CPU User+System] = -2
+  CPU / [CPU User+System] = -1
   CPU / [CPU User] = -1
   CPU / CPU process = 9
   CPU Process / CPU process = 9
   Threads / Threads = 56
   RSS / RSS = 123456
 row 2
-  CPU / [CPU User+System] = -2
+  CPU / [CPU User+System] = -1
   CPU / [CPU User] = -1
   CPU / CPU process = 0
   CPU Process / CPU process = 0
