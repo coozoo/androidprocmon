@@ -16,6 +16,8 @@ Q_DECLARE_LOGGING_CATEGORY(lcApp)
 Q_DECLARE_LOGGING_CATEGORY(lcAdb)
 //the monitors (top, dumpsys...) reading the device's output
 Q_DECLARE_LOGGING_CATEGORY(lcMonitor)
+//the charts and their rules
+Q_DECLARE_LOGGING_CATEGORY(lcChart)
 //files written on the computer (csv logs)
 Q_DECLARE_LOGGING_CATEGORY(lcStorage)
 //the windows

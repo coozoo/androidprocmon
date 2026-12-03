@@ -1,6 +1,7 @@
 /* Author: Yuriy Kuzin
  */
 #include "chartmanager.h"
+#include "apmlog.h"
 #include "chartrules.h"
 #include "timestamp.h"
 
@@ -126,7 +127,7 @@ void chartManager::resetAllCharts()
  */
 void chartManager::setAllRanges(int range)
 {
-    qDebug()<<"setAllRanges"<<range;
+    qCDebug(lcChart)<<"setAllRanges"<<range;
     for(int i=0;i<listCharts.count();i++)
     {
        chartRealTime *chart=listCharts.at(i);
@@ -136,7 +137,7 @@ void chartManager::setAllRanges(int range)
 
 void chartManager::setisflow(bool flow)
 {
-    qDebug()<<"setisflow"<<flow;
+    qCDebug(lcChart)<<"setisflow"<<flow;
     for(int i=0;i<listCharts.count();i++)
     {
        chartRealTime *chart=listCharts.at(i);
@@ -152,7 +153,7 @@ void chartManager::setisflow(bool flow)
  */
 void chartManager::saveAllCharts(QString imagePath, QString imageType, int width, int height)
 {
-    qDebug()<<"saveAllCharts"<<imagePath<<imageType<<width<<height;
+    qCDebug(lcChart)<<"saveAllCharts"<<imagePath<<imageType<<width<<height;
     for(int i=0;i<listCharts.count();i++)
     {
        chartRealTime *chart=listCharts.at(i);

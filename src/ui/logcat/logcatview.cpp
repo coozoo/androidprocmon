@@ -480,7 +480,7 @@ void LogcatView::startlogcat()
                 {
                     arguments << "-b" << buffer;
                 }
-            qDebug() << adb->binary() << arguments;
+            qCInfo(lcAdb).noquote() << "adb" << arguments.join(' ');
             proc->start(adb->binary(), arguments);
         }
 }

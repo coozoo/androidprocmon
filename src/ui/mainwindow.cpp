@@ -2,6 +2,7 @@
  * genarated by qt just a few strings are mine
  */
 #include "mainwindow.h"
+#include "apmlog.h"
 #include "ui_mainwindow.h"
 
 #include <QDateTime>
@@ -128,7 +129,7 @@ MainWindow::MainWindow(QWidget *parent) :
     });
     connect(m_releaseCheck, &ReleaseCheck::failed, this, [this](const QString &why)
     {
-        qWarning() << "update check:" << why;
+        qCWarning(lcApp) << "update check:" << why;
         if (m_updateAsked)
             {
                 QMessageBox::warning(this, tr("Check for updates"), tr("Could not find out about newer versions: %1").arg(why));

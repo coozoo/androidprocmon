@@ -199,7 +199,7 @@ void adbViewer::on_refreshDevices_toolbutton_clicked()
 {
     QString result;
     result = executeADBCommand("devices -l");
-    qDebug() << result;
+    qCDebug(lcAdb).noquote() << result;
     showDevices(Adb::parseDevices(result), true);
 }
 

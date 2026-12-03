@@ -1,6 +1,7 @@
 /* Author: Yuriy Kuzin
  */
 #include "devicewatcher.h"
+#include "apmlog.h"
 
 #include <QDebug>
 
@@ -32,7 +33,7 @@ DeviceWatcher::DeviceWatcher(QObject *parent) : QObject(parent)
                 longFormat = false;
                 restartDelay = 0;
             }
-        qDebug() << "device watcher: adb ended, again in" << restartDelay << "ms:" << said.trimmed();
+        qCDebug(lcAdb) << "device watcher: adb ended, again in" << restartDelay << "ms:" << said.trimmed();
         restartTimer.start(restartDelay);
         restartDelay = qMin(restartDelay * 2 + 500, 10000);
     });

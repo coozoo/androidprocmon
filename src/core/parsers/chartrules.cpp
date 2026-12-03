@@ -3,6 +3,7 @@
  * Behaviour is pinned by golden tests in tests/; don't change logic here without updating them.
  */
 #include "chartrules.h"
+#include "apmlog.h"
 
 #include <QDebug>
 #include <QStringList>
@@ -114,12 +115,6 @@ double getValueByHeader(QString header, QString headersString, QString dataStrin
         }
 
     }
-    qDebug()<<"IIIIIIIIIIIIIIIIIIIIIII";
-    qDebug()<<header;
-    qDebug()<<headersStringList;
-    qDebug()<<dataStringList;
-    qDebug()<<headersStringList.count()<<"  "<<dataStringList.count();
-    qDebug()<<"IIIIIIIIIIIIIIIIIIIIIII";
     if(headersStringList.count()==dataStringList.count())
     {
     for(int i=0;i<headersStringList.count();i++)
@@ -132,9 +127,9 @@ double getValueByHeader(QString header, QString headersString, QString dataStrin
     }
         else
     {
-        qDebug()<<"impossible to find: length does not matched";
+        qCDebug(lcChart).noquote()<<"rule"<<header<<": the header has"<<headersStringList.count()<<"columns, the row"<<dataStringList.count();
         return -1;}
-        qDebug()<<"not Found";
+        qCDebug(lcChart).noquote()<<"rule"<<header<<": no such column";
         return -1;
 }
 

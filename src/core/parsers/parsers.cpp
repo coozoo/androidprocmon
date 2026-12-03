@@ -157,7 +157,6 @@ void parseTopProcessList(QString result, const QString &topVersion, const QStrin
                     //and we need don't miss a header which start from PID word
                     if (ok || valuesList[0].toLower() == "pid")
                         {
-                            qDebug() << destr.split(" ");
                             int coli = 0;
                             //for each column of one process
                             foreach (const QString &col, valuesList)
@@ -419,7 +418,7 @@ int parseTopMonitorChunk(QString appendText, const QString &dt, const QString &t
                          const QStringList &policyList, int &totalCPUcolumnCounter, QString &totalCPUBuffer,
                          QStandardItemModel *model, const CommandRunner &run)
 {
-    qDebug() << appendText;
+    qCDebug(lcMonitor).noquote() << appendText;
     //pcyColID to handling old top empty policy
     int pcyColID = headerIdByName(model, "PCY");
     int vszColID = headerIdByName(model, "VSZ");
@@ -1043,7 +1042,7 @@ void appendDumpsysRow(const QString &headerLine, const QString &dataLine, QStand
                 }
                 else
             {
-                qWarning()<<"Data mismatch --- "<<"headerLineList.count():"<<headerLineList.count()<<"; dataLineList.count():"<<dataLineList.count();
+                qCWarning(lcMonitor)<<"Data mismatch --- "<<"headerLineList.count():"<<headerLineList.count()<<"; dataLineList.count():"<<dataLineList.count();
                 }
 }
 

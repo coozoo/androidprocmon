@@ -37,7 +37,7 @@ QString AdbClient::execute(QString adbCommand, int timeoutMs)
     QProcess adbexec;
     adbexec.setProcessChannelMode(QProcess::MergedChannels);
     adbexec.start(adbBinary, adbCommand.split(' '));
-    qDebug()<<"executeADBCommand: "<<adbBinary<<adbCommand.split(' ');
+    qCDebug(lcAdb).noquote()<<"adb"<<adbCommand;
     bool failedToStart = false;
     bool timedOut = false;
     if (adbexec.waitForStarted())
@@ -55,7 +55,7 @@ QString AdbClient::execute(QString adbCommand, int timeoutMs)
     else
         {
             failedToStart = true;
-            qDebug() << "ADB process failed to start:" << adbexec.errorString();
+            qCWarning(lcAdb) << "ADB process failed to start:" << adbexec.errorString();
         }
     adbexec.close();
     report(adbCommand, result, failedToStart, timedOut, timeoutMs);
@@ -94,7 +94,7 @@ void AdbClient::executeAsync(const QString &adbCommand, QObject *context, std::f
                 finish(true);
             }
     });
-    qDebug() << "executeADBCommand (async): " << adbBinary << adbCommand.split(' ');
+    qCDebug(lcAdb).noquote() << "adb (async)" << adbCommand;
     adbexec->start(adbBinary, adbCommand.split(' '));
     timer->start(timeoutMs);
 }

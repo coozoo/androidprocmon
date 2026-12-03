@@ -20,12 +20,12 @@ mainContainer::mainContainer(QWidget *parent) : QWidget(parent), ui(new Ui::main
     const QString migrated = ChartRulesFile::migrate(configpath, ":/chart_rules.json");
     if (!migrated.isEmpty())
         {
-            qInfo() << "chart rules:" << migrated;
+            qCInfo(lcChart) << "chart rules:" << migrated;
         }
     const ChartRulesFile::Rules rules = ChartRulesFile::load(configpath, ":/chart_rules.json");
     if (!rules.warning.isEmpty())
         {
-            qWarning() << rules.warning;
+            qCWarning(lcChart).noquote() << rules.warning;
             chartRulesWarning = rules.warning;
         }
     const QString jsonTopRuleStr = rules.top;
