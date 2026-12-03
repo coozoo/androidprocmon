@@ -1,4 +1,5 @@
 /* Pins the top monitor: headers, streaming chunks, csv/chart lines */
+#include <QStandardItemModel>
 #include <QTest>
 #include "testutil.h"
 #include "toppipeline.h"
@@ -8,6 +9,21 @@ class TestTopMonitor : public QObject
 {
     Q_OBJECT
 private slots:
+    // the csv file is named after the PID column, not busybox's PPID next to it
+    void csvNamedAfterPid()
+    {
+        QStandardItemModel model(1, 4);
+        model.setHorizontalHeaderLabels({"PID", "PPID", "Name", "%CPU"});
+        model.setItem(0, 0, new QStandardItem("2345"));
+        model.setItem(0, 1, new QStandardItem("612"));
+        model.setItem(0, 2, new QStandardItem("com.example.app"));
+        model.setItem(0, 3, new QStandardItem("1.2"));
+        QString headers, line, pid, name;
+        parsers::modelRowToCsv(&model, 0, headers, line, pid, name);
+        QCOMPARE(pid, QString("2345"));
+        QCOMPARE(name, QString("com.example.app"));
+    }
+
     void golden_data()
     {
         QTest::addColumn<QString>("dir");
