@@ -1,112 +1,22 @@
 # androidprocmon user manual
 
-* [Configuration](#configuration)
+**Contents**
+
 * [How to use it](#how-to-use-it)
-
-## Configuration
-### Translations
-Included languages are only:
-
-English - androidprocmon_en
-
-Ukrainian - androidprocmon_uk_UA
-
-.ts-translations, .qm-compiled translations
-
-So .ts translations files you can use to create your own translation.
-
-Compiled translations .qm should be placed inside "lang" folder which should be placed beside binary.
-
-### ADB place
-
-The main component of this tool it's adb.
-
-There is few predefined locations of adb tool but the better way to place it beside binary (exe file). So application will definitely find it.
-
-adb is not included: it is Google's, and the Android SDK terms do not allow passing it on with another program. Instead **Tools → Get Android platform-tools (adb)…** (or **Download…** in Settings) shows Google's terms and, once you agree, downloads the latest Platform-Tools from Google, checks it and sets it as the adb to use. It goes into `~/.local/share/androidprocmon` on Linux, `~/Library/Application Support/androidprocmon` on macOS and `AppData\Local\androidprocmon` on Windows. When no adb is found at all, the status bar offers the same.
-
-On Linux your distribution's package is the better choice, it updates with the system: `sudo apt install adb` (Debian, Ubuntu), `sudo dnf install android-tools` (Fedora), `sudo pacman -S android-tools` (Arch).
-
-### Devices, problems and Wi-Fi
-
-The device list follows plugging in and out by itself (no Refresh needed) and shows every device adb sees, also the ones it cannot use yet: an unauthorized phone, an offline one, one Linux has no USB permission for. A line under the list says what is wrong and what to do (accept "Allow USB debugging?", install udev rules, get adb...). When the phone goes away, the top and dumpsys monitors stop, and start again when it is back.
-
-**Wi-Fi...** next to Refresh (or Tools > Connect over Wi-Fi):
-
-* Android 11 and newer: on the phone open Developer options > Wireless debugging > "Pair device with pairing code", type the address and the code, Pair. The address to connect to is found by itself when the network allows (mDNS), otherwise type the one shown on the Wireless debugging screen and Connect.
-* Any Android: with the phone on USB and on Wi-Fi, "Switch to Wi-Fi" makes it listen on port 5555 and connects to it; the cable can go. It listens until the phone restarts.
-
-### Screenshots and screen recording
-
-**Screenshot** next to the device list (or Tools > Take a screenshot, Ctrl+Shift+S) saves the device's screen as a PNG into the data folder of this run and copies it to the clipboard; the notice opens it.
-
-**Record** (Tools > Record the device's screen, Ctrl+Shift+R) records the screen with the device's `screenrecord`; the button counts the time and stops it, at the latest after 3 minutes (screenrecord's own limit). The video is made in `/data/local/tmp`, copied into the data folder as an MP4 and removed from the device. A screen that does not change gives few frames: screenrecord only records what moves.
-
-### Console (Execute)
-
-The console keeps a shell open on the device, so `cd` and variables stay between commands; the prompt shows the device, the folder and `$` (`#` as root).
-
-* Up/Down go through the history, Ctrl+R shows the history containing what is typed, Tab completes paths on the device (several matches are listed);
-* Ctrl+C (or the stop button) stops a command that does not end (`logcat`, `top`): the shell starts again in the same folder; Ctrl+L clears;
-* "+" opens another console tab with a shell of its own;
-* "SU" runs as root (it says so when the device has no `su`); "Use Loop" runs the last command again every few seconds;
-* "Snippets" puts a quick command into the command line (packages, force-stop, keys, screenshot, battery...). Your own: a file "console_snippets" in the config folder, a line `name|command` each;
-* find in the output (Ctrl+F), save it into the data folder.
-
-### Command history
-
-File "exec_history" is created automatically to log commands that executed on "Execute" so it's some kind of ".bash_history". 
-
-So it's simply list of strings. File placed beside binary.
-
-### Filter list
-
-File "filters_list" its purpose is to save filters list to filter logcat messages.
-
-Can be created manually. File placed beside binary.
-
-It is csv like file and has next format:
-
-```
-FILTER,isRegex
-
-FILTER - it's a word or regex to filter logcat;
-isRegex - true/false is it regular expression or not.
-```
-
-### Chart Rules
-
-The rules which charts appear and what they draw are built in ("chart_rules.json" in the sources), so each new version brings its improved rules.
-
-For charts of your own copy that file as "force_chart_rules.json" into the config folder (Linux `~/.config/androidprocmon`, macOS `~/Library/Preferences/androidprocmon`, Windows `AppData\Local\androidprocmon`) and change it: it is used instead of the built-in rules as long as it reads; a broken one is reported and the built-in rules are used. Delete it to go back to the built-in rules. (Older versions copied the rules to "chart_rules.json" there and used that copy for good: an unchanged copy is removed, a changed one is kept as "force_chart_rules.json".)
-
-Attention rules handler very stupid  so it can work improperly, maybe later I will reimplement it.
-
-A value a rule cannot find (-1) is drawn as a gap. On a chart: the values under the cursor show the time with milliseconds, a click freezes them, dragging moves the chart, the wheel zooms, a double-click (or "Fit all charts" in the toolbar) brings back following the newest data.
-
-Format next:
-- two main objects "toprules" and "dumpsysrules";
-- inside each section there is "charts" array of chart objects:
- - "chart" name of chart dock window;
- - "description" simple description;
- - "legend" name of chart over plot area;
- - "vaxislabel" axis lable actually what we are measuring.
-- "graphs" array of graph (lines) objects:
- - "name" actually name of line;
- - "rule" actually what will be used as value for this line, it's name of column from the top and dumpsys table, can be used some simple operations like sum, division, multiplication (just try how it works and maybe you will find which one will work).
-
-Example:
-```json
-{
-"toprules":{"charts":[
-{"chart":"CPU","description":"Total CPU load vs Process","legend":"CPU load","vaxislabel":"percents %","graphs":[{"name":"[CPU User+System]","rule":"CPU(User)\\+CPU(System)"},{"name":"[CPU User]","rule":"CPU(User)"},{"name":"CPU process","rule":"CPU%"}]}
-]},
-"dumpsysrules":{"charts":[
-{"chart":"Pss_Total","description":"","legend":"TOTAL|Pss_Total","vaxislabel":"kB","graphs":[{"name":"Pss_Total","rule":"TOTAL|Pss_Total"}]},
-{"chart":"Private_Dirty","description":"","legend":"TOTAL|Private_Dirty","vaxislabel":"kB","graphs":[{"name":"Private_Dirty","rule":"TOTAL|Private_Dirty"}]}
-]}
-}
-```
+  * [Monitor some process](#monitor-some-process)
+  * [CPU](#cpu)
+  * [Device](#device)
+  * [Files](#files)
+  * [ADB logcat viewer](#adb-logcat-viewer)
+* [Configuration](#configuration)
+  * [Translations](#translations)
+  * [ADB place](#adb-place)
+  * [Devices, problems and Wi-Fi](#devices-problems-and-wi-fi)
+  * [Screenshots and screen recording](#screenshots-and-screen-recording)
+  * [Console (Execute)](#console-execute)
+  * [Command history](#command-history)
+  * [Filter list](#filter-list)
+  * [Chart Rules](#chart-rules)
 
 ## How to use it
 
@@ -234,3 +144,108 @@ If everything fine you will see devices list on the top of "ADB manager" tab aft
    Lines are coloured by level; the lines of a crash (an app's fatal exception, a native crash, an ANR) are on a red ground. The line between the log and the filter section can be dragged, or the filter section hidden. The view keeps the last 50000 lines (Settings > Logcat lines kept).
    
    <img src="screenshots/logcat.png" width="70%"></img>
+
+## Configuration
+### Translations
+Included languages are only:
+
+English - androidprocmon_en
+
+Ukrainian - androidprocmon_uk_UA
+
+.ts-translations, .qm-compiled translations
+
+So .ts translations files you can use to create your own translation.
+
+Compiled translations .qm should be placed inside "lang" folder which should be placed beside binary.
+
+### ADB place
+
+The main component of this tool it's adb.
+
+There is few predefined locations of adb tool but the better way to place it beside binary (exe file). So application will definitely find it.
+
+adb is not included: it is Google's, and the Android SDK terms do not allow passing it on with another program. Instead **Tools → Get Android platform-tools (adb)…** (or **Download…** in Settings) shows Google's terms and, once you agree, downloads the latest Platform-Tools from Google, checks it and sets it as the adb to use. It goes into `~/.local/share/androidprocmon` on Linux, `~/Library/Application Support/androidprocmon` on macOS and `AppData\Local\androidprocmon` on Windows. When no adb is found at all, the status bar offers the same.
+
+On Linux your distribution's package is the better choice, it updates with the system: `sudo apt install adb` (Debian, Ubuntu), `sudo dnf install android-tools` (Fedora), `sudo pacman -S android-tools` (Arch).
+
+### Devices, problems and Wi-Fi
+
+The device list follows plugging in and out by itself (no Refresh needed) and shows every device adb sees, also the ones it cannot use yet: an unauthorized phone, an offline one, one Linux has no USB permission for. A line under the list says what is wrong and what to do (accept "Allow USB debugging?", install udev rules, get adb...). When the phone goes away, the top and dumpsys monitors stop, and start again when it is back.
+
+**Wi-Fi...** next to Refresh (or Tools > Connect over Wi-Fi):
+
+* Android 11 and newer: on the phone open Developer options > Wireless debugging > "Pair device with pairing code", type the address and the code, Pair. The address to connect to is found by itself when the network allows (mDNS), otherwise type the one shown on the Wireless debugging screen and Connect.
+* Any Android: with the phone on USB and on Wi-Fi, "Switch to Wi-Fi" makes it listen on port 5555 and connects to it; the cable can go. It listens until the phone restarts.
+
+### Screenshots and screen recording
+
+**Screenshot** next to the device list (or Tools > Take a screenshot, Ctrl+Shift+S) saves the device's screen as a PNG into the data folder of this run and copies it to the clipboard; the notice opens it.
+
+**Record** (Tools > Record the device's screen, Ctrl+Shift+R) records the screen with the device's `screenrecord`; the button counts the time and stops it, at the latest after 3 minutes (screenrecord's own limit). The video is made in `/data/local/tmp`, copied into the data folder as an MP4 and removed from the device. A screen that does not change gives few frames: screenrecord only records what moves.
+
+### Console (Execute)
+
+The console keeps a shell open on the device, so `cd` and variables stay between commands; the prompt shows the device, the folder and `$` (`#` as root).
+
+* Up/Down go through the history, Ctrl+R shows the history containing what is typed, Tab completes paths on the device (several matches are listed);
+* Ctrl+C (or the stop button) stops a command that does not end (`logcat`, `top`): the shell starts again in the same folder; Ctrl+L clears;
+* "+" opens another console tab with a shell of its own;
+* "SU" runs as root (it says so when the device has no `su`); "Use Loop" runs the last command again every few seconds;
+* "Snippets" puts a quick command into the command line (packages, force-stop, keys, screenshot, battery...). Your own: a file "console_snippets" in the config folder, a line `name|command` each;
+* find in the output (Ctrl+F), save it into the data folder.
+
+### Command history
+
+File "exec_history" is created automatically to log commands that executed on "Execute" so it's some kind of ".bash_history". 
+
+So it's simply list of strings. File placed beside binary.
+
+### Filter list
+
+File "filters_list" its purpose is to save filters list to filter logcat messages.
+
+Can be created manually. File placed beside binary.
+
+It is csv like file and has next format:
+
+```
+FILTER,isRegex
+
+FILTER - it's a word or regex to filter logcat;
+isRegex - true/false is it regular expression or not.
+```
+
+### Chart Rules
+
+The rules which charts appear and what they draw are built in ("chart_rules.json" in the sources), so each new version brings its improved rules.
+
+For charts of your own copy that file as "force_chart_rules.json" into the config folder (Linux `~/.config/androidprocmon`, macOS `~/Library/Preferences/androidprocmon`, Windows `AppData\Local\androidprocmon`) and change it: it is used instead of the built-in rules as long as it reads; a broken one is reported and the built-in rules are used. Delete it to go back to the built-in rules. (Older versions copied the rules to "chart_rules.json" there and used that copy for good: an unchanged copy is removed, a changed one is kept as "force_chart_rules.json".)
+
+Attention rules handler very stupid  so it can work improperly, maybe later I will reimplement it.
+
+A value a rule cannot find (-1) is drawn as a gap. On a chart: the values under the cursor show the time with milliseconds, a click freezes them, dragging moves the chart, the wheel zooms, a double-click (or "Fit all charts" in the toolbar) brings back following the newest data.
+
+Format next:
+- two main objects "toprules" and "dumpsysrules";
+- inside each section there is "charts" array of chart objects:
+ - "chart" name of chart dock window;
+ - "description" simple description;
+ - "legend" name of chart over plot area;
+ - "vaxislabel" axis lable actually what we are measuring.
+- "graphs" array of graph (lines) objects:
+ - "name" actually name of line;
+ - "rule" actually what will be used as value for this line, it's name of column from the top and dumpsys table, can be used some simple operations like sum, division, multiplication (just try how it works and maybe you will find which one will work).
+
+Example:
+```json
+{
+"toprules":{"charts":[
+{"chart":"CPU","description":"Total CPU load vs Process","legend":"CPU load","vaxislabel":"percents %","graphs":[{"name":"[CPU User+System]","rule":"CPU(User)\\+CPU(System)"},{"name":"[CPU User]","rule":"CPU(User)"},{"name":"CPU process","rule":"CPU%"}]}
+]},
+"dumpsysrules":{"charts":[
+{"chart":"Pss_Total","description":"","legend":"TOTAL|Pss_Total","vaxislabel":"kB","graphs":[{"name":"Pss_Total","rule":"TOTAL|Pss_Total"}]},
+{"chart":"Private_Dirty","description":"","legend":"TOTAL|Private_Dirty","vaxislabel":"kB","graphs":[{"name":"Private_Dirty","rule":"TOTAL|Private_Dirty"}]}
+]}
+}
+```
