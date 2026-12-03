@@ -79,7 +79,7 @@ void DumpsysMonitor::addResult(const QString &result, const QString &dt)
         {
             const int rowsBefore = processDumpsysStat_model->rowCount();
             parsers::appendDumpsysRow(parsed.headerLine, parsed.dataLine, processDumpsysStat_model);
-            //no row came of it (system_server: no "** MEMINFO in pid" line): nothing to log or chart
+            //no row came of it (an output without the memory table): nothing to log or chart
             if (processDumpsysStat_model->rowCount() == rowsBefore)
                 {
                     qCDebug(lcMonitor).noquote() << "dumpsys: no row from the output for" << filter;
@@ -98,7 +98,8 @@ void DumpsysMonitor::addResult(const QString &result, const QString &dt)
                 {
                     qCDebug(lcMonitor).noquote() << headersList;
                     qCDebug(lcMonitor).noquote() << logLine;
-                    StatsCsv::write(sessionFolder, namecur + "_" + pidcur + "_dumpsys", logLine, headersList);
+                    //system_server's meminfo does not say its pid
+                    StatsCsv::write(sessionFolder, namecur + (pidcur.isEmpty() ? QString() : "_" + pidcur) + "_dumpsys", logLine, headersList);
                 }
             emit newData(headersList, logLine);
             RowCap::trimOldest(processDumpsysStat_model);
