@@ -2,7 +2,7 @@
 
 A Qt 6 desktop program (qmake, C++20) that runs `adb` and the tools on an Android device: logcat,
 a console, the process list, top/dumpsys monitors with charts, CPU, system info, file activity.
-The project's rules for contributors are in README.md, "Contributing"; they apply here too.
+The project's rules for contributors are in CONTRIBUTING.md; they apply here too. The user manual is docs/manual.md.
 The tests are described in tests/README.md.
 
 ## Build and test

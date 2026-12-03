@@ -23,8 +23,8 @@
 
 namespace {
 const QString kRepository = "https://github.com/coozoo/androidprocmon";
-const QString kManual = "https://github.com/coozoo/androidprocmon#how-to-use-it";
-const QString kContributing = "https://github.com/coozoo/androidprocmon#contributing";
+const QString kManual = "https://github.com/coozoo/androidprocmon/blob/main/docs/manual.md";
+const QString kContributing = "https://github.com/coozoo/androidprocmon/blob/main/CONTRIBUTING.md";
 const QString kIssues = "https://github.com/coozoo/androidprocmon/issues";
 //to the README, which anyone can check, not to a fund: a link in the program could be swapped
 const QString kSupportUkraine = "https://github.com/coozoo/androidprocmon#support-ukraine";
