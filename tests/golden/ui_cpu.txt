@@ -1,12 +1,12 @@
 columns=10 rows=9
 H | [Core] | [Online] | [Load %] | [User %] | [System %] | [IO wait %] | [MHz] | [Min MHz] | [Max MHz] | [Governor]
-0 | s:All | s:6/8 | s:8.1 | s:3.7 | s:4.4 | s:0 | s: | s: | s: | s:
-1 | s:cpu0 | s:yes | s:6.7 | s:0.8 | s:5.9 | s:0 | s:442 | s:442 | s:1586 | s:interactive
-2 | s:cpu1 | s:yes | s:1.7 | s:0.3 | s:1.4 | s:0 | s:442 | s:442 | s:1586 | s:interactive
-3 | s:cpu2 | s:yes | s:1.1 | s:0.6 | s:0.6 | s:0 | s:442 | s:442 | s:1586 | s:interactive
-4 | s:cpu3 | s:yes | s:4.3 | s:1.1 | s:3.1 | s:0 | s:442 | s:442 | s:1586 | s:interactive
-5 | s:cpu4 | s:yes | s:19.2 | s:11.2 | s:8 | s:0 | s:936 | s:728 | s:2600 | s:interactive
-6 | s:cpu5 | s:yes | s:15.8 | s:8.2 | s:7.6 | s:0 | s:936 | s:728 | s:2600 | s:interactive
+0 | s:All | s:6/8 | d:8.1 | d:3.7 | d:4.4 | d:0 | s: | s: | s: | s:
+1 | s:cpu0 | s:yes | d:6.7 | d:0.8 | d:5.9 | d:0 | s:442 | s:442 | s:1586 | s:interactive
+2 | s:cpu1 | s:yes | d:1.7 | d:0.3 | d:1.4 | d:0 | s:442 | s:442 | s:1586 | s:interactive
+3 | s:cpu2 | s:yes | d:1.1 | d:0.6 | d:0.6 | d:0 | s:442 | s:442 | s:1586 | s:interactive
+4 | s:cpu3 | s:yes | d:4.3 | d:1.1 | d:3.1 | d:0 | s:442 | s:442 | s:1586 | s:interactive
+5 | s:cpu4 | s:yes | d:19.2 | d:11.2 | d:8 | d:0 | s:936 | s:728 | s:2600 | s:interactive
+6 | s:cpu5 | s:yes | d:15.8 | d:8.2 | d:7.6 | d:0 | s:936 | s:728 | s:2600 | s:interactive
 7 | s:cpu6 | s:no | s: | s: | s: | s: | s: | s: | s: | s:
 8 | s:cpu7 | s:no | s: | s: | s: | s: | s: | s: | s: | s:
 thermal: label shown=1 status=[]

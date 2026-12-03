@@ -1,9 +1,9 @@
 columns=8 rows=4
 H | [Disk] | [Read kB/s] | [Write kB/s] | [Reads/s] | [Writes/s] | [Busy %] | [Read since boot] | [Written since boot]
-0 | s:sda | s:182 | s:10280 | s:3 | s:27 | s:7 | s:145 GiB | s:107 GiB
-1 | s:sdd | s:0 | s:0 | s:0 | s:0.5 | s:0 | s:556 kB | s:28.0 kB
-2 | s:dm-0 | s:48 | s:0 | s:1 | s:0 | s:0.5 | s:20.5 GiB | s:0 B
-3 | s:dm-1 | s:2 | s:10280 | s:0.5 | s:31 | s:6.5 | s:112 GiB | s:106 GiB
+0 | s:sda | d:182 | d:10280 | d:3 | d:27 | d:7 | s:145 GiB | s:107 GiB
+1 | s:sdd | d:0 | d:0 | d:0 | d:0.5 | d:0 | s:556 kB | s:28.0 kB
+2 | s:dm-0 | d:48 | d:0 | d:1 | d:0 | d:0.5 | s:20.5 GiB | s:0 B
+3 | s:dm-1 | d:2 | d:10280 | d:0.5 | d:31 | d:6.5 | s:112 GiB | s:106 GiB
 headers: Time,sda read kB/s,sda write kB/s,sda busy %,sdd read kB/s,sdd write kB/s,sdd busy %,dm-0 read kB/s,dm-0 write kB/s,dm-0 busy %,dm-1 read kB/s,dm-1 write kB/s,dm-1 busy %
 line: 2026-11-29 10:00:02.000,182,10280,7,0,0,0,48,0,0.5,2,10280,6.5
 rules: {"charts":[{"chart":"Read","description":"","graphs":[{"name":"sda","rule":"sda read kB/s"},{"name":"sdd","rule":"sdd read kB/s"},{"name":"dm-0","rule":"dm-0 read kB/s"},{"name":"dm-1","rule":"dm-1 read kB/s"}],"legend":"Read of each disk","vaxislabel":"kB/s"},{"chart":"Write","description":"","graphs":[{"name":"sda","rule":"sda write kB/s"},{"name":"sdd","rule":"sdd write kB/s"},{"name":"dm-0","rule":"dm-0 write kB/s"},{"name":"dm-1","rule":"dm-1 write kB/s"}],"legend":"Write of each disk","vaxislabel":"kB/s"},{"chart":"Busy","description":"","graphs":[{"name":"sda","rule":"sda busy %"},{"name":"sdd","rule":"sdd busy %"},{"name":"dm-0","rule":"dm-0 busy %"},{"name":"dm-1","rule":"dm-1 busy %"}],"legend":"Time each disk was busy","vaxislabel":"percents %"}]}

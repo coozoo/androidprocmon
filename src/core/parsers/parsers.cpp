@@ -12,6 +12,8 @@
 #include <QSaveFile>
 #include <QRegularExpression>
 #include <QTextStream>
+#include <cmath>
+#include <limits>
 
 
 //compiled once (they were built again for every column, chunk or line); const, so shared safely
@@ -21,7 +23,8 @@ const QRegularExpression kBusyboxBraces("\\{.+\\} (.+)");
 const QRegularExpression kBusyboxBrackets("\\[(.+)\\]");
 const QRegularExpression kBusyboxAt("(.+)@.+");
 const QRegularExpression kBusyboxCommandTail("(\\d+\\s+\\d+\\s+\\d+\\.\\d+\\s+[^\\s]+\\s).+");
-const QRegularExpression kDecimal("\\d+\\.\\d+");
+//a whole value with decimals, "2.3" (not a part of a name)
+const QRegularExpression kDecimalValue("^\\d+\\.\\d+$");
 const QRegularExpression kDumpsysUnknown("Unknown\\W\\s{10,}");
 const QRegularExpression kDumpsysInnerSpace("(\\S)\\s(\\S)");
 const QRegularExpression kSpaces("\\s+");
@@ -594,23 +597,6 @@ int parseTopMonitorChunk(QString appendText, const QString &dt, const QString &t
                                                 }
 
                                         }
-                                    if (columnvalue.contains(kDecimal))
-                                        {
-                                            //int floatplaces=0;
-                                            bool OK;
-                                            double value = columnvalue.toDouble(&OK);
-                                            //if not ok then try to convert it as double
-                                            if (OK)
-                                                {
-                                                    //get amount of numbers after dot, i've seen only one, but who knows..
-//                                            if(columnvalue.split(".").count()>1)
-//                                            {
-//                                                floatplaces=columnvalue.split(".")[1].length();
-//                                            }
-
-                                                    columnvalue = QString::number(value, 'f', 0);
-                                                }
-                                        }
                                     if (coli > columncount)
                                         {
                                             QString prevvalue = model->data(model->index(rowj, coli - (coli - columncount))).toString();
@@ -635,12 +621,29 @@ int parseTopMonitorChunk(QString appendText, const QString &dt, const QString &t
                                                     model->setItem(rowj, coli, new QStandardItem(QString("-")));
                                                     coli++;
                                                 }
+                                            //a number sorts as one: whole, or with its decimals as top gave them (2.3 %CPU)
                                             bool isnumber;
-                                            int columnvaluenumber = columnvalue.toInt(&isnumber);
+                                            const int columnvaluenumber = columnvalue.toInt(&isnumber);
+                                            const QRegularExpressionMatch decimal = kDecimalValue.match(columnvalue);
                                             if (isnumber)
                                                 {
                                                     QStandardItem *numberitem = new QStandardItem();
                                                     numberitem->setData(QVariant(columnvaluenumber), Qt::DisplayRole);
+                                                    model->setItem(rowj, coli, numberitem);
+                                                }
+                                            else if (decimal.hasMatch())
+                                                {
+                                                    //"3.0G" scaled to 3145728.0 stays a whole number
+                                                    const double value = columnvalue.toDouble();
+                                                    QStandardItem *numberitem = new QStandardItem();
+                                                    if (value == std::floor(value) && std::abs(value) <= std::numeric_limits<int>::max())
+                                                        {
+                                                            numberitem->setData(QVariant(int(value)), Qt::DisplayRole);
+                                                        }
+                                                    else
+                                                        {
+                                                            numberitem->setData(QVariant(value), Qt::DisplayRole);
+                                                        }
                                                     model->setItem(rowj, coli, numberitem);
                                                 }
                                             else

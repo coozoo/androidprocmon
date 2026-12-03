@@ -65,7 +65,7 @@ inline QString esc(const QString &s)
     return out;
 }
 
-// header row then one line per row; each cell is i:<int> (number item), s:<text> or <none>
+// header row then one line per row; each cell is i:<int>, d:<double> (number items), s:<text> or <none>
 inline QString dumpModel(const QStandardItemModel *model)
 {
     QStringList lines;
@@ -91,6 +91,8 @@ inline QString dumpModel(const QStandardItemModel *model)
                     const QVariant v = item->data(Qt::DisplayRole);
                     if (v.typeId() == QMetaType::Int)
                         cells << "i:" + QString::number(v.toInt());
+                    else if (v.typeId() == QMetaType::Double)
+                        cells << "d:" + QString::number(v.toDouble());
                     else
                         cells << "s:" + esc(v.toString());
                 }
