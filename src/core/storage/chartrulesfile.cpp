@@ -3,6 +3,7 @@
 #include "chartrulesfile.h"
 
 #include <QCoreApplication>
+#include <QCryptographicHash>
 #include <QFile>
 #include <QFileInfo>
 #include <QJsonDocument>
@@ -76,6 +77,17 @@ Rules load(const QString &configDir, const QString &bundledPath)
     return rules;
 }
 
+static bool isEarlierBundled(QByteArray text)
+{
+    //the built-in rules of earlier versions (sha256 without '\r'): their copies were never edited
+    static const QByteArrayList earlier = {
+        "ab23f5ca9b68eb61f18570034f3c210715eb104611e25a932c19cfef7fbc6546",   //0.8 ... 0.95
+        "ef8bc9ed654175b8e20a60e0582a9b93c0c630f9de758cd5657610ec27a01033",   //0.7 and older
+    };
+    text.replace('\r', QByteArray());
+    return earlier.contains(QCryptographicHash::hash(text, QCryptographicHash::Sha256).toHex());
+}
+
 QString migrate(const QString &configDir, const QString &bundledPath)
 {
     const QString old = configDir + "/chart_rules.json";
@@ -86,7 +98,7 @@ QString migrate(const QString &configDir, const QString &bundledPath)
     QString error;
     const QByteArray oldText = readAll(old, &error);
     const QByteArray bundledText = readAll(bundledPath, &error);
-    if (oldText == bundledText)
+    if (oldText == bundledText || isEarlierBundled(oldText))
         {
             QFile::remove(old);
             return QStringLiteral("removed %1: the built-in chart rules are used").arg(old);
