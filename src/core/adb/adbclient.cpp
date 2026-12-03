@@ -2,6 +2,7 @@
  * Runs adb: finds the binary, executes short commands and waits for their output.
  */
 #include "adbclient.h"
+#include "apmlog.h"
 
 #include <QCoreApplication>
 #include <QDebug>
@@ -9,7 +10,6 @@
 #include <QPointer>
 #include <QProcess>
 #include <QSettings>
-#include <QTextStream>
 #include <QTimer>
 #include <memory>
 
@@ -136,13 +136,12 @@ void AdbClient::report(const QString &adbCommand, const QString &output, bool fa
 QString AdbClient::locate()
 {
     QString returnpath = "";
-    QTextStream cout(stdout);
-    cout << "Choosing ADB path" << Qt::endl;
+    qCDebug(lcAdb).noquote() << "Choosing ADB path";
     QSettings s;
     if (s.contains("adbPath"))
         {
             returnpath = s.value("adbPath").toString();
-            cout << "adb overided by settings: " << returnpath << Qt::endl;
+            qCInfo(lcAdb).noquote() << "adb set in the settings:" << returnpath;
             return returnpath;
         }
     QStringList adbPath = QStringList();
@@ -188,6 +187,6 @@ QString AdbClient::locate()
                 }
         }
 #endif
-    cout << "adb found: " << returnpath << Qt::endl;
+    qCInfo(lcAdb).noquote() << "adb found:" << returnpath;
     return returnpath;
 }

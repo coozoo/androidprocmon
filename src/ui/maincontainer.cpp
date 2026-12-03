@@ -1,6 +1,7 @@
 /* Author: Yuriy Kuzin
  */
 #include "maincontainer.h"
+#include "apmlog.h"
 #include "maincontainerform.h"
 #include "chartrulesfile.h"
 #include "savedtoast.h"
@@ -296,8 +297,7 @@ int mainContainer::on_savechartimages_toolbutton_clicked()
 
 void mainContainer::on_setting_changed()
 {
-    QTextStream cout(stdout);
-    cout<<"maincontainersettings"<<Qt::endl;
+    qCDebug(lcUi).noquote() << "maincontainersettings";
     adbViewer_cont->setadbBinary(AdbClient::locate());
     adbViewer_cont->logcatView->applySettings();
 }

@@ -1,11 +1,11 @@
 /* Author: Yuriy Kuzin
  */
 #include "appactions.h"
+#include "apmlog.h"
 #include "shellquote.h"
 
 #include <QCoreApplication>
 #include <QRegularExpression>
-#include <QTextStream>
 
 namespace AppActions {
 
@@ -169,6 +169,6 @@ void AppInstaller::install(const QString &adbBinary, const QString &serial, cons
         }
     current = apk;
     const QStringList arguments = AppActions::installArguments(serial, apk, allowDowngrade);
-    QTextStream(stdout) << "adb " << arguments.join(' ') << Qt::endl;
+    qCInfo(lcAdb).noquote() << "adb" << arguments.join(' ');
     process->start(adbBinary, arguments);
 }

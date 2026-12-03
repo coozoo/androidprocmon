@@ -71,6 +71,11 @@ CONFIG(release, debug|release):DEFINES += QT_NO_DEBUG_OUTPUT
 For `qDebug()` output while working on something, build in debug mode instead
 (`qmake6 CONFIG+=debug`).
 
+Log through the categories in `src/core/adb/apmlog.h` (`apm.adb`, `apm.monitor`...), not
+`std::cout` or `QTextStream(stdout)`: `qCInfo` for what is sent to the device (shown in release
+too), `qCDebug` for every round's output, `qCWarning` for what failed. A user turns them off
+with `QT_LOGGING_RULES`, e.g. `QT_LOGGING_RULES="apm.*.info=false"`.
+
 ## Text and translations
 
 Text in the program and the repository is in American English. New strings go through `tr()`;

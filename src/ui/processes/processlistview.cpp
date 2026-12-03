@@ -1,6 +1,7 @@
 /* Author: Yuriy Kuzin
  */
 #include "processlistview.h"
+#include "apmlog.h"
 
 #include <QApplication>
 #include <QClipboard>
@@ -11,7 +12,6 @@
 #include <QHeaderView>
 #include <QMenu>
 #include <QSettings>
-#include <QTextStream>
 #include "processactions.h"
 #include "threadsdialog.h"
 
@@ -263,8 +263,7 @@ void ProcessListView::ShowContextMenu_processList_tableview(const QPoint &pos)
     };
     if (selectedItem == monitor)
         {
-            QTextStream cout(stdout);
-            cout << name << Qt::endl;
+            qCDebug(lcUi).noquote() << name;
             emit monitorRequested(name);
         }
     else if (selectedItem == openFiles)
@@ -331,7 +330,7 @@ QString ProcessListView::cell(int row, const QString &column) const
 void ProcessListView::runAction(const QString &command, const QString &what)
 {
     const QString shell = ProcessActions::withExitCode(actionsAsRoot() ? ProcessActions::asRoot(command) : command);
-    QTextStream(stdout) << "process action: " << shell << Qt::endl;
+    qCInfo(lcAdb).noquote() << "process action:" << shell;
     adb->executeAsync("-s " + session->serial + " shell " + shell, this, [this, what](const QString &output)
     {
         const ProcessActions::Outcome outcome = ProcessActions::interpret(output);

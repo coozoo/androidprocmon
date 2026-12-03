@@ -2,6 +2,7 @@
  * Logcat section: logcat of the device with view filters and search, plus plain or regexp filters (saved in filters_list)
  */
 #include "logcatview.h"
+#include "apmlog.h"
 
 #include <algorithm>
 
@@ -22,7 +23,6 @@
 #include <QSettings>
 #include <QShortcut>
 #include <QStyle>
-#include <QTextStream>
 #include <QVBoxLayout>
 #include <memory>
 #include "logcathighlighter.h"
@@ -443,8 +443,7 @@ void LogcatView::restartLogcat()
 /* Slot on logcat process closed */
 void LogcatView::on_proc_closed(int reason)
 {
-    QTextStream cout(stdout);
-    cout << reason << Qt::endl;
+    qCDebug(lcUi).noquote() << reason;
     if (proc->isOpen())
         {
             proc->close();
@@ -819,8 +818,7 @@ void LogcatView::on_rememberFilter_toolbutton_clicked()
             //select just added item
             int index = 0;
             index =  filterCondition_combobox->findText(currenttext);
-            QTextStream cout(stdout);
-            cout << "selection comboBox_env: " + QString::number(index) << Qt::endl;
+            qCDebug(lcUi).noquote() << "selection comboBox_env: " + QString::number(index);
             if (index != -1)     // -1 for not found
                 {
 
@@ -829,8 +827,7 @@ void LogcatView::on_rememberFilter_toolbutton_clicked()
                 }
             else
                 {
-                    QTextStream cout(stdout);
-                    cout << "index not found!!!" << Qt::endl;
+                    qCDebug(lcUi).noquote() << "index not found!!!";
                 }
 
         }
@@ -852,8 +849,7 @@ void LogcatView::on_deleteFilter_toolbutton_clicked()
     QString currenttext = filterCondition_combobox->currentText();
     int index = 0;
     index =  filterCondition_combobox->findText(currenttext);
-    QTextStream cout(stdout);
-    cout << "selection comboBox_env: " + QString::number(index) << Qt::endl;
+    qCDebug(lcUi).noquote() << "selection comboBox_env: " + QString::number(index);
     if (index != -1)     // -1 for not found
         {
 
@@ -861,8 +857,7 @@ void LogcatView::on_deleteFilter_toolbutton_clicked()
         }
     else
         {
-            QTextStream cout(stdout);
-            cout << "index not found!!!" << Qt::endl;
+            qCDebug(lcUi).noquote() << "index not found!!!";
         }
     updateFilters();
 
@@ -877,8 +872,7 @@ void LogcatView::updateFilters()
         {
             saveItems = saveItems + filterCondition_combobox->itemText(i) + "," + ((filterCondition_combobox->itemData(i).toBool()) ? QString("true") : QString("false")) + "\n";
         }
-    QTextStream cout(stdout);
-    cout << saveItems << Qt::endl;
+    qCDebug(lcUi).noquote() << saveItems;
     on_RewriteFullFileSignal("filters_list", saveItems);
 }
 

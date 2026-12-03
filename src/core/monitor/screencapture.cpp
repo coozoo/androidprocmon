@@ -1,11 +1,11 @@
 /* Author: Yuriy Kuzin
  */
 #include "screencapture.h"
+#include "apmlog.h"
 
 #include <QDateTime>
 #include <QFile>
 #include <QFileInfo>
-#include <QTextStream>
 #include "filetransfer.h"
 #include "shellquote.h"
 
@@ -114,7 +114,7 @@ void ScreenCapture::screenshot(const QString &adbBinary, const QString &serial, 
     local = localPath;
     shot->setStandardOutputFile(localPath, QIODevice::Truncate);
     const QStringList arguments = screenshotArguments(serial);
-    QTextStream(stdout) << "adb " << arguments.join(' ') << Qt::endl;
+    qCInfo(lcAdb).noquote() << "adb" << arguments.join(' ');
     shot->start(adbBinary, arguments);
 }
 
@@ -130,7 +130,7 @@ void ScreenCapture::startRecording(const QString &adbBinary, const QString &seri
     remote = remotePath(QDateTime::currentMSecsSinceEpoch());
     recording = true;
     const QStringList arguments = {"-s", serial, "shell", recordCommand(remote, seconds)};
-    QTextStream(stdout) << "adb " << arguments.join(' ') << Qt::endl;
+    qCInfo(lcAdb).noquote() << "adb" << arguments.join(' ');
     record->start(adbBinary, arguments);
 }
 
@@ -154,7 +154,7 @@ void ScreenCapture::adbShell(const QString &command)
                 process->deleteLater();
             }
     });
-    QTextStream(stdout) << "adb -s " << serialNow << " shell " << command << Qt::endl;
+    qCInfo(lcAdb).noquote() << "adb -s" << serialNow << "shell" << command;
     process->start(binary, {"-s", serialNow, "shell", command});
 }
 
@@ -175,7 +175,7 @@ void ScreenCapture::recordFinished()
             return;
         }
     const QStringList arguments = FileTransfer::pullArguments(serialNow, remote, local);
-    QTextStream(stdout) << "adb " << arguments.join(' ') << Qt::endl;
+    qCInfo(lcAdb).noquote() << "adb" << arguments.join(' ');
     pull->start(binary, arguments);
 }
 

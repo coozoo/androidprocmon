@@ -1,10 +1,10 @@
 /* Author: Yuriy Kuzin
  */
 #include "filetransfer.h"
+#include "apmlog.h"
 
 #include <QFile>
 #include <QFileInfo>
-#include <QTextStream>
 #include "processactions.h"
 #include "shellquote.h"
 
@@ -162,7 +162,7 @@ void FileTransfer::next()
             process->setStandardOutputFile(item.local, QIODevice::Truncate);
             arguments = catArguments(serialNow, item.remote, accessNow, packageNow);
         }
-    QTextStream(stdout) << "adb " << arguments.join(' ') << Qt::endl;
+    qCInfo(lcAdb).noquote() << "adb" << arguments.join(' ');
     process->start(binary, arguments);
 }
 
