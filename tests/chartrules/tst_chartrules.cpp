@@ -106,6 +106,26 @@ private slots:
         QCOMPARE(ChartRulesFile::load(config.path(), bundled).source, config.filePath("force_chart_rules.json"));
     }
 
+    // the built-in rules of an earlier version, never edited (Windows line ends too): gone as well
+    void rulesMigrationEarlierVersion()
+    {
+        const QString bundled = testutil::testsDir() + "/../chart_rules.json";
+        QFile earlier(testutil::testsDir() + "/fixtures/synthetic/chart_rules_0.95.json");
+        QVERIFY(earlier.open(QIODevice::ReadOnly));
+        const QByteArray text = earlier.readAll();
+        for (const QByteArray &copy : {text, QByteArray(text).replace("\n", "\r\n")})
+            {
+                QTemporaryDir config;
+                QFile old(config.filePath("chart_rules.json"));
+                QVERIFY(old.open(QIODevice::WriteOnly));
+                old.write(copy);
+                old.close();
+                QVERIFY(!ChartRulesFile::migrate(config.path(), bundled).isEmpty());
+                QVERIFY(!QFile::exists(config.filePath("chart_rules.json")));
+                QVERIFY(!QFile::exists(config.filePath("force_chart_rules.json")));
+            }
+    }
+
     void top_data()
     {
         QTest::addColumn<QString>("dir");
