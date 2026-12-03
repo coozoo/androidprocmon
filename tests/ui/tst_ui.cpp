@@ -47,6 +47,8 @@
 #include <QTabWidget>
 #include <QTreeWidget>
 #include <QMessageBox>
+#include <QInputDialog>
+#include <QDialogButtonBox>
 #include <QTimer>
 #include "threadsdialog.h"
 #include "filesview.h"
@@ -879,6 +881,72 @@ private slots:
         QTRY_COMPARE_WITH_TIMEOUT(names(), QString("Docs, Download, notes.txt"), 5000);
         files->tabs->setCurrentIndex(0);
         takeAdbCalls();
+    }
+
+    // uninstalling asks with a box to tick (no accidental removal); a system app is removed for the phone's user
+    // and can be restored
+    void uninstallAsks()
+    {
+        FilesView *files = container->adbViewer_cont->filesView;
+        QLabel *status = w<QLabel>("appsStatusLabel");
+        QTRY_VERIFY_WITH_TIMEOUT(w<QPushButton>("appsRefreshButton")->isEnabled(), 5000);
+        takeAdbCalls();
+        // what the next dialog shows and does: tick or not, then the button
+        QString shown;
+        const auto answer = [&shown](bool tick, bool uninstall) {
+            QTimer::singleShot(0, [&shown, tick, uninstall] {
+                auto *dialog = qobject_cast<QDialog *>(QApplication::activeModalWidget());
+                QVERIFY(dialog && dialog->objectName() == "uninstallDialog");
+                auto *sure = dialog->findChild<QCheckBox *>("uninstallConfirmCheck");
+                auto *remove = dialog->findChild<QPushButton *>("uninstallButton");
+                shown = dialog->findChild<QLabel *>()->text();
+                shown += QString(" | button %1, default cancel %2").arg(remove->isEnabled())
+                             .arg(dialog->findChild<QDialogButtonBox *>()->button(QDialogButtonBox::Cancel)->isDefault());
+                if (tick)
+                    sure->setChecked(true);
+                if (uninstall)
+                    {
+                        // Enter does not do it: Cancel is the default
+                        QTest::keyClick(dialog, Qt::Key_Return);
+                        QVERIFY(!dialog->isVisible());
+                        return;
+                    }
+                remove->click();
+            });
+        };
+        // not ticked: Enter is Cancel, nothing is removed
+        answer(false, true);
+        files->uninstallApp("com.example.app1");
+        QVERIFY(shown.startsWith("<b>com.example.app1</b> is uninstalled from 0123456789abcdef"));
+        QVERIFY(shown.endsWith("| button 0, default cancel 1"));
+        // ticked: the user's app goes
+        answer(true, false);
+        files->uninstallApp("com.example.app1");
+        QTRY_COMPARE_WITH_TIMEOUT(status->text(), QString("Uninstalled com.example.app1"), 5000);
+        // a part of the system: for the phone's user, said what it means
+        answer(true, false);
+        files->uninstallApp("com.android.systemui");
+        QVERIFY(shown.contains("is a part of the system of 0123456789abcdef"));
+        QVERIFY(shown.contains("Restore system app..."));
+        QTRY_VERIFY_WITH_TIMEOUT(status->text().startsWith("Uninstalled com.android.systemui for the phone's user"), 5000);
+        // back: the removed ones to choose from
+        QStringList offered;
+        QTimer::singleShot(200, [&offered] {
+            auto *dialog = qobject_cast<QInputDialog *>(QApplication::activeModalWidget());
+            QVERIFY(dialog);
+            offered = dialog->comboBoxItems();
+            dialog->setTextValue("com.example.bloat");
+            dialog->accept();
+        });
+        w<QPushButton>("appsRestoreButton")->click();
+        QTRY_COMPARE_WITH_TIMEOUT(status->text(), QString("Restored com.example.bloat"), 5000);
+        QCOMPARE(offered, QStringList{"com.example.bloat"});
+        QTRY_VERIFY_WITH_TIMEOUT(w<QPushButton>("appsRefreshButton")->isEnabled(), 5000);
+        const QString calls = takeAdbCalls();
+        QVERIFY(calls.contains("shell pm uninstall 'com.example.app1'\n"));
+        QCOMPARE(calls.count("pm uninstall 'com.example.app1'"), 1);
+        QVERIFY(calls.contains("shell pm uninstall --user 0 'com.android.systemui'\n"));
+        QVERIFY(calls.contains("shell cmd package install-existing 'com.example.bloat'\n"));
     }
 
     void topMonitor()

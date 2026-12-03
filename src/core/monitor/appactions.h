@@ -1,5 +1,6 @@
 /* Author: Yuriy Kuzin
- * Apps on the device: installing an APK from this computer, uninstalling, the list of the apps the user
+ * Apps on the device: installing an APK from this computer, uninstalling (a system app for the user, and
+ * back), the list of the apps the user
  * installed, and what adb's answers mean.
  */
 #ifndef APPACTIONS_H
@@ -30,6 +31,15 @@ InstallResult interpretInstall(const QString &output, int exitCode);
 QString userPackagesCommand();
 QSet<QString> parsePackages(const QString &output);
 QString uninstallCommand(const QString &package);
+//a part of the system: removed for the phone's user (pm uninstall --user 0), its copy in the system stays
+//and it can be put back (restoreCommand); its data goes
+QString uninstallSystemCommand(const QString &package);
+//a system app removed for the user back (cmd package install-existing, Android 7 and newer)
+QString restoreCommand(const QString &package);
+//the system's packages, also the removed ones, then the installed ones (parseRemovedSystemPackages)
+QString removedSystemPackagesCommand();
+//the system apps that were removed for the user, sorted
+QStringList parseRemovedSystemPackages(const QString &output);
 
 } // namespace AppActions
 

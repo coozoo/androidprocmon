@@ -919,6 +919,22 @@ Process: the files it has open (another app&apos;s needs root)</source>
         <translation>Застосунки</translation>
     </message>
     <message>
+        <source>&lt;b&gt;%1&lt;/b&gt; is a part of the system of %2.&lt;br&gt;&lt;br&gt;It is removed for the phone&apos;s user (pm uninstall --user 0) and its data goes; its copy in the system stays, so &quot;Restore system app...&quot; (or a factory reset) brings it back.&lt;br&gt;&lt;br&gt;Without some parts of the system the phone can misbehave or not start: remove only what you know.</source>
+        <translation>&lt;b&gt;%1&lt;/b&gt; — частина системи %2.&lt;br&gt;&lt;br&gt;Його буде видалено для користувача телефона (pm uninstall --user 0), а його дані зникнуть; його копія в системі лишається, тож &quot;Відновити системний застосунок...&quot; (або скидання до заводських налаштувань) поверне його.&lt;br&gt;&lt;br&gt;Без деяких частин системи телефон може працювати неправильно або не запуститися: видаляйте лише те, що знаєте.</translation>
+    </message>
+    <message>
+        <source>&lt;b&gt;%1&lt;/b&gt; is uninstalled from %2 (pm uninstall).&lt;br&gt;&lt;br&gt;Its data goes with it.</source>
+        <translation>&lt;b&gt;%1&lt;/b&gt; буде видалено з %2 (pm uninstall).&lt;br&gt;&lt;br&gt;Його дані зникнуть разом із ним.</translation>
+    </message>
+    <message>
+        <source>Yes, uninstall %1</source>
+        <translation>Так, видалити %1</translation>
+    </message>
+    <message>
+        <source>Uninstall</source>
+        <translation>Видалити</translation>
+    </message>
+    <message>
         <source>Browse</source>
         <translation>Огляд</translation>
     </message>
@@ -1029,6 +1045,14 @@ An APK dropped on the list is installed too</source>
 APK, перетягнутий на список, теж встановлюється</translation>
     </message>
     <message>
+        <source>Restore system app...</source>
+        <translation>Відновити системний застосунок...</translation>
+    </message>
+    <message>
+        <source>A system app uninstalled for the phone&apos;s user back (cmd package install-existing)</source>
+        <translation>Повернути системний застосунок, видалений для користувача телефона (cmd package install-existing)</translation>
+    </message>
+    <message>
         <source>Filter: a part of the package</source>
         <translation>Фільтр: частина назви пакета</translation>
     </message>
@@ -1135,8 +1159,28 @@ Install %1 over it anyway (adb install -d)?</source>
         <translation>pm uninstall: застосунок і його дані видаляються</translation>
     </message>
     <message>
-        <source>A part of the system: it can&apos;t be uninstalled</source>
-        <translation>Частина системи: її не можна видалити</translation>
+        <source>No system app is uninstalled for the phone&apos;s user</source>
+        <translation>Жоден системний застосунок не видалено для користувача телефона</translation>
+    </message>
+    <message>
+        <source>Restore system app</source>
+        <translation>Відновити системний застосунок</translation>
+    </message>
+    <message>
+        <source>Uninstalled for the phone&apos;s user:</source>
+        <translation>Видалені для користувача телефона:</translation>
+    </message>
+    <message>
+        <source>Restoring %1...</source>
+        <translation>Відновлення %1...</translation>
+    </message>
+    <message>
+        <source>Restored %1</source>
+        <translation>Відновлено %1</translation>
+    </message>
+    <message>
+        <source>%1 not restored: %2</source>
+        <translation>%1 не відновлено: %2</translation>
     </message>
     <message>
         <source>Copy package</source>
@@ -1147,18 +1191,20 @@ Install %1 over it anyway (adb install -d)?</source>
         <translation>Видалення %1</translation>
     </message>
     <message>
-        <source>Uninstall %1 from %2?
-Its data goes with it.</source>
-        <translation>Видалити %1 з %2?
-Його дані теж зникнуть.</translation>
-    </message>
-    <message>
         <source>Uninstalling %1...</source>
         <translation>Видалення %1...</translation>
     </message>
     <message>
         <source>Force-stopping %1...</source>
         <translation>Примусова зупинка %1...</translation>
+    </message>
+    <message>
+        <source>A part of the system: removed for the phone&apos;s user, it can be restored</source>
+        <translation>Частина системи: видаляється для користувача телефона, її можна відновити</translation>
+    </message>
+    <message>
+        <source>Uninstalled %1 for the phone&apos;s user (Restore system app... brings it back)</source>
+        <translation>%1 видалено для користувача телефона (&quot;Відновити системний застосунок...&quot; поверне його)</translation>
     </message>
     <message>
         <source>Uninstalled %1</source>
