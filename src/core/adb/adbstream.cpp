@@ -1,8 +1,8 @@
 /* Author: Yuriy Kuzin
  */
 #include "adbstream.h"
+#include "apmlog.h"
 
-#include <QTextStream>
 #include "parsers.h"
 
 AdbStream::AdbStream(QObject *parent) : QObject(parent)
@@ -48,7 +48,7 @@ void AdbStream::start(const QString &program, const QStringList &arguments, cons
     buffer.clear();
     errors.clear();
     process->setProcessChannelMode(channels == Channels::Merged ? QProcess::MergedChannels : QProcess::SeparateChannels);
-    QTextStream(stdout) << "adb stream: " << arguments.join(' ') << Qt::endl;
+    qCInfo(lcAdb).noquote() << "adb stream:" << arguments.join(' ');
     process->start(program, arguments);
 }
 

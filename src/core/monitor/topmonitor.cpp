@@ -1,10 +1,10 @@
 /* Author: Yuriy Kuzin
  */
 #include "topmonitor.h"
+#include "apmlog.h"
 
 #include <QDateTime>
 #include <algorithm>
-#include <QTextStream>
 #include "parsers.h"
 #include "timestamp.h"
 #include "statscsv.h"
@@ -126,8 +126,7 @@ bool TopMonitor::start(const QString &filterText, const QString &intervalText)
                             headercommand += " -b |grep -v grep";
                         }
                     headercommand += "|grep -i pid|grep -i cpu";
-                    QTextStream cout(stdout);
-                    cout << "headercommand: " << headercommand << Qt::endl;
+                    qCInfo(lcAdb).noquote() << "headercommand:" << headercommand;
                     //get system data and "headers" actually all of this in one row
                     QString totalcpucommand = "-s " + session->serial + " shell " + session->topCommand + " -n 1 -d 1";
                     if (session->topVersion.toLower().contains("toybox"))
@@ -144,7 +143,7 @@ bool TopMonitor::start(const QString &filterText, const QString &intervalText)
                         {
                             totalcpucommand += "|grep User|grep System";
                         }
-                    cout << "totalcpucommand: " << totalcpucommand << Qt::endl;
+                    qCInfo(lcAdb).noquote() << "totalcpucommand:" << totalcpucommand;
                     adb->executeAsync(headercommand, this, [this, number, totalcpucommand, intervalText](const QString &result)
                     {
                         if (number != startNumber || !starting)
@@ -178,7 +177,7 @@ void TopMonitor::startStream(const QString &header, const QString &totalCpu, con
     starting = false;
     setHeaders(header, totalCpu);
     const QString command = streamCommand(session->topCommand, session->topVersion, filter, intervalText);
-    QTextStream(stdout) << command << Qt::endl;
+    qCInfo(lcAdb).noquote() << command;
     QStringList adbArgs;
     adbArgs << "-s" << session->serial << "shell" << command;
     processTopStatExec->start(adb->binary(), adbArgs);
@@ -309,8 +308,8 @@ void TopMonitor::rowParsed(int rowj, const QString &process)
     parsers::modelRowToCsv(processTopStat_model, rowj, headersList, logLine, pidcur, namecur);
     if (logEnabled)
         {
-            QTextStream cout(stdout);
-            cout << headersList << Qt::endl << logLine << Qt::endl;
+            qCDebug(lcMonitor).noquote() << headersList;
+            qCDebug(lcMonitor).noquote() << logLine;
             StatsCsv::write(sessionFolder, namecur + "_" + pidcur + "_top", logLine, headersList);
         }
     //an empty cell (the thread count not there yet) is unknown to the charts, not 0

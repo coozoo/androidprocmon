@@ -1,11 +1,11 @@
 /* Author: Yuriy Kuzin
  */
 #include "dumpsysmonitor.h"
+#include "apmlog.h"
 #include "rowcap.h"
 #include "shellquote.h"
 
 #include <QDateTime>
-#include <QTextStream>
 #include "parsers.h"
 #include "timestamp.h"
 #include "statscsv.h"
@@ -34,8 +34,7 @@ void DumpsysMonitor::startStop(const QString &appName, int intervalSeconds)
                 {
                     filter = appName;
                     processDumpsysAndroidVersion = adb->execute("-s " + session->serial + " shell getprop ro.build.version.release").trimmed();
-                    QTextStream cout(stdout);
-                    cout << "Android Version: " << processDumpsysAndroidVersion << Qt::endl;
+                    qCInfo(lcAdb).noquote() << "Android Version:" << processDumpsysAndroidVersion;
                     dumpsysProcTimer.start(intervalSeconds * 1000);
                     emit started();
                 }
@@ -53,8 +52,7 @@ void DumpsysMonitor::clearModel()
  */
 void DumpsysMonitor::on_dumpsysProcTimer()
 {
-    QTextStream cout(stdout);
-    cout << "dumpsys triggered" << Qt::endl;
+    qCDebug(lcMonitor).noquote() << "dumpsys triggered";
     //the last dumpsys still running (a slow device): this round is skipped
     if (waiting)
         {
@@ -84,7 +82,7 @@ void DumpsysMonitor::addResult(const QString &result, const QString &dt)
             //no row came of it (system_server: no "** MEMINFO in pid" line): nothing to log or chart
             if (processDumpsysStat_model->rowCount() == rowsBefore)
                 {
-                    QTextStream(stdout) << "dumpsys: no row from the output for " << filter << Qt::endl;
+                    qCDebug(lcMonitor).noquote() << "dumpsys: no row from the output for" << filter;
                     return;
                 }
 
@@ -98,8 +96,8 @@ void DumpsysMonitor::addResult(const QString &result, const QString &dt)
             parsers::modelRowToCsv(processDumpsysStat_model, rowj, headersList, logLine, pidcur, namecur);
             if (logEnabled)
                 {
-                    QTextStream cout(stdout);
-                    cout << headersList << Qt::endl << logLine << Qt::endl;
+                    qCDebug(lcMonitor).noquote() << headersList;
+                    qCDebug(lcMonitor).noquote() << logLine;
                     StatsCsv::write(sessionFolder, namecur + "_" + pidcur + "_dumpsys", logLine, headersList);
                 }
             emit newData(headersList, logLine);
@@ -108,7 +106,6 @@ void DumpsysMonitor::addResult(const QString &result, const QString &dt)
         }
     else
         {
-            QTextStream cout(stdout);
-            cout << "No such process or incorrect output" << Qt::endl;
+            qCDebug(lcMonitor).noquote() << "No such process or incorrect output";
         }
 }

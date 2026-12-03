@@ -18,6 +18,7 @@ CORE_HEADERS = \
     $$PWD/adb/shellquote.h \
     $$PWD/adb/adbstream.h \
     $$PWD/adb/platformtools.h \
+    $$PWD/adb/apmlog.h \
     $$PWD/storage/ziparchive.h \
     $$PWD/storage/apppaths.h \
     $$PWD/storage/chartrulesfile.h \
@@ -54,6 +55,7 @@ CORE_SOURCES = \
     $$PWD/adb/consolesession.cpp \
     $$PWD/adb/adbstream.cpp \
     $$PWD/adb/platformtools.cpp \
+    $$PWD/adb/apmlog.cpp \
     $$PWD/storage/ziparchive.cpp \
     $$PWD/storage/apppaths.cpp \
     $$PWD/storage/chartrulesfile.cpp \

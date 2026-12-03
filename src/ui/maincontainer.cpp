@@ -1,6 +1,7 @@
 /* Author: Yuriy Kuzin
  */
 #include "maincontainer.h"
+#include "apmlog.h"
 #include "maincontainerform.h"
 #include "chartrulesfile.h"
 #include "savedtoast.h"
@@ -19,12 +20,12 @@ mainContainer::mainContainer(QWidget *parent) : QWidget(parent), ui(new Ui::main
     const QString migrated = ChartRulesFile::migrate(configpath, ":/chart_rules.json");
     if (!migrated.isEmpty())
         {
-            qInfo() << "chart rules:" << migrated;
+            qCInfo(lcChart) << "chart rules:" << migrated;
         }
     const ChartRulesFile::Rules rules = ChartRulesFile::load(configpath, ":/chart_rules.json");
     if (!rules.warning.isEmpty())
         {
-            qWarning() << rules.warning;
+            qCWarning(lcChart).noquote() << rules.warning;
             chartRulesWarning = rules.warning;
         }
     const QString jsonTopRuleStr = rules.top;
@@ -296,8 +297,7 @@ int mainContainer::on_savechartimages_toolbutton_clicked()
 
 void mainContainer::on_setting_changed()
 {
-    QTextStream cout(stdout);
-    cout<<"maincontainersettings"<<Qt::endl;
+    qCDebug(lcUi).noquote() << "maincontainersettings";
     adbViewer_cont->setadbBinary(AdbClient::locate());
     adbViewer_cont->logcatView->applySettings();
 }

@@ -2,6 +2,7 @@
  * genarated by qt just a few string are mine (actually half of strings :) )
  */
 #include "mainwindow.h"
+#include "apmlog.h"
 #include "apppaths.h"
 #include <QApplication>
 #include <QTranslator>
@@ -47,20 +48,19 @@ void qtLogger(QtMsgType type, const QMessageLogContext &context, const QString &
 
 int main(int argc, char *argv[])
 {
-    QTextStream cout(stdout);
     qInstallMessageHandler(qtLogger);
     QApplication a(argc, argv);
-    cout << QLocale::system().name() << Qt::endl;
+    qCInfo(lcApp).noquote() << "Locale:" << QLocale::system().name();
     // .qm files are embedded by CONFIG += embed_translations under :/i18n
     QTranslator translator;
     if (translator.load(QLocale(), "androidprocmon", "_", ":/i18n"))
         {
             a.installTranslator(&translator);
-            cout << "Translation loaded: " << translator.filePath() << Qt::endl;
+            qCInfo(lcApp).noquote() << "Translation loaded:" << translator.filePath();
         }
     else
         {
-            cout << "No translation for " << QLocale().name() << " - using built-in English" << Qt::endl;
+            qCInfo(lcApp).noquote() << "No translation for" << QLocale().name() << "- using built-in English";
         }
     QString platform = "";
     Q_UNUSED(platform)
@@ -75,13 +75,13 @@ int main(int argc, char *argv[])
     a.setWindowIcon(QIcon(":/images/appicon256.png"));
 #endif
 
-    cout << a.property("appname").toString() << " " << a.property("appversion").toString() << Qt::endl;
+    qCInfo(lcApp).noquote() << a.property("appname").toString() << a.property("appversion").toString();
     QString settingsDir = AppPaths::configDir();
 #ifdef Q_OS_WIN
     //older versions kept their files next to the program, which an installed program can't write
     for (const QString &name : AppPaths::migrateConfig(qApp->applicationDirPath(), settingsDir))
         {
-            cout << "Moved to " << settingsDir << ": " << name << Qt::endl;
+            qCInfo(lcApp).noquote() << "Moved to" << settingsDir + ":" << name;
         }
 #endif
     QSettings::setDefaultFormat(QSettings::IniFormat);

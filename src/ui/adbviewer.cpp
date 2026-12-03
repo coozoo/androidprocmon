@@ -1,13 +1,13 @@
 /* Author: Yuriy Kuzin
  */
 #include "adbviewer.h"
+#include "apmlog.h"
 #include "wifidialog.h"
 
 
 adbViewer::adbViewer(QWidget *parent) : QWidget(parent)
 {
     QSettings s;
-    QTextStream cout(stdout);
     adb = new AdbClient(this);
     adb->setBinary(AdbClient::locate());
 
@@ -199,8 +199,7 @@ void adbViewer::on_refreshDevices_toolbutton_clicked()
 {
     QString result;
     result = executeADBCommand("devices -l");
-    QTextStream cout(stdout);
-    qDebug() << result;
+    qCDebug(lcAdb).noquote() << result;
     showDevices(Adb::parseDevices(result), true);
 }
 
@@ -371,7 +370,6 @@ void adbViewer::on_adbPath_changed()
 
 void adbViewer::getDeviceInfo(int)
 {
-    QTextStream cout(stdout);
     updateDeviceStatus();
     //nothing to ask a device that is not there, or does not answer (unauthorized, offline...)
     if (!currentDevice().isUsable())
@@ -389,13 +387,13 @@ void adbViewer::getDeviceInfo(int)
     QString resultAndroidVersion;
     resultAndroidVersion = executeADBCommand(commandAndroidVersion).simplified();
     setandroidVersion(resultAndroidVersion);
-    cout << resultAndroidVersion << Qt::endl;
+    qCInfo(lcAdb).noquote() << "Android:" << resultAndroidVersion;
 
     QString commandSDKVersion = "-s " + devicesList_combobox->currentText() + " shell getprop ro.build.version.sdk";
     QString resultSDKVersion;
     resultSDKVersion = executeADBCommand(commandSDKVersion).simplified();
     setandroidSDK(resultSDKVersion);
-    cout << resultSDKVersion << Qt::endl;
+    qCInfo(lcAdb).noquote() << "SDK:" << resultSDKVersion;
 
     //find out top version
     //as far as I know there is three main tops that leads to such cases
@@ -408,8 +406,8 @@ void adbViewer::getDeviceInfo(int)
     QString resultTopVersion = topDetection.topVersion;
     session.topCommand = topDetection.topCommand;
     settopVersion(resultTopVersion);
-    cout << resultTopVersion << Qt::endl;
-    cout << session.topCommand << Qt::endl;
+    qCInfo(lcAdb).noquote() << "top:" << resultTopVersion;
+    qCInfo(lcAdb).noquote() << "top command:" << session.topCommand;
     //the process list's auto-update follows the device
     processListView->deviceChanged();
     systemInfoView->deviceChanged(true);

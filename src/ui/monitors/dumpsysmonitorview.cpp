@@ -1,12 +1,12 @@
 /* Author: Yuriy Kuzin
  */
 #include "savedtoast.h"
+#include "apmlog.h"
 #include "dumpsysmonitorview.h"
 
 #include <QGridLayout>
 #include <QHeaderView>
 #include <QScrollBar>
-#include <QTextStream>
 
 DumpsysMonitorView::DumpsysMonitorView(AdbClient *adbClient, const DeviceSession *deviceSession, QWidget *parent) : QGroupBox(parent)
 {
@@ -100,8 +100,7 @@ void DumpsysMonitorView::monitorProcess(const QString &name)
         }
     else
         {
-            QTextStream cout(stdout);
-            cout << "another dumpsys already launched" << Qt::endl;
+            qCDebug(lcUi).noquote() << "another dumpsys already launched";
         }
 }
 

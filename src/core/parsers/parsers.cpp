@@ -3,6 +3,7 @@
  * Behaviour is pinned by golden tests in tests/; don't change logic here without updating them.
  */
 #include "parsers.h"
+#include "apmlog.h"
 
 #include <QDateTime>
 #include <QDebug>
@@ -99,7 +100,6 @@ LogcatChunk filterLogcatLines(const QList<QByteArray> &rawLines, bool filterEnab
  */
 void parseTopProcessList(QString result, const QString &topVersion, const QStringList &policyList, QStandardItemModel *model)
 {
-    QTextStream cout(stdout);
     //one more stupud thing to handle bug with column names
     result.replace("S[%CPU]", "S %CPU ");
     //another stupid thing for busybox only
@@ -157,7 +157,6 @@ void parseTopProcessList(QString result, const QString &topVersion, const QStrin
                     //and we need don't miss a header which start from PID word
                     if (ok || valuesList[0].toLower() == "pid")
                         {
-                            qDebug() << destr.split(" ");
                             int coli = 0;
                             //for each column of one process
                             foreach (const QString &col, valuesList)
@@ -330,7 +329,6 @@ QStringList takeFrames(QString &buffer, const QString &marker)
 
 int buildTopMonitorHeaders(QString result, QString resulttotalcpu, const QString &topVersion, QStandardItemModel *model)
 {
-    QTextStream cout(stdout);
     int totalCPUcolumnCounter = 0;
                     result.replace("S[%CPU]", "S %CPU ");
                     if (topVersion.toLower().contains("toybox"))
@@ -358,8 +356,8 @@ int buildTopMonitorHeaders(QString result, QString resulttotalcpu, const QString
                             resulttotalcpu.replace(QString("  "), QString(" "));
                         }
 
-                    cout << result << Qt::endl;
-                    cout << resulttotalcpu << Qt::endl;
+                    qCDebug(lcMonitor).noquote() << result;
+                    qCDebug(lcMonitor).noquote() << resulttotalcpu;
                     //make table headers for total CPU system, user...
                     QString resulttotalcpuHeaders;
                     if (topVersion == "")
@@ -397,7 +395,7 @@ int buildTopMonitorHeaders(QString result, QString resulttotalcpu, const QString
                         }
                     //add time header
                     result = "Time " + resulttotalcpuHeaders + result;
-                    cout << result << Qt::endl;
+                    qCDebug(lcMonitor).noquote() << result;
                     // and now add all headers to table view
                     QStringList headersList = result.split(" ");
                     if (headersList.count() >= 1)
@@ -420,8 +418,7 @@ int parseTopMonitorChunk(QString appendText, const QString &dt, const QString &t
                          const QStringList &policyList, int &totalCPUcolumnCounter, QString &totalCPUBuffer,
                          QStandardItemModel *model, const CommandRunner &run)
 {
-    QTextStream cout(stdout);
-    qDebug() << appendText;
+    qCDebug(lcMonitor).noquote() << appendText;
     //pcyColID to handling old top empty policy
     int pcyColID = headerIdByName(model, "PCY");
     int vszColID = headerIdByName(model, "VSZ");
@@ -449,7 +446,7 @@ int parseTopMonitorChunk(QString appendText, const QString &dt, const QString &t
                         {
                             totalCPULoadString = str.left(str.indexOf("\n"));
 
-                            cout << "totalCPULoadString" << totalCPULoadString << Qt::endl;
+                            qCDebug(lcMonitor).noquote() << "totalCPULoadString" << totalCPULoadString;
                             totalCPULoadString = totalCPULoadString.replace("CPU:", "").trimmed();
                         }
                     else if (str.contains(filter))
@@ -515,8 +512,7 @@ int parseTopMonitorChunk(QString appendText, const QString &dt, const QString &t
 
 
                     appTopLine = dt + " " + totalCPUBuffer + appTopLine;
-                    QTextStream cout(stdout);
-                    cout << "appTopLine" << appTopLine << Qt::endl;
+                    qCDebug(lcMonitor).noquote() << "appTopLine" << appTopLine;
 
                     QStringList valuesList = appTopLine.split(" ");
                     if (valuesList.count() >= 1)
@@ -685,22 +681,21 @@ int parseTopMonitorChunk(QString appendText, const QString &dt, const QString &t
  */
 void writeStatCSVFile(QString filepath, QString appendFileName, QString logLine, QString headersList)
 {
-    QTextStream cout(stdout);
     if (!QDir(filepath).exists())
         {
-            cout << "Creating stats dir: " << filepath << Qt::endl;
+            qCDebug(lcStorage).noquote() << "Creating stats dir:" << filepath;
             if (QDir().mkpath(filepath))
                 {
-                    cout << "Creating succesfull!" << Qt::endl;
+                    qCDebug(lcStorage).noquote() << "Creating succesfull!";
                 }
             else
                 {
-                    cout << "unable to create: " << filepath << Qt::endl;
+                    qCWarning(lcStorage).noquote() << "unable to create:" << filepath;
                 }
         }
     else
         {
-            cout << "Directory alredy exists: " << filepath << Qt::endl;
+            qCDebug(lcStorage).noquote() << "Directory alredy exists:" << filepath;
         }
     filepath = filepath + appendFileName + ".csv";
     bool exists = false;
@@ -743,7 +738,7 @@ void writeStatCSVFile(QString filepath, QString appendFileName, QString logLine,
                     outFile.close();
                     if (!newFile.commit())
                         {
-                            cout << "unable to rewrite " << filepath << ": " << newFile.errorString() << Qt::endl;
+                            qCWarning(lcStorage).noquote() << "unable to rewrite" << filepath + ":" << newFile.errorString();
                             return;
                         }
                 }
@@ -767,7 +762,6 @@ void writeStatCSVFile(QString filepath, QString appendFileName, QString logLine,
 DumpsysLines parseDumpsysMeminfo(QString result, const QString &appName, const QString &dt)
 {
     DumpsysLines lines;
-    QTextStream cout(stdout);
     if (!result.toLower().contains("no process found") && result != "")
         {
             result.replace(kDumpsysUnknown, "Unknown:    0   ");
@@ -797,8 +791,7 @@ DumpsysLines parseDumpsysMeminfo(QString result, const QString &appName, const Q
             foreach (QString str, resultStringList)
                 {
 
-                    QTextStream cout(stdout);
-                    cout << str << Qt::endl;
+                    qCDebug(lcMonitor).noquote() << str;
                     if (str.toLower().contains("pid") && str.contains(appName))
                         {
                             QStringList columnsStrings = str.split("_");
@@ -991,9 +984,8 @@ DumpsysLines parseDumpsysMeminfo(QString result, const QString &appName, const Q
                 }
 
 
-            QTextStream cout(stdout);
-            cout << headerLine << Qt::endl;
-            cout << dataLine << Qt::endl;
+            qCDebug(lcMonitor).noquote() << headerLine;
+            qCDebug(lcMonitor).noquote() << dataLine;
             lines.valid = true;
             lines.headerLine = headerLine;
             lines.dataLine = dataLine;
@@ -1050,7 +1042,7 @@ void appendDumpsysRow(const QString &headerLine, const QString &dataLine, QStand
                 }
                 else
             {
-                qWarning()<<"Data mismatch --- "<<"headerLineList.count():"<<headerLineList.count()<<"; dataLineList.count():"<<dataLineList.count();
+                qCWarning(lcMonitor)<<"Data mismatch --- "<<"headerLineList.count():"<<headerLineList.count()<<"; dataLineList.count():"<<dataLineList.count();
                 }
 }
 
