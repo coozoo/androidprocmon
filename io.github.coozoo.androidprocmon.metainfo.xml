@@ -14,12 +14,13 @@
       application and watching the resources it uses.
     </p>
     <ul>
-      <li>Logcat with levels, tags, an app's processes, search and saved filters</li>
+      <li>Logcat with levels, tags, an app followed across restarts with its crashes highlighted, search and saved filters</li>
       <li>A console to run shell commands on the device, in tabs, with history and path completion</li>
-      <li>The process list as a task manager, and CPU and memory of a process from top and dumpsys meminfo</li>
+      <li>The process list as a task manager, and CPU and memory of one or several processes from top and dumpsys meminfo</li>
       <li>CPU load, frequency and temperature of each core; the device's system information</li>
-      <li>File activity of a folder or a process, partitions, disk I/O</li>
-      <li>The apps with their sizes: install an APK, uninstall, force-stop</li>
+      <li>File activity of a folder or a process, partitions, disk I/O, and a file browser to copy files both ways</li>
+      <li>The apps with their sizes: install an APK, uninstall (system apps for the user, restorable), force-stop</li>
+      <li>Screenshots and screen recordings of the device</li>
       <li>Live charts of the collected data, saved as CSV logs and images</li>
       <li>Devices over USB or Wi-Fi, with what to do when one cannot be used</li>
     </ul>
@@ -51,6 +52,7 @@
   </categories>
   <content_rating type="oars-1.1"/>
   <releases>
+    <release version="0.96" date="2026-12-02"/>
     <release version="0.95" date="2026-11-30"/>
     <release version="0.94" date="2026-11-29"/>
     <release version="0.93" date="2026-11-29"/>
