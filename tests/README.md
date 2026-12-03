@@ -52,7 +52,6 @@ None at the moment.
 
 Pinned in golden files (no separate test yet):
 
-- busybox: the csv file is named after the PPID (`"pid"` header match also hits `PPID`)
 - process list: values like `3.9M` become text items (`3993.6`); the table sorts them as numbers anyway (ProcessSortFilter)
 - dumpsys: `static QStringList appSummaryHeaders` is shared between calls
 

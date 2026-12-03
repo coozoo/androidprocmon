@@ -1120,7 +1120,8 @@ void modelRowToCsv(const QStandardItemModel *model, int rowj, QString &headersLi
                     //qDebug()<<model->index(row ,  i).data();
                     logLine = logLine + model->data(model->index(rowj, i)).toString() + ",";
                 }
-            if (model->headerData(i, Qt::Horizontal).toString().toLower().contains(QString("pid")))
+            //the PID column itself: busybox's PPID (the parent) comes after it and named the file
+            if (model->headerData(i, Qt::Horizontal).toString().compare(QLatin1String("pid"), Qt::CaseInsensitive) == 0)
                 {
                     pidcur = model->data(model->index(rowj, i)).toString();
                 }
