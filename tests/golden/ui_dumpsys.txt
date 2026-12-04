@@ -14,7 +14,7 @@ chart Private_Dirty
 chart Private_Clean
   Private_Clean: points=yes first=11652
 chart Swapped_Dirty
-  Swapped_Dirty: points=yes first=nan
+  Swapped_Dirty: points=yes first=48078
 chart Heap_Size
   Heap_Size: points=yes first=90184
 chart Heap_Alloc

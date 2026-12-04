@@ -243,6 +243,17 @@ private slots:
         QCOMPARE(packageOf("/system/bin/surfaceflinger"), QString());
         QCOMPARE(packageOf("[kworker/0:1]"), QString());
         QCOMPARE(packageOf("android.hardware.audio@2.0-service"), QString());
+
+        QCOMPARE(packageOfFolder("/data/data/com.example.app"), QString("com.example.app"));
+        QCOMPARE(packageOfFolder("/data/data/com.example.app/files/x"), QString("com.example.app"));
+        QCOMPARE(packageOfFolder("/data/user/10/com.example.app/cache"), QString("com.example.app"));
+        QCOMPARE(packageOfFolder("/data/user_de/0/com.example.app"), QString("com.example.app"));
+        QCOMPARE(packageOfFolder("/data/data"), QString());
+        QCOMPARE(packageOfFolder("/sdcard/Android/data/com.example.app"), QString());
+        QCOMPARE(packageOfFolder("/data/local/tmp"), QString());
+        QCOMPARE(asAppOrShell("com.example.app", "ls \"/x\""),
+                 QString("if run-as 'com.example.app' true >/dev/null 2>&1; then echo __APM_RUNAS__; "
+                         "exec run-as 'com.example.app' sh -c 'ls \"/x\"'; else ls \"/x\"; fi"));
     }
 
     // names from the device or typed go into the device's sh as one word, running nothing
@@ -287,6 +298,40 @@ private slots:
         sh.start("/bin/sh", {"-c", ProcessActions::asRoot(inner)});
         QVERIFY(sh.waitForFinished(5000));
         QCOMPARE(QString::fromUtf8(sh.readAllStandardOutput()), QString("it's|ok|"));
+#else
+        QSKIP("needs a POSIX sh");
+#endif
+    }
+
+    // with a stand-in run-as: as the app where it is debuggable (the marker first), as the shell where not
+    void asAppOrShellRunsTheCommandAsGiven()
+    {
+#ifdef Q_OS_UNIX
+        QTemporaryDir bin;
+        QFile runAs(bin.path() + "/run-as");
+        QVERIFY(runAs.open(QIODevice::WriteOnly));
+        runAs.write("#!/bin/sh\n"
+                    "[ \"$1\" = com.example.debuggable ] || { echo \"run-as: package not debuggable: $1\" >&2; exit 1; }\n"
+                    "[ \"$2\" = true ] && exit 0\n"
+                    "[ \"$2\" = sh ] && [ \"$3\" = -c ] && APM_USER=app exec /bin/sh -c \"$4\"\n"
+                    "exit 1\n");
+        runAs.close();
+        runAs.setPermissions(QFile::ReadOwner | QFile::WriteOwner | QFile::ExeOwner);
+        QProcessEnvironment env = QProcessEnvironment::systemEnvironment();
+        env.insert("PATH", bin.path() + ":/usr/bin:/bin");
+        env.remove("APM_USER");
+        const auto run = [&](const QString &package)
+        {
+            QProcess sh;
+            sh.setProcessEnvironment(env);
+            sh.start("/bin/sh", {"-c", ProcessActions::asAppOrShell(package, "printf '%s|' \"it's\" \"$(echo ok)\" \"${APM_USER:-shell}\"")});
+            sh.waitForFinished(5000);
+            return QString::fromUtf8(sh.readAllStandardOutput());
+        };
+        QCOMPARE(run("com.example.debuggable"), QString("__APM_RUNAS__\nit's|ok|app|"));
+        QCOMPARE(run("com.example.release"), QString("it's|ok|shell|"));
+        // a name that would end the quotes runs nothing of its own
+        QCOMPARE(run("x'; echo pwned; '"), QString("it's|ok|shell|"));
 #else
         QSKIP("needs a POSIX sh");
 #endif
@@ -418,6 +463,55 @@ private slots:
         QString out = testutil::dumpModel(monitor.model());
         out += "chart lines (the second normalised):\n" + data[0][1].toString() + "\n" + data[1][1].toString() + "\n";
         APM_COMPARE_GOLDEN("cpu_top_round_loop", out);
+    }
+
+    // several processes: one top for all of them, a row of each a round, the charts follow one of them
+    void topSeveralProcesses()
+    {
+        QCOMPARE(TopMonitor::processNames(" com.a, com.b,,com.a ,"), QStringList({"com.a", "com.b"}));
+        QVERIFY(TopMonitor::processNames(" , ").isEmpty());
+        // one name (also with a comma or spaces around): the command as it always was
+        for (const QString &version : {topversions::toybox073, topversions::toybox08, topversions::busybox})
+            QCOMPARE(TopMonitor::streamCommand(" top ", version, " com.android.systemui ,", "5"),
+                     TopMonitor::streamCommand(" top ", version, "com.android.systemui", "5"));
+        const QString names = "com.android.systemui, com.android.phone";
+        const QString any = "(com\\.android\\.systemui|com\\.android\\.phone)";
+        QVERIFY(TopMonitor::streamCommand(" top ", topversions::toybox08, names, "5").contains("grep --line-buffered -E '" + any + "$|user.*sys'"));
+        QVERIFY(TopMonitor::streamCommand(" top ", topversions::busybox, names, "5").contains("grep --line-buffered -E '" + any + "$|usr.*sys'"));
+        const QString loop = TopMonitor::streamCommand(" top ", topversions::toybox073, names, "5");
+        QVERIFY(loop.contains("grep -E '" + any + "$|user.*sys'"));
+        QVERIFY(loop.contains("grep -E '" + any + "$' | while read p r"));
+
+        AdbClient adb;
+        adb.setBinary("/nonexistent/adb");
+        DeviceSession session;
+        session.serial = "0123456789abcdef";
+        session.topVersion = topversions::toybox073;
+        session.topCommand = " top ";
+        TopMonitor monitor(&adb, &session);
+        monitor.setLogEnabled(false);
+        monitor.setHeaders(testutil::fixture("android8_toybox073/toybox_header.txt"), testutil::fixture("android8_toybox073/toybox_totalcpu.txt"));
+        QSignalSpy data(&monitor, &TopMonitor::newData);
+        // "com.android.phone" is in the name of "com.android.phone:remote": each gets its own line
+        monitor.setFilter("com.android.systemui, com.android.phone, com.android.phone:remote");
+        QCOMPARE(monitor.processes(), QStringList({"com.android.systemui", "com.android.phone", "com.android.phone:remote"}));
+        QCOMPARE(monitor.chartProcess(), QString("com.android.systemui"));
+        const QStringList two = rounds(testutil::fixture("synthetic/toybox_loop_three.txt"), TopMonitor::roundMarker());
+        QCOMPARE(two.size(), 2);
+        QCOMPARE(monitor.applyChunk(two[0], "2026-11-29_10:00:00.000"), 2);
+        monitor.setChartProcess("com.android.phone:remote");
+        QCOMPARE(monitor.applyChunk(two[1], "2026-11-29_10:00:05.000"), 5);
+        QString out = testutil::dumpModel(monitor.model());
+        out += "chart lines (systemui, then phone:remote):\n";
+        for (const QList<QVariant> &line : std::as_const(data))
+            out += line[1].toString() + "\n";
+        APM_COMPARE_GOLDEN("cpu_top_several", out);
+        QCOMPARE(data.size(), 2);
+        // the filter again: the chart process stays when it is still one of them, else the first
+        monitor.setFilter("com.android.phone:remote, com.android.phone");
+        QCOMPARE(monitor.chartProcess(), QString("com.android.phone:remote"));
+        monitor.setFilter("com.android.phone");
+        QCOMPARE(monitor.chartProcess(), QString("com.android.phone"));
     }
 };
 

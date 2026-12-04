@@ -2,6 +2,7 @@
  * genarated by qt just a few strings are mine
  */
 #include "mainwindow.h"
+#include "apmlog.h"
 #include "ui_mainwindow.h"
 
 #include <QDateTime>
@@ -23,8 +24,8 @@
 
 namespace {
 const QString kRepository = "https://github.com/coozoo/androidprocmon";
-const QString kManual = "https://github.com/coozoo/androidprocmon#how-to-use-it";
-const QString kContributing = "https://github.com/coozoo/androidprocmon#contributing";
+const QString kManual = "https://github.com/coozoo/androidprocmon/blob/main/docs/manual.md";
+const QString kContributing = "https://github.com/coozoo/androidprocmon/blob/main/CONTRIBUTING.md";
 const QString kIssues = "https://github.com/coozoo/androidprocmon/issues";
 //to the README, which anyone can check, not to a fund: a link in the program could be swapped
 const QString kSupportUkraine = "https://github.com/coozoo/androidprocmon#support-ukraine";
@@ -61,6 +62,22 @@ MainWindow::MainWindow(QWidget *parent) :
     QAction *wifi_action = tools_menu->addAction(QIcon::fromTheme("network-wireless"), tr("Connect over &Wi-Fi..."));
     wifi_action->setObjectName("wifi_action");
     connect(wifi_action, &QAction::triggered, this, [this] { form->adbViewer_cont->openWifiDialog(); });
+    tools_menu->addSeparator();
+    ScreenCaptureView *screen = form->adbViewer_cont->screenCaptureView;
+    QAction *screenshot_action = tools_menu->addAction(tr("Take a &screenshot of the device"));
+    screenshot_action->setObjectName("screenshot_action");
+    screenshot_action->setShortcut(QKeySequence(Qt::CTRL | Qt::SHIFT | Qt::Key_S));
+    connect(screenshot_action, &QAction::triggered, screen, &ScreenCaptureView::screenshot);
+    QAction *record_action = tools_menu->addAction(tr("&Record the device's screen / stop"));
+    record_action->setObjectName("recordScreen_action");
+    record_action->setShortcut(QKeySequence(Qt::CTRL | Qt::SHIFT | Qt::Key_R));
+    connect(record_action, &QAction::triggered, screen, &ScreenCaptureView::toggleRecording);
+    //the menu as the buttons: not without a device
+    connect(tools_menu, &QMenu::aboutToShow, this, [screen, screenshot_action, record_action]()
+    {
+        screenshot_action->setEnabled(screen->screenshot_toolbutton->isEnabled());
+        record_action->setEnabled(screen->record_toolbutton->isEnabled());
+    });
 
     //Help menu (as in trackrideviz)
     QMenu *help_menu = ui->menuBar->addMenu(tr("&Help"));
@@ -112,7 +129,7 @@ MainWindow::MainWindow(QWidget *parent) :
     });
     connect(m_releaseCheck, &ReleaseCheck::failed, this, [this](const QString &why)
     {
-        qWarning() << "update check:" << why;
+        qCWarning(lcApp) << "update check:" << why;
         if (m_updateAsked)
             {
                 QMessageBox::warning(this, tr("Check for updates"), tr("Could not find out about newer versions: %1").arg(why));
@@ -130,6 +147,8 @@ MainWindow::MainWindow(QWidget *parent) :
     m_adbMissingLabel->setVisible(PlatformToolsDialog::adbMissing());
     connect(m_adbMissingLabel, &QLabel::linkActivated, this, &MainWindow::getPlatformTools);
     ui->statusBar->addPermanentWidget(m_adbMissingLabel);
+    //what is wrong with adb or the device: on the left of the status bar rather than above the tabs
+    ui->statusBar->addWidget(form->adbViewer_cont->deviceStatus_label, 1);
     // once a day, a while after the start: the window first
     QSettings s;
     const QDateTime lastCheck = s.value(kLastUpdateCheck).toDateTime();
@@ -223,7 +242,8 @@ void MainWindow::checkForUpdates(bool asked)
                 }
             return;
         }
-    m_updateAsked = asked;
+    //the daily check running when the user asks: its answer is shown; the user's stays shown when the daily one comes
+    m_updateAsked = asked || (m_updateAsked && m_releaseCheck->isChecking());
     QSettings().setValue(kLastUpdateCheck, QDateTime::currentDateTime());
     m_releaseCheck->check();
 }

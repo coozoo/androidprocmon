@@ -106,6 +106,26 @@ private slots:
         QCOMPARE(ChartRulesFile::load(config.path(), bundled).source, config.filePath("force_chart_rules.json"));
     }
 
+    // the built-in rules of an earlier version, never edited (Windows line ends too): gone as well
+    void rulesMigrationEarlierVersion()
+    {
+        const QString bundled = testutil::testsDir() + "/../chart_rules.json";
+        QFile earlier(testutil::testsDir() + "/fixtures/synthetic/chart_rules_0.95.json");
+        QVERIFY(earlier.open(QIODevice::ReadOnly));
+        const QByteArray text = earlier.readAll();
+        for (const QByteArray &copy : {text, QByteArray(text).replace("\n", "\r\n")})
+            {
+                QTemporaryDir config;
+                QFile old(config.filePath("chart_rules.json"));
+                QVERIFY(old.open(QIODevice::WriteOnly));
+                old.write(copy);
+                old.close();
+                QVERIFY(!ChartRulesFile::migrate(config.path(), bundled).isEmpty());
+                QVERIFY(!QFile::exists(config.filePath("chart_rules.json")));
+                QVERIFY(!QFile::exists(config.filePath("force_chart_rules.json")));
+            }
+    }
+
     void top_data()
     {
         QTest::addColumn<QString>("dir");
@@ -160,11 +180,18 @@ private slots:
         APM_COMPARE_GOLDEN(golden, evaluate(rules("dumpsysrules"), {row}));
     }
 
-    // the rule evaluator works in int: fractional values are truncated in sums
-    void sumTruncatesToInt()
+    // the rule arithmetic: in double, sums before divisions, a missing value or a division by 0 is a gap (-1)
+    void ruleArithmetic()
     {
-        const double v = parsers::evaluateChartRule("A\\+B", "A,B", "1.6,2.6");
-        QCOMPARE(v, 3.0);
+        QCOMPARE(parsers::evaluateChartRule("A\\+B", "A,B", "1.6,2.6"), 4.2);
+        QCOMPARE(parsers::evaluateChartRule("A\\/B", "A,B", "3,4"), 0.75);
+        QCOMPARE(parsers::evaluateChartRule("A\\+B\\/C", "A,B,C", "1,2,4"), 0.75);
+        QCOMPARE(parsers::evaluateChartRule("A\\/B\\+C", "A,B,C", "6,1,2"), 2.0);
+        QCOMPARE(parsers::evaluateChartRule("A\\/B", "A,B", "0,4"), 0.0);
+        QCOMPARE(parsers::evaluateChartRule("A\\/100", "A", "50"), 0.5);
+        QCOMPARE(parsers::evaluateChartRule("X\\|A\\+B", "A,B", "1,2"), 3.0);
+        QCOMPARE(parsers::evaluateChartRule("A\\+X", "A,B", "1,2"), -1.0);
+        QCOMPARE(parsers::evaluateChartRule("A\\/B", "A,B", "1,0"), -1.0);
     }
 };
 

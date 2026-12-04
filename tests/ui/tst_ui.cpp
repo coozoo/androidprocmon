@@ -13,6 +13,7 @@
 #include <QComboBox>
 #include <QDirIterator>
 #include <QHeaderView>
+#include <QImage>
 #include <QLabel>
 #include <QLineEdit>
 #include <QPlainTextEdit>
@@ -28,11 +29,14 @@
 #include <QTableView>
 #include <QTemporaryDir>
 #include <QTest>
+#include <QTextBlock>
 #include <QTextDocumentFragment>
+#include <QTextLayout>
 #include <QToolButton>
 #include "chartmanager.h"
 #include "chartrealtime.h"
 #include "maincontainer.h"
+#include "cpumonitorview.h"
 #include "processlistview.h"
 #include "logcatview.h"
 #include "adbexecute.h"
@@ -43,9 +47,13 @@
 #include <QTabWidget>
 #include <QTreeWidget>
 #include <QMessageBox>
+#include <QInputDialog>
+#include <QDialogButtonBox>
 #include <QTimer>
 #include "threadsdialog.h"
 #include "filesview.h"
+#include "screencaptureview.h"
+#include "filebrowserview.h"
 #include "logcatentry.h"
 #include <QSplitter>
 #include "wifidialog.h"
@@ -370,10 +378,10 @@ private slots:
         // an app: its processes asked for (the fake phone runs com.example.app as 4321)
         w<QLineEdit>("logcatAppEdit")->setText("com.example.app");
         QMetaObject::invokeMethod(w<QLineEdit>("logcatAppEdit"), "returnPressed");
-        QTRY_VERIFY(!shown().contains("ActivityManager"));
+        QTRY_VERIFY(w<QLineEdit>("logcatAppEdit")->toolTip().contains("PID 4321"));
         out << "app com.example.app: " + shown();
         w<QLineEdit>("logcatAppEdit")->clear();
-        QTRY_VERIFY(shown().contains("ActivityManager"));
+        QTRY_COMPARE(shown(), everything);
         // paused: the view stays as it is until it goes on
         w<QToolButton>("logcatPauseButton")->click();
         level->setCurrentIndex(level->findData("E"));
@@ -609,6 +617,16 @@ private slots:
         QCOMPARE(w<QPushButton>("cpuStartStopButton")->text(), QString("Stop"));
         w<QPushButton>("cpuStartStopButton")->click();
         QTRY_COMPARE_WITH_TIMEOUT(w<QPushButton>("cpuStartStopButton")->text(), QString("Start"), 5000);
+        // a tall window: the tables get the height, the toolbar keeps to its row at the top
+        {
+            DeviceSession session;
+            CpuMonitorView tall(container->adbViewer_cont->adbClient(), &session);
+            tall.resize(900, 1600);
+            tall.show();
+            QVERIFY(QTest::qWaitForWindowExposed(&tall));
+            auto *start = tall.findChild<QPushButton *>("cpuStartStopButton");
+            QVERIFY2(start->y() < 20, qPrintable(QString::number(start->y())));
+        }
         QString out = dumpTable("cpuCoresTable", 9);
         out += "thermal: label shown=" + QString::number(!w<QLabel>("cpuThermalLabel")->isHidden())
                + " status=[" + w<QLabel>("cpuStatusLabel")->text() + "]\n";
@@ -686,9 +704,19 @@ private slots:
         tabs->setCurrentIndex(3);
         QTRY_VERIFY_WITH_TIMEOUT(files->apps_tableview->model()->rowCount() > 0, 5000);
         QAbstractItemModel *apps = files->apps_tableview->model();
-        out << QString("apps: %1, data column hidden: %2").arg(apps->rowCount()).arg(files->apps_tableview->isColumnHidden(2));
-        out << "biggest: " + apps->index(0, 0).data().toString() + " " + apps->index(0, 4).data().toString();
+        out << QString("apps: %1, data column hidden: %2").arg(apps->rowCount()).arg(files->apps_tableview->isColumnHidden(3));
+        out << "biggest: " + apps->index(0, 0).data().toString() + " " + apps->index(0, 1).data().toString() + " " + apps->index(0, 5).data().toString();
         out << "summary starts: " + w<QLabel>("appsSummaryLabel")->text().section(QChar(0x2022), 0, 1);
+        QStringList userApps;
+        for (int r = 0; r < apps->rowCount(); ++r)
+            if (apps->index(r, 1).data().toString() == "User")
+                userApps << apps->index(r, 0).data().toString() + " [" + apps->index(r, 5).data().toString() + "]";
+        userApps.sort();
+        out << "user apps: " + userApps.join(", ");
+        // an APK from this computer: its path as one argument, the list read again after it
+        files->installApk("/home/me/apks/My App.apk");
+        QTRY_COMPARE_WITH_TIMEOUT(w<QLabel>("appsStatusLabel")->text(), QString("Installed My App.apk"), 5000);
+        QTRY_VERIFY_WITH_TIMEOUT(files->apps_tableview->model()->rowCount() > 0 && w<QPushButton>("appsRefreshButton")->isEnabled(), 5000);
         // disk I/O: the two recorded readings
         tabs->setCurrentIndex(2);
         w<QPushButton>("diskStartButton")->click();
@@ -741,6 +769,186 @@ private slots:
         APM_COMPARE_GOLDEN("ui_files", out.join('\n') + '\n' + takeAdbCalls());
     }
 
+    // Browse: the device's folders (a folder of the test machine stands in, the browser's real commands run on it
+    // in sh): folders first, links to folders open, new folder, rename, pull, push, delete, a folder that isn't there
+    void fileBrowser()
+    {
+        const QString storage = tmp.path() + "/storage";
+        QVERIFY(QDir().mkpath(storage + "/sdcard/Download"));
+        const auto write = [](const QString &path, const QByteArray &bytes)
+        {
+            QFile file(path);
+            QVERIFY(file.open(QIODevice::WriteOnly));
+            file.write(bytes);
+        };
+        write(storage + "/sdcard/notes.txt", "remember");
+        write(storage + "/sdcard/Download/a b.txt", "12345");
+        QVERIFY(QFile::link("Download", storage + "/sdcard/Docs"));
+        qputenv("FAKEADB_STORAGE", storage.toUtf8());
+        const auto unset = qScopeGuard([] { qunsetenv("FAKEADB_STORAGE"); });
+
+        auto *mainTabs = container->findChild<QTabWidget *>("adbviewer_tabWidget");
+        FilesView *files = container->adbViewer_cont->filesView;
+        FileBrowserView *browser = files->browser;
+        host.show();
+        const auto hide = qScopeGuard([this, mainTabs] { mainTabs->setCurrentIndex(0); host.hide(); });
+        QVERIFY(QTest::qWaitForWindowExposed(&host));
+        mainTabs->setCurrentWidget(files);
+        QAbstractItemModel *shown = browser->files_tableview->model();
+        const auto names = [shown] {
+            QStringList list;
+            for (int r = 0; r < shown->rowCount(); ++r)
+                list << shown->index(r, 0).data().toString();
+            return list.join(", ");
+        };
+        const auto choose = [browser, shown](const QString &name) {
+            browser->files_tableview->clearSelection();
+            for (int r = 0; r < shown->rowCount(); ++r)
+                if (shown->index(r, 0).data().toString() == name)
+                    browser->files_tableview->selectRow(r);
+            return browser->selectedNames() == QStringList{name};
+        };
+        QLabel *status = w<QLabel>("browserStatusLabel");
+
+        // read when seen, at shared storage
+        files->tabs->setCurrentWidget(browser);
+        QTRY_COMPARE_WITH_TIMEOUT(names(), QString("Docs, Download, notes.txt"), 5000);
+        QCOMPARE(browser->currentPath(), QString("/sdcard"));
+        QCOMPARE(status->text(), QString("3 item(s)"));
+        QCOMPARE(shown->index(2, 1).data().toString(), QString("8 B"));
+        QVERIFY(shown->index(0, 0).data(Qt::ToolTipRole).toString().endsWith("→ Download"));
+        // a link to a folder opens; up again
+        browser->files_tableview->setCurrentIndex(shown->index(0, 0));
+        emit browser->files_tableview->activated(shown->index(0, 0));
+        QTRY_COMPARE_WITH_TIMEOUT(names(), QString("a b.txt"), 5000);
+        QCOMPARE(w<QLineEdit>("browserPathEdit")->text(), QString("/sdcard/Docs"));
+        w<QToolButton>("browserUpButton")->click();
+        QTRY_COMPARE_WITH_TIMEOUT(names(), QString("Docs, Download, notes.txt"), 5000);
+
+        // new folder, renamed
+        browser->makeFolder("it's new");
+        QTRY_VERIFY_WITH_TIMEOUT(names().contains("it's new"), 5000);
+        QCOMPARE(status->text(), QString("Made it's new"));
+        QVERIFY(QFileInfo(storage + "/sdcard/it's new").isDir());
+        browser->rename("it's new", "Docs");
+        QCOMPARE(status->text(), QString("Docs is already there"));
+        browser->rename("it's new", "renamed");
+        QTRY_VERIFY_WITH_TIMEOUT(names().contains("renamed"), 5000);
+        QVERIFY(QFileInfo(storage + "/sdcard/renamed").isDir());
+
+        // pulled to the computer
+        const QString pulled = tmp.path() + "/pulled";
+        QVERIFY(QDir().mkpath(pulled));
+        QVERIFY(choose("notes.txt"));
+        QVERIFY(w<QPushButton>("browserPullButton")->isEnabled());
+        browser->pullTo(pulled);
+        QTRY_COMPARE_WITH_TIMEOUT(status->text(), QString("Pulled 1 item(s)"), 5000);
+        QFile copy(pulled + "/notes.txt");
+        QVERIFY(copy.open(QIODevice::ReadOnly));
+        QCOMPARE(copy.readAll(), QByteArray("remember"));
+
+        // pushed to the device, the folder read again
+        const QString upload = tmp.path() + "/up load.txt";
+        write(upload, "abc");
+        browser->pushFiles({upload});
+        QTRY_VERIFY_WITH_TIMEOUT(names().contains("up load.txt"), 5000);
+        QCOMPARE(status->text(), QString("Pushed 1 file(s)"));
+        QVERIFY(QFileInfo::exists(storage + "/sdcard/up load.txt"));
+
+        // deleted after a yes; a no keeps it
+        const auto answer = [](QMessageBox::StandardButton button) {
+            QTimer::singleShot(300, [button]() {
+                if (auto *box = qobject_cast<QMessageBox *>(QApplication::activeModalWidget()))
+                    box->button(button)->click();
+            });
+        };
+        answer(QMessageBox::No);
+        browser->remove({"renamed"});
+        QVERIFY(QFileInfo(storage + "/sdcard/renamed").isDir());
+        answer(QMessageBox::Yes);
+        browser->remove({"renamed", "up load.txt"});
+        QTRY_VERIFY_WITH_TIMEOUT(!names().contains("renamed"), 5000);
+        QCOMPARE(status->text(), QString("Deleted 2 item(s)"));
+        QVERIFY(!QFileInfo::exists(storage + "/sdcard/renamed"));
+        QVERIFY(!QFileInfo::exists(storage + "/sdcard/up load.txt"));
+
+        // a folder that isn't there; an app's folder is read through run-as when it can be
+        browser->open("/nope");
+        QTRY_VERIFY_WITH_TIMEOUT(status->text().startsWith("Can't open /nope: "), 5000);
+        QCOMPARE(shown->rowCount(), 0);
+        QVERIFY(!w<QPushButton>("browserPushButton")->isEnabled());
+        browser->open("/sdcard");
+        QTRY_COMPARE_WITH_TIMEOUT(names(), QString("Docs, Download, notes.txt"), 5000);
+        files->tabs->setCurrentIndex(0);
+        takeAdbCalls();
+    }
+
+    // uninstalling asks with a box to tick (no accidental removal); a system app is removed for the phone's user
+    // and can be restored
+    void uninstallAsks()
+    {
+        FilesView *files = container->adbViewer_cont->filesView;
+        QLabel *status = w<QLabel>("appsStatusLabel");
+        QTRY_VERIFY_WITH_TIMEOUT(w<QPushButton>("appsRefreshButton")->isEnabled(), 5000);
+        takeAdbCalls();
+        // what the next dialog shows and does: tick or not, then the button
+        QString shown;
+        const auto answer = [&shown](bool tick, bool uninstall) {
+            QTimer::singleShot(0, [&shown, tick, uninstall] {
+                auto *dialog = qobject_cast<QDialog *>(QApplication::activeModalWidget());
+                QVERIFY(dialog && dialog->objectName() == "uninstallDialog");
+                auto *sure = dialog->findChild<QCheckBox *>("uninstallConfirmCheck");
+                auto *remove = dialog->findChild<QPushButton *>("uninstallButton");
+                shown = dialog->findChild<QLabel *>()->text();
+                shown += QString(" | button %1, default cancel %2").arg(remove->isEnabled())
+                             .arg(dialog->findChild<QDialogButtonBox *>()->button(QDialogButtonBox::Cancel)->isDefault());
+                if (tick)
+                    sure->setChecked(true);
+                if (uninstall)
+                    {
+                        // Enter does not do it: Cancel is the default
+                        QTest::keyClick(dialog, Qt::Key_Return);
+                        QVERIFY(!dialog->isVisible());
+                        return;
+                    }
+                remove->click();
+            });
+        };
+        // not ticked: Enter is Cancel, nothing is removed
+        answer(false, true);
+        files->uninstallApp("com.example.app1");
+        QVERIFY(shown.startsWith("<b>com.example.app1</b> is uninstalled from 0123456789abcdef"));
+        QVERIFY(shown.endsWith("| button 0, default cancel 1"));
+        // ticked: the user's app goes
+        answer(true, false);
+        files->uninstallApp("com.example.app1");
+        QTRY_COMPARE_WITH_TIMEOUT(status->text(), QString("Uninstalled com.example.app1"), 5000);
+        // a part of the system: for the phone's user, said what it means
+        answer(true, false);
+        files->uninstallApp("com.android.systemui");
+        QVERIFY(shown.contains("is a part of the system of 0123456789abcdef"));
+        QVERIFY(shown.contains("Restore system app..."));
+        QTRY_VERIFY_WITH_TIMEOUT(status->text().startsWith("Uninstalled com.android.systemui for the phone's user"), 5000);
+        // back: the removed ones to choose from
+        QStringList offered;
+        QTimer::singleShot(200, [&offered] {
+            auto *dialog = qobject_cast<QInputDialog *>(QApplication::activeModalWidget());
+            QVERIFY(dialog);
+            offered = dialog->comboBoxItems();
+            dialog->setTextValue("com.example.bloat");
+            dialog->accept();
+        });
+        w<QPushButton>("appsRestoreButton")->click();
+        QTRY_COMPARE_WITH_TIMEOUT(status->text(), QString("Restored com.example.bloat"), 5000);
+        QCOMPARE(offered, QStringList{"com.example.bloat"});
+        QTRY_VERIFY_WITH_TIMEOUT(w<QPushButton>("appsRefreshButton")->isEnabled(), 5000);
+        const QString calls = takeAdbCalls();
+        QVERIFY(calls.contains("shell pm uninstall 'com.example.app1'\n"));
+        QCOMPARE(calls.count("pm uninstall 'com.example.app1'"), 1);
+        QVERIFY(calls.contains("shell pm uninstall --user 0 'com.android.systemui'\n"));
+        QVERIFY(calls.contains("shell cmd package install-existing 'com.example.bloat'\n"));
+    }
+
     void topMonitor()
     {
         w<QLineEdit>("topFilterEdit")->setText("com.android.systemui");
@@ -788,6 +996,37 @@ private slots:
         APM_COMPARE_GOLDEN("ui_logcat", out + takeAdbCalls());
     }
 
+    // the log follows its end while the view is at the bottom, from the first lines on;
+    // scrolled up it stays where the user looks, and follows again once back at the bottom
+    void logcatFollowsTheEnd()
+    {
+        qputenv("FAKEADB_LOGCAT_CHUNKS", "1000");
+        QPlainTextEdit *all = w<QPlainTextEdit>("logcatAllText");
+        QScrollBar *bar = all->verticalScrollBar();
+        all->clear();
+        w<QCheckBox>("logcatEnableCheck")->click();
+        const auto lines = [all] { return all->blockCount(); };
+        QTRY_VERIFY_WITH_TIMEOUT(lines() > 500, 10000);
+        QTRY_VERIFY(bar->maximum() > 0);
+
+        QCOMPARE(bar->value(), bar->maximum());
+        // scrolled up by the user
+        bar->triggerAction(QAbstractSlider::SliderToMinimum);
+        const int before = lines();
+        QTRY_VERIFY_WITH_TIMEOUT(lines() > before + 300, 10000);
+        QCOMPARE(bar->value(), 0);
+        // back at the bottom
+        bar->triggerAction(QAbstractSlider::SliderToMaximum);
+        const int again = lines();
+        QTRY_VERIFY_WITH_TIMEOUT(lines() > again + 300, 10000);
+        QCOMPARE(bar->value(), bar->maximum());
+        w<QCheckBox>("logcatEnableCheck")->click();
+        QTRY_VERIFY_WITH_TIMEOUT(all->toPlainText().contains("Adb closed"), 5000);
+        qunsetenv("FAKEADB_LOGCAT_CHUNKS");
+        all->clear();
+        takeAdbCalls();
+    }
+
     void console()
     {
         QLineEdit *input = w<QLineEdit>("consoleInput");
@@ -799,6 +1038,82 @@ private slots:
         QTest::mouseClick(w<QPushButton>("consoleExecuteButton"), Qt::LeftButton);
         QTRY_VERIFY_WITH_TIMEOUT(output->toPlainText().contains("\ntwo"), 5000);
         APM_COMPARE_GOLDEN("ui_console", "output:\n" + output->toPlainText() + '\n' + takeAdbCalls());
+    }
+
+    // an app asked for before it runs: followed when it starts, crashes and starts again with another
+    // pid; what it wrote before the crash stays, the crash stands out and is said in a toast
+    void logcatFollowsAnApp()
+    {
+        qputenv("FAKEADB_LOGCAT", "synthetic/logcat_restart.txt");
+        qputenv("FAKEADB_PIDOF", "");
+        QPlainTextEdit *all = w<QPlainTextEdit>("logcatAllText");
+        QLineEdit *app = w<QLineEdit>("logcatAppEdit");
+        // the lines of the tests before gone
+        w<QToolButton>("logcatClearViewButton")->click();
+        const auto messages = [all] {
+            QStringList shown;
+            for (const QString &line : all->toPlainText().split('\n', Qt::SkipEmptyParts))
+                {
+                    const Logcat::Entry e = Logcat::parse(line);
+                    if (e.valid)
+                        shown << QString::number(e.pid) + " " + e.message.trimmed().left(30);
+                }
+            return shown;
+        };
+        const auto toasts = [] {
+            QStringList texts;
+            for (QWidget *top : QApplication::topLevelWidgets())
+                if (auto *label = qobject_cast<QLabel *>(top); label && label->isVisible() && (label->windowFlags() & Qt::ToolTip))
+                    texts << label->text();
+            return texts.join('|');
+        };
+        app->setText("com.example.app");
+        QMetaObject::invokeMethod(app, "returnPressed");
+        QTRY_VERIFY(app->toolTip().contains("not running"));
+        w<QCheckBox>("logcatEnableCheck")->click();
+        QTRY_VERIFY_WITH_TIMEOUT(all->toPlainText().contains("second run"), 10000);
+        QCOMPARE(messages(), (QStringList{
+                     "4076 Start proc 4321:com.example.ap",
+                     "4321 first run",
+                     "4321 FATAL EXCEPTION: main",
+                     "4321 Process: com.example.app, PID:",
+                     "4321 java.lang.IllegalStateExceptio",
+                     "4321 at com.example.app.Main.onCrea",
+                     "4076 Process com.example.app (pid 4",
+                     "4076 Start proc 4500:com.example.ap",
+                     "4500 second run",
+                     "4076 ANR in com.example.app (com.ex"}));
+        QCOMPARE(app->toolTip(), QString("com.example.app: PID 4500; followed when it starts again"));
+        QTRY_VERIFY(toasts().contains("com.example.app crashed (PID 4321)"));
+        QTRY_VERIFY(toasts().contains("com.example.app is not responding"));
+        // the crash on a red ground, the rest not
+        QStringList red;
+        for (QTextBlock block = all->document()->begin(); block.isValid(); block = block.next())
+            for (const QTextLayout::FormatRange &range : block.layout()->formats())
+                if (range.format.hasProperty(QTextFormat::BackgroundBrush) && range.start == 0)
+                    red << Logcat::parse(block.text()).message.left(16);
+        QCOMPARE(red, (QStringList{"FATAL EXCEPTION:", "Process: com.exa", "java.lang.Illega", "\tat com.example.", "ANR in com.examp"}));
+        // the device's pidof: the earlier pid is kept, the view not drawn again
+        qputenv("FAKEADB_PIDOF", "4500");
+        const int blocks = all->blockCount();
+        QMetaObject::invokeMethod(app, "returnPressed");
+        QTest::qWait(500);
+        QCOMPARE(all->blockCount(), blocks);
+        QVERIFY(all->toPlainText().contains("first run"));
+        // another app: only its own
+        app->setText("com.example.application");
+        QMetaObject::invokeMethod(app, "returnPressed");
+        QTRY_VERIFY(!all->toPlainText().contains("first run"));
+        QTRY_VERIFY(app->toolTip().contains("com.example.application is not running"));
+        QCOMPARE(messages(), QStringList{"4510 Start proc 4510:com.example.ap"});
+        app->clear();
+        QTRY_VERIFY(all->toPlainText().contains("not the app"));
+        w<QCheckBox>("logcatEnableCheck")->click();
+        QTRY_VERIFY_WITH_TIMEOUT(all->toPlainText().contains("Adb closed"), 5000);
+        qunsetenv("FAKEADB_LOGCAT");
+        qunsetenv("FAKEADB_PIDOF");
+        all->clear();
+        takeAdbCalls();
     }
 
     // the two monitor intervals follow each other
@@ -1042,6 +1357,121 @@ private slots:
         settings.accept();
         QTRY_VERIFY(toasts().join('|').contains("Settings saved"));
         QSettings().remove("statsDir");
+    }
+
+    // the device's screen: a screenshot into the data folder and the clipboard, a recording that counts its
+    // time, is stopped with Ctrl+C, copied and removed from the device; the device's complaint is said
+    void screenCapture()
+    {
+        ScreenCaptureView *screen = container->adbViewer_cont->screenCaptureView;
+        const auto toasts = [] {
+            QStringList texts;
+            for (QWidget *top : QApplication::topLevelWidgets())
+                if (auto *label = qobject_cast<QLabel *>(top); label && label->isVisible() && (label->windowFlags() & Qt::ToolTip))
+                    texts << label->text();
+            return texts.join('|');
+        };
+        const QString dataFolder = tmp.path() + "/screens";
+        QSettings().setValue("statsDir", dataFolder);
+        takeAdbCalls();
+        QVERIFY(screen->screenshot_toolbutton->isEnabled());
+        QCOMPARE(screen->record_toolbutton->text(), QString("Record"));
+        screen->screenshot_toolbutton->click();
+        QTRY_VERIFY(screen->lastSaved().endsWith(".png"));
+        QVERIFY(screen->lastSaved().startsWith(dataFolder + "/"));
+        QVERIFY(QFileInfo(screen->lastSaved()).fileName().startsWith("screenshot_"));
+        QCOMPARE(QImage(screen->lastSaved()).size(), QSize(36, 64));
+        QCOMPARE(QApplication::clipboard()->image().size(), QSize(36, 64));
+        QTRY_VERIFY(toasts().contains("(copied to the clipboard)"));
+        // a device that gives no picture
+        qputenv("FAKEADB_SCREENCAP", "broken");
+        const QString shot = screen->lastSaved();
+        screen->screenshot_toolbutton->click();
+        QTRY_VERIFY(toasts().contains("Nothing saved: Error: Unable to get the display"));
+        qunsetenv("FAKEADB_SCREENCAP");
+        QCOMPARE(screen->lastSaved(), shot);
+        QCOMPARE(QDir(QFileInfo(shot).path()).entryList(QDir::Files).size(), 1);
+        // a recording
+        screen->record_toolbutton->click();
+        QTRY_VERIFY(screen->capture->isRecording());
+        QTRY_COMPARE(screen->record_toolbutton->text(), QString("Stop 0:01"));
+        QVERIFY(QFileInfo::exists(logPath() + ".mp4"));
+        screen->record_toolbutton->click();
+        QCOMPARE(screen->record_toolbutton->text(), QString("Saving..."));
+        QVERIFY(!screen->record_toolbutton->isEnabled());
+        QTRY_VERIFY_WITH_TIMEOUT(screen->lastSaved().endsWith(".mp4"), 5000);
+        QVERIFY(QFileInfo(screen->lastSaved()).fileName().startsWith("screenrecord_"));
+        QVERIFY(QFileInfo(screen->lastSaved()).size() > 0);
+        QCOMPARE(screen->record_toolbutton->text(), QString("Record"));
+        QVERIFY(screen->record_toolbutton->isEnabled());
+        // nothing left on the device
+        QTRY_VERIFY(!QFileInfo::exists(logPath() + ".mp4"));
+        QStringList calls;
+        static const QRegularExpression stamp("apm_screen_\\d+");
+        for (const QString &call : takeAdbCalls().split('\n', Qt::SkipEmptyParts).mid(1))
+            calls << QString(call).replace(stamp, "apm_screen_N").replace(dataFolder, "DATA").replace(QRegularExpression("/[^/]+/screenrecord_\\d+_\\d+"), "/S/screenrecord_T");
+        // (the two screenshots are one line: the calls come without duplicates)
+        QCOMPARE(calls, (QStringList{
+                     "-s 0123456789abcdef exec-out screencap -p",
+                     "-s 0123456789abcdef shell screenrecord --time-limit 180 '/data/local/tmp/apm_screen_N.mp4'",
+                     "-s 0123456789abcdef shell pkill -INT -f 'screenrecord .*/data/local/tmp/apm_screen_N\\.mp4'",
+                     "-s 0123456789abcdef pull /data/local/tmp/apm_screen_N.mp4 DATA/S/screenrecord_T.mp4",
+                     "-s 0123456789abcdef shell rm -f '/data/local/tmp/apm_screen_N.mp4'"}));
+        // no device that answers: nothing to press
+        screen->deviceChanged("0123456789abcdef", false);
+        QVERIFY(!screen->screenshot_toolbutton->isEnabled() && !screen->record_toolbutton->isEnabled());
+        screen->deviceChanged("0123456789abcdef", true);
+        QSettings().remove("statsDir");
+    }
+
+    // several processes in one top monitor: the charts follow the one chosen, the process list's
+    // "Monitor process" adds one while it runs (top starts again with it)
+    void topSeveralProcesses()
+    {
+        TopMonitorView *view = container->adbViewer_cont->topMonitorView;
+        auto *combo = w<QComboBox>("topChartProcessCombo");
+        auto *button = w<QPushButton>("topStartStopButton");
+        auto *model = w<QTableView>("topTable")->model();
+        QSignalSpy chartsAgain(view, &TopMonitorView::chartProcessChanged);
+        w<QToolButton>("topClearButton")->click();
+        QVERIFY(!combo->isVisibleTo(view));
+        takeAdbCalls();
+        w<QLineEdit>("topFilterEdit")->setText("com.android.systemui, com.android.phone");
+        button->click();
+        QTRY_VERIFY_WITH_TIMEOUT(model->rowCount() >= 2, 15000);
+        QVERIFY(combo->isVisibleTo(view));
+        QStringList items;
+        for (int i = 0; i < combo->count(); ++i)
+            items << combo->itemText(i);
+        QCOMPARE(items, QStringList({"com.android.systemui", "com.android.phone"}));
+        QCOMPARE(combo->currentText(), QString("com.android.systemui"));
+        QCOMPARE(chartsAgain.size(), 0);
+        combo->setCurrentText("com.android.phone");
+        QCOMPARE(chartsAgain.size(), 1);
+        QCOMPARE(view->monitor->chartProcess(), QString("com.android.phone"));
+        // one more from the process list
+        view->monitorProcess("com.android.phone:remote");
+        QTRY_COMPARE_WITH_TIMEOUT(view->monitor->processes().size(), 3, 10000);
+        QTRY_COMPARE(button->text(), QString("Stop"));
+        QCOMPARE(w<QLineEdit>("topFilterEdit")->text(), QString("com.android.systemui, com.android.phone, com.android.phone:remote"));
+        QCOMPARE(combo->count(), 3);
+        QCOMPARE(combo->currentText(), QString("com.android.phone"));
+        // one it has already: nothing happens
+        view->monitorProcess("com.android.phone");
+        QCOMPARE(view->monitor->processes().size(), 3);
+        // top of both runs (the fake adb writes its call once it runs)
+        const auto log = [this] {
+            QFile f(logPath());
+            return f.open(QIODevice::ReadOnly) ? QString::fromUtf8(f.readAll()) : QString();
+        };
+        QTRY_VERIFY_WITH_TIMEOUT(log().contains("grep --line-buffered -E '(com\\.android\\.systemui|com\\.android\\.phone|com\\.android\\.phone:remote)$|user.*sys'"), 10000);
+        QVERIFY(log().contains("grep --line-buffered -E '(com\\.android\\.systemui|com\\.android\\.phone)$|user.*sys'"));
+        button->click();
+        QTRY_COMPARE_WITH_TIMEOUT(button->text(), QString("Start"), 5000);
+        takeAdbCalls();
+        w<QToolButton>("topClearButton")->click();
+        // the tests after this one start top with the process of before
+        w<QLineEdit>("topFilterEdit")->setText("com.android.systemui");
     }
 
     void refreshDevicesKeepsMonitors()

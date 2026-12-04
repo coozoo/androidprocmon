@@ -1,10 +1,10 @@
 /* Author: Yuriy Kuzin
  */
 #include "topmonitor.h"
+#include "apmlog.h"
 
 #include <QDateTime>
 #include <algorithm>
-#include <QTextStream>
 #include "parsers.h"
 #include "timestamp.h"
 #include "statscsv.h"
@@ -35,10 +35,42 @@ bool TopMonitor::needsRoundLoop(const QString &topVersion)
     return topVersion.toLower().contains("toybox") && topVersion.contains("0.7.");
 }
 
+QStringList TopMonitor::processNames(const QString &filterText)
+{
+    QStringList list;
+    for (const QString &part : filterText.split(',', Qt::SkipEmptyParts))
+        {
+            const QString name = part.trimmed();
+            if (!name.isEmpty() && !list.contains(name))
+                {
+                    list << name;
+                }
+        }
+    return list;
+}
+
+void TopMonitor::setFilter(const QString &filterText)
+{
+    names = processNames(filterText);
+    //one process: the name as it was typed (the parser and the command as they always were)
+    filter = names.size() > 1 ? filterText : names.value(0);
+    if (!names.contains(chartName))
+        {
+            chartName = names.value(0);
+        }
+}
+
 QString TopMonitor::streamCommand(const QString &topCommand, const QString &topVersion, const QString &filter, const QString &interval)
 {
-    //the name as it is (the parser matches it as text), one word for sh: it can come from the device
-    const QString name = Shell::escapeEre(filter);
+    //the name as it is (the parser matches it as text), one word for sh: it can come from the device;
+    //several: any of them
+    const QStringList list = processNames(filter);
+    QStringList escaped;
+    for (const QString &one : list)
+        {
+            escaped << Shell::escapeEre(one);
+        }
+    const QString name = list.size() > 1 ? "(" + escaped.join('|') + ")" : Shell::escapeEre(list.value(0, filter));
     //actually here is the start top with delay parameter
     //tried a lot of devices looks like this way should work
     //to get system and process data
@@ -75,9 +107,9 @@ bool TopMonitor::start(const QString &filterText, const QString &intervalText)
     totalCPUBuffer = "";
     if (processTopStatExec->processId() == 0 && !starting)
         {
-            if (filterText != "")
+            if (!processNames(filterText).isEmpty())
                 {
-                    filter = filterText;
+                    setFilter(filterText);
                     starting = true;
                     const int number = ++startNumber;
                     streamBuffer.clear();
@@ -94,8 +126,7 @@ bool TopMonitor::start(const QString &filterText, const QString &intervalText)
                             headercommand += " -b |grep -v grep";
                         }
                     headercommand += "|grep -i pid|grep -i cpu";
-                    QTextStream cout(stdout);
-                    cout << "headercommand: " << headercommand << Qt::endl;
+                    qCInfo(lcAdb).noquote() << "headercommand:" << headercommand;
                     //get system data and "headers" actually all of this in one row
                     QString totalcpucommand = "-s " + session->serial + " shell " + session->topCommand + " -n 1 -d 1";
                     if (session->topVersion.toLower().contains("toybox"))
@@ -112,7 +143,7 @@ bool TopMonitor::start(const QString &filterText, const QString &intervalText)
                         {
                             totalcpucommand += "|grep User|grep System";
                         }
-                    cout << "totalcpucommand: " << totalcpucommand << Qt::endl;
+                    qCInfo(lcAdb).noquote() << "totalcpucommand:" << totalcpucommand;
                     adb->executeAsync(headercommand, this, [this, number, totalcpucommand, intervalText](const QString &result)
                     {
                         if (number != startNumber || !starting)
@@ -146,7 +177,7 @@ void TopMonitor::startStream(const QString &header, const QString &totalCpu, con
     starting = false;
     setHeaders(header, totalCpu);
     const QString command = streamCommand(session->topCommand, session->topVersion, filter, intervalText);
-    QTextStream(stdout) << command << Qt::endl;
+    qCInfo(lcAdb).noquote() << command;
     QStringList adbArgs;
     adbArgs << "-s" << session->serial << "shell" << command;
     processTopStatExec->start(adb->binary(), adbArgs);
@@ -212,37 +243,90 @@ int TopMonitor::applyChunk(const QString &text, const QString &dt)
         {
             appendText.chop(1);
         }
-    int rowj = parsers::parseTopMonitorChunk(appendText, dt, session->topVersion, filter, session->serial,
-                                            session->policyList, totalCPUcolumnCounter, totalCPUBuffer, processTopStat_model,
-                                            [this](const QString &command) { return cachedAnswer(command); });
-    if (rowj >= 0)
+    if (names.size() <= 1)
         {
-            //write top process stat into file
-            QString headersList = "";
-            QString logLine = "";
-            QString pidcur = "";
-            QString namecur = "";
-            //the charts get the row whether it is logged or not ("Log" is about the csv file)
-            parsers::modelRowToCsv(processTopStat_model, rowj, headersList, logLine, pidcur, namecur);
-            if (logEnabled)
+            const int rowj = parsers::parseTopMonitorChunk(appendText, dt, session->topVersion, filter, session->serial,
+                                                           session->policyList, totalCPUcolumnCounter, totalCPUBuffer, processTopStat_model,
+                                                           [this](const QString &command) { return cachedAnswer(command); });
+            if (rowj >= 0)
                 {
-                    QTextStream cout(stdout);
-                    cout << headersList << Qt::endl << logLine << Qt::endl;
-                    StatsCsv::write(sessionFolder, namecur + "_" + pidcur + "_top", logLine, headersList);
+                    rowParsed(rowj, filter);
                 }
-            //an empty cell (the thread count not there yet) is unknown to the charts, not 0
-            QStringList cells = logLine.split(',');
-            std::replace(cells.begin(), cells.end(), QString(), QString("-1"));
-            QString chartLine = cells.join(',');
-            if (normalise)
-                {
-                    CpuStats::normaliseTopRow(headersList, chartLine);
-                }
-            emit newData(headersList, chartLine);
-            RowCap::trimOldest(processTopStat_model);
-            emit rowAdded();
+            return rowj;
         }
-    return rowj;
+    //several: the parser takes one process's line of a chunk, it is given each process's lines in turn
+    int last = -1;
+    for (const QString &process : std::as_const(names))
+        {
+            const int rowj = parsers::parseTopMonitorChunk(linesOf(appendText, process), dt, session->topVersion, process, session->serial,
+                                                           session->policyList, totalCPUcolumnCounter, totalCPUBuffer, processTopStat_model,
+                                                           [this](const QString &command) { return cachedAnswer(command); });
+            if (rowj >= 0)
+                {
+                    rowParsed(rowj, process);
+                    last = rowj;
+                }
+        }
+    return last;
+}
+
+QString TopMonitor::linesOf(const QString &text, const QString &process) const
+{
+    QStringList kept;
+    for (const QString &line : text.split('\n'))
+        {
+            QString end = line;
+            while (end.endsWith('\r') || end.endsWith(' '))
+                {
+                    end.chop(1);
+                }
+            bool other = false;
+            for (const QString &name : names)
+                {
+                    if (name != process && end.endsWith(name) && !end.endsWith(process))
+                        {
+                            other = true;
+                            break;
+                        }
+                }
+            if (!other)
+                {
+                    kept << line;
+                }
+        }
+    return kept.join('\n');
+}
+
+void TopMonitor::rowParsed(int rowj, const QString &process)
+{
+    //write top process stat into file
+    QString headersList = "";
+    QString logLine = "";
+    QString pidcur = "";
+    QString namecur = "";
+    //the charts get the row whether it is logged or not ("Log" is about the csv file)
+    parsers::modelRowToCsv(processTopStat_model, rowj, headersList, logLine, pidcur, namecur);
+    if (logEnabled)
+        {
+            qCDebug(lcMonitor).noquote() << headersList;
+            qCDebug(lcMonitor).noquote() << logLine;
+            StatsCsv::write(sessionFolder, namecur + "_" + pidcur + "_top", logLine, headersList);
+        }
+    //an empty cell (the thread count not there yet) is unknown to the charts, not 0
+    QStringList cells = logLine.split(',');
+    std::replace(cells.begin(), cells.end(), QString(), QString("-1"));
+    QString chartLine = cells.join(',');
+    if (normalise)
+        {
+            CpuStats::normaliseTopRow(headersList, chartLine);
+        }
+    //several processes: the charts follow one of them (their curves would jump between processes)
+    if (names.size() <= 1 || process == chartName)
+        {
+            emit newData(headersList, chartLine);
+        }
+    RowCap::trimOldest(processTopStat_model);
+    emit rowAdded();
 }
 
 bool TopMonitor::isKnownQuestion(const QString &command)

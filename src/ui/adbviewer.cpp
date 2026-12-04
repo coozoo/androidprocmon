@@ -1,13 +1,13 @@
 /* Author: Yuriy Kuzin
  */
 #include "adbviewer.h"
+#include "apmlog.h"
 #include "wifidialog.h"
 
 
 adbViewer::adbViewer(QWidget *parent) : QWidget(parent)
 {
     QSettings s;
-    QTextStream cout(stdout);
     adb = new AdbClient(this);
     adb->setBinary(AdbClient::locate());
 
@@ -70,13 +70,16 @@ adbViewer::adbViewer(QWidget *parent) : QWidget(parent)
     toolbar_hboxlayout->addWidget(androidSDK_label);
     toolbar_hboxlayout->addWidget(refreshDevices_toolbutton);
     toolbar_hboxlayout->addWidget(wifi_toolbutton);
+    screenCaptureView = new ScreenCaptureView(adb);
+    toolbar_hboxlayout->addWidget(screenCaptureView);
     //add it to main layout
     main_gridlayout->addLayout(toolbar_hboxlayout, 0, 0);
     deviceStatus_label = new QLabel();
     deviceStatus_label->setObjectName("deviceStatusLabel");
-    deviceStatus_label->setWordWrap(true);
     deviceStatus_label->setTextFormat(Qt::RichText);
-    deviceStatus_label->setStyleSheet("QLabel { background-color : #fff3cd; color : black; padding: 3px; }");
+    deviceStatus_label->setStyleSheet("QLabel { background-color : #fff3cd; color : black; padding: 1px 3px; }");
+    //one line in the window's status bar (MainWindow moves it there): a long text is cut, whole in the tooltip
+    deviceStatus_label->setSizePolicy(QSizePolicy::Ignored, QSizePolicy::Preferred);
     deviceStatus_label->setVisible(false);
     main_gridlayout->addWidget(deviceStatus_label, 1, 0);
     //and add toolbox to main layout
@@ -95,6 +98,7 @@ adbViewer::adbViewer(QWidget *parent) : QWidget(parent)
     execute_mainwindow->setMinimumHeight(200);
     execute_mainwindow->setMinimumWidth(150);
     execute_dock = new adbExecute(execute_mainwindow);
+    views = {logcatView, processListView, topMonitorView, dumpsysMonitorView, cpuMonitorView, systemInfoView, filesView, execute_mainwindow};
     execute_dock->setadbBinary(getadbBinary());
     connect(this, &adbViewer::androidDeviceChanged, execute_dock, &adbExecute::on_androidDeviceChanged);
 
@@ -154,6 +158,12 @@ adbViewer::adbViewer(QWidget *parent) : QWidget(parent)
 /*everything should be killed hope I didn't miss something*/
 adbViewer::~adbViewer()
 {
+    //the views hold adb and session: they go first. Some sit in mainContainer's tabs (not children here) and
+    //may be gone already
+    for (const QPointer<QWidget> &view : std::as_const(views))
+        {
+            delete view.data();
+        }
 }
 
 /*connect top spinbox timeout to dumpsys*/
@@ -189,8 +199,7 @@ void adbViewer::on_refreshDevices_toolbutton_clicked()
 {
     QString result;
     result = executeADBCommand("devices -l");
-    QTextStream cout(stdout);
-    qDebug() << result;
+    qCDebug(lcAdb).noquote() << result;
     showDevices(Adb::parseDevices(result), true);
 }
 
@@ -340,6 +349,7 @@ void adbViewer::updateDeviceStatus()
             text += (text.isEmpty() ? QString() : " ") + tr("The monitors stopped with %1 and start again when it is back.").arg(resumeSerial);
         }
     deviceStatus_label->setText("<img src=\":/images/alert.png\" width=\"16\" height=\"16\"> " + text.toHtmlEscaped());
+    deviceStatus_label->setToolTip(text);
     deviceStatus_label->setVisible(!text.isEmpty());
 }
 
@@ -360,7 +370,6 @@ void adbViewer::on_adbPath_changed()
 
 void adbViewer::getDeviceInfo(int)
 {
-    QTextStream cout(stdout);
     updateDeviceStatus();
     //nothing to ask a device that is not there, or does not answer (unauthorized, offline...)
     if (!currentDevice().isUsable())
@@ -370,6 +379,7 @@ void adbViewer::getDeviceInfo(int)
             processListView->deviceChanged();
             systemInfoView->deviceChanged(false);
             filesView->deviceChanged(false);
+            screenCaptureView->deviceChanged(devicesList_combobox->currentText(), false);
             return;
         }
 
@@ -377,13 +387,13 @@ void adbViewer::getDeviceInfo(int)
     QString resultAndroidVersion;
     resultAndroidVersion = executeADBCommand(commandAndroidVersion).simplified();
     setandroidVersion(resultAndroidVersion);
-    cout << resultAndroidVersion << Qt::endl;
+    qCInfo(lcAdb).noquote() << "Android:" << resultAndroidVersion;
 
     QString commandSDKVersion = "-s " + devicesList_combobox->currentText() + " shell getprop ro.build.version.sdk";
     QString resultSDKVersion;
     resultSDKVersion = executeADBCommand(commandSDKVersion).simplified();
     setandroidSDK(resultSDKVersion);
-    cout << resultSDKVersion << Qt::endl;
+    qCInfo(lcAdb).noquote() << "SDK:" << resultSDKVersion;
 
     //find out top version
     //as far as I know there is three main tops that leads to such cases
@@ -396,12 +406,13 @@ void adbViewer::getDeviceInfo(int)
     QString resultTopVersion = topDetection.topVersion;
     session.topCommand = topDetection.topCommand;
     settopVersion(resultTopVersion);
-    cout << resultTopVersion << Qt::endl;
-    cout << session.topCommand << Qt::endl;
+    qCInfo(lcAdb).noquote() << "top:" << resultTopVersion;
+    qCInfo(lcAdb).noquote() << "top command:" << session.topCommand;
     //the process list's auto-update follows the device
     processListView->deviceChanged();
     systemInfoView->deviceChanged(true);
     filesView->deviceChanged(true);
+    screenCaptureView->deviceChanged(devicesList_combobox->currentText(), true);
 }
 
 void adbViewer::on_androidSDKChanged(QString androidSDK)

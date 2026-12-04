@@ -1,6 +1,6 @@
 /* Author: Yuriy Kuzin
- * Top monitor: top running with a delay on the device, the lines of one process (and total CPU)
- * into the model, a csv log and newData for the charts.
+ * Top monitor: top running with a delay on the device, the lines of one or several processes (and total
+ * CPU) into the model, a csv log per process and newData for the charts (of one process: chartProcess).
  */
 #ifndef TOPMONITOR_H
 #define TOPMONITOR_H
@@ -27,7 +27,7 @@ public:
 
     //starts when not running and filter isn't empty; return: started
     //(the headers are read without blocking, top starts after them: started() then)
-    //filter - process name (end of the line), interval - top delay in seconds as text
+    //filter - process name (end of the line), several separated by commas; interval - top delay in seconds as text
     bool start(const QString &filterText, const QString &intervalText);
     void stop();
     void clearModel();
@@ -56,8 +56,14 @@ public:
     static bool isKnownQuestion(const QString &command);
     //thread counts (RSS) asked of adb and not answered yet
     bool hasPendingQuestions() const { return !asked.isEmpty(); }
-    //the process the rows are of (start() sets it)
-    void setFilter(const QString &filterText) { filter = filterText; }
+    //the processes the rows are of (start() sets it)
+    void setFilter(const QString &filterText);
+    //"a, b,,a " -> a, b: the processes of a filter text, each once
+    static QStringList processNames(const QString &filterText);
+    QStringList processes() const { return names; }
+    //the process whose rows go to the charts (the first one when not set; one process: all rows)
+    void setChartProcess(const QString &name) { chartName = name; }
+    QString chartProcess() const { return chartName; }
 
 signals:
     void headersReady();
@@ -73,6 +79,10 @@ private slots:
 private:
     //the headers read: top starts
     void startStream(const QString &header, const QString &totalCpu, const QString &intervalText);
+    //a row of the model (just parsed) to the csv log and the charts
+    void rowParsed(int row, const QString &process);
+    //the lines of one process of several (and the lines of none of them: total CPU), for the parser
+    QString linesOf(const QString &text, const QString &process) const;
     //what the parser asks adb (thread count, RSS of the row's pid): from the stream or from the last answer,
     //never waited for (an answer not there yet is asked for, the next row gets it)
     QString cachedAnswer(const QString &command);
@@ -83,6 +93,8 @@ private:
     QProcess *processTopStatExec;
     QStandardItemModel *processTopStat_model;
     QString filter;
+    QStringList names;
+    QString chartName;
     QString sessionFolder;
     bool logEnabled = true;
     bool normalise = false;

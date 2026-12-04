@@ -8,12 +8,19 @@ Environment:
   FAKEADB_FIXTURES  tests/fixtures directory
   FAKEADB_LOG       file every invocation is appended to (arguments joined by spaces, as adb does)
   FAKEADB_DEVICES   optional file: when it exists, "adb devices -l" (and track-devices) answer it
+  FAKEADB_LOGCAT    optional: the fixture logcat answers (synthetic/logcat_threadtime.txt)
+  FAKEADB_PIDOF     optional: what pidof answers for com.example.app (4321; empty: not running)
+  FAKEADB_SCREENCAP optional: "broken" makes screencap answer an error instead of a picture
 """
 import json
 import os
 import shlex
+import shutil
+import struct
+import subprocess
 import sys
 import time
+import zlib
 
 FIX = os.environ["FAKEADB_FIXTURES"]
 SERIAL = "0123456789abcdef"
@@ -45,6 +52,34 @@ def set_devices(text):
 def forever():
     while True:
         time.sleep(1)
+
+
+def png(width, height):
+    """a picture of one colour, as screencap -p gives it"""
+    def chunk(kind, data):
+        return struct.pack(">I", len(data)) + kind + data + struct.pack(">I", zlib.crc32(kind + data))
+    rows = b"".join(b"\x00" + b"\x30\x80\xd0" * width for _ in range(height))
+    return (b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", struct.pack(">IIBBBBB", width, height, 8, 2, 0, 0, 0))
+            + chunk(b"IDAT", zlib.compress(rows)) + chunk(b"IEND", b""))
+
+
+def screen_video():
+    """the video screenrecord is making (one at a time), next to the call log"""
+    return os.environ["FAKEADB_LOG"] + ".mp4"
+
+
+def storage(path):
+    """a device path in the stand-in storage (FAKEADB_STORAGE, a folder of the test machine)"""
+    return os.environ["FAKEADB_STORAGE"] + path
+
+
+def browser_command(cmd):
+    """the file browser's own commands: run by a real sh on the stand-in storage, its paths moved into it"""
+    script = cmd.split(" shell ", 1)[1].replace("'/", "'" + os.environ["FAKEADB_STORAGE"] + "/")
+    sys.stdout.flush()
+    result = subprocess.run(["/bin/sh", "-c", script], stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+    # the device's paths as the device has them
+    out(result.stdout.decode().replace(os.environ["FAKEADB_STORAGE"], ""))
 
 
 def main():
@@ -79,6 +114,50 @@ def main():
             out("disconnected " + args[1] + "\n")
         else:
             out("error: no such device '" + args[1] + "'\n")
+    elif args[2:] == ["exec-out", "screencap -p"]:
+        if os.environ.get("FAKEADB_SCREENCAP") == "broken":
+            out("Error: Unable to get the display\n")
+        else:
+            sys.stdout.buffer.write(png(36, 64))
+            sys.stdout.flush()
+    elif "shell screenrecord --time-limit " in cmd:
+        # recording until Ctrl+C (pkill -INT) or the time is up; the video is there from the start
+        video = screen_video()
+        with open(video, "wb") as f:
+            f.write(b"\x00\x00\x00\x18ftypmp42" + b"\x00" * 64)
+        limit = int(cmd.split("--time-limit ")[1].split()[0])
+        started = time.time()
+        while not os.path.exists(video + ".stop") and time.time() - started < limit:
+            time.sleep(0.1)
+        if os.path.exists(video + ".stop"):
+            os.remove(video + ".stop")
+    elif "shell pkill -INT -f " in cmd and "screenrecord" in cmd:
+        open(screen_video() + ".stop", "w").close()
+    elif args[2:3] == ["pull"] and "/apm_screen_" in args[3]:
+        if not os.path.exists(screen_video()):
+            out("adb: error: failed to stat remote object '" + args[3] + "': No such file or directory\n")
+            sys.exit(1)
+        shutil.copyfile(screen_video(), args[4])
+        out(args[3] + ": 1 file pulled, 0 skipped.\n")
+    elif "shell rm -f '/data/local/tmp/apm_screen_" in cmd:
+        if os.path.exists(screen_video()):
+            os.remove(screen_video())
+    elif "FAKEADB_STORAGE" in os.environ and " shell " in cmd and (
+            "__APM_LS__" in cmd or any(c in cmd for c in ("rm -rf -- ", "mv -- ", "mkdir -- "))):
+        browser_command(cmd)
+    elif args[2:3] == ["pull"] and "FAKEADB_STORAGE" in os.environ:
+        src = storage(args[3])
+        if not os.path.exists(src):
+            out("adb: error: failed to stat remote object '" + args[3] + "': No such file or directory\n")
+            sys.exit(1)
+        if os.path.isdir(src):
+            shutil.copytree(src, args[4], dirs_exist_ok=True)
+        else:
+            shutil.copyfile(src, args[4])
+        out(args[3] + ": 1 file pulled, 0 skipped.\n")
+    elif args[2:3] == ["push"] and "FAKEADB_STORAGE" in os.environ:
+        shutil.copy(args[3], storage(args[4]))
+        out(args[3] + ": 1 file pushed, 0 skipped.\n")
     elif "shell ip -f inet addr show wlan0" in cmd:
         out(fixture("synthetic/ip_addr_wlan0.txt"))
     elif args[2:] == ["tcpip", "5555"]:
@@ -103,6 +182,23 @@ def main():
         out(fixture("android8_toybox073/partitions.txt"))
     elif "dumpsys diskstats" in cmd:
         out(fixture("android8_toybox073/dumpsys_diskstats.txt"))
+        if "__APM_PACKAGES__" in cmd:
+            # the apps the user installed; one installed after Android last counted the sizes
+            out("__APM_PACKAGES__\npackage:com.example.app1\npackage:com.example.app2\npackage:com.example.fresh\n")
+    elif args[2:3] == ["install"]:
+        # an APK named "older" is an older version than the one installed
+        if "older" in os.path.basename(args[-1]) and "-d" not in args:
+            out("Performing Streamed Install\nadb: failed to install " + args[-1] + ": Failure [INSTALL_FAILED_VERSION_DOWNGRADE]\n")
+            sys.exit(1)
+        out("Performing Streamed Install\nSuccess\n")
+    elif "pm list packages -s -u; echo __APM_INSTALLED__" in cmd:
+        # the system's apps; one uninstalled for the user
+        out("package:android\npackage:com.example.bloat\npackage:com.android.systemui\n__APM_INSTALLED__\n"
+            "package:android\npackage:com.android.systemui\n")
+    elif "shell cmd package install-existing" in cmd:
+        out("Package " + shlex.split(args[-1])[0] + " installed for user: 0\n")
+    elif "shell pm uninstall" in cmd:
+        out("Success\n")
     elif "__APM_DISK__" in cmd:
         out(fixture("android8_toybox073/diskstats_rounds.txt"))
         forever()
@@ -148,9 +244,17 @@ def main():
     elif "pidof" in cmd:
         # the device's sh takes the quotes off the name
         app = shlex.split(args[args.index("pidof") + 1])[0]
-        out({"com.example.app": "4321\n"}.get(app, ""))
+        running = {"com.example.app": "4321\n"}
+        # the app as a test has it now (started again with another pid, not running: empty)
+        if "FAKEADB_PIDOF" in os.environ:
+            running["com.example.app"] = os.environ["FAKEADB_PIDOF"].replace(",", "\n")
+        out(running.get(app, ""))
     elif "logcat" in cmd:
-        out(fixture("synthetic/logcat_threadtime.txt"))
+        out(fixture(os.environ.get("FAKEADB_LOGCAT", "synthetic/logcat_threadtime.txt")))
+        # a busy device: the log keeps coming, a chunk every 0.2 s
+        for _ in range(int(os.environ.get("FAKEADB_LOGCAT_CHUNKS", "0"))):
+            time.sleep(0.2)
+            out(fixture("synthetic/logcat_threadtime.txt") * 20)
         forever()
     elif "dumpsys meminfo" in cmd:
         app = shlex.split(args[-1])[0]

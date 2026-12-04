@@ -10,6 +10,7 @@
 #ifndef ADBVIEWER_H
 #define ADBVIEWER_H
 
+#include <QPointer>
 #include <QApplication>
 #include <QMainWindow>
 #include <QObject>
@@ -55,6 +56,7 @@
 #include "cpumonitorview.h"
 #include "systeminfoview.h"
 #include "filesview.h"
+#include "screencaptureview.h"
 #include "devicesession.h"
 #include "parsers.h"
 #include "adbclient.h"
@@ -99,7 +101,7 @@ public:
     void chooseWhenListed(const QString &serial);
     //Connect over Wi-Fi (pairing, or switching over from USB)
     void openWifiDialog();
-    explicit adbViewer(QWidget *parent = nullptr);
+    explicit adbViewer(QWidget *parent);
     ~adbViewer();
 
     QGridLayout *main_gridlayout;
@@ -119,6 +121,8 @@ public:
     SystemInfoView *systemInfoView;
     //the Files tab (mainContainer)
     FilesView *filesView;
+    //screenshot and screen recording, next to the device list
+    ScreenCaptureView *screenCaptureView;
 
     QComboBox *devicesList_combobox;
     QLabel *androidVersion_label;
@@ -139,6 +143,7 @@ public:
         cpuMonitorView->monitor->setSessionFolder(strDateTimeFile);
         systemInfoView->setSessionFolder(strDateTimeFile);
         filesView->setSessionFolder(strDateTimeFile);
+        screenCaptureView->setSessionFolder(strDateTimeFile);
     }
     QString getstrDateTimeFile() const
     { return strDateTimeFile; }
@@ -186,6 +191,8 @@ public:
 private:
     AdbClient *adb;
     DeviceSession session;
+    //everything holding adb or session, deleted before them
+    QList<QPointer<QWidget>> views;
     QString strDateTimeFile;
     QString androidDevice;
     QString androidSDK="";

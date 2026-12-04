@@ -8,6 +8,7 @@
 #include <QScrollBar>
 #include <QSettings>
 #include <QTextStream>
+#include <QTimer>
 
 TopMonitorView::TopMonitorView(AdbClient *adbClient, const DeviceSession *deviceSession, QWidget *parent) : QGroupBox(parent)
 {
@@ -26,7 +27,13 @@ TopMonitorView::TopMonitorView(AdbClient *adbClient, const DeviceSession *device
     //process name to monitor
     processTopStatFilter_lineedit = new QLineEdit();
     processTopStatFilter_lineedit->setObjectName("topFilterEdit");
-    processTopStatFilter_lineedit->setPlaceholderText(tr("Enter part of app name"));
+    processTopStatFilter_lineedit->setPlaceholderText(tr("Enter part of app name; several: a, b"));
+    processTopStatFilter_lineedit->setToolTip(tr("The end of the process name; several processes separated by commas"));
+    chartProcess_combobox = new QComboBox();
+    chartProcess_combobox->setObjectName("topChartProcessCombo");
+    chartProcess_combobox->setToolTip(tr("The process the charts show (the table and the csv files have all of them)"));
+    chartProcess_combobox->setSizeAdjustPolicy(QComboBox::AdjustToContents);
+    chartProcess_combobox->setVisible(false);
     //checkbox to enable disable csv file writing
     processTopStatEnableLog_checkbox = new QCheckBox();
     processTopStatEnableLog_checkbox->setObjectName("topLogCheck");
@@ -72,14 +79,15 @@ TopMonitorView::TopMonitorView(AdbClient *adbClient, const DeviceSession *device
     QGridLayout *processTopStat_gridlayout = new QGridLayout();
     setLayout(processTopStat_gridlayout);
     processTopStat_gridlayout->addWidget(processTopStatFilter_lineedit, 0, 0);
-    processTopStat_gridlayout->addWidget(processTopStatTimeout_spinbox, 0, 1);
-    processTopStat_gridlayout->addWidget(processTopStatStartStop_pushbutton, 0, 2);
-    processTopStat_gridlayout->addWidget(processTopStatEnableLog_checkbox, 0, 3);
-    processTopStat_gridlayout->addWidget(processTopStatNormalise_checkbox, 0, 4);
-    processTopStat_gridlayout->addWidget(processTopStatOpenFolder_toolbutton, 0, 5);
-    processTopStat_gridlayout->addWidget(processTopStatClear_toolbutton, 0, 6);
-    processTopStat_gridlayout->addWidget(processTopStat_tableview, 1, 0, 1, 7);
-    processTopStat_gridlayout->addWidget(processTopStatStatus_lineedit, 2, 0, 1, 7);
+    processTopStat_gridlayout->addWidget(chartProcess_combobox, 0, 1);
+    processTopStat_gridlayout->addWidget(processTopStatTimeout_spinbox, 0, 2);
+    processTopStat_gridlayout->addWidget(processTopStatStartStop_pushbutton, 0, 3);
+    processTopStat_gridlayout->addWidget(processTopStatEnableLog_checkbox, 0, 4);
+    processTopStat_gridlayout->addWidget(processTopStatNormalise_checkbox, 0, 5);
+    processTopStat_gridlayout->addWidget(processTopStatOpenFolder_toolbutton, 0, 6);
+    processTopStat_gridlayout->addWidget(processTopStatClear_toolbutton, 0, 7);
+    processTopStat_gridlayout->addWidget(processTopStat_tableview, 1, 0, 1, 8);
+    processTopStat_gridlayout->addWidget(processTopStatStatus_lineedit, 2, 0, 1, 8);
 
     //clear top table button clicked
     connect(processTopStatClear_toolbutton, &QToolButton::clicked, this, &TopMonitorView::clearProcessTopStat);
@@ -99,6 +107,24 @@ TopMonitorView::TopMonitorView(AdbClient *adbClient, const DeviceSession *device
     connect(monitor, &TopMonitor::started, this, &TopMonitorView::on_started);
     connect(monitor, &TopMonitor::stopped, this, &TopMonitorView::on_processTopStat_closed);
     connect(monitor, &TopMonitor::rowAdded, this, &TopMonitorView::on_rowAdded);
+    connect(chartProcess_combobox, &QComboBox::currentTextChanged, this, [this](const QString &name)
+    {
+        if (!name.isEmpty() && name != monitor->chartProcess())
+            {
+                monitor->setChartProcess(name);
+                emit chartProcessChanged();
+            }
+    });
+}
+
+void TopMonitorView::updateChartProcesses()
+{
+    const QStringList names = monitor->processes();
+    const QSignalBlocker blocker(chartProcess_combobox);
+    chartProcess_combobox->clear();
+    chartProcess_combobox->addItems(names);
+    chartProcess_combobox->setCurrentText(monitor->chartProcess());
+    chartProcess_combobox->setVisible(names.size() > 1);
 }
 
 //slot on start stop top button
@@ -120,12 +146,15 @@ void TopMonitorView::monitorProcess(const QString &name)
         {
             processTopStatFilter_lineedit->setText(name);
             processTopStatStartStop_pushbutton->click();
+            return;
         }
-    else
+    if (monitor->processes().contains(name) || !restartWith.isEmpty())
         {
-            QTextStream cout(stdout);
-            cout << "another process monitor already started" << Qt::endl;
+            return;
         }
+    //one more: top is started again with it (its command has the names in it)
+    restartWith = (monitor->processes() << name).join(", ");
+    monitor->stop();
 }
 
 //stop and clear top table
@@ -144,6 +173,7 @@ void TopMonitorView::on_started()
     processTopStatFilter_lineedit->setEnabled(false);
     processTopStatTimeout_spinbox->setEnabled(false);
     processTopStatStartStop_pushbutton->setText(tr("Stop"));
+    updateChartProcesses();
     emit runningChanged(true);
 }
 
@@ -155,6 +185,19 @@ void TopMonitorView::on_processTopStat_closed(int reason)
     processTopStatStatus_lineedit->setText("Adb closed " + QString::number(reason));
     processTopStatStartStop_pushbutton->setText(tr("Start"));
     emit runningChanged(false);
+    if (!restartWith.isEmpty())
+        {
+            processTopStatFilter_lineedit->setText(restartWith);
+            restartWith.clear();
+            //once this stop is through (the process is closed now)
+            QTimer::singleShot(0, this, [this]()
+            {
+                if (!monitor->isRunning())
+                    {
+                        processTopStatStartStop_pushbutton->click();
+                    }
+            });
+        }
 }
 
 void TopMonitorView::on_rowAdded()

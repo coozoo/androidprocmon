@@ -6,18 +6,18 @@ H | [Time] | [CPU(usr)] | [CPU(sys)] | [CPU(nic)] | [CPU(idle)] | [CPU(io)] | [C
 
 chunk 0: rowj=0 totalCPUBuffer=[4.3 2.1 0.0 93.4 0.0 0.0 0.0 ]
   csv headers: Time,CPU(usr),CPU(sys),CPU(nic),CPU(idle),CPU(io),CPU(irq),CPU(sirq),PID,PPID,USER,STAT,VSZ,%VSZ,CPU,%CPU,Name,RSS,#THR
-  csv line:    28/11/2026 19:40:00,4,2,0,93,0,0,0,2345,612,u0_a77,S,1556480,82,2,1,com.example.app,95000,45
-  file: com.example.app_612_top
+  csv line:    28/11/2026 19:40:00,4.3,2.1,0,93.4,0,0,0,2345,612,u0_a77,S,1556480,82.1,2,1.2,com.example.app,95000,45
+  file: com.example.app_2345_top
 chunk 1: rowj=-1 totalCPUBuffer=[10.0 5.5 0.0 84.5 0.0 0.0 0.0 ]
 chunk 2: rowj=1 totalCPUBuffer=[10.0 5.5 0.0 84.5 0.0 0.0 0.0 ]
   csv headers: Time,CPU(usr),CPU(sys),CPU(nic),CPU(idle),CPU(io),CPU(irq),CPU(sirq),PID,PPID,USER,STAT,VSZ,%VSZ,CPU,%CPU,Name,RSS,#THR
-  csv line:    28/11/2026 19:40:02,10,6,0,85,0,0,0,2345,612,u0_a77,S,1566720,83,2,3,com.example.app,95000,45
-  file: com.example.app_612_top
+  csv line:    28/11/2026 19:40:02,10,5.5,0,84.5,0,0,0,2345,612,u0_a77,S,1566720,82.6,2,3.4,com.example.app,95000,45
+  file: com.example.app_2345_top
 final model:
 columns=19 rows=2
 H | [Time] | [CPU(usr)] | [CPU(sys)] | [CPU(nic)] | [CPU(idle)] | [CPU(io)] | [CPU(irq)] | [CPU(sirq)] | [PID] | [PPID] | [USER] | [STAT] | [VSZ] | [%VSZ] | [CPU] | [%CPU] | [Name] | [RSS] | [#THR]
-0 | s:28/11/2026 19:40:00 | i:4 | i:2 | i:0 | i:93 | i:0 | i:0 | i:0 | i:2345 | i:612 | s:u0_a77 | s:S | i:1556480 | i:82 | i:2 | i:1 | s:com.example.app | s:95000 | s:45
-1 | s:28/11/2026 19:40:02 | i:10 | i:6 | i:0 | i:85 | i:0 | i:0 | i:0 | i:2345 | i:612 | s:u0_a77 | s:S | i:1566720 | i:83 | i:2 | i:3 | s:com.example.app | s:95000 | s:45
+0 | s:28/11/2026 19:40:00 | d:4.3 | d:2.1 | i:0 | d:93.4 | i:0 | i:0 | i:0 | i:2345 | i:612 | s:u0_a77 | s:S | i:1556480 | d:82.1 | i:2 | d:1.2 | s:com.example.app | s:95000 | s:45
+1 | s:28/11/2026 19:40:02 | i:10 | d:5.5 | i:0 | d:84.5 | i:0 | i:0 | i:0 | i:2345 | i:612 | s:u0_a77 | s:S | i:1566720 | d:82.6 | i:2 | d:3.4 | s:com.example.app | s:95000 | s:45
 
 adb calls:
 -s 0123456789abcdef shell cat /proc/2345/status|grep RSS|grep -Eo '[0-9]{1,50}'

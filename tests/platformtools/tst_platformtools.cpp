@@ -114,6 +114,11 @@ private slots:
         QVERIFY(!QFileInfo::exists(dir.path() + "/outside"));
         QVERIFY(!ZipArchive::extract(fixturePath("escape-link.zip"), inside).isEmpty());
         QVERIFY(!QFileInfo::exists(inside + "/platform-tools/passwd"));
+        // a link made through an earlier link: inside by its name, outside where it ends up
+        const QString chain = dir.path() + "/chain/in";
+        QVERIFY(ZipArchive::extract(fixturePath("escape-link-chain.zip"), chain).contains("outside"));
+        QVERIFY(!QFileInfo::exists(dir.path() + "/chain/escaped.txt"));
+        QVERIFY(!QFileInfo::exists(dir.path() + "/escaped.txt"));
         QVERIFY(!ZipArchive::extract(fixturePath("damaged.zip"), inside).isEmpty());
         QVERIFY(!ZipArchive::extract(fixturePath("repository2-3.xml"), inside).isEmpty());
         QVERIFY(!ZipArchive::extract(fixturePath("missing.zip"), inside).isEmpty());

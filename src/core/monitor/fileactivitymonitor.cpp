@@ -3,6 +3,7 @@
 #include "fileactivitymonitor.h"
 
 #include <QHash>
+#include <QSet>
 #include <QTextStream>
 #include "parsers.h"
 #include "processactions.h"
@@ -38,7 +39,7 @@ void FileActivityMonitor::watchFolder(const QString &serial, const QString &fold
 {
     current = Mode::Folder;
     files_model->setRowCount(0);
-    start(serial, FileSystem::watchCommand(folder, subfolders), asRoot);
+    start(serial, FileSystem::watchCommand(folder, subfolders), asRoot, ProcessActions::packageOfFolder(folder));
 }
 
 void FileActivityMonitor::watchProcess(const QString &serial, const QString &name, int seconds, bool asRoot)
@@ -48,13 +49,17 @@ void FileActivityMonitor::watchProcess(const QString &serial, const QString &nam
     previous.clear();
     firstRound = true;
     sinceLast.invalidate();
-    start(serial, FileSystem::processFilesCommand(name, seconds), asRoot);
+    start(serial, FileSystem::processFilesCommand(name, seconds), asRoot, ProcessActions::packageOf(name));
 }
 
-void FileActivityMonitor::start(const QString &serial, const QString &command, bool asRoot)
+void FileActivityMonitor::start(const QString &serial, const QString &command, bool asRoot, const QString &package)
 {
+    appPackage = asRoot ? QString() : package;
+    asApp = false;
+    const QString wrapped = asRoot ? ProcessActions::asRoot(command)
+                            : appPackage.isEmpty() ? command : ProcessActions::asAppOrShell(appPackage, command);
     //the folder watch is lines, the process mode rounds
-    stream->start(adb->binary(), {"-s", serial, "shell", asRoot ? ProcessActions::asRoot(command) : command},
+    stream->start(adb->binary(), {"-s", serial, "shell", wrapped},
                   current == Mode::Process ? FileSystem::filesMarker() : QString());
     emit started();
 }
@@ -87,13 +92,26 @@ void FileActivityMonitor::applyWatchLines(const QStringList &lines)
 void FileActivityMonitor::applyWatchLine(const QString &line, const QString &time)
 {
     const QString text = line.trimmed();
+    if (text == ProcessActions::runAsMarker())
+        {
+            asApp = true;
+            return;
+        }
     //"__APM_WATCH__ 12" at the start, the bare marker every 2 s (it ends the watch once adb is gone)
     if (text.startsWith(FileSystem::watchMarker()))
         {
             const QString count = text.mid(FileSystem::watchMarker().size()).trimmed();
             if (!count.isEmpty())
                 {
-                    emit status(count == "0" ? tr("No such folder (or not readable: root may be needed)") : tr("Watching %n folder(s)", "", count.toInt()));
+                    if (count == "0")
+                        {
+                            emit status(tr("No such folder (or not readable: root may be needed)"));
+                        }
+                    else
+                        {
+                            emit status(asApp ? tr("Watching %n folder(s) as %1 (run-as)", "", count.toInt()).arg(appPackage)
+                                              : tr("Watching %n folder(s)", "", count.toInt()));
+                        }
                 }
             return;
         }
@@ -112,25 +130,29 @@ void FileActivityMonitor::applyWatchLine(const QString &line, const QString &tim
 
 void FileActivityMonitor::applyFilesRound(const QString &text, const QString &time, double seconds)
 {
+    //before the first round's processes
+    if (!asApp && text.contains(ProcessActions::runAsMarker()))
+        {
+            asApp = true;
+        }
     const QList<FileSystem::ProcessFiles> now = FileSystem::parseProcessFiles(text);
-    //the files open now
-    files_model->setRowCount(0);
+    showOpenFiles(now);
     QStringList notes;
+    if (asApp)
+        {
+            notes << tr("as %1 (run-as)").arg(appPackage);
+        }
     for (const FileSystem::ProcessFiles &process : now)
         {
             if (!process.error.isEmpty())
                 {
-                    notes << QString("%1: %2").arg(process.pid).arg(process.error)
-                                 + (process.error.contains("denied", Qt::CaseInsensitive) ? " " + tr("(another user's process: root is needed)") : QString());
-                    continue;
-                }
-            for (auto it = process.fds.cbegin(); it != process.fds.cend(); ++it)
-                {
-                    auto *pid = new QStandardItem();
-                    pid->setData(process.pid, Qt::DisplayRole);
-                    auto *fd = new QStandardItem();
-                    fd->setData(it.key(), Qt::DisplayRole);
-                    files_model->appendRow({pid, fd, new QStandardItem(it.value())});
+                    QString why;
+                    if (process.error.contains("denied", Qt::CaseInsensitive))
+                        {
+                            why = " " + (appPackage.isEmpty() ? tr("(another user's process: root is needed)")
+                                                              : tr("(the app is not debuggable: root is needed)"));
+                        }
+                    notes << QString("%1: %2").arg(process.pid).arg(process.error) + why;
                 }
         }
     //how much it reads and writes: from io, between the rounds
@@ -180,6 +202,51 @@ void FileActivityMonitor::applyFilesRound(const QString &text, const QString &ti
     if (eventCount != added)
         {
             emit eventsAdded(int(eventCount - added));
+        }
+}
+
+void FileActivityMonitor::showOpenFiles(const QList<FileSystem::ProcessFiles> &now)
+{
+    //changed in place: the rows still open keep their place, so the selection and the scrolling stay
+    QHash<QPair<qint64, int>, QString> open;
+    for (const FileSystem::ProcessFiles &process : now)
+        {
+            for (auto it = process.fds.cbegin(); it != process.fds.cend(); ++it)
+                {
+                    open.insert({process.pid, it.key()}, it.value());
+                }
+        }
+    QSet<QPair<qint64, int>> shown;
+    for (int row = files_model->rowCount() - 1; row >= 0; --row)
+        {
+            const QPair<qint64, int> key{files_model->item(row, 0)->data(Qt::DisplayRole).toLongLong(),
+                                         files_model->item(row, 1)->data(Qt::DisplayRole).toInt()};
+            const auto file = open.constFind(key);
+            if (file == open.constEnd())
+                {
+                    files_model->removeRow(row);
+                    continue;
+                }
+            shown.insert(key);
+            if (files_model->item(row, 2)->text() != file.value())
+                {
+                    files_model->item(row, 2)->setText(file.value());
+                }
+        }
+    for (const FileSystem::ProcessFiles &process : now)
+        {
+            for (auto it = process.fds.cbegin(); it != process.fds.cend(); ++it)
+                {
+                    if (shown.contains({process.pid, it.key()}))
+                        {
+                            continue;
+                        }
+                    auto *pid = new QStandardItem();
+                    pid->setData(process.pid, Qt::DisplayRole);
+                    auto *fd = new QStandardItem();
+                    fd->setData(it.key(), Qt::DisplayRole);
+                    files_model->appendRow({pid, fd, new QStandardItem(it.value())});
+                }
         }
 }
 

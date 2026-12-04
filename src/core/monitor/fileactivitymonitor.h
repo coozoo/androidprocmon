@@ -51,13 +51,19 @@ signals:
     void eventsAdded(int count);
 
 private:
-    void start(const QString &serial, const QString &command, bool asRoot);
+    //as root when asked, else as the app the package names where it is debuggable
+    void start(const QString &serial, const QString &command, bool asRoot, const QString &package);
     void addEvent(const QString &time, const FileSystem::FileEvent &event);
+    //the files open now: rows of files closed out, of files opened in
+    void showOpenFiles(const QList<FileSystem::ProcessFiles> &now);
     //the oldest events out down to maxEvents
     void trimEvents();
 
     AdbClient *adb;
     AdbStream *stream;
+    //the app whose user the watch may run as (run-as), and whether it does
+    QString appPackage;
+    bool asApp = false;
     Mode current = Mode::Folder;
     QStandardItemModel *events_model;
     QStandardItemModel *files_model;

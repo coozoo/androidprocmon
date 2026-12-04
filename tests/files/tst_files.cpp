@@ -1,15 +1,47 @@
 /* File system: partitions, disk I/O, app storage, the folder watch and a process's open files
  * (recorded on the SM-G930F), the monitors' tables and csv
  */
+#include <QDir>
+#include <QFile>
+#include <QFileInfo>
+#include <QMap>
+#include <QProcess>
+#include <QRegularExpression>
 #include <QSignalSpy>
+#include <QTemporaryDir>
 #include <QTest>
+#include "appactions.h"
 #include "diskiomonitor.h"
 #include "fileactivitymonitor.h"
 #include "filesystem.h"
+#include "filetransfer.h"
+#include "remotefiles.h"
+#include "screencapture.h"
+#include "processactions.h"
 #include "parsers.h"
 #include "testutil.h"
 
 namespace {
+QString runSh(const QString &command)
+{
+    QProcess sh;
+    sh.start("/bin/sh", {"-c", command});
+    sh.waitForFinished(5000);
+    return QString::fromUtf8(sh.readAllStandardOutput());
+}
+
+QString dumpListing(const RemoteFiles::Listing &listing)
+{
+    QString out = "path=" + listing.path + " error=[" + listing.error + "] unreadable=" + QString::number(listing.unreadable)
+                  + " asApp=" + QString::number(listing.asApp) + "\n";
+    for (const RemoteFiles::Entry &e : listing.entries)
+        {
+            out += QString("%1|%2|dir=%3|link=%4|%5|%6|%7|%8|%9\n")
+                       .arg(e.name, e.type).arg(e.dir).arg(e.link).arg(e.target).arg(e.size).arg(e.modified).arg(e.mode, e.owner + ":" + e.group);
+        }
+    return out;
+}
+
 QStringList rounds(const QString &text, const QString &marker)
 {
     QString buffer = text;
@@ -188,6 +220,301 @@ private slots:
         monitor.applyFilesRound("", "2026-11-29 10:00:09.000", 3.0);
         out += "none running:\nstatus: " + status.last()[0].toString() + "\n";
         APM_COMPARE_GOLDEN("files_process_monitor", out);
+    }
+
+    // an app's process without root: run-as where the app is debuggable, the reason where it isn't
+    void processMonitorAsApp()
+    {
+        AdbClient adb;
+        adb.setBinary("/nonexistent/adb");
+        FileActivityMonitor monitor(&adb);
+        QSignalSpy status(&monitor, &FileActivityMonitor::status);
+        const QStringList rs = rounds(testutil::fixture("android8_toybox073/process_files.txt"), FileSystem::filesMarker());
+        monitor.watchProcess("serial", "com.example.app:remote", 2, false);
+        monitor.applyFilesRound(ProcessActions::runAsMarker() + "\n" + rs[0], "2026-11-29 10:00:00.000", 0);
+        QVERIFY(status.last()[0].toString().startsWith("as com.example.app (run-as); "));
+        QVERIFY(monitor.openFiles()->rowCount() > 0);
+        monitor.watchProcess("serial", "com.example.app", 2, false);
+        monitor.applyFilesRound(rs[2], "2026-11-29 10:00:03.000", 0);
+        QVERIFY2(status.last()[0].toString().endsWith("Permission denied (the app is not debuggable: root is needed)"), qPrintable(status.last()[0].toString()));
+        // as root: no run-as
+        monitor.watchProcess("serial", "com.example.app", 2, true);
+        monitor.applyFilesRound(rs[2], "2026-11-29 10:00:03.000", 0);
+        QVERIFY(status.last()[0].toString().endsWith("(another user's process: root is needed)"));
+    }
+
+    // the open files change in place: a row still open stays the same row (the selection on it stays)
+    void openFilesInPlace()
+    {
+        AdbClient adb;
+        FileActivityMonitor monitor(&adb);
+        monitor.applyFilesRound("__APM_PROC__ 7\nlrwx------ 1 u u 64 2026-11-29 10:00 3 -> /a\nlrwx------ 1 u u 64 2026-11-29 10:00 4 -> /b\n", "t0", 0);
+        QCOMPARE(monitor.openFiles()->rowCount(), 2);
+        const QPersistentModelIndex kept(monitor.openFiles()->index(1, 2));
+        QCOMPARE(kept.data().toString(), QString("/b"));
+        monitor.applyFilesRound("__APM_PROC__ 7\nlrwx------ 1 u u 64 2026-11-29 10:00 4 -> /b\nlrwx------ 1 u u 64 2026-11-29 10:00 5 -> /c\n", "t1", 1);
+        QVERIFY(kept.isValid());
+        QCOMPARE(kept.data().toString(), QString("/b"));
+        QStringList files;
+        for (int row = 0; row < monitor.openFiles()->rowCount(); ++row)
+            files << monitor.openFiles()->index(row, 1).data().toString() + ":" + monitor.openFiles()->index(row, 2).data().toString();
+        QCOMPARE(files, QStringList({"4:/b", "5:/c"}));
+    }
+
+    void appActions()
+    {
+        using namespace AppActions;
+        QCOMPARE(installArguments("SER", "/home/me/My App.apk", false), QStringList({"-s", "SER", "install", "-r", "/home/me/My App.apk"}));
+        QCOMPARE(installArguments("SER", "a.apk", true), QStringList({"-s", "SER", "install", "-r", "-d", "a.apk"}));
+        QVERIFY(interpretInstall("Performing Streamed Install\nSuccess\n", 0).ok);
+        // adb before 1.0.40 ends with 0 after a failure
+        const InstallResult older = interpretInstall("Performing Streamed Install\nadb: failed to install a.apk: Failure [INSTALL_FAILED_VERSION_DOWNGRADE]\n", 0);
+        QVERIFY(!older.ok);
+        QVERIFY(older.downgrade());
+        QCOMPARE(older.message, QString("A newer version of the app is installed."));
+        const InstallResult signedOther = interpretInstall("Failure [INSTALL_FAILED_UPDATE_INCOMPATIBLE: Package com.example.app signatures do not match previously installed version; ignoring!]", 1);
+        QCOMPARE(signedOther.code, QString("INSTALL_FAILED_UPDATE_INCOMPATIBLE"));
+        QCOMPARE(signedOther.message, QString("The installed app is signed with another key: uninstall it first (its data goes with it). "
+                                              "(Package com.example.app signatures do not match previously installed version; ignoring!)"));
+        QCOMPARE(interpretInstall("Failure [INSTALL_FAILED_SOMETHING_NEW: what Android said]", 1).message, QString("what Android said"));
+        QCOMPARE(interpretInstall("adb: failed to stat x.apk: No such file or directory\n", 1).message, QString("adb: failed to stat x.apk: No such file or directory"));
+        QCOMPARE(interpretInstall("", 1).message, QString("adb ended with code 1"));
+        QCOMPARE(parsePackages("package:com.example.a\r\npackage:com.example.b uid:10180\n\nWARNING: linker: x\n"), QSet<QString>({"com.example.a", "com.example.b"}));
+        QCOMPARE(uninstallCommand("com.example.app"), QString("pm uninstall 'com.example.app'"));
+        QCOMPARE(uninstallCommand("x'; reboot; '"), QString("pm uninstall 'x'\\''; reboot; '\\'''"));
+        QCOMPARE(uninstallSystemCommand("com.example.bloat"), QString("pm uninstall --user 0 'com.example.bloat'"));
+        QCOMPARE(restoreCommand("com.example.bloat"), QString("cmd package install-existing 'com.example.bloat'"));
+        QCOMPARE(removedSystemPackagesCommand(), QString("pm list packages -s -u; echo __APM_INSTALLED__; pm list packages -s"));
+        // removed for the user: listed with -u, not without
+        QCOMPARE(parseRemovedSystemPackages("package:com.example.z\npackage:android\npackage:com.example.bloat\r\n"
+                                            "__APM_INSTALLED__\npackage:android\n"),
+                 QStringList({"com.example.bloat", "com.example.z"}));
+        QVERIFY(parseRemovedSystemPackages("package:android\n__APM_INSTALLED__\npackage:android\n").isEmpty());
+        // no marker (adb failed): nothing, not all of them
+        QVERIFY(parseRemovedSystemPackages("package:com.example.bloat\n").isEmpty());
+    }
+
+    void folderWatchAsApp()
+    {
+        AdbClient adb;
+        adb.setBinary("/nonexistent/adb");
+        FileActivityMonitor monitor(&adb);
+        QSignalSpy status(&monitor, &FileActivityMonitor::status);
+        monitor.watchFolder("serial", "/data/data/com.example.app", true, false);
+        monitor.applyWatchLines({ProcessActions::runAsMarker(), FileSystem::watchMarker() + " 3"});
+        QCOMPARE(status.last()[0].toString(), QString("Watching 3 folder(s) as com.example.app (run-as)"));
+        QCOMPARE(monitor.events()->rowCount(), 0);
+    }
+
+    // the browser's paths: typed ones made absolute and plain
+    void remotePaths()
+    {
+        QCOMPARE(RemoteFiles::normalize(""), QString("/"));
+        QCOMPARE(RemoteFiles::normalize("sdcard//Download/./x/../"), QString("/sdcard/Download"));
+        QCOMPARE(RemoteFiles::normalize("/../.."), QString("/"));
+        QCOMPARE(RemoteFiles::parent("/sdcard/Download"), QString("/sdcard"));
+        QCOMPARE(RemoteFiles::parent("/sdcard"), QString("/"));
+        QCOMPARE(RemoteFiles::parent("/"), QString("/"));
+        QCOMPARE(RemoteFiles::join("/", "sdcard"), QString("/sdcard"));
+        QCOMPARE(RemoteFiles::join("/sdcard/", "a b"), QString("/sdcard/a b"));
+        QVERIFY(RemoteFiles::isValidName("it's a|b"));
+        QVERIFY(!RemoteFiles::isValidName(""));
+        QVERIFY(!RemoteFiles::isValidName(".."));
+        QVERIFY(!RemoteFiles::isValidName("a/b"));
+        QVERIFY(!RemoteFiles::isValidName("a\nb"));
+    }
+
+    // the SM-G930F's /: links to folders and files, /data/data that the shell enters but can't read, a missing folder
+    void remoteListing()
+    {
+        const RemoteFiles::Listing root = RemoteFiles::parseListing("/", testutil::fixture("android8_toybox073/ls_root.txt"));
+        QVERIFY(root.error.isEmpty());
+        QVERIFY(root.entries.size() > 40);
+        APM_COMPARE_GOLDEN("files_ls_root", dumpListing(root));
+        const RemoteFiles::Listing data = RemoteFiles::parseListing("/data/data", testutil::fixture("android8_toybox073/ls_data_data.txt"));
+        QVERIFY(data.unreadable);
+        QVERIFY(data.entries.isEmpty());
+        QVERIFY(data.error.isEmpty());
+        const RemoteFiles::Listing missing = RemoteFiles::parseListing("/nope", testutil::fixture("android8_toybox073/ls_missing.txt"));
+        QCOMPARE(missing.error, QString("No such file or directory"));
+        // read as the app: the run-as line first, the lines with \r of an old adb
+        const RemoteFiles::Listing app = RemoteFiles::parseListing("/data/data/com.example.app",
+            "__APM_RUNAS__\r\n__APM_LS__\r\ndirectory|4096|1|drwxrwx--x|u0_a99|u0_a99|files\r\n__APM_END__\r\n");
+        QVERIFY(app.asApp);
+        QCOMPARE(app.entries.size(), 1);
+        QCOMPARE(app.entries.at(0).name, QString("files"));
+        QVERIFY(app.entries.at(0).dir);
+        QCOMPARE(RemoteFiles::parseListing("/x", "").error, QString("No answer from the device"));
+        // adb's own trouble is told whole, not as if the folder were missing
+        QCOMPARE(RemoteFiles::parseListing("/x", "adb: Cannot mkdir '/home/me/.android': No such file or directory\n").error,
+                 QString("adb: Cannot mkdir '/home/me/.android': No such file or directory"));
+    }
+
+    // the listing command in a real sh, on names that try to break it: quotes, '|', spaces, a leading dash,
+    // a command substitution, hidden files, links to a folder, a file and nowhere
+    void remoteListingInSh()
+    {
+        QTemporaryDir tmp;
+        QVERIFY(tmp.isValid());
+        QDir dir(tmp.path());
+        const auto write = [&dir](const QString &name, const QByteArray &bytes)
+        {
+            QFile file(dir.filePath(name));
+            QVERIFY(file.open(QIODevice::WriteOnly));
+            file.write(bytes);
+        };
+        write("plain.txt", "12345");
+        write("it's a|b c", "x");
+        write("-dash", "");
+        write(".hidden", "hh");
+        write("$(touch pwned)", "1");
+        QVERIFY(dir.mkdir("folder"));
+        QVERIFY(QFile::link("folder", dir.filePath("tofolder")));
+        QVERIFY(QFile::link("plain.txt", dir.filePath("tofile")));
+        QVERIFY(QFile::link("nowhere", dir.filePath("broken")));
+        const RemoteFiles::Listing listing = RemoteFiles::parseListing(tmp.path(), runSh(RemoteFiles::listCommand(tmp.path())));
+        QVERIFY2(listing.error.isEmpty(), qPrintable(listing.error));
+        QMap<QString, RemoteFiles::Entry> byName;
+        for (const RemoteFiles::Entry &e : listing.entries)
+            byName.insert(e.name, e);
+        QCOMPARE(QStringList(byName.keys()), QStringList({"$(touch pwned)", "-dash", ".hidden", "broken", "folder", "it's a|b c", "plain.txt", "tofile", "tofolder"}));
+        QCOMPARE(byName["plain.txt"].size, 5);
+        QCOMPARE(byName["it's a|b c"].size, 1);
+        QVERIFY(byName["folder"].dir && !byName["folder"].link);
+        QVERIFY(byName["tofolder"].dir && byName["tofolder"].link);
+        QCOMPARE(byName["tofolder"].target, QString("folder"));
+        QVERIFY(!byName["tofile"].dir && byName["tofile"].link);
+        QVERIFY(byName["broken"].link && !byName["broken"].dir);
+        QVERIFY(!QFile::exists(dir.filePath("pwned")));
+        QVERIFY(!QFile::exists("pwned"));
+        // a folder that is not there, and an empty one
+        QVERIFY(!RemoteFiles::parseListing("/x", runSh(RemoteFiles::listCommand(tmp.path() + "/none"))).error.isEmpty());
+        const RemoteFiles::Listing empty = RemoteFiles::parseListing("/x", runSh(RemoteFiles::listCommand(tmp.path() + "/folder")));
+        QVERIFY(empty.error.isEmpty());
+        QVERIFY(empty.entries.isEmpty());
+    }
+
+    // delete, rename, new folder in a real sh; "/" is never deleted
+    void remoteCommandsInSh()
+    {
+        QTemporaryDir tmp;
+        QVERIFY(tmp.isValid());
+        const QString odd = tmp.path() + "/it's a $(x)";
+        QCOMPARE(RemoteFiles::commandError(runSh(RemoteFiles::makeFolderCommand(odd))), QString());
+        QVERIFY(QFileInfo(odd).isDir());
+        QVERIFY(!RemoteFiles::commandError(runSh(RemoteFiles::makeFolderCommand(odd))).isEmpty());
+        const QString renamed = tmp.path() + "/-renamed";
+        QCOMPARE(RemoteFiles::commandError(runSh(RemoteFiles::renameCommand(odd, renamed))), QString());
+        QVERIFY(QFileInfo(renamed).isDir());
+        QVERIFY(QDir().mkpath(renamed + "/inside/deeper"));
+        QCOMPARE(RemoteFiles::commandError(runSh(RemoteFiles::removeCommand({renamed}))), QString());
+        QVERIFY(!QFileInfo::exists(renamed));
+        QCOMPARE(RemoteFiles::removeCommand({"/sdcard/x", "/sdcard/.."}), QString());
+        QCOMPARE(RemoteFiles::removeCommand({}), QString());
+        QCOMPARE(RemoteFiles::commandError("rm: /system/x: Read-only file system\n__APM_RC__ 1\n"), QString("Read-only file system"));
+        QCOMPARE(RemoteFiles::commandError("__APM_RUNAS__\n__APM_RC__ 0\n"), QString());
+        QCOMPARE(RemoteFiles::commandError("__APM_RC__ 2\n"), QString("It ended with code 2"));
+        QCOMPARE(RemoteFiles::commandError("error: device offline"), QString("error: device offline"));
+    }
+
+    // adb's arguments for copies: paths stay one argument each; through run-as or su the bytes only
+    void transferArguments()
+    {
+        QCOMPARE(FileTransfer::pullArguments("SER", "/sdcard/a b.txt", "/home/me/a b.txt"),
+                 QStringList({"-s", "SER", "pull", "/sdcard/a b.txt", "/home/me/a b.txt"}));
+        QCOMPARE(FileTransfer::pushArguments("SER", "/home/me/x y", "/sdcard/Download"),
+                 QStringList({"-s", "SER", "push", "/home/me/x y", "/sdcard/Download/"}));
+        QCOMPARE(FileTransfer::catArguments("SER", "/data/data/com.example.app/it's", FileTransfer::Access::App, "com.example.app"),
+                 QStringList({"-s", "SER", "exec-out", "run-as 'com.example.app' cat '/data/data/com.example.app/it'\\''s' 2>/dev/null"}));
+        QCOMPARE(FileTransfer::catArguments("SER", "/data/x", FileTransfer::Access::Root, QString()).last(),
+                 ProcessActions::asRoot("cat '/data/x'") + " 2>/dev/null");
+        QCOMPARE(FileTransfer::adbError("adb: error: failed to stat remote object '/x': No such file or directory\n", 1),
+                 QString("failed to stat remote object '/x': No such file or directory"));
+        QCOMPARE(FileTransfer::adbError("", 1), QString("adb ended with code 1"));
+    }
+
+    // a copy through run-as or su: exec-out tells no exit code, the listed size tells whether all came;
+    // what came short is not left behind
+    void transferThroughCat()
+    {
+        QTemporaryDir tmp;
+        QVERIFY(tmp.isValid());
+        // a stand-in adb: exec-out sends "12345" whatever is asked
+        const QString adb = tmp.path() + "/adb";
+        QFile script(adb);
+        QVERIFY(script.open(QIODevice::WriteOnly));
+        script.write("#!/bin/sh\n[ \"$3\" = exec-out ] && printf 12345\n");
+        script.close();
+        script.setPermissions(script.permissions() | QFileDevice::ExeOwner);
+        FileTransfer transfer;
+        QSignalSpy done(&transfer, &FileTransfer::finished);
+        FileTransfer::Item whole{"/data/data/com.example.app/files/a.txt", tmp.path() + "/a.txt", 5};
+        FileTransfer::Item cut{"/data/data/com.example.app/files/big.bin", tmp.path() + "/big.bin", 9};
+        transfer.pull(adb, "SER", {whole, cut}, FileTransfer::Access::App, "com.example.app");
+        QVERIFY(transfer.isRunning());
+        QVERIFY(done.wait(5000));
+        QCOMPARE(done.first().at(0).toInt(), 1);
+        QCOMPARE(done.first().at(1).toStringList(), QStringList({"big.bin: 5 of 9 bytes came"}));
+        QFile a(tmp.path() + "/a.txt");
+        QVERIFY(a.open(QIODevice::ReadOnly));
+        QCOMPARE(a.readAll(), QByteArray("12345"));
+        QVERIFY(!QFileInfo::exists(tmp.path() + "/big.bin"));
+        QVERIFY(!transfer.isRunning());
+    }
+
+    // the device's screen: screencap's PNG, screenrecord into /data/local/tmp, stopped with Ctrl+C
+    void screenCommands()
+    {
+        QCOMPARE(ScreenCapture::screenshotArguments("SER"), QStringList({"-s", "SER", "exec-out", "screencap -p"}));
+        const QString remote = ScreenCapture::remotePath(1764670000123);
+        QCOMPARE(remote, QString("/data/local/tmp/apm_screen_1764670000123.mp4"));
+        QCOMPARE(ScreenCapture::recordCommand(remote, 30), "screenrecord --time-limit 30 '" + remote + "'");
+        // screenrecord's own limit
+        QVERIFY(ScreenCapture::recordCommand(remote, 500).contains("--time-limit 180 "));
+        QVERIFY(ScreenCapture::recordCommand(remote, 0).contains("--time-limit 1 "));
+        QCOMPARE(ScreenCapture::removeCommand(remote), "rm -f '" + remote + "'");
+        // the pattern pkill gets, as the device's sh hands it over
+        QProcess sh;
+        sh.start("/bin/sh", {"-c", "pkill() { printf '%s' \"$3\"; }; " + ScreenCapture::stopCommand(remote)});
+        QVERIFY(sh.waitForFinished(5000));
+        const QRegularExpression pattern(QString::fromUtf8(sh.readAllStandardOutput()));
+        QVERIFY(pattern.isValid());
+        // this recording, not another one, not the shell that runs pkill (its command line has the pattern)
+        QVERIFY(pattern.match("screenrecord --time-limit 180 " + remote).hasMatch());
+        QVERIFY(!pattern.match("screenrecord --time-limit 180 /data/local/tmp/apm_screen_17646700001234.mp4").hasMatch());
+        QVERIFY(!pattern.match("screenrecord /sdcard/mine.mp4").hasMatch());
+        QVERIFY(!pattern.match("sh -c " + ScreenCapture::stopCommand(remote)).hasMatch());
+        QVERIFY(ScreenCapture::isPng(QByteArray("\x89PNG\r\n\x1a\n\0\0", 10)));
+        QVERIFY(!ScreenCapture::isPng("Error: Unable to get the display\n"));
+    }
+
+    // a picture is kept, a complaint is said and leaves no file
+    void screenshotThroughAdb()
+    {
+        QTemporaryDir tmp;
+        QVERIFY(tmp.isValid());
+        const QString adb = tmp.path() + "/adb";
+        QFile script(adb);
+        QVERIFY(script.open(QIODevice::WriteOnly));
+        script.write("#!/bin/sh\n[ \"$2\" = SER ] && printf '\\211PNG\\r\\n\\032\\npicture' && exit 0\n"
+                     "echo 'Error: Unable to get the display'\n");
+        script.close();
+        script.setPermissions(script.permissions() | QFileDevice::ExeOwner);
+        ScreenCapture capture;
+        QSignalSpy saved(&capture, &ScreenCapture::screenshotSaved);
+        QSignalSpy failed(&capture, &ScreenCapture::failed);
+        capture.screenshot(adb, "SER", tmp.path() + "/shot.png");
+        QVERIFY(capture.isTakingScreenshot());
+        QVERIFY(saved.wait(5000));
+        QCOMPARE(saved.first().at(0).toString(), tmp.path() + "/shot.png");
+        QFile shot(tmp.path() + "/shot.png");
+        QVERIFY(shot.open(QIODevice::ReadOnly));
+        QCOMPARE(shot.readAll(), QByteArray("\x89PNG\r\n\x1a\npicture"));
+        capture.screenshot(adb, "OTHER", tmp.path() + "/no.png");
+        QVERIFY(failed.wait(5000));
+        QCOMPARE(failed.first().at(0).toString(), QString("Error: Unable to get the display"));
+        QVERIFY(!QFileInfo::exists(tmp.path() + "/no.png"));
+        QCOMPARE(saved.size(), 1);
     }
 };
 

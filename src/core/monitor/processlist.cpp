@@ -1,9 +1,9 @@
 /* Author: Yuriy Kuzin
  */
 #include "processlist.h"
+#include "apmlog.h"
 
 #include <QHash>
-#include <QTextStream>
 #include "parsers.h"
 
 ProcessList::ProcessList(AdbClient *adbClient, const DeviceSession *deviceSession, QObject *parent)
@@ -55,10 +55,9 @@ QString ProcessList::topOnce() const
  */
 void ProcessList::refresh()
 {
-    QTextStream cout(stdout);
     QString command = "-s " + session->serial + " shell " + topOnce();
-    cout << "topversion:" << session->topVersion << ";" << Qt::endl;
-    cout << command << Qt::endl;
+    qCDebug(lcAdb).noquote() << "topversion:" << session->topVersion << ";";
+    qCDebug(lcAdb).noquote() << command;
     //top takes a second or more: without blocking the window
     if (refreshing)
         {

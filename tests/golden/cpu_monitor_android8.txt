@@ -13,13 +13,13 @@ H | [Core] | [Online] | [Load %] | [User %] | [System %] | [IO wait %] | [MHz] |
 after the second:
 columns=10 rows=9
 H | [Core] | [Online] | [Load %] | [User %] | [System %] | [IO wait %] | [MHz] | [Min MHz] | [Max MHz] | [Governor]
-0 | s:All | s:6/8 | s:8.1 | s:3.7 | s:4.4 | s:0 | s: | s: | s: | s:
-1 | s:cpu0 | s:yes | s:6.7 | s:0.8 | s:5.9 | s:0 | s:442 | s:442 | s:1586 | s:interactive
-2 | s:cpu1 | s:yes | s:1.7 | s:0.3 | s:1.4 | s:0 | s:442 | s:442 | s:1586 | s:interactive
-3 | s:cpu2 | s:yes | s:1.1 | s:0.6 | s:0.6 | s:0 | s:442 | s:442 | s:1586 | s:interactive
-4 | s:cpu3 | s:yes | s:4.3 | s:1.1 | s:3.1 | s:0 | s:442 | s:442 | s:1586 | s:interactive
-5 | s:cpu4 | s:yes | s:19.2 | s:11.2 | s:8 | s:0 | s:936 | s:728 | s:2600 | s:interactive
-6 | s:cpu5 | s:yes | s:15.8 | s:8.2 | s:7.6 | s:0 | s:936 | s:728 | s:2600 | s:interactive
+0 | s:All | s:6/8 | d:8.1 | d:3.7 | d:4.4 | d:0 | s: | s: | s: | s:
+1 | s:cpu0 | s:yes | d:6.7 | d:0.8 | d:5.9 | d:0 | s:442 | s:442 | s:1586 | s:interactive
+2 | s:cpu1 | s:yes | d:1.7 | d:0.3 | d:1.4 | d:0 | s:442 | s:442 | s:1586 | s:interactive
+3 | s:cpu2 | s:yes | d:1.1 | d:0.6 | d:0.6 | d:0 | s:442 | s:442 | s:1586 | s:interactive
+4 | s:cpu3 | s:yes | d:4.3 | d:1.1 | d:3.1 | d:0 | s:442 | s:442 | s:1586 | s:interactive
+5 | s:cpu4 | s:yes | d:19.2 | d:11.2 | d:8 | d:0 | s:936 | s:728 | s:2600 | s:interactive
+6 | s:cpu5 | s:yes | d:15.8 | d:8.2 | d:7.6 | d:0 | s:936 | s:728 | s:2600 | s:interactive
 7 | s:cpu6 | s:no | s: | s: | s: | s: | s: | s: | s: | s:
 8 | s:cpu7 | s:no | s: | s: | s: | s: | s: | s: | s: | s:
 headers: Time,CPU %,CPU user %,CPU system %,CPU iowait %,cpu0 %,cpu1 %,cpu2 %,cpu3 %,cpu4 %,cpu5 %,cpu6 %,cpu7 %,cpu0 MHz,cpu1 MHz,cpu2 MHz,cpu3 MHz,cpu4 MHz,cpu5 MHz,cpu6 MHz,cpu7 MHz
@@ -34,11 +34,11 @@ H | [Core] | [Online] | [Load %] | [User %] | [System %] | [IO wait %] | [MHz] |
 2 | s:cpu1 | s:yes | s: | s: | s: | s: | s:1094 | s:300 | s:2419 | s:schedutil
 columns=2 rows=5
 H | [Sensor] | [°C]
-0 | s:battery | s:41.5
-1 | s:skin-therm | s:38
-2 | s:tsens_tz_sensor | s:52.1
-3 | s:tsens_tz_sensor_2 | s:53.6
-4 | s:pa therm | s:39.5
+0 | s:battery | d:41.5
+1 | s:skin-therm | d:38
+2 | s:tsens_tz_sensor | d:52.1
+3 | s:tsens_tz_sensor_2 | d:53.6
+4 | s:pa therm | d:39.5
 headers: Time,CPU %,CPU user %,CPU system %,CPU iowait %,cpu0 %,cpu1 %,cpu0 MHz,cpu1 MHz,battery C,skin-therm C,tsens_tz_sensor C,tsens_tz_sensor_2 C,pa_therm C
 line:    2026-11-29 10:00:04.000,-1,-1,-1,-1,-1,-1,1804.8,1094.4,41.5,38,52.1,53.6,39.5
 chart rules: {"charts":[{"chart":"CPU","description":"","graphs":[{"name":"Total","rule":"CPU %"},{"name":"User","rule":"CPU user %"},{"name":"System","rule":"CPU system %"},{"name":"IO wait","rule":"CPU iowait %"}],"legend":"CPU load of the device","vaxislabel":"percents %"},{"chart":"Cores","description":"","graphs":[{"name":"cpu0","rule":"cpu0 %"},{"name":"cpu1","rule":"cpu1 %"}],"legend":"Load of each core","vaxislabel":"percents %"},{"chart":"Frequency","description":"","graphs":[{"name":"cpu0","rule":"cpu0 MHz"},{"name":"cpu1","rule":"cpu1 MHz"}],"legend":"Frequency of each core","vaxislabel":"MHz"},{"chart":"Temperature","description":"","graphs":[{"name":"battery","rule":"battery C"},{"name":"skin-therm","rule":"skin-therm C"},{"name":"tsens_tz_sensor","rule":"tsens_tz_sensor C"},{"name":"tsens_tz_sensor_2","rule":"tsens_tz_sensor_2 C"},{"name":"pa_therm","rule":"pa_therm C"}],"legend":"Temperatures","vaxislabel":"°C"}]}

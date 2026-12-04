@@ -63,7 +63,9 @@ public:
     static Release parse(const QByteArray &json);
 
     // Asks for the latest release; one of the signals follows.
+    //one question at a time: asked again while it runs, the answer coming serves both
     void check();
+    bool isChecking() const { return m_checking; }
 
 signals:
     void newer(const ReleaseCheck::Release &release);
@@ -72,6 +74,7 @@ signals:
 
 private:
     QNetworkAccessManager *m_network{nullptr};
+    bool m_checking{false};
 };
 
 #endif // RELEASECHECK_H

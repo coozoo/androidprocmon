@@ -68,6 +68,72 @@
     </message>
 </context>
 <context>
+    <name>AppActions</name>
+    <message>
+        <source>A newer version of the app is installed.</source>
+        <translation>Встановлено новішу версію застосунку.</translation>
+    </message>
+    <message>
+        <source>The installed app is signed with another key: uninstall it first (its data goes with it).</source>
+        <translation>Встановлений застосунок підписано іншим ключем: спершу видаліть його (його дані теж зникнуть).</translation>
+    </message>
+    <message>
+        <source>The app is installed already.</source>
+        <translation>Застосунок уже встановлено.</translation>
+    </message>
+    <message>
+        <source>Not enough free space on the device.</source>
+        <translation>На пристрої недостатньо вільного місця.</translation>
+    </message>
+    <message>
+        <source>The app needs a newer Android.</source>
+        <translation>Застосунку потрібен новіший Android.</translation>
+    </message>
+    <message>
+        <source>The app is built for another processor (ABI).</source>
+        <translation>Застосунок зібрано для іншого процесора (ABI).</translation>
+    </message>
+    <message>
+        <source>A test-only build (android:testOnly): it installs only with adb install -t.</source>
+        <translation>Тестова збірка (android:testOnly): встановлюється лише через adb install -t.</translation>
+    </message>
+    <message>
+        <source>The phone refused: allow installing over USB in its developer options (Xiaomi: &quot;Install via USB&quot;), or confirm on the screen.</source>
+        <translation>Телефон відмовив: дозвольте встановлення через USB у параметрах розробника (Xiaomi: «Install via USB») або підтвердьте на екрані.</translation>
+    </message>
+    <message>
+        <source>Play Protect (or another verifier) refused the app.</source>
+        <translation>Play Protect (або інший перевіряльник) не пропустив застосунок.</translation>
+    </message>
+    <message>
+        <source>The APK is not signed.</source>
+        <translation>APK не підписано.</translation>
+    </message>
+    <message>
+        <source>Not an APK.</source>
+        <translation>Це не APK.</translation>
+    </message>
+    <message>
+        <source>The APK is damaged or incomplete.</source>
+        <translation>APK пошкоджений або неповний.</translation>
+    </message>
+    <message>
+        <source>The app comes in several APKs (splits): this is only one of them.</source>
+        <translation>Застосунок складається з кількох APK (splits): це лише один із них.</translation>
+    </message>
+    <message>
+        <source>adb ended with code %1</source>
+        <translation>adb завершився з кодом %1</translation>
+    </message>
+</context>
+<context>
+    <name>AppInstaller</name>
+    <message>
+        <source>adb did not start: %1</source>
+        <translation>adb не запустився: %1</translation>
+    </message>
+</context>
+<context>
     <name>ChartRulesFile</name>
     <message>
         <source>%1 at character %2</source>
@@ -343,6 +409,14 @@
         <translation>Немає такої теки (або її не прочитати: може знадобитися root)</translation>
     </message>
     <message numerus="yes">
+        <source>Watching %n folder(s) as %1 (run-as)</source>
+        <translation>
+            <numerusform>Відстежується %n тека від імені %1 (run-as)</numerusform>
+            <numerusform>Відстежуються %n теки від імені %1 (run-as)</numerusform>
+            <numerusform>Відстежується %n тек від імені %1 (run-as)</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
         <source>Watching %n folder(s)</source>
         <translation>
             <numerusform>Відстежується %n тека</numerusform>
@@ -351,8 +425,16 @@
         </translation>
     </message>
     <message>
+        <source>as %1 (run-as)</source>
+        <translation>від імені %1 (run-as)</translation>
+    </message>
+    <message>
         <source>(another user&apos;s process: root is needed)</source>
         <translation>(процес іншого користувача: потрібен root)</translation>
+    </message>
+    <message>
+        <source>(the app is not debuggable: root is needed)</source>
+        <translation>(застосунок не debuggable: потрібен root)</translation>
     </message>
     <message>
         <source>%1: reads %2 (from storage %3), writes %4 (to storage %5)</source>
@@ -365,6 +447,297 @@
     <message>
         <source>No process with that name (it starts to be watched when it runs)</source>
         <translation>Немає процесу з такою назвою (відстеження почнеться, коли він запуститься)</translation>
+    </message>
+</context>
+<context>
+    <name>FileBrowserView</name>
+    <message>
+        <source>The folder above (Backspace)</source>
+        <translation>Тека вище (Backspace)</translation>
+    </message>
+    <message>
+        <source>Read the folder again (F5)</source>
+        <translation>Прочитати теку ще раз (F5)</translation>
+    </message>
+    <message>
+        <source>Shared storage; the arrow: other places</source>
+        <translation>Спільне сховище; стрілка: інші місця</translation>
+    </message>
+    <message>
+        <source>Shared storage</source>
+        <translation>Спільне сховище</translation>
+    </message>
+    <message>
+        <source>Downloads</source>
+        <translation>Завантаження</translation>
+    </message>
+    <message>
+        <source>Camera</source>
+        <translation>Камера</translation>
+    </message>
+    <message>
+        <source>Temporary (adb&apos;s own)</source>
+        <translation>Тимчасова (власна тека adb)</translation>
+    </message>
+    <message>
+        <source>Root of the device</source>
+        <translation>Корінь пристрою</translation>
+    </message>
+    <message>
+        <source>The folder on the device; type one and press Enter</source>
+        <translation>Тека на пристрої; введіть шлях і натисніть Enter</translation>
+    </message>
+    <message>
+        <source>Root</source>
+        <translation>Root</translation>
+    </message>
+    <message>
+        <source>Read and change everything as root (su; a rooted device).
+Without it an app&apos;s own folder (/data/data/&lt;package&gt;) is read as the app when it is debuggable.</source>
+        <translation>Читати й змінювати все як root (su; пристрій з root).
+Без нього власна тека застосунку (/data/data/&lt;package&gt;) читається від його імені, якщо він debuggable.</translation>
+    </message>
+    <message>
+        <source>Pull...</source>
+        <translation>На комп&apos;ютер...</translation>
+    </message>
+    <message>
+        <source>Copy the chosen files and folders to the computer</source>
+        <translation>Скопіювати вибрані файли й теки на комп&apos;ютер</translation>
+    </message>
+    <message>
+        <source>Push...</source>
+        <translation>На пристрій...</translation>
+    </message>
+    <message>
+        <source>Copy files of the computer into this folder (or drop them on the list)</source>
+        <translation>Скопіювати файли з комп&apos;ютера в цю теку (або перетягніть їх на список)</translation>
+    </message>
+    <message>
+        <source>New folder here</source>
+        <translation>Нова тека тут</translation>
+    </message>
+    <message>
+        <source>Stop copying (what is copied stays)</source>
+        <translation>Зупинити копіювання (скопійоване лишається)</translation>
+    </message>
+    <message>
+        <source>Name</source>
+        <translation>Назва</translation>
+    </message>
+    <message>
+        <source>Size</source>
+        <translation>Розмір</translation>
+    </message>
+    <message>
+        <source>Modified</source>
+        <translation>Змінено</translation>
+    </message>
+    <message>
+        <source>Permissions</source>
+        <translation>Права</translation>
+    </message>
+    <message>
+        <source>Owner</source>
+        <translation>Власник</translation>
+    </message>
+    <message>
+        <source>adb push writes as the shell: push into /sdcard or /data/local/tmp, then move it in the console</source>
+        <translation>adb push пише від імені shell: надішліть у /sdcard або /data/local/tmp, а потім перемістіть у консолі</translation>
+    </message>
+    <message>
+        <source>No device</source>
+        <translation>Немає пристрою</translation>
+    </message>
+    <message>
+        <source>Reading %1...</source>
+        <translation>Читання %1...</translation>
+    </message>
+    <message>
+        <source> (the app is not debuggable: root is needed)</source>
+        <translation> (застосунок не debuggable: потрібен root)</translation>
+    </message>
+    <message>
+        <source>Can&apos;t open %1: %2</source>
+        <translation>Не вдається відкрити %1: %2</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n item(s)</source>
+        <translation>
+            <numerusform>%n елемент</numerusform>
+            <numerusform>%n елементи</numerusform>
+            <numerusform>%n елементів</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>, read as %1 (run-as)</source>
+        <translation>, прочитано від імені %1 (run-as)</translation>
+    </message>
+    <message>
+        <source>, read as root</source>
+        <translation>, прочитано як root</translation>
+    </message>
+    <message>
+        <source>Its names can&apos;t be read (Permission denied)</source>
+        <translation>Її вміст не прочитати (Permission denied)</translation>
+    </message>
+    <message>
+        <source>; root can</source>
+        <translation>; root може</translation>
+    </message>
+    <message>
+        <source>Open</source>
+        <translation>Відкрити</translation>
+    </message>
+    <message>
+        <source>Rename...</source>
+        <translation>Перейменувати...</translation>
+    </message>
+    <message>
+        <source>Delete...</source>
+        <translation>Видалити...</translation>
+    </message>
+    <message>
+        <source>Copy path</source>
+        <translation>Копіювати шлях</translation>
+    </message>
+    <message>
+        <source>New folder...</source>
+        <translation>Нова тека...</translation>
+    </message>
+    <message>
+        <source>Watch file activity in %1</source>
+        <translation>Стежити за активністю файлів у %1</translation>
+    </message>
+    <message>
+        <source>Pull into</source>
+        <translation>Скопіювати в</translation>
+    </message>
+    <message>
+        <source>Pull</source>
+        <translation>Копіювання з пристрою</translation>
+    </message>
+    <message>
+        <source>%1 already has %2.
+Replace?</source>
+        <translation>У %1 вже є %2.
+Замінити?</translation>
+    </message>
+    <message>
+        <source>Folders can be pulled only where the shell can read them (not through run-as or root)</source>
+        <translation>Теки можна скопіювати лише там, де їх читає shell (не через run-as чи root)</translation>
+    </message>
+    <message>
+        <source>Folders left out (only files through run-as or root): %1</source>
+        <translation>Теки пропущено (через run-as чи root лише файли): %1</translation>
+    </message>
+    <message>
+        <source>Push into %1</source>
+        <translation>Надіслати в %1</translation>
+    </message>
+    <message>
+        <source>Push</source>
+        <translation>Надсилання на пристрій</translation>
+    </message>
+    <message>
+        <source>Pushing %1 of %2: %3</source>
+        <translation>Надсилання %1 з %2: %3</translation>
+    </message>
+    <message>
+        <source>Pulling %1 of %2: %3</source>
+        <translation>Копіювання %1 з %2: %3</translation>
+    </message>
+    <message numerus="yes">
+        <source>Pushed %n file(s)</source>
+        <translation>
+            <numerusform>Надіслано %n файл</numerusform>
+            <numerusform>Надіслано %n файли</numerusform>
+            <numerusform>Надіслано %n файлів</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>Pulled %n item(s)</source>
+        <translation>
+            <numerusform>Скопійовано %n елемент</numerusform>
+            <numerusform>Скопійовано %n елементи</numerusform>
+            <numerusform>Скопійовано %n елементів</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>not copied: %1</source>
+        <translation>не скопійовано: %1</translation>
+    </message>
+    <message>
+        <source>Pulled into %1</source>
+        <translation>Скопійовано в %1</translation>
+    </message>
+    <message>
+        <source>Failed: %1</source>
+        <translation>Не вдалося: %1</translation>
+    </message>
+    <message>
+        <source>Rename</source>
+        <translation>Перейменування</translation>
+    </message>
+    <message>
+        <source>New name:</source>
+        <translation>Нова назва:</translation>
+    </message>
+    <message>
+        <source>Not a name: %1</source>
+        <translation>Неприпустима назва: %1</translation>
+    </message>
+    <message>
+        <source>%1 is already there</source>
+        <translation>%1 уже є</translation>
+    </message>
+    <message>
+        <source>Renamed %1 to %2</source>
+        <translation>%1 перейменовано на %2</translation>
+    </message>
+    <message>
+        <source>New folder</source>
+        <translation>Нова тека</translation>
+    </message>
+    <message>
+        <source>Name:</source>
+        <translation>Назва:</translation>
+    </message>
+    <message>
+        <source>Made %1</source>
+        <translation>Створено %1</translation>
+    </message>
+    <message numerus="yes">
+        <source>and %n more</source>
+        <translation>
+            <numerusform>і ще %n</numerusform>
+            <numerusform>і ще %n</numerusform>
+            <numerusform>і ще %n</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Delete from %1 on the device, folders with all in them?
+
+%2
+
+This can&apos;t be undone.</source>
+        <translation>Видалити з %1 на пристрої (теки з усім вмістом)?
+
+%2
+
+Це не можна скасувати.</translation>
+    </message>
+    <message>
+        <source>Delete</source>
+        <translation>Видалення</translation>
+    </message>
+    <message numerus="yes">
+        <source>Deleted %n item(s)</source>
+        <translation>
+            <numerusform>Видалено %n елемент</numerusform>
+            <numerusform>Видалено %n елементи</numerusform>
+            <numerusform>Видалено %n елементів</numerusform>
+        </translation>
     </message>
 </context>
 <context>
@@ -431,6 +804,29 @@
     </message>
 </context>
 <context>
+    <name>FileTransfer</name>
+    <message>
+        <source>adb stopped</source>
+        <translation>adb зупинено</translation>
+    </message>
+    <message>
+        <source>adb ended with code %1</source>
+        <translation>adb завершився з кодом %1</translation>
+    </message>
+    <message>
+        <source>adb did not start: %1</source>
+        <translation>adb не запустився: %1</translation>
+    </message>
+    <message>
+        <source>nothing came (the app or root can&apos;t read it?)</source>
+        <translation>нічого не прийшло (застосунок чи root не може це прочитати?)</translation>
+    </message>
+    <message>
+        <source>%1 of %2 bytes came</source>
+        <translation>прийшло %1 з %2 байтів</translation>
+    </message>
+</context>
+<context>
     <name>FilesView</name>
     <message>
         <source>File activity</source>
@@ -443,10 +839,6 @@
     <message>
         <source>Disk I/O</source>
         <translation>Ввід-вивід диска</translation>
-    </message>
-    <message>
-        <source>App storage</source>
-        <translation>Сховище застосунків</translation>
     </message>
     <message>
         <source>Folder</source>
@@ -481,10 +873,6 @@ Process: the files it has open (another app&apos;s needs root)</source>
     <message>
         <source>As root</source>
         <translation>Від root</translation>
-    </message>
-    <message>
-        <source>With su (rooted devices): apps&apos; own folders (/data/data/...) and other apps&apos; open files</source>
-        <translation>Через su (пристрої з root): власні теки застосунків (/data/data/...) і відкриті файли інших застосунків</translation>
     </message>
     <message>
         <source>Start</source>
@@ -523,16 +911,48 @@ Process: the files it has open (another app&apos;s needs root)</source>
         <translation>Тека на пристрої</translation>
     </message>
     <message>
-        <source>An app&apos;s own folder: /sdcard/Android/data/&lt;package&gt; (no root), /data/data/&lt;package&gt; (root)</source>
-        <translation>Власна тека застосунку: /sdcard/Android/data/&lt;пакет&gt; (без root), /data/data/&lt;пакет&gt; (root)</translation>
-    </message>
-    <message>
         <source>Process name (or &quot;Open files...&quot; in the process list)</source>
         <translation>Назва процесу (або «Відкриті файли...» у списку процесів)</translation>
     </message>
     <message>
-        <source>Every process with this name; a restarted app is found again</source>
-        <translation>Кожен процес з цією назвою; перезапущений застосунок знаходиться знову</translation>
+        <source>Apps</source>
+        <translation>Застосунки</translation>
+    </message>
+    <message>
+        <source>&lt;b&gt;%1&lt;/b&gt; is a part of the system of %2.&lt;br&gt;&lt;br&gt;It is removed for the phone&apos;s user (pm uninstall --user 0) and its data goes; its copy in the system stays, so &quot;Restore system app...&quot; (or a factory reset) brings it back.&lt;br&gt;&lt;br&gt;Without some parts of the system the phone can misbehave or not start: remove only what you know.</source>
+        <translation>&lt;b&gt;%1&lt;/b&gt; — частина системи %2.&lt;br&gt;&lt;br&gt;Його буде видалено для користувача телефона (pm uninstall --user 0), а його дані зникнуть; його копія в системі лишається, тож &quot;Відновити системний застосунок...&quot; (або скидання до заводських налаштувань) поверне його.&lt;br&gt;&lt;br&gt;Без деяких частин системи телефон може працювати неправильно або не запуститися: видаляйте лише те, що знаєте.</translation>
+    </message>
+    <message>
+        <source>&lt;b&gt;%1&lt;/b&gt; is uninstalled from %2 (pm uninstall).&lt;br&gt;&lt;br&gt;Its data goes with it.</source>
+        <translation>&lt;b&gt;%1&lt;/b&gt; буде видалено з %2 (pm uninstall).&lt;br&gt;&lt;br&gt;Його дані зникнуть разом із ним.</translation>
+    </message>
+    <message>
+        <source>Yes, uninstall %1</source>
+        <translation>Так, видалити %1</translation>
+    </message>
+    <message>
+        <source>Uninstall</source>
+        <translation>Видалити</translation>
+    </message>
+    <message>
+        <source>Browse</source>
+        <translation>Огляд</translation>
+    </message>
+    <message>
+        <source>With su (rooted devices): apps&apos; own folders (/data/data/...) and other apps&apos; open files.
+Without it a debuggable app&apos;s are read as the app (run-as)</source>
+        <translation>Через su (пристрої з root): власні теки застосунків (/data/data/...) та відкриті файли інших застосунків.
+Без нього файли debuggable застосунку читаються від його імені (run-as)</translation>
+    </message>
+    <message>
+        <source>An app&apos;s own folder: /sdcard/Android/data/&lt;package&gt; (no root), /data/data/&lt;package&gt; (root, or run-as for a debuggable app)</source>
+        <translation>Власна тека застосунку: /sdcard/Android/data/&lt;package&gt; (без root), /data/data/&lt;package&gt; (root або run-as для debuggable застосунку)</translation>
+    </message>
+    <message>
+        <source>Every process with this name; a restarted app is found again.
+Without root only the shell&apos;s own processes and debuggable apps (run-as) can be read</source>
+        <translation>Усі процеси з цією назвою; перезапущений застосунок знаходиться знову.
+Без root можна читати лише власні процеси shell та debuggable застосунки (run-as)</translation>
     </message>
     <message>
         <source>What to watch?</source>
@@ -615,6 +1035,24 @@ Process: the files it has open (another app&apos;s needs root)</source>
         <translation>dumpsys diskstats: розміри, які Android порахував востаннє (він рахує їх час від часу, а не одразу)</translation>
     </message>
     <message>
+        <source>Install APK...</source>
+        <translation>Встановити APK...</translation>
+    </message>
+    <message>
+        <source>Install an APK from this computer (adb install; an installed app keeps its data).
+An APK dropped on the list is installed too</source>
+        <translation>Встановити APK з цього комп&apos;ютера (adb install; встановлений застосунок зберігає свої дані).
+APK, перетягнутий на список, теж встановлюється</translation>
+    </message>
+    <message>
+        <source>Restore system app...</source>
+        <translation>Відновити системний застосунок...</translation>
+    </message>
+    <message>
+        <source>A system app uninstalled for the phone&apos;s user back (cmd package install-existing)</source>
+        <translation>Повернути системний застосунок, видалений для користувача телефона (cmd package install-existing)</translation>
+    </message>
+    <message>
         <source>Filter: a part of the package</source>
         <translation>Фільтр: частина назви пакета</translation>
     </message>
@@ -639,8 +1077,150 @@ Process: the files it has open (another app&apos;s needs root)</source>
         <translation>Усього</translation>
     </message>
     <message>
+        <source>User</source>
+        <translation>Користувача</translation>
+    </message>
+    <message>
+        <source>System</source>
+        <translation>Системний</translation>
+    </message>
+    <message>
         <source>No answer: %1</source>
         <translation>Немає відповіді: %1</translation>
+    </message>
+    <message>
+        <source>Install an APK</source>
+        <translation>Встановлення APK</translation>
+    </message>
+    <message>
+        <source>Android apps (*.apk)</source>
+        <translation>Застосунки Android (*.apk)</translation>
+    </message>
+    <message>
+        <source>No device to install to</source>
+        <translation>Немає пристрою, на який встановлювати</translation>
+    </message>
+    <message>
+        <source>Another APK is being installed: wait for it</source>
+        <translation>Уже встановлюється інший APK: дочекайтеся його</translation>
+    </message>
+    <message>
+        <source>Installing %1 on %2... (the phone may ask to confirm)</source>
+        <translation>Встановлення %1 на %2... (телефон може попросити підтвердження)</translation>
+    </message>
+    <message>
+        <source>Installed %1</source>
+        <translation>%1 встановлено</translation>
+    </message>
+    <message>
+        <source>%1 not installed: %2</source>
+        <translation>%1 не встановлено: %2</translation>
+    </message>
+    <message>
+        <source>Install an older version</source>
+        <translation>Встановлення старішої версії</translation>
+    </message>
+    <message>
+        <source>A newer version of this app is installed.
+Install %1 over it anyway (adb install -d)?</source>
+        <translation>Встановлено новішу версію цього застосунку.
+Усе одно встановити %1 поверх неї (adb install -d)?</translation>
+    </message>
+    <message>
+        <source>Open files...</source>
+        <translation>Відкриті файли...</translation>
+    </message>
+    <message>
+        <source>The files its processes open and close (File activity; root, or a debuggable app)</source>
+        <translation>Файли, які його процеси відкривають і закривають (Активність файлів; root або debuggable застосунок)</translation>
+    </message>
+    <message>
+        <source>Browse its folder</source>
+        <translation>Переглянути його теку</translation>
+    </message>
+    <message>
+        <source>/data/data/&lt;package&gt; in Browse (root, or a debuggable app)</source>
+        <translation>/data/data/&lt;package&gt; в Огляді (root або debuggable застосунок)</translation>
+    </message>
+    <message>
+        <source>Force-stop</source>
+        <translation>Примусово зупинити</translation>
+    </message>
+    <message>
+        <source>am force-stop: the app and all its processes end</source>
+        <translation>am force-stop: застосунок і всі його процеси завершуються</translation>
+    </message>
+    <message>
+        <source>Uninstall...</source>
+        <translation>Видалити...</translation>
+    </message>
+    <message>
+        <source>pm uninstall: the app and its data go</source>
+        <translation>pm uninstall: застосунок і його дані видаляються</translation>
+    </message>
+    <message>
+        <source>No system app is uninstalled for the phone&apos;s user</source>
+        <translation>Жоден системний застосунок не видалено для користувача телефона</translation>
+    </message>
+    <message>
+        <source>Restore system app</source>
+        <translation>Відновити системний застосунок</translation>
+    </message>
+    <message>
+        <source>Uninstalled for the phone&apos;s user:</source>
+        <translation>Видалені для користувача телефона:</translation>
+    </message>
+    <message>
+        <source>Restoring %1...</source>
+        <translation>Відновлення %1...</translation>
+    </message>
+    <message>
+        <source>Restored %1</source>
+        <translation>Відновлено %1</translation>
+    </message>
+    <message>
+        <source>%1 not restored: %2</source>
+        <translation>%1 не відновлено: %2</translation>
+    </message>
+    <message>
+        <source>Copy package</source>
+        <translation>Копіювати пакет</translation>
+    </message>
+    <message>
+        <source>Uninstall %1</source>
+        <translation>Видалення %1</translation>
+    </message>
+    <message>
+        <source>Uninstalling %1...</source>
+        <translation>Видалення %1...</translation>
+    </message>
+    <message>
+        <source>Force-stopping %1...</source>
+        <translation>Примусова зупинка %1...</translation>
+    </message>
+    <message>
+        <source>A part of the system: removed for the phone&apos;s user, it can be restored</source>
+        <translation>Частина системи: видаляється для користувача телефона, її можна відновити</translation>
+    </message>
+    <message>
+        <source>Uninstalled %1 for the phone&apos;s user (Restore system app... brings it back)</source>
+        <translation>%1 видалено для користувача телефона (&quot;Відновити системний застосунок...&quot; поверне його)</translation>
+    </message>
+    <message>
+        <source>Uninstalled %1</source>
+        <translation>%1 видалено</translation>
+    </message>
+    <message>
+        <source>%1 not uninstalled: %2</source>
+        <translation>%1 не видалено: %2</translation>
+    </message>
+    <message>
+        <source>Force-stopped %1</source>
+        <translation>%1 примусово зупинено</translation>
+    </message>
+    <message>
+        <source>%1: %2</source>
+        <translation>%1: %2</translation>
     </message>
 </context>
 <context>
@@ -798,12 +1378,20 @@ Process: the files it has open (another app&apos;s needs root)</source>
         <translation>Журнал пристрою очищено</translation>
     </message>
     <message>
-        <source>%1 is not running</source>
-        <translation>%1 не запущено</translation>
+        <source>%1 crashed (PID %2)</source>
+        <translation>%1 впав (PID %2)</translation>
     </message>
     <message>
-        <source>%1: PID %2</source>
-        <translation>%1: PID %2</translation>
+        <source>%1 is not responding</source>
+        <translation>%1 не відповідає</translation>
+    </message>
+    <message>
+        <source>%1 is not running; its lines are shown once it starts</source>
+        <translation>%1 не запущено; його рядки з&apos;являться, щойно він запуститься</translation>
+    </message>
+    <message>
+        <source>%1: PID %2; followed when it starts again</source>
+        <translation>%1: PID %2; відстежується й після перезапуску</translation>
     </message>
     <message>
         <source>Not saved: %1</source>
@@ -839,6 +1427,14 @@ Process: the files it has open (another app&apos;s needs root)</source>
     <message>
         <source>Connect over &amp;Wi-Fi...</source>
         <translation>Під&apos;єднати через &amp;Wi-Fi...</translation>
+    </message>
+    <message>
+        <source>Take a &amp;screenshot of the device</source>
+        <translation>Зробити &amp;знімок екрана пристрою</translation>
+    </message>
+    <message>
+        <source>&amp;Record the device&apos;s screen / stop</source>
+        <translation>&amp;Записати екран пристрою / зупинити</translation>
     </message>
     <message>
         <source>&amp;Help</source>
@@ -1349,6 +1945,71 @@ End it anyway?</source>
     </message>
 </context>
 <context>
+    <name>RemoteFiles</name>
+    <message>
+        <source>No answer from the device</source>
+        <translation>Пристрій не відповів</translation>
+    </message>
+    <message>
+        <source>It ended with code %1</source>
+        <translation>Завершилося з кодом %1</translation>
+    </message>
+</context>
+<context>
+    <name>ScreenCapture</name>
+    <message>
+        <source>No picture came from the device</source>
+        <translation>Від пристрою не прийшло зображення</translation>
+    </message>
+    <message>
+        <source>adb did not start: %1</source>
+        <translation>adb не запустився: %1</translation>
+    </message>
+</context>
+<context>
+    <name>ScreenCaptureView</name>
+    <message>
+        <source>Screenshot</source>
+        <translation>Знімок екрана</translation>
+    </message>
+    <message>
+        <source>A screenshot of the device: saved into the data folder and copied to the clipboard</source>
+        <translation>Знімок екрана пристрою: зберігається в папку даних і копіюється в буфер обміну</translation>
+    </message>
+    <message>
+        <source>Saved %1 (copied to the clipboard)</source>
+        <translation>Збережено %1 (скопійовано в буфер обміну)</translation>
+    </message>
+    <message>
+        <source>Saved %1</source>
+        <translation>Збережено %1</translation>
+    </message>
+    <message>
+        <source>Nothing saved: %1</source>
+        <translation>Нічого не збережено: %1</translation>
+    </message>
+    <message>
+        <source>Saving...</source>
+        <translation>Збереження...</translation>
+    </message>
+    <message>
+        <source>Stop %1:%2</source>
+        <translation>Стоп %1:%2</translation>
+    </message>
+    <message>
+        <source>Stop the recording and save it (it stops by itself after %1 minutes)</source>
+        <translation>Зупинити запис і зберегти його (він зупиниться сам через %1 хв)</translation>
+    </message>
+    <message>
+        <source>Record</source>
+        <translation>Запис</translation>
+    </message>
+    <message>
+        <source>Record the device&apos;s screen into the data folder (up to %1 minutes)</source>
+        <translation>Записати екран пристрою в папку даних (до %1 хв)</translation>
+    </message>
+</context>
+<context>
     <name>SettingsWindow</name>
     <message>
         <source>Dialog</source>
@@ -1794,8 +2455,16 @@ End it anyway?</source>
         <translation>Старт</translation>
     </message>
     <message>
-        <source>Enter part of app name</source>
-        <translation>Введіть частину імені застосунку</translation>
+        <source>Enter part of app name; several: a, b</source>
+        <translation>Кінець назви застосунку; кілька: a, b</translation>
+    </message>
+    <message>
+        <source>The end of the process name; several processes separated by commas</source>
+        <translation>Кінець назви процесу; кілька процесів через кому</translation>
+    </message>
+    <message>
+        <source>The process the charts show (the table and the csv files have all of them)</source>
+        <translation>Процес, який показують графіки (у таблиці та csv-файлах є всі)</translation>
     </message>
     <message>
         <source>Log</source>
@@ -1849,6 +2518,10 @@ Toybox top рахує кожне ядро як 100% («800%cpu» на 8 ядра
     <message>
         <source>Downloading %1...</source>
         <translation>Завантаження %1...</translation>
+    </message>
+    <message>
+        <source>Neither the size nor a checksum of %1 is known: it can&apos;t be checked</source>
+        <translation>Невідомі ні розмір, ні контрольна сума %1: його не можна перевірити</translation>
     </message>
     <message>
         <source>Stop</source>

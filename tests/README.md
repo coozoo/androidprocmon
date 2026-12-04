@@ -48,17 +48,10 @@ and review the diff like code: it is the behaviour change.
 Each one gets fixed in its own commit. When it is fixed the test turns XPASS (a failure), so
 remove the QEXPECT_FAIL and update the golden in the same commit.
 
-| Test | Bug |
-|---|---|
-| `tst_dumpsys::bug_systemServerGivesNoRow` | system_server's meminfo has no "** MEMINFO in pid" line: no row (the monitor writes no file for it since 0.93) |
+None at the moment.
 
 Pinned in golden files (no separate test yet):
 
-- `%CPU`/`%MEM` (and any decimal) are rounded to whole numbers in the top monitor
-- busybox: the csv file is named after the PPID (`"pid"` header match also hits `PPID`)
-- old top printing usage for `--version`: no total CPU columns, the CPU chart gets -1 + -1 = -2
-- chart `Swapped_Dirty` is always empty (-1) on Android 8+: the column is `SwapPss_Dirty` now
-- chart rule sums are done in int (fractions dropped)
 - process list: values like `3.9M` become text items (`3993.6`); the table sorts them as numbers anyway (ProcessSortFilter)
 - dumpsys: `static QStringList appSummaryHeaders` is shared between calls
 

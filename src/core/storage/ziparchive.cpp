@@ -58,6 +58,23 @@ bool staysInside(const QString &name)
     return clean != ".." && !clean.startsWith("../");
 }
 
+//a folder on the way to the entry that is a link (made by an earlier entry): writing through it could land
+//anywhere, as the link's target was checked only as written, not where it ends up
+bool throughLink(const QDir &dest, const QString &name)
+{
+    const QStringList parts = QDir::cleanPath(name).split('/');
+    QString path;
+    for (int i = 0; i < parts.size() - 1; ++i)
+        {
+            path += (i ? "/" : "") + parts.at(i);
+            if (QFileInfo(dest.filePath(path)).isSymLink())
+                {
+                    return true;
+                }
+        }
+    return false;
+}
+
 } // namespace
 
 namespace ZipArchive {
@@ -123,6 +140,10 @@ QString extract(const QString &zipPath, const QString &destDir)
             entry += 46 + nameLength + extraLength + commentLength;
 
             if (!staysInside(name))
+                {
+                    return QCoreApplication::translate("ZipArchive", "%1 has an entry outside its folder: %2").arg(zipPath, name);
+                }
+            if (throughLink(dest, name))
                 {
                     return QCoreApplication::translate("ZipArchive", "%1 has an entry outside its folder: %2").arg(zipPath, name);
                 }

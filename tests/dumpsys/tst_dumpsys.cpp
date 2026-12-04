@@ -67,13 +67,23 @@ private slots:
         APM_COMPARE_GOLDEN(golden, out + "model:\n" + testutil::dumpModel(&model));
     }
 
-    // known bug: system_server's meminfo has no "** MEMINFO in pid" line, so it gives no row
-    void bug_systemServerGivesNoRow()
+    // system_server's meminfo has no "** MEMINFO in pid" line: the table is read from its "Pss" header
+    void systemServerGivesRow()
     {
         QStandardItemModel model;
         runOne(testutil::fixture("android8_toybox073/dumpsys_system_server.txt"), "system_server", &model);
-        QEXPECT_FAIL("", "system_server: no MEMINFO line, no name or pid (Phase 7/8 parsers)", Continue);
         QCOMPARE(model.rowCount(), 1);
+        QStringList headers;
+        for (int c = 0; c < model.columnCount(); c++)
+            {
+                headers << model.horizontalHeaderItem(c)->text();
+            }
+        QVERIFY(headers.contains("TOTAL|Pss_Total"));
+        QVERIFY(!headers.contains("pid"));
+        // an app's output under another name gives nothing more than before: its MEMINFO line decides
+        QStandardItemModel other;
+        runOne(testutil::fixture("android8_toybox073/dumpsys_systemui.txt"), "com.example.other", &other);
+        QCOMPARE(other.rowCount(), 0);
     }
 
     void emptyOutputIsInvalid()

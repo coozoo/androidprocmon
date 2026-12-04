@@ -105,6 +105,8 @@ private:
     void updateViewFilter();
     void find(bool backwards);
     void resolveApp();
+    void followApp(const QStringList &newLines);
+    void updateAppToolTip();
     void restartLogcat();
     void saveView();
     void placeUnfocusButton();
@@ -119,6 +121,8 @@ private:
     LogcatHighlighter *highlighter;
     //the app's processes found again now and then (it can start again with another pid)
     QTimer appTimer;
+    //the followed app's processes running now (the filter keeps the earlier ones too)
+    QSet<int> appRunning;
     QTimer searchTimer;
     //the tag filter is applied once the typing stops (every key drew the whole buffer again)
     QTimer tagTimer;

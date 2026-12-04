@@ -33,6 +33,11 @@ void LogcatHighlighter::highlightBlock(const QString &text)
                 case 'E': line.setForeground(QColor(210, 0, 0)); break;
                 default:  line.setForeground(QColor(170, 0, 0)); line.setFontWeight(QFont::Bold); break;
                 }
+            //what ended an app stands out on a red ground
+            if (Logcat::isCrash(entry))
+                {
+                    line.setBackground(QColor(255, 222, 222));
+                }
             setFormat(0, int(text.size()), line);
             //the level letter itself stands out
             QTextCharFormat level = line;

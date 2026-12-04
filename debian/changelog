@@ -1,3 +1,24 @@
+androidprocmon (0.96) unstable; urgency=low
+
+  * Files > Browse: the device's folders, copy files to the computer and back, rename, delete, new folder
+  * Logcat: an app is followed across restarts, crashes and ANRs stand out and are told; it scrolls with the log from the start
+  * Screenshot and screen recording of the device (Tools, or the buttons next to the device list)
+  * Top monitor: several processes at once, the charts follow the one chosen
+  * Apps: uninstall after ticking "Yes"; system apps for the phone's user, and restore them
+  * CPU tab: the toolbar keeps to one row; the manual and the contributor rules moved out of the README
+
+ -- Yuriy Kuzin <yuriykuzin@yahoo.com>  Wed, 02 Dec 2026 12:00:00 +0200
+
+androidprocmon (0.95) unstable; urgency=low
+
+  * Apps (Files tab): install an APK (button or drop), uninstall, force-stop, user or system app
+  * File activity without root for debuggable apps (run-as): their processes and private folders
+  * The device's status in the status bar; the AppImage starts on systems without Qt's plugins
+  * Zip links checked where they end up; downloads stop on a full disk; one update check at a time
+  * The open files of a watched process keep their rows (selection and scrolling stay)
+
+ -- Yuriy Kuzin <yuriykuzin@yahoo.com>  Mon, 30 Nov 2026 16:00:00 +0200
+
 androidprocmon (0.94) unstable; urgency=low
 
   * Devices: hot-plug, what is wrong and what to do, Wi-Fi debugging (pairing, switching from USB)

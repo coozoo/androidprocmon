@@ -68,6 +68,72 @@
     </message>
 </context>
 <context>
+    <name>AppActions</name>
+    <message>
+        <source>A newer version of the app is installed.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The installed app is signed with another key: uninstall it first (its data goes with it).</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The app is installed already.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Not enough free space on the device.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The app needs a newer Android.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The app is built for another processor (ABI).</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>A test-only build (android:testOnly): it installs only with adb install -t.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The phone refused: allow installing over USB in its developer options (Xiaomi: &quot;Install via USB&quot;), or confirm on the screen.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Play Protect (or another verifier) refused the app.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The APK is not signed.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Not an APK.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The APK is damaged or incomplete.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The app comes in several APKs (splits): this is only one of them.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>adb ended with code %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>AppInstaller</name>
+    <message>
+        <source>adb did not start: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
     <name>ChartRulesFile</name>
     <message>
         <source>%1 at character %2</source>
@@ -343,6 +409,13 @@
         <translation type="unfinished"></translation>
     </message>
     <message numerus="yes">
+        <source>Watching %n folder(s) as %1 (run-as)</source>
+        <translation type="unfinished">
+            <numerusform></numerusform>
+            <numerusform></numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
         <source>Watching %n folder(s)</source>
         <translation type="unfinished">
             <numerusform></numerusform>
@@ -350,7 +423,15 @@
         </translation>
     </message>
     <message>
+        <source>as %1 (run-as)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>(another user&apos;s process: root is needed)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>(the app is not debuggable: root is needed)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -364,6 +445,286 @@
     <message>
         <source>No process with that name (it starts to be watched when it runs)</source>
         <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>FileBrowserView</name>
+    <message>
+        <source>The folder above (Backspace)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Read the folder again (F5)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Shared storage; the arrow: other places</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Shared storage</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Downloads</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Camera</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Temporary (adb&apos;s own)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Root of the device</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The folder on the device; type one and press Enter</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Root</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Read and change everything as root (su; a rooted device).
+Without it an app&apos;s own folder (/data/data/&lt;package&gt;) is read as the app when it is debuggable.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Pull...</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Copy the chosen files and folders to the computer</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Push...</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Copy files of the computer into this folder (or drop them on the list)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>New folder here</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Stop copying (what is copied stays)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Name</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Size</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Modified</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Permissions</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Owner</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>adb push writes as the shell: push into /sdcard or /data/local/tmp, then move it in the console</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No device</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Reading %1...</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source> (the app is not debuggable: root is needed)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Can&apos;t open %1: %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message numerus="yes">
+        <source>%n item(s)</source>
+        <translation type="unfinished">
+            <numerusform></numerusform>
+            <numerusform></numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>, read as %1 (run-as)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>, read as root</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Its names can&apos;t be read (Permission denied)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>; root can</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Open</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Rename...</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Delete...</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Copy path</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>New folder...</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Watch file activity in %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Pull into</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Pull</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 already has %2.
+Replace?</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Folders can be pulled only where the shell can read them (not through run-as or root)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Folders left out (only files through run-as or root): %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Push into %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Push</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Pushing %1 of %2: %3</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Pulling %1 of %2: %3</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message numerus="yes">
+        <source>Pushed %n file(s)</source>
+        <translation type="unfinished">
+            <numerusform></numerusform>
+            <numerusform></numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>Pulled %n item(s)</source>
+        <translation type="unfinished">
+            <numerusform></numerusform>
+            <numerusform></numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>not copied: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Pulled into %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Failed: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Rename</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>New name:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Not a name: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 is already there</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Renamed %1 to %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>New folder</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Name:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Made %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message numerus="yes">
+        <source>and %n more</source>
+        <translation type="unfinished">
+            <numerusform></numerusform>
+            <numerusform></numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Delete from %1 on the device, folders with all in them?
+
+%2
+
+This can&apos;t be undone.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Delete</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message numerus="yes">
+        <source>Deleted %n item(s)</source>
+        <translation type="unfinished">
+            <numerusform></numerusform>
+            <numerusform></numerusform>
+        </translation>
     </message>
 </context>
 <context>
@@ -430,6 +791,29 @@
     </message>
 </context>
 <context>
+    <name>FileTransfer</name>
+    <message>
+        <source>adb stopped</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>adb ended with code %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>adb did not start: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>nothing came (the app or root can&apos;t read it?)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 of %2 bytes came</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
     <name>FilesView</name>
     <message>
         <source>File activity</source>
@@ -441,10 +825,6 @@
     </message>
     <message>
         <source>Disk I/O</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>App storage</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -478,10 +858,6 @@ Process: the files it has open (another app&apos;s needs root)</source>
     </message>
     <message>
         <source>As root</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>With su (rooted devices): apps&apos; own folders (/data/data/...) and other apps&apos; open files</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -521,15 +897,45 @@ Process: the files it has open (another app&apos;s needs root)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>An app&apos;s own folder: /sdcard/Android/data/&lt;package&gt; (no root), /data/data/&lt;package&gt; (root)</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <source>Process name (or &quot;Open files...&quot; in the process list)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Every process with this name; a restarted app is found again</source>
+        <source>Apps</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>&lt;b&gt;%1&lt;/b&gt; is a part of the system of %2.&lt;br&gt;&lt;br&gt;It is removed for the phone&apos;s user (pm uninstall --user 0) and its data goes; its copy in the system stays, so &quot;Restore system app...&quot; (or a factory reset) brings it back.&lt;br&gt;&lt;br&gt;Without some parts of the system the phone can misbehave or not start: remove only what you know.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>&lt;b&gt;%1&lt;/b&gt; is uninstalled from %2 (pm uninstall).&lt;br&gt;&lt;br&gt;Its data goes with it.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Yes, uninstall %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Uninstall</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Browse</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>With su (rooted devices): apps&apos; own folders (/data/data/...) and other apps&apos; open files.
+Without it a debuggable app&apos;s are read as the app (run-as)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>An app&apos;s own folder: /sdcard/Android/data/&lt;package&gt; (no root), /data/data/&lt;package&gt; (root, or run-as for a debuggable app)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Every process with this name; a restarted app is found again.
+Without root only the shell&apos;s own processes and debuggable apps (run-as) can be read</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -612,6 +1018,23 @@ Process: the files it has open (another app&apos;s needs root)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Install APK...</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Install an APK from this computer (adb install; an installed app keeps its data).
+An APK dropped on the list is installed too</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Restore system app...</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>A system app uninstalled for the phone&apos;s user back (cmd package install-existing)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Filter: a part of the package</source>
         <translation type="unfinished"></translation>
     </message>
@@ -636,7 +1059,148 @@ Process: the files it has open (another app&apos;s needs root)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>User</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>System</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>No answer: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Install an APK</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Android apps (*.apk)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No device to install to</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Another APK is being installed: wait for it</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Installing %1 on %2... (the phone may ask to confirm)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Installed %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 not installed: %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Install an older version</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>A newer version of this app is installed.
+Install %1 over it anyway (adb install -d)?</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Open files...</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The files its processes open and close (File activity; root, or a debuggable app)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Browse its folder</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>/data/data/&lt;package&gt; in Browse (root, or a debuggable app)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Force-stop</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>am force-stop: the app and all its processes end</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Uninstall...</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>pm uninstall: the app and its data go</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No system app is uninstalled for the phone&apos;s user</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Restore system app</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Uninstalled for the phone&apos;s user:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Restoring %1...</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Restored %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 not restored: %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Copy package</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Uninstall %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Uninstalling %1...</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Force-stopping %1...</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>A part of the system: removed for the phone&apos;s user, it can be restored</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Uninstalled %1 for the phone&apos;s user (Restore system app... brings it back)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Uninstalled %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 not uninstalled: %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Force-stopped %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1: %2</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -795,11 +1359,19 @@ Process: the files it has open (another app&apos;s needs root)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>%1 is not running</source>
+        <source>%1 crashed (PID %2)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>%1: PID %2</source>
+        <source>%1 is not responding</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 is not running; its lines are shown once it starts</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1: PID %2; followed when it starts again</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -835,6 +1407,14 @@ Process: the files it has open (another app&apos;s needs root)</source>
     </message>
     <message>
         <source>Connect over &amp;Wi-Fi...</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Take a &amp;screenshot of the device</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>&amp;Record the device&apos;s screen / stop</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -1344,6 +1924,71 @@ End it anyway?</source>
     </message>
 </context>
 <context>
+    <name>RemoteFiles</name>
+    <message>
+        <source>No answer from the device</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>It ended with code %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>ScreenCapture</name>
+    <message>
+        <source>No picture came from the device</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>adb did not start: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>ScreenCaptureView</name>
+    <message>
+        <source>Screenshot</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>A screenshot of the device: saved into the data folder and copied to the clipboard</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Saved %1 (copied to the clipboard)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Saved %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Nothing saved: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Saving...</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Stop %1:%2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Stop the recording and save it (it stops by itself after %1 minutes)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Record</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Record the device&apos;s screen into the data folder (up to %1 minutes)</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
     <name>SettingsWindow</name>
     <message>
         <source>Dialog</source>
@@ -1788,7 +2433,15 @@ End it anyway?</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Enter part of app name</source>
+        <source>Enter part of app name; several: a, b</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The end of the process name; several processes separated by commas</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The process the charts show (the table and the csv files have all of them)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -1839,6 +2492,10 @@ The table and the csv keep top&apos;s own values.</source>
     </message>
     <message>
         <source>Downloading %1...</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Neither the size nor a checksum of %1 is known: it can&apos;t be checked</source>
         <translation type="unfinished"></translation>
     </message>
     <message>

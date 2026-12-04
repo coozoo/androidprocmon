@@ -2,6 +2,9 @@
  * Logcat section: logcat of the device with view filters and search, plus plain or regexp filters (saved in filters_list)
  */
 #include "logcatview.h"
+#include "apmlog.h"
+
+#include <algorithm>
 
 #include <QCompleter>
 #include <QDateTime>
@@ -20,8 +23,8 @@
 #include <QSettings>
 #include <QShortcut>
 #include <QStyle>
-#include <QTextStream>
 #include <QVBoxLayout>
+#include <memory>
 #include "logcathighlighter.h"
 #include "shellquote.h"
 #include "parsers.h"
@@ -31,6 +34,8 @@
 namespace {
 const char kMaxLinesSetting[] = "logcat/maxLines";
 const int kDefaultMaxLines = 50000;
+//the app followed is not running: a pid no line has, so nothing of it is shown
+const int kNotRunning = -2;
 
 QToolButton *toolButton(const QString &objectName, const QIcon &icon, const QString &text, const QString &toolTip)
 {
@@ -41,6 +46,33 @@ QToolButton *toolButton(const QString &objectName, const QIcon &icon, const QStr
     button->setToolTip(toolTip);
     button->setAutoRaise(true);
     return button;
+}
+
+/* keeps a log view at its end while it is there: from the first lines on, also when the text
+ * comes while the view is hidden or not laid out yet (QPlainTextEdit follows only when visible
+ * and already at the bottom). Scrolled up, it stays; back at the bottom, it follows again.
+ */
+void followEnd(QPlainTextEdit *edit)
+{
+    QScrollBar *bar = edit->verticalScrollBar();
+    auto following = std::make_shared<bool>(true);
+    auto moving = std::make_shared<bool>(false);
+    QObject::connect(bar, &QScrollBar::valueChanged, edit, [bar, following, moving](int value) {
+        if (!*moving)
+            {
+                *following = value >= bar->maximum();
+            }
+    });
+    QObject::connect(bar, &QScrollBar::rangeChanged, edit, [bar, following, moving](int, int maximum) {
+        //cleared, or shorter than the view: at the end again
+        if (*following || bar->value() >= maximum)
+            {
+                *following = true;
+                *moving = true;
+                bar->setValue(maximum);
+                *moving = false;
+            }
+    });
 }
 }
 
@@ -143,6 +175,7 @@ LogcatView::LogcatView(AdbClient *adbClient, QWidget *parent) : QGroupBox(parent
     logcatAllResultADB_plaintextedit->setLineWrapMode(QPlainTextEdit::NoWrap);
     logcatAllResultADB_plaintextedit->setFont(QFontDatabase::systemFont(QFontDatabase::FixedFont));
     highlighter = new LogcatHighlighter(logcatAllResultADB_plaintextedit->document());
+    followEnd(logcatAllResultADB_plaintextedit);
     unfocus_toolbutton = toolButton("logcatUnfocusButton", st->standardIcon(QStyle::SP_TitleBarNormalButton), QString(),
                                     tr("Show the controls again (Esc)"));
     unfocus_toolbutton->setParent(logcatAllResultADB_plaintextedit);
@@ -154,6 +187,7 @@ LogcatView::LogcatView(AdbClient *adbClient, QWidget *parent) : QGroupBox(parent
     logcatFiltered_plaintextedit = new QPlainTextEdit();
     logcatFiltered_plaintextedit->setObjectName("logcatFilteredText");
     logcatFiltered_plaintextedit->setReadOnly(true);
+    followEnd(logcatFiltered_plaintextedit);
     //chekcbox to enable filtering
     enableFilter_checkbox = new QCheckBox();
     enableFilter_checkbox->setObjectName("logcatFilterEnableCheck");
@@ -370,6 +404,8 @@ void LogcatView::deviceChanged(const QString &newSerial)
 {
     serial = newSerial;
     restartLogcat();
+    //the app's processes on the other device were others: found again from none
+    viewFilter.package.clear();
     resolveApp();
 }
 
@@ -407,8 +443,7 @@ void LogcatView::restartLogcat()
 /* Slot on logcat process closed */
 void LogcatView::on_proc_closed(int reason)
 {
-    QTextStream cout(stdout);
-    cout << reason << Qt::endl;
+    qCDebug(lcUi).noquote() << reason;
     if (proc->isOpen())
         {
             proc->close();
@@ -445,7 +480,7 @@ void LogcatView::startlogcat()
                 {
                     arguments << "-b" << buffer;
                 }
-            qDebug() << adb->binary() << arguments;
+            qCInfo(lcAdb).noquote() << "adb" << arguments.join(' ');
             proc->start(adb->binary(), arguments);
         }
 }
@@ -484,6 +519,10 @@ void LogcatView::addLines(const QStringList &newLines)
     if (newLines.isEmpty())
         {
             return;
+        }
+    if (!viewFilter.package.isEmpty())
+        {
+            followApp(newLines);
         }
     lines += newLines;
     if (lines.size() > lineLimit)
@@ -545,7 +584,8 @@ void LogcatView::updateViewFilter()
 }
 
 /* the app's processes (pidof, ps on old Androids), again every few seconds while asked for:
- * an app started again has another pid
+ * an app started again has another pid. The earlier ones stay (what the app wrote before a crash is
+ * still shown); the system's "Start proc" lines add a new one at once (followApp)
  */
 void LogcatView::resolveApp()
 {
@@ -553,9 +593,11 @@ void LogcatView::resolveApp()
     if (app.isEmpty())
         {
             appTimer.stop();
-            if (!viewFilter.pids.isEmpty())
+            if (!viewFilter.pids.isEmpty() || !viewFilter.package.isEmpty())
                 {
                     viewFilter.pids.clear();
+                    viewFilter.package.clear();
+                    appRunning.clear();
                     app_lineedit->setToolTip(tr("Only this app (its package name) or these PIDs; Enter"));
                     updateViewFilter();
                 }
@@ -571,13 +613,23 @@ void LogcatView::resolveApp()
                 {
                     pids.insert(pid.toInt());
                 }
-            if (pids != viewFilter.pids)
+            if (pids != viewFilter.pids || !viewFilter.package.isEmpty())
                 {
                     viewFilter.pids = pids;
+                    viewFilter.package.clear();
                     updateViewFilter();
                 }
             appTimer.stop();
             return;
+        }
+    //another app: its processes only
+    if (viewFilter.package != app)
+        {
+            viewFilter.package = app;
+            //nothing of it shown rather than everything until its processes are known
+            viewFilter.pids = {kNotRunning};
+            appRunning.clear();
+            updateViewFilter();
         }
     if (serial.isEmpty())
         {
@@ -585,31 +637,84 @@ void LogcatView::resolveApp()
         }
     adb->executeAsync("-s " + serial + " shell pidof " + Shell::quote(app) + " || ps", this, [this, app](const QString &output)
     {
-        if (app_lineedit->text().trimmed() != app)
+        if (app_lineedit->text().trimmed() != app || viewFilter.package != app)
             {
                 return;
             }
-        QSet<int> pids = Logcat::parsePids(output, app);
-        //not running (yet): nothing of it shown rather than everything
-        if (pids.isEmpty())
+        appRunning = Logcat::parsePids(output, app);
+        QSet<int> pids = viewFilter.pids;
+        for (int pid : std::as_const(appRunning))
             {
-                pids.insert(-2);
+                pids.insert(pid);
             }
-        QStringList list;
-        for (int pid : pids)
+        if (pids.size() > 1)
             {
-                if (pid > 0)
-                    {
-                        list << QString::number(pid);
-                    }
+                pids.remove(kNotRunning);
             }
-        app_lineedit->setToolTip(list.isEmpty() ? tr("%1 is not running").arg(app) : tr("%1: PID %2").arg(app, list.join(", ")));
+        updateAppToolTip();
         if (pids != viewFilter.pids)
             {
                 viewFilter.pids = pids;
                 updateViewFilter();
             }
     });
+}
+
+/* the system's lines about the app followed: a process of it started (shown from its first line on,
+ * the view not drawn again), crashed or not responding (said in a toast)
+ */
+void LogcatView::followApp(const QStringList &newLines)
+{
+    for (const QString &line : newLines)
+        {
+            const Logcat::AppEvent event = Logcat::appEvent(Logcat::parse(line), viewFilter.package);
+            switch (event.kind)
+                {
+                case Logcat::AppEvent::Kind::Started:
+                    appRunning.insert(event.pid);
+                    if (!viewFilter.pids.contains(event.pid))
+                        {
+                            //lines already drawn stay as they are: the filter changes the same for both
+                            const bool drawn = drawnFilter == viewFilter;
+                            viewFilter.pids.remove(kNotRunning);
+                            viewFilter.pids.insert(event.pid);
+                            if (drawn)
+                                {
+                                    drawnFilter = viewFilter;
+                                }
+                        }
+                    updateAppToolTip();
+                    break;
+                case Logcat::AppEvent::Kind::Died:
+                    appRunning.remove(event.pid);
+                    updateAppToolTip();
+                    break;
+                case Logcat::AppEvent::Kind::Crashed:
+                    appRunning.remove(event.pid);
+                    updateAppToolTip();
+                    notify::showSavedToast(this, tr("%1 crashed (PID %2)").arg(viewFilter.package).arg(event.pid), QString(), 4000);
+                    break;
+                case Logcat::AppEvent::Kind::NotResponding:
+                    notify::showSavedToast(this, tr("%1 is not responding").arg(viewFilter.package), QString(), 4000);
+                    break;
+                case Logcat::AppEvent::Kind::None:
+                    break;
+                }
+        }
+}
+
+void LogcatView::updateAppToolTip()
+{
+    QList<int> running(appRunning.begin(), appRunning.end());
+    std::sort(running.begin(), running.end());
+    QStringList list;
+    for (int pid : running)
+        {
+            list << QString::number(pid);
+        }
+    const QString app = viewFilter.package;
+    app_lineedit->setToolTip(list.isEmpty() ? tr("%1 is not running; its lines are shown once it starts").arg(app)
+                                            : tr("%1: PID %2; followed when it starts again").arg(app, list.join(", ")));
 }
 
 void LogcatView::find(bool backwards)
@@ -713,8 +818,7 @@ void LogcatView::on_rememberFilter_toolbutton_clicked()
             //select just added item
             int index = 0;
             index =  filterCondition_combobox->findText(currenttext);
-            QTextStream cout(stdout);
-            cout << "selection comboBox_env: " + QString::number(index) << Qt::endl;
+            qCDebug(lcUi).noquote() << "selection comboBox_env: " + QString::number(index);
             if (index != -1)     // -1 for not found
                 {
 
@@ -723,8 +827,7 @@ void LogcatView::on_rememberFilter_toolbutton_clicked()
                 }
             else
                 {
-                    QTextStream cout(stdout);
-                    cout << "index not found!!!" << Qt::endl;
+                    qCDebug(lcUi).noquote() << "index not found!!!";
                 }
 
         }
@@ -746,8 +849,7 @@ void LogcatView::on_deleteFilter_toolbutton_clicked()
     QString currenttext = filterCondition_combobox->currentText();
     int index = 0;
     index =  filterCondition_combobox->findText(currenttext);
-    QTextStream cout(stdout);
-    cout << "selection comboBox_env: " + QString::number(index) << Qt::endl;
+    qCDebug(lcUi).noquote() << "selection comboBox_env: " + QString::number(index);
     if (index != -1)     // -1 for not found
         {
 
@@ -755,8 +857,7 @@ void LogcatView::on_deleteFilter_toolbutton_clicked()
         }
     else
         {
-            QTextStream cout(stdout);
-            cout << "index not found!!!" << Qt::endl;
+            qCDebug(lcUi).noquote() << "index not found!!!";
         }
     updateFilters();
 
@@ -771,8 +872,7 @@ void LogcatView::updateFilters()
         {
             saveItems = saveItems + filterCondition_combobox->itemText(i) + "," + ((filterCondition_combobox->itemData(i).toBool()) ? QString("true") : QString("false")) + "\n";
         }
-    QTextStream cout(stdout);
-    cout << saveItems << Qt::endl;
+    qCDebug(lcUi).noquote() << saveItems;
     on_RewriteFullFileSignal("filters_list", saveItems);
 }
 
