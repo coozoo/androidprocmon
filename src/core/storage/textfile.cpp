@@ -2,8 +2,9 @@
  */
 #include "textfile.h"
 
+#include "apmlog.h"
 #include <QFile>
-#include <QTextStream>
+#include <QSaveFile>
 
 namespace TextFile {
 
@@ -19,28 +20,43 @@ QString read(const QString &path)
     return filetext;
 }
 
-void rewrite(const QString &path, const QString &text)
+bool save(const QString &path, const QByteArray &data, QString *error, QIODevice::OpenMode mode)
 {
-    QFile outFile(path);
-    if (!outFile.open(QIODevice::WriteOnly))
+    QSaveFile file(path);
+    //commit() reports what write() and the flush met (a full disk); the file is replaced only then
+    if (!file.open(QIODevice::WriteOnly | mode) || file.write(data) != data.size() || !file.commit())
         {
-            return;
+            if (error)
+                {
+                    *error = file.errorString();
+                }
+            file.cancelWriting();
+            return false;
         }
-    QTextStream textStream(&outFile);
-    textStream << text << Qt::endl;
-    outFile.close();
+    return true;
 }
 
-void appendLine(const QString &path, const QString &text)
+bool rewrite(const QString &path, const QString &text)
+{
+    QString error;
+    if (!save(path, (text + "\n").toUtf8(), &error))
+        {
+            qCWarning(lcStorage).noquote() << "unable to write" << path + ":" << error;
+            return false;
+        }
+    return true;
+}
+
+bool appendLine(const QString &path, const QString &text)
 {
     QFile outFile(path);
-    if (!outFile.open(QIODevice::WriteOnly | QIODevice::Append))
+    const QByteArray line = (text + "\n").toUtf8();
+    if (!outFile.open(QIODevice::WriteOnly | QIODevice::Append) || outFile.write(line) != line.size() || !outFile.flush())
         {
-            return;
+            qCWarning(lcStorage).noquote() << "unable to append to" << path + ":" << outFile.errorString();
+            return false;
         }
-    QTextStream textStream(&outFile);
-    textStream << text << Qt::endl;
-    outFile.close();
+    return true;
 }
 
 } // namespace TextFile

@@ -10,7 +10,6 @@
 #include <QDir>
 #include <QDragEnterEvent>
 #include <QDropEvent>
-#include <QFile>
 #include <QFileDialog>
 #include <QFileInfo>
 #include <QGuiApplication>
@@ -33,6 +32,7 @@
 #include "processactions.h"
 #include "tablefit.h"
 #include "savedtoast.h"
+#include "textfile.h"
 
 namespace {
 const int kSortRole = Qt::UserRole + 2;
@@ -380,17 +380,11 @@ void FilesView::saveEvents()
     const QString folder = AppPaths::sessionDir(sessionFolder);
     QDir().mkpath(folder);
     const QString path = folder + "file_activity_" + QDateTime::currentDateTime().toString("yyyy-MM-dd_hh.mm.ss") + ".csv";
-    QFile file(path);
-    if (!file.open(QIODevice::WriteOnly | QIODevice::Text))
-        {
-            notify::showSavedToast(this, tr("Not saved: %1").arg(file.errorString()));
-            return;
-        }
     const auto csv = [](QString value)
     {
         return value.contains(',') || value.contains('"') ? "\"" + value.replace("\"", "\"\"") + "\"" : value;
     };
-    file.write("Time,Event,Path,PID\n");
+    QByteArray data = "Time,Event,Path,PID\n";
     for (int row = 0; row < eventsFilter->rowCount(); ++row)
         {
             QStringList cells;
@@ -398,9 +392,14 @@ void FilesView::saveEvents()
                 {
                     cells << csv(eventsFilter->index(row, column).data().toString());
                 }
-            file.write((cells.join(',') + "\n").toUtf8());
+            data += (cells.join(',') + "\n").toUtf8();
         }
-    file.close();
+    QString error;
+    if (!TextFile::save(path, data, &error, QIODevice::Text))
+        {
+            notify::showSavedToast(this, tr("Not saved: %1").arg(error));
+            return;
+        }
     notify::showSavedToast(this, tr("Saved %n event(s) → %1", "", eventsFilter->rowCount()).arg(QDir::toNativeSeparators(path)), path);
 }
 
