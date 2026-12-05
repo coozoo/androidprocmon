@@ -744,15 +744,12 @@ void LogcatView::saveView()
     const QString folder = AppPaths::sessionDir(sessionFolder);
     QDir().mkpath(folder);
     const QString path = folder + "logcat_" + QDateTime::currentDateTime().toString("yyyy-MM-dd_hh.mm.ss") + ".txt";
-    QFile file(path);
-    if (!file.open(QIODevice::WriteOnly | QIODevice::Text))
+    QString error;
+    if (!TextFile::save(path, (logcatAllResultADB_plaintextedit->toPlainText() + "\n").toUtf8(), &error, QIODevice::Text))
         {
-            notify::showSavedToast(this, tr("Not saved: %1").arg(file.errorString()));
+            notify::showSavedToast(this, tr("Not saved: %1").arg(error));
             return;
         }
-    file.write(logcatAllResultADB_plaintextedit->toPlainText().toUtf8());
-    file.write("\n");
-    file.close();
     notify::showSavedToast(this, tr("Saved the log \u2192 %1").arg(QDir::toNativeSeparators(path)), path);
 }
 

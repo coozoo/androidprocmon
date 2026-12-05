@@ -14,6 +14,7 @@ TESTS = \
     statcsv \
     chartrules \
     apppaths \
+    textfile \
     releasecheck \
     platformtools \
     processsort \
