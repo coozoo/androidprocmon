@@ -13,6 +13,7 @@
 #include <QPushButton>
 #include <QTimer>
 #include <QVBoxLayout>
+#include <utility>
 #include "adbviewer.h"
 #include "wifidebug.h"
 
@@ -159,7 +160,7 @@ void WifiDialog::run(const QString &command, std::function<void(const QString &)
         }
     setBusy(true);
     log("> adb " + command);
-    viewer->adbClient()->executeAsync(command, this, [this, done](const QString &answer)
+    viewer->adbClient()->executeAsync(command, this, [this, done = std::move(done)](const QString &answer)
     {
         const QString trimmed = answer.trimmed();
         log(trimmed.isEmpty() ? tr("(no answer: it took too long)") : trimmed);
