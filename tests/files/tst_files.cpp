@@ -149,6 +149,8 @@ private slots:
         // it may go into su -c '...'
         QVERIFY(!recursive.contains('\''));
         QVERIFY(FileSystem::watchCommand("/data/data/x", false).contains("d=\"/data/data/x\";"));
+        // was a known bug: the count went into a "%1" of the folder name and "head -n %2" stayed
+        QVERIFY(FileSystem::watchCommand("/sdcard/50%1off", true, 300).contains("d=$(find \"/sdcard/50%1off\" -type d 2>/dev/null | head -n 300);"));
     }
 
     // the recorded watch: a file written and deleted in a subfolder with spaces
@@ -201,6 +203,10 @@ private slots:
         QCOMPARE(closed.size(), 2);
         QCOMPARE(FileSystem::diffProcessFiles({a}, {}).size(), 3);
         QVERIFY(FileSystem::processFilesCommand("com.example.app", 2).startsWith("while true; do for p in $(pidof \"com.example.app\"); do"));
+        // was a known bug: an app's process named "%1" got the seconds, the loop ran "sleep %3"
+        const QString odd = FileSystem::processFilesCommand("x%1y", 2);
+        QVERIFY(odd.startsWith("while true; do for p in $(pidof \"x%1y\"); do"));
+        QVERIFY(odd.endsWith("echo __APM_FILES__; sleep 2; done"));
     }
 
     void processMonitor()
