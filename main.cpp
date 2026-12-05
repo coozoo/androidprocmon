@@ -11,7 +11,7 @@
 #include <QDateTime>
 #include <QLoggingCategory>
 
-const QString APP_VERSION = "0.96";
+const QString APP_VERSION = "0.97";
 
 void qtLogger(QtMsgType type, const QMessageLogContext &context, const QString &msg)
 {
