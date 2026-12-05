@@ -209,4 +209,17 @@ QSet<int> parsePids(const QString &output, const QString &package)
     return pids;
 }
 
+bool parseSavedFilter(const QString &line, QString &text, bool &regexp)
+{
+    QString l = line;
+    while (l.endsWith(QLatin1Char('\r')) || l.endsWith(QLatin1Char('\n')))
+        l.chop(1);
+    const qsizetype comma = l.lastIndexOf(QLatin1Char(','));
+    const QString flag = comma < 0 ? QString() : l.mid(comma + 1);
+    const bool hasFlag = flag == QLatin1String("true") || flag == QLatin1String("false");
+    text = hasFlag ? l.left(comma) : l;
+    regexp = flag == QLatin1String("true");
+    return !text.trimmed().isEmpty();
+}
+
 } // namespace Logcat

@@ -201,6 +201,39 @@ private slots:
         c = parsers::filterLogcatLines(rawLines(), true, true, "(.+<0>.+)");
         QVERIFY(c.regexpMatchesHtml.value(0).contains("&lt;0&gt;"));
     }
+
+    // was a known bug: the filters file was split at the first comma, so "\d{1,3},true" came back
+    // as "\d{1" with the flag "3}", and a line without a comma read past the end
+    void savedFilters_data()
+    {
+        QTest::addColumn<QString>("line");
+        QTest::addColumn<bool>("added");
+        QTest::addColumn<QString>("text");
+        QTest::addColumn<bool>("regexp");
+        QTest::newRow("plain") << "FirebaseRemoteConfig,false" << true << "FirebaseRemoteConfig" << false;
+        QTest::newRow("regexp") << "(.+libEGL.+\\)),true" << true << "(.+libEGL.+\\))" << true;
+        QTest::newRow("commas in it") << "\\d{1,3},(a|b),true" << true << "\\d{1,3},(a|b)" << true;
+        QTest::newRow("crlf") << "Gcm,true\r" << true << "Gcm" << true;
+        QTest::newRow("no flag") << "Gcm" << true << "Gcm" << false;
+        QTest::newRow("empty") << "" << false << "" << false;
+        QTest::newRow("only cr") << "\r" << false << "" << false;
+        QTest::newRow("only a flag") << ",true" << false << "" << true;
+    }
+    void savedFilters()
+    {
+        QFETCH(QString, line);
+        QFETCH(bool, added);
+        QFETCH(QString, text);
+        QFETCH(bool, regexp);
+        QString gotText;
+        bool gotRegexp = false;
+        QCOMPARE(Logcat::parseSavedFilter(line, gotText, gotRegexp), added);
+        if (added)
+            {
+                QCOMPARE(gotText, text);
+                QCOMPARE(gotRegexp, regexp);
+            }
+    }
 };
 
 QTEST_GUILESS_MAIN(TestLogcat)

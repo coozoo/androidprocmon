@@ -218,11 +218,13 @@ LogcatView::LogcatView(AdbClient *adbClient, QWidget *parent) : QGroupBox(parent
             QFile(filters_list_filepath + "/filters_list").setPermissions(QFile::WriteUser | QFile::WriteOwner | QFile::WriteGroup | QFile::ReadUser | QFile::ReadOwner | QFile::ReadGroup);
         }
     QString filtersList = ReadFullFile("filters_list");
-    foreach (QString string, filtersList.split("\n"))
+    for (const QString &line : filtersList.split(QLatin1Char('\n')))
         {
-            if (string != "")
+            QString text;
+            bool regexp = false;
+            if (Logcat::parseSavedFilter(line, text, regexp))
                 {
-                    filterCondition_combobox->addItem(string.split(",")[0], QVariant(string.split(",")[1]));
+                    filterCondition_combobox->addItem(text, QVariant(regexp));
                 }
         }
     bool filter_index_ok;
