@@ -28,6 +28,17 @@ const QRegularExpression kDecimalValue("^\\d+\\.\\d+$");
 const QRegularExpression kDumpsysUnknown("Unknown\\W\\s{10,}");
 const QRegularExpression kDumpsysInnerSpace("(\\S)\\s(\\S)");
 const QRegularExpression kSpaces("\\s+");
+
+//the logcat filter's regexp, compiled again only when the condition changes (it was for every chunk)
+const QRegularExpression &filterRegexp(const QString &pattern)
+{
+    thread_local QRegularExpression reg;
+    if (reg.pattern() != pattern)
+        {
+            reg.setPattern(pattern);
+        }
+    return reg;
+}
 }
 
 namespace parsers {
@@ -53,35 +64,35 @@ int headerIdByName(const QStandardItemModel *model, const QString &columnName)
 LogcatChunk filterLogcatLines(const QList<QByteArray> &rawLines, bool filterEnabled, bool useRegexp, const QString &condition)
 {
     LogcatChunk chunk;
-    QString appendText = "";
-    QString simpleMatches = "";
+    //collected and joined once (adding every line to the text copied all of it again)
+    QStringList simpleMatches;
     //just to minimize conditios inside while
     bool simpleMatchesActive = (filterEnabled && !useRegexp && condition != "");
+    chunk.lines.reserve(rawLines.size());
     foreach (const QByteArray &rawLine, rawLines)
         {
             QString line = rawLine.trimmed();
             if (line != "")
                 {
-
-                    appendText = appendText + line + "\n";
                     if (simpleMatchesActive && line.contains(condition))
                         {
                             //the line as text: "<0>", "&" stay what they are
-                            simpleMatches = simpleMatches + "<html><font color=\"orange\">" + line.toHtmlEscaped() + "</font></html>" + "<br>";
+                            simpleMatches.append("<html><font color=\"orange\">" + line.toHtmlEscaped() + "</font></html>" + "<br>");
                         }
+                    chunk.lines.append(line);
                 }
         }
-    chunk.appendText = appendText;
-    if (simpleMatchesActive && simpleMatches != "")
+    chunk.appendText = chunk.lines.isEmpty() ? QString("") : chunk.lines.join('\n') + '\n';
+    if (simpleMatchesActive && !simpleMatches.isEmpty())
         {
-            chunk.simpleMatchesHtml = simpleMatches;
+            chunk.simpleMatchesHtml = simpleMatches.join(QString());
         }
-    if (filterEnabled && useRegexp && condition != "" && appendText != "")
+    if (filterEnabled && useRegexp && condition != "" && chunk.appendText != "")
         {
 
-            QRegularExpression reg(condition);
+            const QRegularExpression &reg = filterRegexp(condition);
 
-            QRegularExpressionMatchIterator i = reg.globalMatch(appendText);
+            QRegularExpressionMatchIterator i = reg.globalMatch(chunk.appendText);
             if (i.isValid())
                 {
                     while (i.hasNext())

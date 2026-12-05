@@ -92,6 +92,71 @@ private slots:
         QCOMPARE(valid, 6);
     }
 
+    // the highlighter colours a line by scan(): the same level, place, tag and crash as parse() finds
+    void scanIsParse_data()
+    {
+        QTest::addColumn<QString>("line");
+        const QStringList levels{"V", "D", "I", "W", "E", "F", "A"};
+        for (const QString &level : levels)
+            {
+                QTest::newRow(qPrintable("threadtime " + level)) << "11-28 19:40:01.310  4321  4400 " + level + " Layout  : width <0> & \"a\"";
+                QTest::newRow(qPrintable("brief " + level)) << level + "/FirebaseRemoteConfig( 4321): fetch ok";
+            }
+        int n = 0;
+        for (const char *file : {"logcat_threadtime.txt", "logcat_restart.txt"})
+            for (const QString &line : testutil::fixture(QString("synthetic/") + file).split('\n'))
+                QTest::newRow(qPrintable(QString("%1 line %2").arg(file).arg(++n))) << line;
+        const QStringList odd{
+            "   11-28 19:40:01.330  4321  4321 E AndroidRuntime: FATAL EXCEPTION: main",
+            "\t11-28 19:40:01.330\t4321\t4321\tE\tAndroidRuntime\t: x",
+            "11-28 19:40:01.330  4321  4321 E ActivityManager: ANR in com.example.app",
+            "11-28 19:40:01.330  4321  4321 E   : no tag",
+            "11-28 19:40:01.330  4321  4321 E : no tag either",
+            "11-28 19:40:01.330  4321  4321 E Tag : a: b: c",
+            "11-28 19:40:01.330  4321  4321 E My Tag  :x : y",
+            "11-28 19:40:01.330  4321  4321 E Tag:no space after the colon",
+            "11-28 19:40:01.330  4321  4321 E Tag: ",
+            "11-28 19:40:01.330  4321  4321 EE Tag: two letters",
+            "11-28 19:40:01.330  4321  4321 S Tag: silent is no level",
+            "11-28 19:40:01.330  4321 E Tag: no tid",
+            "11-28 19:40:01  4321  4321 E Tag: no milliseconds",
+            "111-28 19:40:01.330  4321  4321 E Tag: three digits",
+            "11-28 19:40:01.330  4321  4321 E",
+            "11-28 19:40:01.330  4321  4321 e Tag: lower case",
+            "11-28 19:40:01.330  4321  4321 E Tag: line\r",
+            "11-28 19:40:01.330  4321  4321 E Tag: line\rin the middle",
+            "11-28 19:40:01.330  4321  4321 E Tag: \u00e9t\u00e9 \u2028 separator",
+            "11-28 19:40:01.330  \u0663\u0663  4321 E Tag: arabic digits",
+            "11-28\u00a019:40:01.330  4321  4321 E Tag: no-break space",
+            "F/libc    ( 900): Fatal signal 11",
+            "E/AndroidRuntime(  612): FATAL EXCEPTION: main",
+            "W/Tag(with(parens)( 12): x",
+            "W/Tag(12):x",
+            "W/Tag (12): x",
+            "W/(12): no tag",
+            "W/Tag( 12 ): space after the pid",
+            "W/Tag(): no pid",
+            "  I/ActivityManager(  612): Start proc com.example.app for activity",
+            "--------- beginning of main",
+            "",
+            "random text",
+        };
+        for (int i = 0; i < odd.size(); i++)
+            QTest::newRow(qPrintable("odd " + QString::number(i))) << odd[i];
+    }
+    void scanIsParse()
+    {
+        QFETCH(QString, line);
+        const Logcat::Entry parsed = Logcat::parse(line);
+        const Logcat::Entry scanned = Logcat::scan(line);
+        QCOMPARE(scanned.valid, parsed.valid);
+        QCOMPARE(scanned.level, parsed.level);
+        QCOMPARE(scanned.levelStart, parsed.levelStart);
+        QCOMPARE(scanned.tag, parsed.tag);
+        QCOMPARE(scanned.message, parsed.message);
+        QCOMPARE(Logcat::isCrash(scanned), Logcat::isCrash(parsed));
+    }
+
     void filter()
     {
         const Logcat::Entry warning = Logcat::parse("11-28 19:40:01.310  4321  4400 W Layout  : x");

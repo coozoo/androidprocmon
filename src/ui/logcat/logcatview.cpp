@@ -23,6 +23,7 @@
 #include <QSettings>
 #include <QShortcut>
 #include <QStyle>
+#include <QTextCursor>
 #include <QVBoxLayout>
 #include <memory>
 #include "logcathighlighter.h"
@@ -74,6 +75,60 @@ void followEnd(QPlainTextEdit *edit)
                 *moving = false;
             }
     });
+}
+
+/* lines of html, each its own line of the view as appendHtml() makes it, appended in one go:
+ * one appendHtml for each was laid out and scrolled every time
+ */
+void appendHtmlLines(QPlainTextEdit *edit, const QStringList &html)
+{
+    QTextDocument *document = edit->document();
+    const int limit = document->maximumBlockCount();
+    if (limit > 0 && document->blockCount() + html.size() > limit)
+        {
+            //lines dropped at the top: appendHtml() keeps the view on the lines it showed
+            for (const QString &line : html)
+                {
+                    edit->appendHtml(line);
+                }
+            return;
+        }
+    if (html.isEmpty())
+        {
+            return;
+        }
+    //at the end, it stays there (as with appendHtml())
+    QScrollBar *bar = edit->verticalScrollBar();
+    const bool atEnd = edit->isVisible() && bar->value() >= bar->maximum();
+    //the formats appendHtml() gives every line: the view's cursor's before the first one
+    const QTextBlockFormat blockFormat = edit->textCursor().blockFormat();
+    const QTextCharFormat charFormat = edit->textCursor().charFormat();
+    //at the end (setPosition: movePosition() lays the last line out to know its x)
+    QTextCursor cursor(document);
+    cursor.setPosition(document->characterCount() - 1);
+    cursor.beginEditBlock();
+    for (const QString &line : html)
+        {
+            if (!document->isEmpty())
+                {
+                    cursor.insertBlock(blockFormat, charFormat);
+                }
+            else
+                {
+                    cursor.setCharFormat(charFormat);
+                }
+            cursor.insertHtml(line);
+        }
+    cursor.endEditBlock();
+    //as appendHtml() leaves it (with a selection that would colour the selected text)
+    if (!edit->textCursor().hasSelection())
+        {
+            edit->setCurrentCharFormat(charFormat);
+        }
+    if (atEnd)
+        {
+            bar->setValue(bar->maximum());
+        }
 }
 }
 
@@ -510,21 +565,12 @@ void LogcatView::updateText()
         }
     parsers::LogcatChunk chunk = parsers::filterLogcatLines(rawLines, enableFilter_checkbox->isChecked(), useRegexp_checkbox->isChecked(), filterCondition_combobox->currentText());
 
-    QStringList newLines = chunk.appendText.split('\n');
-    if (!newLines.isEmpty() && newLines.last().isEmpty())
-        {
-            newLines.removeLast();
-        }
-    addLines(newLines);
+    addLines(chunk.lines);
     if (chunk.simpleMatchesHtml != "")
         {
             logcatFiltered_plaintextedit->appendHtml(chunk.simpleMatchesHtml);
         }
-    for (int i = 0; i < chunk.regexpMatchesHtml.count(); i++)
-        {
-            logcatFiltered_plaintextedit->appendHtml(chunk.regexpMatchesHtml[i]);
-            emit regexpMessageReceived(chunk.regexpPayloads[i]);
-        }
+    appendHtmlLines(logcatFiltered_plaintextedit, chunk.regexpMatchesHtml);
 }
 
 void LogcatView::addLines(const QStringList &newLines)
@@ -533,9 +579,19 @@ void LogcatView::addLines(const QStringList &newLines)
         {
             return;
         }
+    //each line in its fields once, for the app followed and the view's filter
+    QList<Logcat::Entry> entries;
+    if (!viewFilter.package.isEmpty() || (!viewFilter.isEmpty() && !isPaused()))
+        {
+            entries.reserve(newLines.size());
+            for (const QString &line : newLines)
+                {
+                    entries.append(Logcat::parse(line));
+                }
+        }
     if (!viewFilter.package.isEmpty())
         {
-            followApp(newLines);
+            followApp(entries);
         }
     lines += newLines;
     if (lines.size() > lineLimit)
@@ -547,15 +603,16 @@ void LogcatView::addLines(const QStringList &newLines)
             linesWhilePaused += int(newLines.size());
             return;
         }
-    showLines(newLines);
+    showLines(newLines, entries);
 }
 
-void LogcatView::showLines(const QStringList &newLines)
+void LogcatView::showLines(const QStringList &newLines, const QList<Logcat::Entry> &entries)
 {
     QStringList shown;
-    for (const QString &line : newLines)
+    for (qsizetype i = 0; i < newLines.size(); i++)
         {
-            if (viewFilter.isEmpty() || viewFilter.matches(Logcat::parse(line)))
+            const QString &line = newLines.at(i);
+            if (viewFilter.isEmpty() || viewFilter.matches(i < entries.size() ? entries.at(i) : Logcat::parse(line)))
                 {
                     shown << line;
                 }
@@ -676,11 +733,11 @@ void LogcatView::resolveApp()
 /* the system's lines about the app followed: a process of it started (shown from its first line on,
  * the view not drawn again), crashed or not responding (said in a toast)
  */
-void LogcatView::followApp(const QStringList &newLines)
+void LogcatView::followApp(const QList<Logcat::Entry> &entries)
 {
-    for (const QString &line : newLines)
+    for (const Logcat::Entry &entry : entries)
         {
-            const Logcat::AppEvent event = Logcat::appEvent(Logcat::parse(line), viewFilter.package);
+            const Logcat::AppEvent event = Logcat::appEvent(entry, viewFilter.package);
             switch (event.kind)
                 {
                 case Logcat::AppEvent::Kind::Started:
