@@ -62,6 +62,8 @@ signals:
 private:
     void next();
     void itemDone(int exitCode, bool failedToStart);
+    //a file whose copy was stopped half way
+    static void removeCut(const QString &local);
 
     QProcess *process;
     QString binary, serialNow, packageNow;

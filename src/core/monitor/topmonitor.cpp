@@ -26,8 +26,10 @@ TopMonitor::TopMonitor(AdbClient *adbClient, const DeviceSession *deviceSession,
 
 TopMonitor::~TopMonitor()
 {
-    //the process is killed with this object, nobody is listening anymore
+    //nobody is listening anymore: the process is stopped here, not left to be killed with this object
     processTopStatExec->disconnect(this);
+    processTopStatExec->kill();
+    processTopStatExec->waitForFinished(2000);
 }
 
 bool TopMonitor::needsRoundLoop(const QString &topVersion)

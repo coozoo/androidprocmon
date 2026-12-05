@@ -35,8 +35,9 @@ ConsoleSession::ConsoleSession(AdbClient *adbClient, QObject *parent) : QObject(
 
 ConsoleSession::~ConsoleSession()
 {
-    //the process is killed with this object, nobody is listening anymore
+    //nobody is listening anymore: the process is stopped here, not left to be killed with this object
     process->disconnect(this);
+    stop();
 }
 
 void ConsoleSession::setSerial(const QString &serial)
