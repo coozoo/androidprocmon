@@ -500,6 +500,36 @@ private slots:
         QVERIFY(!transfer.isRunning());
     }
 
+    // adb pull stopped half way (cancel, or the program closed): its file is not left as if whole
+    void transferCutShort()
+    {
+        QTemporaryDir tmp;
+        QVERIFY(tmp.isValid());
+        // a stand-in adb: pull writes a part of the file, then waits as for a slow device
+        const QString adb = tmp.path() + "/adb";
+        QFile script(adb);
+        QVERIFY(script.open(QIODevice::WriteOnly));
+        script.write("#!/bin/sh\n[ \"$3\" = pull ] && printf part > \"$5\"\nexec sleep 30\n");
+        script.close();
+        script.setPermissions(script.permissions() | QFileDevice::ExeOwner);
+        const QString local = tmp.path() + "/video.mp4";
+
+        FileTransfer transfer;
+        QSignalSpy done(&transfer, &FileTransfer::finished);
+        transfer.pull(adb, "SER", {FileTransfer::Item{"/sdcard/video.mp4", local, 100}}, FileTransfer::Access::Shell);
+        QTRY_VERIFY(QFileInfo(local).size() > 0);
+        transfer.cancel();
+        QVERIFY(done.wait(5000));
+        QCOMPARE(done.first().at(0).toInt(), 0);
+        QVERIFY(!QFileInfo::exists(local));
+
+        auto *closing = new FileTransfer;
+        closing->pull(adb, "SER", {FileTransfer::Item{"/sdcard/video.mp4", local, 100}}, FileTransfer::Access::Shell);
+        QTRY_VERIFY(QFileInfo(local).size() > 0);
+        delete closing;
+        QVERIFY(!QFileInfo::exists(local));
+    }
+
     // the device's screen: screencap's PNG, screenrecord into /data/local/tmp, stopped with Ctrl+C
     void screenCommands()
     {
