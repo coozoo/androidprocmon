@@ -28,6 +28,7 @@
 #include "logcathighlighter.h"
 #include "shellquote.h"
 #include "parsers.h"
+#include "processactions.h"
 #include "savedtoast.h"
 #include "textfile.h"
 
@@ -352,9 +353,17 @@ LogcatView::LogcatView(AdbClient *adbClient, QWidget *parent) : QGroupBox(parent
             {
                 return;
             }
-        adb->executeAsync("-s " + serial + " logcat -c", this, [this](const QString &)
+        //in the shell for the exit code: a timeout or an offline device must not read as cleared
+        adb->executeAsync("-s " + serial + " shell " + ProcessActions::withExitCode("logcat -c"), this, [this](const QString &output)
         {
-            notify::showSavedToast(this, tr("The device's log is cleared"));
+            const ProcessActions::Outcome outcome = ProcessActions::interpret(output);
+            if (outcome.ok)
+                {
+                    notify::showSavedToast(this, tr("The device's log is cleared"));
+                    return;
+                }
+            notify::showSavedToast(this, tr("The device's log is not cleared: %1")
+                                   .arg(outcome.message.isEmpty() ? tr("no answer from the device") : outcome.message.right(300)), QString(), 5000);
         });
         lines.clear();
         logcatAllResultADB_plaintextedit->clear();

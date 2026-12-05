@@ -1660,6 +1660,71 @@ private slots:
         APM_COMPARE_GOLDEN("ui_clear", out + takeAdbCalls());
     }
 
+    // force-stop and clearing the device's log say they were done only when the device said so
+    void failedActionsNotDone()
+    {
+        FilesView *files = container->adbViewer_cont->filesView;
+        QTableView *table = files->apps_tableview;
+        QLabel *status = w<QLabel>("appsStatusLabel");
+        QTRY_VERIFY_WITH_TIMEOUT(table->model()->rowCount() > 0, 5000);
+        table->resize(800, 600);
+        int row = -1;
+        for (int r = 0; r < table->model()->rowCount(); ++r)
+            if (table->model()->index(r, 0).data().toString() == "com.example.app1")
+                row = r;
+        QVERIFY(row >= 0);
+        const auto forceStop = [&] {
+            table->scrollTo(table->model()->index(row, 0));
+            QTimer::singleShot(300, this, [] {
+                auto *popup = qobject_cast<QMenu *>(QApplication::activePopupWidget());
+                if (!popup)
+                    return;
+                for (QAction *action : popup->actions())
+                    if (action->text() == "Force-stop")
+                        {
+                            popup->setActiveAction(action);
+                            QTest::keyClick(popup, Qt::Key_Return);
+                            return;
+                        }
+                popup->close();
+            });
+            status->clear();
+            emit table->customContextMenuRequested(table->visualRect(table->model()->index(row, 0)).center());
+        };
+        const auto answered = [status] { return !status->text().isEmpty() && !status->text().endsWith("..."); };
+        const auto toasts = [] {
+            QStringList texts;
+            for (QWidget *top : QApplication::topLevelWidgets())
+                if (auto *label = qobject_cast<QLabel *>(top); label && label->isVisible() && (label->windowFlags() & Qt::ToolTip))
+                    texts << label->text();
+            return texts.join('|');
+        };
+        takeAdbCalls();
+        // the next tests see neither the failures nor their adb calls
+        const auto restore = qScopeGuard([this] { qunsetenv("FAKEADB_ACTIONS"); takeAdbCalls(); });
+        // no answer at all (a timeout, adb not started), then adb's error
+        for (const QString &failure : {QString("no answer from the device"), QString("error: device offline")})
+            {
+                qputenv("FAKEADB_ACTIONS", failure.startsWith("error") ? "offline" : "silent");
+                forceStop();
+                QTRY_VERIFY_WITH_TIMEOUT(answered(), 5000);
+                QVERIFY2(!status->text().startsWith("Force-stopped"), qPrintable(status->text()));
+                QCOMPARE(status->text(), "com.example.app1 not force-stopped: " + failure);
+                w<QToolButton>("logcatClearDeviceButton")->click();
+                QTRY_VERIFY(toasts().contains("The device's log is not cleared: " + failure));
+                QVERIFY(!toasts().contains("The device's log is cleared"));
+            }
+        qunsetenv("FAKEADB_ACTIONS");
+        forceStop();
+        QTRY_VERIFY_WITH_TIMEOUT(answered(), 5000);
+        QCOMPARE(status->text(), QString("Force-stopped com.example.app1"));
+        w<QToolButton>("logcatClearDeviceButton")->click();
+        QTRY_VERIFY(toasts().contains("The device's log is cleared"));
+        const QString calls = takeAdbCalls();
+        QVERIFY(calls.contains("-s 0123456789abcdef shell am force-stop com.example.app1; echo \"__APM_RC__ $?\"\n"));
+        QVERIFY(calls.contains("-s 0123456789abcdef shell logcat -c; echo \"__APM_RC__ $?\"\n"));
+    }
+
     void cleanupTestCase()
     {
         delete container;
