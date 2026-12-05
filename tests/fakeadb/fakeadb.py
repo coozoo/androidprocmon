@@ -11,6 +11,7 @@ Environment:
   FAKEADB_LOGCAT    optional: the fixture logcat answers (synthetic/logcat_threadtime.txt)
   FAKEADB_PIDOF     optional: what pidof answers for com.example.app (4321; empty: not running)
   FAKEADB_SCREENCAP optional: "broken" makes screencap answer an error instead of a picture
+  FAKEADB_SLOW_GETPROP optional: seconds getprop takes to answer (a device that is slow to answer)
 """
 import json
 import os
@@ -234,8 +235,10 @@ def main():
         else:
             out("__APM_RC__ 0\n")
     elif "getprop ro.build.version.release" in cmd:
+        time.sleep(float(os.environ.get("FAKEADB_SLOW_GETPROP", "0")))
         out("10\n")
     elif "getprop ro.build.version.sdk" in cmd:
+        time.sleep(float(os.environ.get("FAKEADB_SLOW_GETPROP", "0")))
         out("29\n")
     elif "top --version" in cmd:
         out("toybox 0.8.0-android\n")

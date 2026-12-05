@@ -12,6 +12,7 @@
 #include <QCheckBox>
 #include <QComboBox>
 #include <QDirIterator>
+#include <QElapsedTimer>
 #include <QHeaderView>
 #include <QImage>
 #include <QLabel>
@@ -91,11 +92,25 @@ private:
     QString logPath() const { return tmp.path() + "/adb.log"; }
     // adb invocations since the last call, in order, duplicates removed
     QString devicesPath() { return tmp.path() + "/devices.txt"; }
+    // the device list and the chosen device's version and top are asked without blocking the window: answered
+    // once adbViewer asks no more
+    void settle()
+    {
+        QVERIFY(QTest::qWaitFor([this] { return !container->adbViewer_cont->isAskingDevice(); }, 10000));
+    }
+    void refreshDevices()
+    {
+        QTest::mouseClick(w<QToolButton>("refreshDevicesButton"), Qt::LeftButton);
+        settle();
+    }
     QString takeAdbCalls()
     {
         // the top monitor asks for thread counts without waiting: its last questions are in the log once answered
         if (container)
-            QTest::qWaitFor([this] { return !container->adbViewer_cont->topMonitorView->monitor->hasPendingQuestions(); }, 5000);
+            {
+                QTest::qWaitFor([this] { return !container->adbViewer_cont->isAskingDevice(); }, 10000);
+                QTest::qWaitFor([this] { return !container->adbViewer_cont->topMonitorView->monitor->hasPendingQuestions(); }, 5000);
+            }
         QFile f(logPath());
         QStringList calls;
         if (f.open(QIODevice::ReadOnly))
@@ -179,6 +194,7 @@ private slots:
         QSettings().setValue("adbPath", testutil::testsDir() + "/fakeadb/fakeadb.py");
 
         container = new mainContainer(&host);
+        settle();
     }
 
     void startup()
@@ -325,7 +341,7 @@ private slots:
         QTRY_VERIFY(moreCalls().contains("sleep 5"));
         // devices read again (the list empty for a moment, all within the click): paused without
         // a device - never "-s  shell while..." - and still on, running again for the device
-        QTest::mouseClick(w<QToolButton>("refreshDevicesButton"), Qt::LeftButton);
+        refreshDevices();
         QVERIFY(w<QCheckBox>("processListAutoCheck")->isChecked());
         QVERIFY(view->processList->isStreaming());
         QTRY_VERIFY(moreCalls().contains("-s 0123456789abcdef shell top --version"));
@@ -1138,7 +1154,7 @@ private slots:
         list.write("List of devices attached\nR58M12ABCDE            unauthorized usb:1-2 transport_id:4\n\n");
         list.close();
         takeAdbCalls();
-        QTest::mouseClick(w<QToolButton>("refreshDevicesButton"), Qt::LeftButton);
+        refreshDevices();
         QStringList out;
         out << "device: " + w<QComboBox>("deviceCombo")->currentText();
         out << "status visible: " + QString::number(w<QLabel>("deviceStatusLabel")->isVisibleTo(container));
@@ -1148,11 +1164,11 @@ private slots:
         QVERIFY(list.open(QIODevice::WriteOnly));
         list.write("List of devices attached\n\n");
         list.close();
-        QTest::mouseClick(w<QToolButton>("refreshDevicesButton"), Qt::LeftButton);
+        refreshDevices();
         out << "no device: " + QTextDocumentFragment::fromHtml(w<QLabel>("deviceStatusLabel")->text()).toPlainText().remove(QChar(0xFFFC)).trimmed();
         // back: the phone, and the line goes away
         list.remove();
-        QTest::mouseClick(w<QToolButton>("refreshDevicesButton"), Qt::LeftButton);
+        refreshDevices();
         out << "back: " + w<QComboBox>("deviceCombo")->currentText() + " status visible: "
                + QString::number(w<QLabel>("deviceStatusLabel")->isVisibleTo(container));
         APM_COMPARE_GOLDEN("ui_unauthorized", out.join('\n') + '\n' + takeAdbCalls());
@@ -1228,15 +1244,19 @@ private slots:
         // paired, connected by itself to the address mDNS told, chosen in the list once it is there
         QTRY_VERIFY_WITH_TIMEOUT(combo->currentText() == "192.168.1.20:41027", 5000);
         QTRY_VERIFY(idle());
+        // its version and top asked before another device is chosen (else they are dropped, as they should)
+        settle();
         QCOMPARE(dialog.findChild<QLineEdit *>("wifiConnectAddressEdit")->text(), QString("192.168.1.20:41027"));
         QCOMPARE(dialog.findChild<QComboBox *>("wifiNetworkDevicesCombo")->count(), 1);
         // the USB way needs the USB phone chosen
         QVERIFY(!dialog.findChild<QPushButton *>("wifiSwitchButton")->isEnabled());
         combo->setCurrentIndex(combo->findText("0123456789abcdef"));
+        settle();
         QTRY_VERIFY(dialog.findChild<QPushButton *>("wifiSwitchButton")->isEnabled());
         QTest::mouseClick(dialog.findChild<QPushButton *>("wifiSwitchButton"), Qt::LeftButton);
         QTRY_VERIFY_WITH_TIMEOUT(combo->currentText() == "192.168.1.20:5555", 8000);
         QTRY_VERIFY(idle());
+        settle();
         // disconnect both
         auto *network = dialog.findChild<QComboBox *>("wifiNetworkDevicesCombo");
         QTRY_COMPARE(network->count(), 2);
@@ -1551,13 +1571,40 @@ private slots:
         w<QLineEdit>("topFilterEdit")->setText("com.android.systemui");
     }
 
+    // was a known bug: the device's version and top were asked with the window blocked, a device slow to answer
+    // (or hanging: up to a minute) froze it on every refresh, plug and change of device
+    void slowDeviceDoesNotBlock()
+    {
+        takeAdbCalls();
+        qputenv("FAKEADB_SLOW_GETPROP", "1.5");
+        const auto restore = qScopeGuard([] { qunsetenv("FAKEADB_SLOW_GETPROP"); });
+        // the window's event loop goes on while the device answers: the longest pause between two ticks
+        QElapsedTimer sinceTick;
+        qint64 longestPause = 0;
+        QTimer ticks;
+        connect(&ticks, &QTimer::timeout, this, [&] {
+            longestPause = qMax(longestPause, sinceTick.restart());
+        });
+        sinceTick.start();
+        ticks.start(50);
+        QTest::mouseClick(w<QToolButton>("refreshDevicesButton"), Qt::LeftButton);
+        settle();
+        ticks.stop();
+        // a stand-still at the very end has no tick after it
+        longestPause = qMax(longestPause, sinceTick.elapsed());
+        QVERIFY2(longestPause < 1000, qPrintable(QString("the window stood still for %1 ms").arg(longestPause)));
+        QCOMPARE(w<QLabel>("androidVersionLabel")->text(), QString(" Android: 10 "));
+        QCOMPARE(w<QLabel>("androidSdkLabel")->text(), QString(" SDK: 29 "));
+        QVERIFY(takeAdbCalls().contains("top --version"));
+    }
+
     void refreshDevicesKeepsMonitors()
     {
         takeAdbCalls();
-        QTest::mouseClick(w<QToolButton>("refreshDevicesButton"), Qt::LeftButton);
+        refreshDevices();
         QString out = "after first refresh: top " + w<QPushButton>("topStartStopButton")->text()
                       + ", dumpsys " + w<QPushButton>("dumpsysStartStopButton")->text() + '\n';
-        QTest::mouseClick(w<QToolButton>("refreshDevicesButton"), Qt::LeftButton);
+        refreshDevices();
         out += "after second refresh: top " + w<QPushButton>("topStartStopButton")->text()
                + ", dumpsys " + w<QPushButton>("dumpsysStartStopButton")->text() + '\n';
         APM_COMPARE_GOLDEN("ui_refresh", out + takeAdbCalls());

@@ -27,14 +27,11 @@ void DumpsysMonitor::startStop(const QString &appName, int intervalSeconds)
             if (dumpsysProcTimer.isActive())
                 {
                     dumpsysProcTimer.stop();
-                    processDumpsysAndroidVersion = "";
                     emit stopped();
                 }
             else
                 {
                     filter = appName;
-                    processDumpsysAndroidVersion = adb->execute("-s " + session->serial + " shell getprop ro.build.version.release").trimmed();
-                    qCInfo(lcAdb).noquote() << "Android Version:" << processDumpsysAndroidVersion;
                     dumpsysProcTimer.start(intervalSeconds * 1000);
                     emit started();
                 }
