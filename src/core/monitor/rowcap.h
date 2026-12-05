@@ -12,24 +12,13 @@ namespace RowCap {
 //as many as a chart keeps (chartRealTime::maxPoints)
 const int maxRows = 20000;
 
-//the oldest rows (by the time in column 0, "yyyy-MM-dd hh:mm:ss.zzz" sorts as text) out until maxRows are left;
-//the table may have been sorted by another column, so the oldest is looked for, not taken from the top
+//the oldest rows out until keep are left: the model keeps the rows as they came (the views sort
+//a proxy, not the model), so they are the top ones
 inline void trimOldest(QStandardItemModel *model, int keep = maxRows)
 {
-    while (model->rowCount() > keep)
+    if (model->rowCount() > keep)
         {
-            int oldest = 0;
-            QString first = model->index(0, 0).data().toString();
-            for (int row = 1; row < model->rowCount(); ++row)
-                {
-                    const QString time = model->index(row, 0).data().toString();
-                    if (time < first)
-                        {
-                            first = time;
-                            oldest = row;
-                        }
-                }
-            model->removeRow(oldest);
+            model->removeRows(0, model->rowCount() - keep);
         }
 }
 

@@ -8,6 +8,7 @@
 #include <QGroupBox>
 #include <QLineEdit>
 #include <QPushButton>
+#include <QSortFilterProxyModel>
 #include <QSpinBox>
 #include <QTableView>
 #include <QToolButton>
@@ -24,6 +25,8 @@ public:
     QPushButton *processDumpsysStatStartStop_pushbutton;
     QLineEdit *processDumpsysStatFilter_lineedit;
     QTableView *processDumpsysStat_tableview;
+    //the table is sorted here: the model keeps the rows as they came, so the cap drops the top ones
+    QSortFilterProxyModel *processDumpsysStatSort;
     QCheckBox *processDumpsysStatEnableLog_checkbox;
     QToolButton *processDumpsysStatOpenFolder_toolbutton;
     QLineEdit *processDumpsysStatStatus_lineedit;
