@@ -73,7 +73,7 @@ public:
     void setChartTitle(const QString &title)
     {
         m_chartTitle = title;
-        emit on_setChartTitle();
+        on_setChartTitle();
     }
     QString chartTitle() const
     { return m_chartTitle; }
@@ -81,7 +81,7 @@ public:
     void setRange(int m_range)
     {
         range = m_range;
-        emit on_setRange();
+        on_setRange();
     }
     int getRange() const
     { return range; }
@@ -89,7 +89,7 @@ public:
     void setisflow(bool m_isflow)
     {
         isflow = m_isflow;
-        emit on_setisflow();
+        on_setisflow();
     }
     bool getisflow() const
     { return isflow; }

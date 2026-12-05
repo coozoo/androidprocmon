@@ -26,6 +26,7 @@ class chartManager : public QWidget
     Q_PROPERTY(QString jsonChartRuleObject
            READ getjsonChartRuleObject
            WRITE setjsonChartRuleObject
+           NOTIFY jsonChartRuleObjectChanged
         )
     //here should be another property to store stats folder name
     //currently it's hardcoded

@@ -1371,6 +1371,29 @@ private slots:
 
     // the charts sit in their scroll area, none a window of its own; without "Move/zoom" a drag
     // does not move a chart and the wheel scrolls the page; an undocked chart leaves a note in its place
+    // rules set again: the charts of the new rules replace the old ones (they used to be added to them)
+    void chartRulesSetTwice()
+    {
+        QWidget holder;
+        auto *charts = new chartManager(&holder);
+        charts->setjsonChartRuleObject(R"({"charts":[{"chart":"Mem","graphs":[{"name":"A","rule":"A"}]},{"chart":"Cpu","graphs":[{"name":"B","rule":"B"}]}]})");
+        QCOMPARE(charts->listCharts.size(), 2);
+        charts->setjsonChartRuleObject(R"({"charts":[{"chart":"One","graphs":[{"name":"B","rule":"B"}]},{"chart":"Two","graphs":[{"name":"A","rule":"A"}]},)"
+                                       R"({"chart":"Three","graphs":[{"name":"C","rule":"C"}]}]})");
+        QStringList titles;
+        for (chartRealTime *chart : std::as_const(charts->listCharts))
+            titles << chart->chartTitle();
+        QCOMPARE(titles, QStringList({"One", "Two", "Three"}));
+        QCOMPARE(charts->chartRules, QList<QStringList>({{"B"}, {"A"}, {"C"}}));
+        QCOMPARE(charts->main_gridlayout->count(), 3);
+        QCOMPARE(holder.findChildren<chartRealTime *>().size(), 3);
+        // the new charts in the grid's first rows: two in a row (the chart is a window: isAncestorOf stops at it)
+        QObject *place = charts->listCharts[2];
+        while (place && place->parent() != &holder)
+            place = place->parent();
+        QCOMPARE(charts->main_gridlayout->itemAtPosition(1, 0)->widget(), place);
+    }
+
     void chartWheelAndPopOut()
     {
         QScrollArea area;

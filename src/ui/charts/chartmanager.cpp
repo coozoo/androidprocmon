@@ -24,12 +24,18 @@ chartManager::~chartManager()
 }
 
 /* slot called when setting graph rules property
- * currently works only on adding graphs so no deletion
- * if you want change amount of graph by changing json
- * then you need to recreate object
+ * the charts of earlier rules are replaced: ranges, flow, zoom and tracers are set again by the caller
  */
 void chartManager::on_jsonChartRuleObjectChanged()
 {
+    //the places of the old charts (each holds its chart's window) go with their charts
+    while (QLayoutItem *item = main_gridlayout->takeAt(0))
+    {
+        delete item->widget();
+        delete item;
+    }
+    listCharts.clear();
+    chartRules.clear();
     QJsonDocument jsonRuleDoc=QJsonDocument::fromJson(getjsonChartRuleObject().toUtf8());
     QJsonObject jsonRuleObj=jsonRuleDoc.object();
     QJsonArray jsonRuleArr=jsonRuleObj["charts"].toArray();
