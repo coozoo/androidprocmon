@@ -530,6 +530,25 @@ private slots:
         QVERIFY(!QFileInfo::exists(local));
     }
 
+    // gone while an install runs (the program closed): adb is stopped, not left to Qt's warning
+    void installerClosed()
+    {
+        QTemporaryDir tmp;
+        QVERIFY(tmp.isValid());
+        const QString adb = tmp.path() + "/adb";
+        QFile script(adb);
+        QVERIFY(script.open(QIODevice::WriteOnly));
+        script.write("#!/bin/sh\nexec sleep 30\n");
+        script.close();
+        script.setPermissions(script.permissions() | QFileDevice::ExeOwner);
+        testutil::ProcessLeftRunning left;
+        auto *installer = new AppInstaller;
+        installer->install(adb, "SER", tmp.path() + "/app.apk", false);
+        QTRY_VERIFY(installer->isRunning());
+        delete installer;
+        QCOMPARE(left.warnings(), 0);
+    }
+
     // the device's screen: screencap's PNG, screenrecord into /data/local/tmp, stopped with Ctrl+C
     void screenCommands()
     {

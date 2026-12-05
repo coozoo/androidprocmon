@@ -397,6 +397,36 @@ private slots:
 #endif
     }
 
+    // gone while top runs (the program closed): adb is stopped, not left to Qt's warning
+    void topMonitorClosed()
+    {
+#ifdef Q_OS_UNIX
+        QTemporaryDir bin;
+        QFile adbScript(bin.path() + "/adb");
+        QVERIFY(adbScript.open(QIODevice::WriteOnly));
+        // the headers' one-off questions answered at once, the stream goes on
+        adbScript.write("#!/bin/sh\ncase \"$*\" in *'-n 1'*) exit 0 ;; esac\nexec sleep 30\n");
+        adbScript.close();
+        adbScript.setPermissions(QFile::ReadOwner | QFile::WriteOwner | QFile::ExeOwner);
+        AdbClient adb;
+        adb.setBinary(bin.path() + "/adb");
+        DeviceSession session;
+        session.serial = "0123456789abcdef";
+        session.topVersion = topversions::toybox08;
+        session.topCommand = "top";
+        testutil::ProcessLeftRunning left;
+        auto *monitor = new TopMonitor(&adb, &session);
+        QSignalSpy started(monitor, &TopMonitor::started);
+        QVERIFY(monitor->start("com.example.app", "2"));
+        QTRY_COMPARE(started.count(), 1);
+        QTest::qWait(100);
+        delete monitor;
+        QCOMPARE(left.warnings(), 0);
+#else
+        QSKIP("needs a POSIX sh");
+#endif
+    }
+
     void processActionOutcome_data()
     {
         QTest::addColumn<QString>("output");

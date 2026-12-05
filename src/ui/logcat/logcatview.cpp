@@ -386,8 +386,10 @@ LogcatView::LogcatView(AdbClient *adbClient, QWidget *parent) : QGroupBox(parent
 /*everything should be killed hope I didn't miss something*/
 LogcatView::~LogcatView()
 {
-    //the process is killed with this object, nobody is listening anymore
+    //nobody is listening anymore: the process is stopped here, not left to be killed with this object
     proc->disconnect(this);
+    proc->kill();
+    proc->waitForFinished(2000);
 }
 
 bool LogcatView::isPaused() const

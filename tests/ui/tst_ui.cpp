@@ -1725,6 +1725,20 @@ private slots:
         QVERIFY(calls.contains("-s 0123456789abcdef shell logcat -c; echo \"__APM_RC__ $?\"\n"));
     }
 
+    // closed with logcat running (the last test: the window is gone after it): adb is stopped, not left to Qt's warning
+    void closedWhileRunning()
+    {
+        QPlainTextEdit *all = w<QPlainTextEdit>("logcatAllText");
+        all->clear();
+        w<QCheckBox>("logcatEnableCheck")->click();
+        QTRY_VERIFY_WITH_TIMEOUT(all->toPlainText().contains("FATAL EXCEPTION"), 10000);
+        testutil::ProcessLeftRunning left;
+        delete container;
+        container = nullptr;
+        QCOMPARE(left.warnings(), 0);
+        takeAdbCalls();
+    }
+
     void cleanupTestCase()
     {
         delete container;
