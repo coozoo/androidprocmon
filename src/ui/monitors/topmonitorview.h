@@ -9,6 +9,7 @@
 #include <QGroupBox>
 #include <QLineEdit>
 #include <QPushButton>
+#include <QSortFilterProxyModel>
 #include <QSpinBox>
 #include <QTableView>
 #include <QToolButton>
@@ -25,6 +26,8 @@ public:
     QPushButton *processTopStatStartStop_pushbutton;
     QLineEdit *processTopStatFilter_lineedit;
     QTableView *processTopStat_tableview;
+    //the table is sorted here: the model keeps the rows as they came, so the cap drops the top ones
+    QSortFilterProxyModel *processTopStatSort;
     QCheckBox *processTopStatEnableLog_checkbox;
     //the charts' CPU as part of the whole device (toybox counts each core as 100%)
     QCheckBox *processTopStatNormalise_checkbox;

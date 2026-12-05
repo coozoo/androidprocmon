@@ -1709,6 +1709,48 @@ private slots:
         APM_COMPARE_GOLDEN("ui_clear", out + takeAdbCalls());
     }
 
+    // a monitor table sorted by a column: the new rows go to their sorted place (they were put at
+    // the bottom) and the selected row stays selected
+    void monitorTablesSortNewRows_data()
+    {
+        QTest::addColumn<QString>("prefix");
+        QTest::newRow("top") << "top";
+        QTest::newRow("dumpsys") << "dumpsys";
+    }
+    void monitorTablesSortNewRows()
+    {
+        QFETCH(QString, prefix);
+        auto *table = w<QTableView>(qPrintable(prefix + "Table"));
+        auto *button = w<QPushButton>(qPrintable(prefix + "StartStopButton"));
+        auto *model = table->model();
+        QTest::mouseClick(w<QToolButton>(qPrintable(prefix + "ClearButton")), Qt::LeftButton);
+        w<QLineEdit>(qPrintable(prefix + "FilterEdit"))->setText("com.android.systemui");
+        if (button->text() == "Start")
+            QTest::mouseClick(button, Qt::LeftButton);
+        QTRY_VERIFY_WITH_TIMEOUT(model->rowCount() >= 1, 15000);
+        // newest first, by a click on the Time header
+        table->sortByColumn(0, Qt::DescendingOrder);
+        table->selectRow(0);
+        const QString selected = model->index(0, 0).data().toString();
+        QTRY_VERIFY_WITH_TIMEOUT(model->rowCount() >= 3, 20000);
+        QTest::mouseClick(button, Qt::LeftButton);
+        QTRY_COMPARE_WITH_TIMEOUT(button->text(), QString("Start"), 5000);
+        QStringList shown;
+        for (int r = 0; r < model->rowCount(); r++)
+            shown << model->index(r, 0).data().toString();
+        QStringList sorted = shown;
+        std::sort(sorted.begin(), sorted.end(), std::greater<QString>());
+        QCOMPARE(shown, sorted);
+        const QModelIndexList rows = table->selectionModel()->selectedRows();
+        QCOMPARE(rows.size(), 1);
+        QCOMPARE(rows.first().data().toString(), selected);
+        // the next tests see the table unsorted again
+        table->clearSelection();
+        table->horizontalHeader()->setSortIndicator(-1, Qt::AscendingOrder);
+        QTest::mouseClick(w<QToolButton>(qPrintable(prefix + "ClearButton")), Qt::LeftButton);
+        takeAdbCalls();
+    }
+
     // force-stop and clearing the device's log say they were done only when the device said so
     void failedActionsNotDone()
     {
