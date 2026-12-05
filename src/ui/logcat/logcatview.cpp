@@ -23,11 +23,13 @@
 #include <QSettings>
 #include <QShortcut>
 #include <QStyle>
+#include <QTextCursor>
 #include <QVBoxLayout>
 #include <memory>
 #include "logcathighlighter.h"
 #include "shellquote.h"
 #include "parsers.h"
+#include "processactions.h"
 #include "savedtoast.h"
 #include "textfile.h"
 
@@ -73,6 +75,60 @@ void followEnd(QPlainTextEdit *edit)
                 *moving = false;
             }
     });
+}
+
+/* lines of html, each its own line of the view as appendHtml() makes it, appended in one go:
+ * one appendHtml for each was laid out and scrolled every time
+ */
+void appendHtmlLines(QPlainTextEdit *edit, const QStringList &html)
+{
+    QTextDocument *document = edit->document();
+    const int limit = document->maximumBlockCount();
+    if (limit > 0 && document->blockCount() + html.size() > limit)
+        {
+            //lines dropped at the top: appendHtml() keeps the view on the lines it showed
+            for (const QString &line : html)
+                {
+                    edit->appendHtml(line);
+                }
+            return;
+        }
+    if (html.isEmpty())
+        {
+            return;
+        }
+    //at the end, it stays there (as with appendHtml())
+    QScrollBar *bar = edit->verticalScrollBar();
+    const bool atEnd = edit->isVisible() && bar->value() >= bar->maximum();
+    //the formats appendHtml() gives every line: the view's cursor's before the first one
+    const QTextBlockFormat blockFormat = edit->textCursor().blockFormat();
+    const QTextCharFormat charFormat = edit->textCursor().charFormat();
+    //at the end (setPosition: movePosition() lays the last line out to know its x)
+    QTextCursor cursor(document);
+    cursor.setPosition(document->characterCount() - 1);
+    cursor.beginEditBlock();
+    for (const QString &line : html)
+        {
+            if (!document->isEmpty())
+                {
+                    cursor.insertBlock(blockFormat, charFormat);
+                }
+            else
+                {
+                    cursor.setCharFormat(charFormat);
+                }
+            cursor.insertHtml(line);
+        }
+    cursor.endEditBlock();
+    //as appendHtml() leaves it (with a selection that would colour the selected text)
+    if (!edit->textCursor().hasSelection())
+        {
+            edit->setCurrentCharFormat(charFormat);
+        }
+    if (atEnd)
+        {
+            bar->setValue(bar->maximum());
+        }
 }
 }
 
@@ -218,11 +274,13 @@ LogcatView::LogcatView(AdbClient *adbClient, QWidget *parent) : QGroupBox(parent
             QFile(filters_list_filepath + "/filters_list").setPermissions(QFile::WriteUser | QFile::WriteOwner | QFile::WriteGroup | QFile::ReadUser | QFile::ReadOwner | QFile::ReadGroup);
         }
     QString filtersList = ReadFullFile("filters_list");
-    foreach (QString string, filtersList.split("\n"))
+    for (const QString &line : filtersList.split(QLatin1Char('\n')))
         {
-            if (string != "")
+            QString text;
+            bool regexp = false;
+            if (Logcat::parseSavedFilter(line, text, regexp))
                 {
-                    filterCondition_combobox->addItem(string.split(",")[0], QVariant(string.split(",")[1]));
+                    filterCondition_combobox->addItem(text, QVariant(regexp));
                 }
         }
     bool filter_index_ok;
@@ -350,9 +408,17 @@ LogcatView::LogcatView(AdbClient *adbClient, QWidget *parent) : QGroupBox(parent
             {
                 return;
             }
-        adb->executeAsync("-s " + serial + " logcat -c", this, [this](const QString &)
+        //in the shell for the exit code: a timeout or an offline device must not read as cleared
+        adb->executeAsync("-s " + serial + " shell " + ProcessActions::withExitCode("logcat -c"), this, [this](const QString &output)
         {
-            notify::showSavedToast(this, tr("The device's log is cleared"));
+            const ProcessActions::Outcome outcome = ProcessActions::interpret(output);
+            if (outcome.ok)
+                {
+                    notify::showSavedToast(this, tr("The device's log is cleared"));
+                    return;
+                }
+            notify::showSavedToast(this, tr("The device's log is not cleared: %1")
+                                   .arg(outcome.message.isEmpty() ? tr("no answer from the device") : outcome.message.right(300)), QString(), 5000);
         });
         lines.clear();
         logcatAllResultADB_plaintextedit->clear();
@@ -375,8 +441,10 @@ LogcatView::LogcatView(AdbClient *adbClient, QWidget *parent) : QGroupBox(parent
 /*everything should be killed hope I didn't miss something*/
 LogcatView::~LogcatView()
 {
-    //the process is killed with this object, nobody is listening anymore
+    //nobody is listening anymore: the process is stopped here, not left to be killed with this object
     proc->disconnect(this);
+    proc->kill();
+    proc->waitForFinished(2000);
 }
 
 bool LogcatView::isPaused() const
@@ -497,21 +565,12 @@ void LogcatView::updateText()
         }
     parsers::LogcatChunk chunk = parsers::filterLogcatLines(rawLines, enableFilter_checkbox->isChecked(), useRegexp_checkbox->isChecked(), filterCondition_combobox->currentText());
 
-    QStringList newLines = chunk.appendText.split('\n');
-    if (!newLines.isEmpty() && newLines.last().isEmpty())
-        {
-            newLines.removeLast();
-        }
-    addLines(newLines);
+    addLines(chunk.lines);
     if (chunk.simpleMatchesHtml != "")
         {
             logcatFiltered_plaintextedit->appendHtml(chunk.simpleMatchesHtml);
         }
-    for (int i = 0; i < chunk.regexpMatchesHtml.count(); i++)
-        {
-            logcatFiltered_plaintextedit->appendHtml(chunk.regexpMatchesHtml[i]);
-            emit regexpMessageReceived(chunk.regexpPayloads[i]);
-        }
+    appendHtmlLines(logcatFiltered_plaintextedit, chunk.regexpMatchesHtml);
 }
 
 void LogcatView::addLines(const QStringList &newLines)
@@ -520,9 +579,19 @@ void LogcatView::addLines(const QStringList &newLines)
         {
             return;
         }
+    //each line in its fields once, for the app followed and the view's filter
+    QList<Logcat::Entry> entries;
+    if (!viewFilter.package.isEmpty() || (!viewFilter.isEmpty() && !isPaused()))
+        {
+            entries.reserve(newLines.size());
+            for (const QString &line : newLines)
+                {
+                    entries.append(Logcat::parse(line));
+                }
+        }
     if (!viewFilter.package.isEmpty())
         {
-            followApp(newLines);
+            followApp(entries);
         }
     lines += newLines;
     if (lines.size() > lineLimit)
@@ -534,15 +603,16 @@ void LogcatView::addLines(const QStringList &newLines)
             linesWhilePaused += int(newLines.size());
             return;
         }
-    showLines(newLines);
+    showLines(newLines, entries);
 }
 
-void LogcatView::showLines(const QStringList &newLines)
+void LogcatView::showLines(const QStringList &newLines, const QList<Logcat::Entry> &entries)
 {
     QStringList shown;
-    for (const QString &line : newLines)
+    for (qsizetype i = 0; i < newLines.size(); i++)
         {
-            if (viewFilter.isEmpty() || viewFilter.matches(Logcat::parse(line)))
+            const QString &line = newLines.at(i);
+            if (viewFilter.isEmpty() || viewFilter.matches(i < entries.size() ? entries.at(i) : Logcat::parse(line)))
                 {
                     shown << line;
                 }
@@ -609,7 +679,8 @@ void LogcatView::resolveApp()
     if (pidList.match(app).hasMatch())
         {
             QSet<int> pids;
-            for (const QString &pid : app.split(QRegularExpression("[ ,]+"), Qt::SkipEmptyParts))
+            static const QRegularExpression separators("[ ,]+");
+            for (const QString &pid : app.split(separators, Qt::SkipEmptyParts))
                 {
                     pids.insert(pid.toInt());
                 }
@@ -663,11 +734,11 @@ void LogcatView::resolveApp()
 /* the system's lines about the app followed: a process of it started (shown from its first line on,
  * the view not drawn again), crashed or not responding (said in a toast)
  */
-void LogcatView::followApp(const QStringList &newLines)
+void LogcatView::followApp(const QList<Logcat::Entry> &entries)
 {
-    for (const QString &line : newLines)
+    for (const Logcat::Entry &entry : entries)
         {
-            const Logcat::AppEvent event = Logcat::appEvent(Logcat::parse(line), viewFilter.package);
+            const Logcat::AppEvent event = Logcat::appEvent(entry, viewFilter.package);
             switch (event.kind)
                 {
                 case Logcat::AppEvent::Kind::Started:
@@ -744,15 +815,12 @@ void LogcatView::saveView()
     const QString folder = AppPaths::sessionDir(sessionFolder);
     QDir().mkpath(folder);
     const QString path = folder + "logcat_" + QDateTime::currentDateTime().toString("yyyy-MM-dd_hh.mm.ss") + ".txt";
-    QFile file(path);
-    if (!file.open(QIODevice::WriteOnly | QIODevice::Text))
+    QString error;
+    if (!TextFile::save(path, (logcatAllResultADB_plaintextedit->toPlainText() + "\n").toUtf8(), &error, QIODevice::Text))
         {
-            notify::showSavedToast(this, tr("Not saved: %1").arg(file.errorString()));
+            notify::showSavedToast(this, tr("Not saved: %1").arg(error));
             return;
         }
-    file.write(logcatAllResultADB_plaintextedit->toPlainText().toUtf8());
-    file.write("\n");
-    file.close();
     notify::showSavedToast(this, tr("Saved the log \u2192 %1").arg(QDir::toNativeSeparators(path)), path);
 }
 

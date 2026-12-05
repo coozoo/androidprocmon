@@ -20,13 +20,13 @@ Download::Result Download::toFile(QWidget *parent, const QString &title, const Q
     if (sum.isEmpty() && size <= 0)
         {
             *error = QCoreApplication::translate("Updater", "Neither the size nor a checksum of %1 is known: it can't be checked").arg(url.fileName());
-            return Failed;
+            return Result::Failed;
         }
     QFile file(path);
     if (!file.open(QIODevice::WriteOnly | QIODevice::Truncate))
         {
             *error = QCoreApplication::translate("Updater", "Could not write %1: %2").arg(path, file.errorString());
-            return Failed;
+            return Result::Failed;
         }
     QNetworkAccessManager network;
     QNetworkRequest request(url);
@@ -85,13 +85,13 @@ Download::Result Download::toFile(QWidget *parent, const QString &title, const Q
         {
             QFile::remove(path);
             *error = why;
-            return stopped ? Stopped : Failed;
+            return stopped ? Result::Stopped : Result::Failed;
         }
     // the same file as the one stated, whole
     if ((!sum.isEmpty() && hash.result().toHex() != sum.toLower()) || (size > 0 && QFileInfo(path).size() != size))
         {
             QFile::remove(path);
-            return WrongFile;
+            return Result::WrongFile;
         }
-    return Done;
+    return Result::Done;
 }

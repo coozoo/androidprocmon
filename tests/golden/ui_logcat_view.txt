@@ -13,7 +13,7 @@ focus: controls 0, filter section 0, corner button 1
 back: controls 1, filter section 1
 splitter panes: 2
 adb calls (sorted):
--s 0123456789abcdef logcat -c
 -s 0123456789abcdef logcat -v threadtime
 -s 0123456789abcdef logcat -v threadtime -b crash
+-s 0123456789abcdef shell logcat -c; echo "__APM_RC__ $?"
 -s 0123456789abcdef shell pidof 'com.example.app' || ps

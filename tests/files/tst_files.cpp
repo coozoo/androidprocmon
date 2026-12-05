@@ -149,6 +149,8 @@ private slots:
         // it may go into su -c '...'
         QVERIFY(!recursive.contains('\''));
         QVERIFY(FileSystem::watchCommand("/data/data/x", false).contains("d=\"/data/data/x\";"));
+        // was a known bug: the count went into a "%1" of the folder name and "head -n %2" stayed
+        QVERIFY(FileSystem::watchCommand("/sdcard/50%1off", true, 300).contains("d=$(find \"/sdcard/50%1off\" -type d 2>/dev/null | head -n 300);"));
     }
 
     // the recorded watch: a file written and deleted in a subfolder with spaces
@@ -201,6 +203,10 @@ private slots:
         QCOMPARE(closed.size(), 2);
         QCOMPARE(FileSystem::diffProcessFiles({a}, {}).size(), 3);
         QVERIFY(FileSystem::processFilesCommand("com.example.app", 2).startsWith("while true; do for p in $(pidof \"com.example.app\"); do"));
+        // was a known bug: an app's process named "%1" got the seconds, the loop ran "sleep %3"
+        const QString odd = FileSystem::processFilesCommand("x%1y", 2);
+        QVERIFY(odd.startsWith("while true; do for p in $(pidof \"x%1y\"); do"));
+        QVERIFY(odd.endsWith("echo __APM_FILES__; sleep 2; done"));
     }
 
     void processMonitor()
@@ -433,6 +439,38 @@ private slots:
         QCOMPARE(FileTransfer::adbError("", 1), QString("adb ended with code 1"));
     }
 
+    // was a known bug: a device's file named "..\..\x.bat" or "C:\x" was pulled to that path on Windows
+    void localNames_data()
+    {
+        QTest::addColumn<QString>("name");
+        QTest::addColumn<QString>("windows");
+        QTest::newRow("plain") << "photo 1.jpg" << "photo 1.jpg";
+        QTest::newRow("unicode") << "фото.jpg" << "фото.jpg";
+        QTest::newRow("up and out") << "..\\..\\Startup\\x.bat" << ".._.._Startup_x.bat";
+        QTest::newRow("absolute") << "C:\\Windows\\x.dll" << "C__Windows_x.dll";
+        QTest::newRow("forbidden") << "a*b?c\"d<e>f|g" << "a_b_c_d_e_f_g";
+        QTest::newRow("control") << QString("a\tb\nc") << "a_b_c";
+        QTest::newRow("trailing") << "notes. " << "notes__";
+        QTest::newRow("reserved") << "CON" << "_CON";
+        QTest::newRow("reserved, ext") << "nul.txt" << "_nul.txt";
+        QTest::newRow("reserved, digit") << "com1" << "_com1";
+        QTest::newRow("not reserved") << "console.log" << "console.log";
+        QTest::newRow("dots") << ".." << "__";
+    }
+    void localNames()
+    {
+        QFETCH(QString, name);
+        QFETCH(QString, windows);
+        QCOMPARE(FileTransfer::windowsName(name), windows);
+#ifdef Q_OS_WIN
+        QCOMPARE(FileTransfer::localName(name), windows);
+#else
+        // elsewhere the name is a file name as it is
+        QCOMPARE(FileTransfer::localName(name), name);
+#endif
+        QVERIFY(!QDir::isAbsolutePath(FileTransfer::windowsName(name)));
+    }
+
     // a copy through run-as or su: exec-out tells no exit code, the listed size tells whether all came;
     // what came short is not left behind
     void transferThroughCat()
@@ -460,6 +498,55 @@ private slots:
         QCOMPARE(a.readAll(), QByteArray("12345"));
         QVERIFY(!QFileInfo::exists(tmp.path() + "/big.bin"));
         QVERIFY(!transfer.isRunning());
+    }
+
+    // adb pull stopped half way (cancel, or the program closed): its file is not left as if whole
+    void transferCutShort()
+    {
+        QTemporaryDir tmp;
+        QVERIFY(tmp.isValid());
+        // a stand-in adb: pull writes a part of the file, then waits as for a slow device
+        const QString adb = tmp.path() + "/adb";
+        QFile script(adb);
+        QVERIFY(script.open(QIODevice::WriteOnly));
+        script.write("#!/bin/sh\n[ \"$3\" = pull ] && printf part > \"$5\"\nexec sleep 30\n");
+        script.close();
+        script.setPermissions(script.permissions() | QFileDevice::ExeOwner);
+        const QString local = tmp.path() + "/video.mp4";
+
+        FileTransfer transfer;
+        QSignalSpy done(&transfer, &FileTransfer::finished);
+        transfer.pull(adb, "SER", {FileTransfer::Item{"/sdcard/video.mp4", local, 100}}, FileTransfer::Access::Shell);
+        QTRY_VERIFY(QFileInfo(local).size() > 0);
+        transfer.cancel();
+        QVERIFY(done.wait(5000));
+        QCOMPARE(done.first().at(0).toInt(), 0);
+        QVERIFY(!QFileInfo::exists(local));
+
+        auto *closing = new FileTransfer;
+        closing->pull(adb, "SER", {FileTransfer::Item{"/sdcard/video.mp4", local, 100}}, FileTransfer::Access::Shell);
+        QTRY_VERIFY(QFileInfo(local).size() > 0);
+        delete closing;
+        QVERIFY(!QFileInfo::exists(local));
+    }
+
+    // gone while an install runs (the program closed): adb is stopped, not left to Qt's warning
+    void installerClosed()
+    {
+        QTemporaryDir tmp;
+        QVERIFY(tmp.isValid());
+        const QString adb = tmp.path() + "/adb";
+        QFile script(adb);
+        QVERIFY(script.open(QIODevice::WriteOnly));
+        script.write("#!/bin/sh\nexec sleep 30\n");
+        script.close();
+        script.setPermissions(script.permissions() | QFileDevice::ExeOwner);
+        testutil::ProcessLeftRunning left;
+        auto *installer = new AppInstaller;
+        installer->install(adb, "SER", tmp.path() + "/app.apk", false);
+        QTRY_VERIFY(installer->isRunning());
+        delete installer;
+        QCOMPARE(left.warnings(), 0);
     }
 
     // the device's screen: screencap's PNG, screenrecord into /data/local/tmp, stopped with Ctrl+C
@@ -515,6 +602,60 @@ private slots:
         QCOMPARE(failed.first().at(0).toString(), QString("Error: Unable to get the display"));
         QVERIFY(!QFileInfo::exists(tmp.path() + "/no.png"));
         QCOMPARE(saved.size(), 1);
+    }
+
+    // closed while the video is copied, or right after: neither its part here nor the device's file is left behind;
+    // a screenshot taken during a recording keeps its own file
+    void screenCaptureClosed()
+    {
+        QTemporaryDir tmp;
+        QVERIFY(tmp.isValid());
+        // a stand-in adb: the recording ends at once, its copy writes a part and waits (a quick one is whole),
+        // rm takes a moment; the device's commands are logged
+        const QString adb = tmp.path() + "/adb";
+        const QString log = tmp.path() + "/calls.log";
+        QFile script(adb);
+        QVERIFY(script.open(QIODevice::WriteOnly));
+        script.write(("#!/bin/sh\n"
+                      "case \"$3 $4\" in\n"
+                      "'exec-out screencap -p') printf '\\211PNG\\r\\n\\032\\npicture' ;;\n"
+                      "'shell screenrecord'*) exit 0 ;;\n"
+                      "'shell rm'*) sleep 1; echo \"$4\" >> '" + log + "' ;;\n"
+                      "pull*) printf part > \"$5\"; case \"$5\" in *quick.mp4) exit 0 ;; esac; exec sleep 30 ;;\n"
+                      "esac\n").toUtf8());
+        script.close();
+        script.setPermissions(script.permissions() | QFileDevice::ExeOwner);
+        const auto removals = [&log]()
+        {
+            QFile file(log);
+            return file.open(QIODevice::ReadOnly) ? QString::fromUtf8(file.readAll()).count("rm -f '/data/local/tmp/apm_screen_") : 0;
+        };
+        const QString video = tmp.path() + "/video.mp4";
+        const QString picture = tmp.path() + "/shot.png";
+
+        auto *capture = new ScreenCapture;
+        QSignalSpy saved(capture, &ScreenCapture::screenshotSaved);
+        capture->startRecording(adb, "SER", video, 1);
+        capture->screenshot(adb, "SER", picture);
+        QVERIFY(saved.wait(5000));
+        QTRY_VERIFY(QFileInfo(video).size() > 0);
+        QVERIFY(capture->isRecording() == false);
+        delete capture;
+        QVERIFY(!QFileInfo::exists(video));
+        QFile shot(picture);
+        QVERIFY(shot.open(QIODevice::ReadOnly));
+        QVERIFY(ScreenCapture::isPng(shot.readAll()));
+        QTRY_COMPARE(removals(), 1);
+
+        // copied, the device's file being removed when it is closed
+        const QString quick = tmp.path() + "/quick.mp4";
+        capture = new ScreenCapture;
+        QSignalSpy recorded(capture, &ScreenCapture::recordingSaved);
+        capture->startRecording(adb, "SER", quick, 1);
+        QVERIFY(recorded.wait(5000));
+        delete capture;
+        QVERIFY(QFileInfo(quick).size() > 0);
+        QTRY_COMPARE(removals(), 2);
     }
 };
 

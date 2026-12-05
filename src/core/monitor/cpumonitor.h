@@ -21,9 +21,9 @@ public:
     ~CpuMonitor();
 
     //a row per core ("All" first): Core, Online, Load %, User %, System %, IO wait %, MHz, Min MHz, Max MHz, Governor
-    QStandardItemModel *model() const { return cores_model; }
+    QStandardItemModel *model() { return cores_model; }
     //a row per readable sensor: Sensor, °C
-    QStandardItemModel *thermalModel() const { return thermal_model; }
+    QStandardItemModel *thermalModel() { return thermal_model; }
     bool isRunning() const { return stream->isRunning(); }
 
     void start(int seconds);

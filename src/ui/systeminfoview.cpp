@@ -6,7 +6,6 @@
 #include <QClipboard>
 #include <QDateTime>
 #include <QDir>
-#include <QFile>
 #include <QHBoxLayout>
 #include <QHeaderView>
 #include <QJsonDocument>
@@ -16,6 +15,7 @@
 #include <QVBoxLayout>
 #include "apppaths.h"
 #include "savedtoast.h"
+#include "textfile.h"
 
 namespace {
 //dumpsys can be slow on a busy device
@@ -180,15 +180,16 @@ void SystemInfoView::save(bool json)
 {
     const QString folder = AppPaths::sessionDir(sessionFolder);
     QDir().mkpath(folder);
-    const QString path = folder + "device_" + QString(session->serial).replace(QRegularExpression("[^A-Za-z0-9._-]"), "_") + "_"
+    //not StatsCsv::fileName: that one also drops leading dots and turns an empty name into "_"
+    static const QRegularExpression unsafe("[^A-Za-z0-9._-]");
+    const QString path = folder + "device_" + QString(session->serial).replace(unsafe, "_") + "_"
                          + QDateTime::currentDateTime().toString("yyyy-MM-dd_hh.mm.ss") + (json ? ".json" : ".txt");
-    QFile file(path);
-    if (!file.open(QIODevice::WriteOnly | QIODevice::Text))
+    QString error;
+    if (!TextFile::save(path, json ? QJsonDocument(SystemInfo::toJson(shown)).toJson(QJsonDocument::Indented) : SystemInfo::toText(shown).toUtf8(),
+                        &error, QIODevice::Text))
         {
-            notify::showSavedToast(this, tr("Not saved: %1").arg(file.errorString()));
+            notify::showSavedToast(this, tr("Not saved: %1").arg(error));
             return;
         }
-    file.write(json ? QJsonDocument(SystemInfo::toJson(shown)).toJson(QJsonDocument::Indented) : SystemInfo::toText(shown).toUtf8());
-    file.close();
     notify::showSavedToast(this, tr("Saved the device's information → %1").arg(QDir::toNativeSeparators(path)), path);
 }

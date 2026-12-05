@@ -1,3 +1,11 @@
+androidprocmon (0.97) unstable; urgency=low
+
+  * Charts: a Move/zoom button beside "Fit all charts", off by default: the mouse wheel scrolls the charts' page and the charts stay put; on, dragging moves a chart and the wheel zooms it
+  * Charts: Flow is on by default
+  * Charts: a chart taken out into a window of its own leaves a note in its place with "Put it back"
+
+ -- Yuriy Kuzin <yuriykuzin@yahoo.com>  Sat, 05 Dec 2026 10:00:00 +0200
+
 androidprocmon (0.96) unstable; urgency=low
 
   * Files > Browse: the device's folders, copy files to the computer and back, rename, delete, new folder

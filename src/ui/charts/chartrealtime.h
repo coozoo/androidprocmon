@@ -18,8 +18,9 @@
  * Values below zero mean "not found" in the chart rules: shown as a gap, the y axis never goes
  * below zero. A graph keeps at most maxPoints points (the oldest go).
  * Mouse: the values under the cursor (hidden after 10 s), a click freezes them (another click
- * lets go), dragging moves the view, the wheel zooms - then the chart stops following new data
- * until a double-click (or fitView()) brings it back.
+ * lets go). With moveZoom on, dragging moves the view and the wheel zooms - then the chart stops
+ * following new data until a double-click (or fitView()) brings it back; off (the default), the
+ * view stays and the wheel scrolls the page the chart is on.
  */
 class chartRealTime : public QMainWindow
 {
@@ -72,7 +73,7 @@ public:
     void setChartTitle(const QString &title)
     {
         m_chartTitle = title;
-        emit on_setChartTitle();
+        on_setChartTitle();
     }
     QString chartTitle() const
     { return m_chartTitle; }
@@ -80,7 +81,7 @@ public:
     void setRange(int m_range)
     {
         range = m_range;
-        emit on_setRange();
+        on_setRange();
     }
     int getRange() const
     { return range; }
@@ -88,16 +89,24 @@ public:
     void setisflow(bool m_isflow)
     {
         isflow = m_isflow;
-        emit on_setisflow();
+        on_setisflow();
     }
     bool getisflow() const
     { return isflow; }
 
+    void setMoveZoom(bool on);
+    bool getMoveZoom() const
+    { return moveZoom; }
+
+protected:
+    //the wheel over the plot when it does not zoom: left to the scroll area under the chart
+    bool eventFilter(QObject *watched, QEvent *event) override;
 
 private:
   QString m_chartTitle;
   int range = 600;
   bool isflow = false;
+  bool moveZoom = false;
 
   QCPItemStraightLine *cursorLine = nullptr;
   QCPItemText *cursorLabel = nullptr;

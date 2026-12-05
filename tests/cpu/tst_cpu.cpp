@@ -1,7 +1,9 @@
 /* CPU monitoring: /proc/stat load, cores, temperatures, the CPU monitor's rows and csv,
  * the thread view, the process actions and the top monitor's round loop (toybox 0.7)
  */
+#include <QElapsedTimer>
 #include <QProcess>
+#include <QSortFilterProxyModel>
 #include <QSignalSpy>
 #include <QTemporaryDir>
 #include <QTest>
@@ -23,6 +25,18 @@ QStringList rounds(const QString &text, const QString &marker)
     QString buffer = text;
     return parsers::takeFrames(buffer, marker);
 }
+
+//a model that counts how often its cells are read
+class CountingModel : public QStandardItemModel
+{
+public:
+    mutable qint64 reads = 0;
+    QVariant data(const QModelIndex &index, int role) const override
+    {
+        ++reads;
+        return QStandardItemModel::data(index, role);
+    }
+};
 
 QString loadsText(const QList<CpuStats::Load> &loads)
 {
@@ -353,11 +367,11 @@ private slots:
         QVERIFY(!TopMonitor::isKnownQuestion("-s 0123456789abcdef shell rm -rf /sdcard"));
     }
 
-    // the monitors' tables keep the newest rows, also after the user sorted them by another column
+    // the monitors' tables keep the newest rows: the model keeps them as they came (the views sort a proxy)
     void rowCap()
     {
         QStandardItemModel model;
-        for (const QString &time : {"2026-11-29 10:00:03.000", "2026-11-29 10:00:01.000", "2026-11-29 10:00:04.000", "2026-11-29 10:00:02.000"})
+        for (const QString &time : {"2026-11-29 10:00:01.000", "2026-11-29 10:00:02.000", "2026-11-29 10:00:03.000", "2026-11-29 10:00:04.000"})
             model.appendRow({new QStandardItem(time), new QStandardItem("x")});
         RowCap::trimOldest(&model, 2);
         QCOMPARE(model.rowCount(), 2);
@@ -365,6 +379,35 @@ private slots:
         QCOMPARE(model.index(1, 0).data().toString(), QString("2026-11-29 10:00:04.000"));
         RowCap::trimOldest(&model, 5);
         QCOMPARE(model.rowCount(), 2);
+    }
+
+    // a full table, sorted newest first in its view: a new row drops the oldest without reading
+    // all the rows (it read 20,000 cells for every new row)
+    void rowCapFullTable()
+    {
+        CountingModel model;
+        QSortFilterProxyModel view;
+        view.setSourceModel(&model);
+        view.sort(0, Qt::DescendingOrder);
+        const auto time = [](int i) { return QString("2026-11-29 %1").arg(i, 8, 10, QChar('0')); };
+        for (int i = 0; i < RowCap::maxRows; ++i)
+            model.appendRow({new QStandardItem(time(i)), new QStandardItem("x")});
+        model.reads = 0;
+        QElapsedTimer timer;
+        timer.start();
+        for (int i = RowCap::maxRows; i < RowCap::maxRows + 1000; ++i)
+            {
+                model.appendRow({new QStandardItem(time(i)), new QStandardItem("x")});
+                RowCap::trimOldest(&model);
+            }
+        const qint64 ms = timer.elapsed();
+        qInfo("1000 rows added to a full table in %lld ms, %lld cells read", ms, model.reads);
+        QCOMPARE(model.rowCount(), RowCap::maxRows);
+        QCOMPARE(model.index(0, 0).data().toString(), time(1000));
+        QCOMPARE(view.index(0, 0).data().toString(), time(RowCap::maxRows + 999));
+        QCOMPARE(view.index(RowCap::maxRows - 1, 0).data().toString(), time(1000));
+        //the view finds each new row's place by a few comparisons; a look through all rows is 20 million
+        QVERIFY2(model.reads < 200000, qPrintable(QString::number(model.reads)));
     }
 
     // started again with another interval: the old stream ending is no stop (the button flashed "Start")
@@ -392,6 +435,36 @@ private slots:
         monitor.stop();
         QCOMPARE(stopped.count(), 1);
         QCOMPARE(stopped[0][0].toString(), QString());
+#else
+        QSKIP("needs a POSIX sh");
+#endif
+    }
+
+    // gone while top runs (the program closed): adb is stopped, not left to Qt's warning
+    void topMonitorClosed()
+    {
+#ifdef Q_OS_UNIX
+        QTemporaryDir bin;
+        QFile adbScript(bin.path() + "/adb");
+        QVERIFY(adbScript.open(QIODevice::WriteOnly));
+        // the headers' one-off questions answered at once, the stream goes on
+        adbScript.write("#!/bin/sh\ncase \"$*\" in *'-n 1'*) exit 0 ;; esac\nexec sleep 30\n");
+        adbScript.close();
+        adbScript.setPermissions(QFile::ReadOwner | QFile::WriteOwner | QFile::ExeOwner);
+        AdbClient adb;
+        adb.setBinary(bin.path() + "/adb");
+        DeviceSession session;
+        session.serial = "0123456789abcdef";
+        session.topVersion = topversions::toybox08;
+        session.topCommand = "top";
+        testutil::ProcessLeftRunning left;
+        auto *monitor = new TopMonitor(&adb, &session);
+        QSignalSpy started(monitor, &TopMonitor::started);
+        QVERIFY(monitor->start("com.example.app", "2"));
+        QTRY_COMPARE(started.count(), 1);
+        QTest::qWait(100);
+        delete monitor;
+        QCOMPARE(left.warnings(), 0);
 #else
         QSKIP("needs a POSIX sh");
 #endif

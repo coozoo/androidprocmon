@@ -12,6 +12,7 @@
 #include <QCheckBox>
 #include <QComboBox>
 #include <QDirIterator>
+#include <QElapsedTimer>
 #include <QHeaderView>
 #include <QImage>
 #include <QLabel>
@@ -21,10 +22,12 @@
 #include <QRegularExpression>
 #include <QScopeGuard>
 #include <QSettings>
+#include <QScrollArea>
 #include <QScrollBar>
 #include <QSignalSpy>
 #include <QSortFilterProxyModel>
 #include <QSpinBox>
+#include <QStackedWidget>
 #include <QStandardItemModel>
 #include <QTableView>
 #include <QTemporaryDir>
@@ -89,11 +92,25 @@ private:
     QString logPath() const { return tmp.path() + "/adb.log"; }
     // adb invocations since the last call, in order, duplicates removed
     QString devicesPath() { return tmp.path() + "/devices.txt"; }
+    // the device list and the chosen device's version and top are asked without blocking the window: answered
+    // once adbViewer asks no more
+    void settle()
+    {
+        QVERIFY(QTest::qWaitFor([this] { return !container->adbViewer_cont->isAskingDevice(); }, 10000));
+    }
+    void refreshDevices()
+    {
+        QTest::mouseClick(w<QToolButton>("refreshDevicesButton"), Qt::LeftButton);
+        settle();
+    }
     QString takeAdbCalls()
     {
         // the top monitor asks for thread counts without waiting: its last questions are in the log once answered
         if (container)
-            QTest::qWaitFor([this] { return !container->adbViewer_cont->topMonitorView->monitor->hasPendingQuestions(); }, 5000);
+            {
+                QTest::qWaitFor([this] { return !container->adbViewer_cont->isAskingDevice(); }, 10000);
+                QTest::qWaitFor([this] { return !container->adbViewer_cont->topMonitorView->monitor->hasPendingQuestions(); }, 5000);
+            }
         QFile f(logPath());
         QStringList calls;
         if (f.open(QIODevice::ReadOnly))
@@ -177,6 +194,7 @@ private slots:
         QSettings().setValue("adbPath", testutil::testsDir() + "/fakeadb/fakeadb.py");
 
         container = new mainContainer(&host);
+        settle();
     }
 
     void startup()
@@ -323,7 +341,7 @@ private slots:
         QTRY_VERIFY(moreCalls().contains("sleep 5"));
         // devices read again (the list empty for a moment, all within the click): paused without
         // a device - never "-s  shell while..." - and still on, running again for the device
-        QTest::mouseClick(w<QToolButton>("refreshDevicesButton"), Qt::LeftButton);
+        refreshDevices();
         QVERIFY(w<QCheckBox>("processListAutoCheck")->isChecked());
         QVERIFY(view->processList->isStreaming());
         QTRY_VERIFY(moreCalls().contains("-s 0123456789abcdef shell top --version"));
@@ -1136,7 +1154,7 @@ private slots:
         list.write("List of devices attached\nR58M12ABCDE            unauthorized usb:1-2 transport_id:4\n\n");
         list.close();
         takeAdbCalls();
-        QTest::mouseClick(w<QToolButton>("refreshDevicesButton"), Qt::LeftButton);
+        refreshDevices();
         QStringList out;
         out << "device: " + w<QComboBox>("deviceCombo")->currentText();
         out << "status visible: " + QString::number(w<QLabel>("deviceStatusLabel")->isVisibleTo(container));
@@ -1146,14 +1164,40 @@ private slots:
         QVERIFY(list.open(QIODevice::WriteOnly));
         list.write("List of devices attached\n\n");
         list.close();
-        QTest::mouseClick(w<QToolButton>("refreshDevicesButton"), Qt::LeftButton);
+        refreshDevices();
         out << "no device: " + QTextDocumentFragment::fromHtml(w<QLabel>("deviceStatusLabel")->text()).toPlainText().remove(QChar(0xFFFC)).trimmed();
         // back: the phone, and the line goes away
         list.remove();
-        QTest::mouseClick(w<QToolButton>("refreshDevicesButton"), Qt::LeftButton);
+        refreshDevices();
         out << "back: " + w<QComboBox>("deviceCombo")->currentText() + " status visible: "
                + QString::number(w<QLabel>("deviceStatusLabel")->isVisibleTo(container));
         APM_COMPARE_GOLDEN("ui_unauthorized", out.join('\n') + '\n' + takeAdbCalls());
+    }
+
+    // "authorizing" (adb says it while the phone shows "Allow USB debugging?"): listed like an
+    // unauthorized device, with the same icon and the same hint
+    void authorizingDevice()
+    {
+        QFile list(devicesPath());
+        const auto restore = qScopeGuard([this, &list] { list.remove(); refreshDevices(); });
+        const auto shown = [&](const QString &state)
+        {
+            QVERIFY(list.open(QIODevice::WriteOnly));
+            list.write(("List of devices attached\nR58M12ABCDE            " + state + " usb:1-2 transport_id:4\n\n").toUtf8());
+            list.close();
+            refreshDevices();
+        };
+        const auto icon = [this] { return w<QComboBox>("deviceCombo")->itemIcon(0).pixmap(QSize(16, 16)).toImage(); };
+        const auto status = [this]
+        { return QTextDocumentFragment::fromHtml(w<QLabel>("deviceStatusLabel")->text()).toPlainText().remove(QChar(0xFFFC)).trimmed(); };
+        shown("unauthorized");
+        const QImage unauthorizedIcon = icon();
+        const QString unauthorizedStatus = status();
+        shown("authorizing");
+        QCOMPARE(w<QComboBox>("deviceCombo")->currentText(), QString("R58M12ABCDE"));
+        QCOMPARE(status(), unauthorizedStatus);
+        QVERIFY(icon() == unauthorizedIcon);
+        takeAdbCalls();
     }
 
     // unplugged while the top monitor runs: it stops, says it waits, and runs again when the phone is back
@@ -1226,15 +1270,19 @@ private slots:
         // paired, connected by itself to the address mDNS told, chosen in the list once it is there
         QTRY_VERIFY_WITH_TIMEOUT(combo->currentText() == "192.168.1.20:41027", 5000);
         QTRY_VERIFY(idle());
+        // its version and top asked before another device is chosen (else they are dropped, as they should)
+        settle();
         QCOMPARE(dialog.findChild<QLineEdit *>("wifiConnectAddressEdit")->text(), QString("192.168.1.20:41027"));
         QCOMPARE(dialog.findChild<QComboBox *>("wifiNetworkDevicesCombo")->count(), 1);
         // the USB way needs the USB phone chosen
         QVERIFY(!dialog.findChild<QPushButton *>("wifiSwitchButton")->isEnabled());
         combo->setCurrentIndex(combo->findText("0123456789abcdef"));
+        settle();
         QTRY_VERIFY(dialog.findChild<QPushButton *>("wifiSwitchButton")->isEnabled());
         QTest::mouseClick(dialog.findChild<QPushButton *>("wifiSwitchButton"), Qt::LeftButton);
         QTRY_VERIFY_WITH_TIMEOUT(combo->currentText() == "192.168.1.20:5555", 8000);
         QTRY_VERIFY(idle());
+        settle();
         // disconnect both
         auto *network = dialog.findChild<QComboBox *>("wifiNetworkDevicesCombo");
         QTRY_COMPARE(network->count(), 2);
@@ -1286,6 +1334,7 @@ private slots:
         QVERIFY(chart.tooltipText().isEmpty());
 
         // a click freezes, another lets go; a drag moves the view and stops following; a double-click fits
+        chart.setMoveZoom(true);
         QWidget *plot = chart.customPlot;
         const QPoint middle(plot->width() / 2, plot->height() / 2);
         QTest::mouseClick(plot, Qt::LeftButton, Qt::NoModifier, middle);
@@ -1318,6 +1367,103 @@ private slots:
         chart.reset();
         QCOMPARE(a->data()->size(), 0);
         QCOMPARE(b->data()->size(), 0);
+    }
+
+    // the charts sit in their scroll area, none a window of its own; without "Move/zoom" a drag
+    // does not move a chart and the wheel scrolls the page; an undocked chart leaves a note in its place
+    // rules set again: the charts of the new rules replace the old ones (they used to be added to them)
+    void chartRulesSetTwice()
+    {
+        QWidget holder;
+        auto *charts = new chartManager(&holder);
+        charts->setjsonChartRuleObject(R"({"charts":[{"chart":"Mem","graphs":[{"name":"A","rule":"A"}]},{"chart":"Cpu","graphs":[{"name":"B","rule":"B"}]}]})");
+        QCOMPARE(charts->listCharts.size(), 2);
+        charts->setjsonChartRuleObject(R"({"charts":[{"chart":"One","graphs":[{"name":"B","rule":"B"}]},{"chart":"Two","graphs":[{"name":"A","rule":"A"}]},)"
+                                       R"({"chart":"Three","graphs":[{"name":"C","rule":"C"}]}]})");
+        QStringList titles;
+        for (chartRealTime *chart : std::as_const(charts->listCharts))
+            titles << chart->chartTitle();
+        QCOMPARE(titles, QStringList({"One", "Two", "Three"}));
+        QCOMPARE(charts->chartRules, QList<QStringList>({{"B"}, {"A"}, {"C"}}));
+        QCOMPARE(charts->main_gridlayout->count(), 3);
+        QCOMPARE(holder.findChildren<chartRealTime *>().size(), 3);
+        // the new charts in the grid's first rows: two in a row (the chart is a window: isAncestorOf stops at it)
+        QObject *place = charts->listCharts[2];
+        while (place && place->parent() != &holder)
+            place = place->parent();
+        QCOMPARE(charts->main_gridlayout->itemAtPosition(1, 0)->widget(), place);
+    }
+
+    void chartWheelAndPopOut()
+    {
+        QScrollArea area;
+        area.setWidgetResizable(true);
+        auto *holder = new QWidget();
+        chartManager charts(holder);
+        charts.setjsonChartRuleObject(R"({"charts":[{"chart":"Mem","graphs":[{"name":"A","rule":"A"}]},{"chart":"Cpu","graphs":[{"name":"B","rule":"B"}]}]})");
+        area.setWidget(holder);
+        area.resize(600, 400);
+        area.show();
+        QVERIFY(QTest::qWaitForWindowExposed(&area));
+        for (chartRealTime *each : std::as_const(charts.listCharts))
+            {
+                QWidget *chartWindow = each->chart_dockwidget->parentWidget();
+                QVERIFY(!chartWindow->isWindow());
+                QVERIFY(chartWindow->isVisible());
+                QVERIFY(holder->isAncestorOf(each->customPlot));
+                QCOMPARE(each->customPlot->window(), static_cast<QWidget *>(&area));
+            }
+        for (const char *name : {"topCharts", "dumpsysCharts"})
+            for (chartRealTime *each : std::as_const(w<chartManager>(name)->listCharts))
+                QVERIFY(!each->chart_dockwidget->parentWidget()->isWindow());
+
+        chartRealTime *chart = charts.listCharts.first();
+        QCustomPlot *plot = chart->customPlot;
+        const QPointF middle(plot->width() / 2, plot->height() / 2);
+        auto wheel = [&](Qt::KeyboardModifiers modifiers)
+        {
+            QWheelEvent event(middle, plot->mapToGlobal(middle), QPoint(), QPoint(0, 120), Qt::NoButton, modifiers, Qt::NoScrollPhase, false);
+            QApplication::sendEvent(plot, &event);
+            return event.isAccepted();
+        };
+        const QCPRange start = plot->xAxis->range();
+        QVERIFY(!wheel(Qt::NoModifier));   // ignored: the scroll area under it takes it
+        QVERIFY(!wheel(Qt::ControlModifier));
+        QCOMPARE(plot->xAxis->range(), start);
+        const QPoint from = middle.toPoint();
+        QTest::mousePress(plot, Qt::LeftButton, Qt::NoModifier, from);
+        QTest::mouseMove(plot, from + QPoint(80, 0));
+        QTest::mouseRelease(plot, Qt::LeftButton, Qt::NoModifier, from + QPoint(80, 0));
+        QCOMPARE(plot->xAxis->range(), start);
+        QVERIFY(chart->isFollowing());
+        // on: the wheel zooms, a drag moves
+        charts.setMoveZoom(true);
+        QVERIFY(wheel(Qt::NoModifier));
+        QVERIFY(plot->xAxis->range() != start);
+        QVERIFY(!chart->isFollowing());
+        chart->fitView();
+        const QCPRange fitted = plot->xAxis->range();
+        QTest::qWait(QApplication::doubleClickInterval() + 50);
+        QTest::mousePress(plot, Qt::LeftButton, Qt::NoModifier, from);
+        QTest::mouseMove(plot, from + QPoint(80, 0));
+        QTest::mouseRelease(plot, Qt::LeftButton, Qt::NoModifier, from + QPoint(80, 0));
+        QVERIFY(plot->xAxis->range() != fitted);
+        chart->fitView();
+        charts.setMoveZoom(false);
+
+        auto *place = qobject_cast<QStackedWidget *>(charts.main_gridlayout->itemAt(0)->widget());
+        QVERIFY(place);
+        QCOMPARE(place->currentIndex(), 0);
+        chart->chart_dockwidget->setFloating(true);
+        QCOMPARE(place->currentIndex(), 1);
+        QVERIFY(place->currentWidget()->isVisible());
+        QVERIFY(place->currentWidget()->findChild<QLabel *>()->text().contains("Mem"));
+        // the other chart stays in its place
+        QVERIFY(charts.listCharts.last()->chart_dockwidget->parentWidget()->isVisible());
+        place->currentWidget()->findChild<QPushButton *>()->click();
+        QVERIFY(!chart->chart_dockwidget->isFloating());
+        QCOMPARE(place->currentIndex(), 0);
+        QVERIFY(!chart->chart_dockwidget->parentWidget()->isWindow());
     }
 
     // saving says so in a toast, no window to click away; the data folder is the one set in Settings
@@ -1474,13 +1620,40 @@ private slots:
         w<QLineEdit>("topFilterEdit")->setText("com.android.systemui");
     }
 
+    // was a known bug: the device's version and top were asked with the window blocked, a device slow to answer
+    // (or hanging: up to a minute) froze it on every refresh, plug and change of device
+    void slowDeviceDoesNotBlock()
+    {
+        takeAdbCalls();
+        qputenv("FAKEADB_SLOW_GETPROP", "1.5");
+        const auto restore = qScopeGuard([] { qunsetenv("FAKEADB_SLOW_GETPROP"); });
+        // the window's event loop goes on while the device answers: the longest pause between two ticks
+        QElapsedTimer sinceTick;
+        qint64 longestPause = 0;
+        QTimer ticks;
+        connect(&ticks, &QTimer::timeout, this, [&] {
+            longestPause = qMax(longestPause, sinceTick.restart());
+        });
+        sinceTick.start();
+        ticks.start(50);
+        QTest::mouseClick(w<QToolButton>("refreshDevicesButton"), Qt::LeftButton);
+        settle();
+        ticks.stop();
+        // a stand-still at the very end has no tick after it
+        longestPause = qMax(longestPause, sinceTick.elapsed());
+        QVERIFY2(longestPause < 1000, qPrintable(QString("the window stood still for %1 ms").arg(longestPause)));
+        QCOMPARE(w<QLabel>("androidVersionLabel")->text(), QString(" Android: 10 "));
+        QCOMPARE(w<QLabel>("androidSdkLabel")->text(), QString(" SDK: 29 "));
+        QVERIFY(takeAdbCalls().contains("top --version"));
+    }
+
     void refreshDevicesKeepsMonitors()
     {
         takeAdbCalls();
-        QTest::mouseClick(w<QToolButton>("refreshDevicesButton"), Qt::LeftButton);
+        refreshDevices();
         QString out = "after first refresh: top " + w<QPushButton>("topStartStopButton")->text()
                       + ", dumpsys " + w<QPushButton>("dumpsysStartStopButton")->text() + '\n';
-        QTest::mouseClick(w<QToolButton>("refreshDevicesButton"), Qt::LeftButton);
+        refreshDevices();
         out += "after second refresh: top " + w<QPushButton>("topStartStopButton")->text()
                + ", dumpsys " + w<QPushButton>("dumpsysStartStopButton")->text() + '\n';
         APM_COMPARE_GOLDEN("ui_refresh", out + takeAdbCalls());
@@ -1534,6 +1707,127 @@ private slots:
         QTest::mouseClick(w<QPushButton>("dumpsysStartStopButton"), Qt::LeftButton);
         out += "dumpsys after stop: " + w<QPushButton>("dumpsysStartStopButton")->text() + '\n';
         APM_COMPARE_GOLDEN("ui_clear", out + takeAdbCalls());
+    }
+
+    // a monitor table sorted by a column: the new rows go to their sorted place (they were put at
+    // the bottom) and the selected row stays selected
+    void monitorTablesSortNewRows_data()
+    {
+        QTest::addColumn<QString>("prefix");
+        QTest::newRow("top") << "top";
+        QTest::newRow("dumpsys") << "dumpsys";
+    }
+    void monitorTablesSortNewRows()
+    {
+        QFETCH(QString, prefix);
+        auto *table = w<QTableView>(qPrintable(prefix + "Table"));
+        auto *button = w<QPushButton>(qPrintable(prefix + "StartStopButton"));
+        auto *model = table->model();
+        QTest::mouseClick(w<QToolButton>(qPrintable(prefix + "ClearButton")), Qt::LeftButton);
+        w<QLineEdit>(qPrintable(prefix + "FilterEdit"))->setText("com.android.systemui");
+        if (button->text() == "Start")
+            QTest::mouseClick(button, Qt::LeftButton);
+        QTRY_VERIFY_WITH_TIMEOUT(model->rowCount() >= 1, 15000);
+        // newest first, by a click on the Time header
+        table->sortByColumn(0, Qt::DescendingOrder);
+        table->selectRow(0);
+        const QString selected = model->index(0, 0).data().toString();
+        QTRY_VERIFY_WITH_TIMEOUT(model->rowCount() >= 3, 20000);
+        QTest::mouseClick(button, Qt::LeftButton);
+        QTRY_COMPARE_WITH_TIMEOUT(button->text(), QString("Start"), 5000);
+        QStringList shown;
+        for (int r = 0; r < model->rowCount(); r++)
+            shown << model->index(r, 0).data().toString();
+        QStringList sorted = shown;
+        std::sort(sorted.begin(), sorted.end(), std::greater<QString>());
+        QCOMPARE(shown, sorted);
+        const QModelIndexList rows = table->selectionModel()->selectedRows();
+        QCOMPARE(rows.size(), 1);
+        QCOMPARE(rows.first().data().toString(), selected);
+        // the next tests see the table unsorted again
+        table->clearSelection();
+        table->horizontalHeader()->setSortIndicator(-1, Qt::AscendingOrder);
+        QTest::mouseClick(w<QToolButton>(qPrintable(prefix + "ClearButton")), Qt::LeftButton);
+        takeAdbCalls();
+    }
+
+    // force-stop and clearing the device's log say they were done only when the device said so
+    void failedActionsNotDone()
+    {
+        FilesView *files = container->adbViewer_cont->filesView;
+        QTableView *table = files->apps_tableview;
+        QLabel *status = w<QLabel>("appsStatusLabel");
+        QTRY_VERIFY_WITH_TIMEOUT(table->model()->rowCount() > 0, 5000);
+        table->resize(800, 600);
+        int row = -1;
+        for (int r = 0; r < table->model()->rowCount(); ++r)
+            if (table->model()->index(r, 0).data().toString() == "com.example.app1")
+                row = r;
+        QVERIFY(row >= 0);
+        const auto forceStop = [&] {
+            table->scrollTo(table->model()->index(row, 0));
+            QTimer::singleShot(300, this, [] {
+                auto *popup = qobject_cast<QMenu *>(QApplication::activePopupWidget());
+                if (!popup)
+                    return;
+                for (QAction *action : popup->actions())
+                    if (action->text() == "Force-stop")
+                        {
+                            popup->setActiveAction(action);
+                            QTest::keyClick(popup, Qt::Key_Return);
+                            return;
+                        }
+                popup->close();
+            });
+            status->clear();
+            emit table->customContextMenuRequested(table->visualRect(table->model()->index(row, 0)).center());
+        };
+        const auto answered = [status] { return !status->text().isEmpty() && !status->text().endsWith("..."); };
+        const auto toasts = [] {
+            QStringList texts;
+            for (QWidget *top : QApplication::topLevelWidgets())
+                if (auto *label = qobject_cast<QLabel *>(top); label && label->isVisible() && (label->windowFlags() & Qt::ToolTip))
+                    texts << label->text();
+            return texts.join('|');
+        };
+        takeAdbCalls();
+        // the next tests see neither the failures nor their adb calls
+        const auto restore = qScopeGuard([this] { qunsetenv("FAKEADB_ACTIONS"); takeAdbCalls(); });
+        // no answer at all (a timeout, adb not started), then adb's error
+        for (const QString &failure : {QString("no answer from the device"), QString("error: device offline")})
+            {
+                qputenv("FAKEADB_ACTIONS", failure.startsWith("error") ? "offline" : "silent");
+                forceStop();
+                QTRY_VERIFY_WITH_TIMEOUT(answered(), 5000);
+                QVERIFY2(!status->text().startsWith("Force-stopped"), qPrintable(status->text()));
+                QCOMPARE(status->text(), "com.example.app1 not force-stopped: " + failure);
+                w<QToolButton>("logcatClearDeviceButton")->click();
+                QTRY_VERIFY(toasts().contains("The device's log is not cleared: " + failure));
+                QVERIFY(!toasts().contains("The device's log is cleared"));
+            }
+        qunsetenv("FAKEADB_ACTIONS");
+        forceStop();
+        QTRY_VERIFY_WITH_TIMEOUT(answered(), 5000);
+        QCOMPARE(status->text(), QString("Force-stopped com.example.app1"));
+        w<QToolButton>("logcatClearDeviceButton")->click();
+        QTRY_VERIFY(toasts().contains("The device's log is cleared"));
+        const QString calls = takeAdbCalls();
+        QVERIFY(calls.contains("-s 0123456789abcdef shell am force-stop com.example.app1; echo \"__APM_RC__ $?\"\n"));
+        QVERIFY(calls.contains("-s 0123456789abcdef shell logcat -c; echo \"__APM_RC__ $?\"\n"));
+    }
+
+    // closed with logcat running (the last test: the window is gone after it): adb is stopped, not left to Qt's warning
+    void closedWhileRunning()
+    {
+        QPlainTextEdit *all = w<QPlainTextEdit>("logcatAllText");
+        all->clear();
+        w<QCheckBox>("logcatEnableCheck")->click();
+        QTRY_VERIFY_WITH_TIMEOUT(all->toPlainText().contains("FATAL EXCEPTION"), 10000);
+        testutil::ProcessLeftRunning left;
+        delete container;
+        container = nullptr;
+        QCOMPARE(left.warnings(), 0);
+        takeAdbCalls();
     }
 
     void cleanupTestCase()

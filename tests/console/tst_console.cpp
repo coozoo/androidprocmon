@@ -5,6 +5,7 @@
 #include <QTemporaryDir>
 #include <QTest>
 #include "consolesession.h"
+#include "testutil.h"
 
 class TestConsole : public QObject
 {
@@ -131,6 +132,29 @@ private slots:
         console.stop();
         QTest::qWait(100);
         QCOMPARE(ended.count(), 1);   // stopped on purpose: nothing to say
+    }
+
+    // gone while the shell is open (the program closed): adb is stopped, not left to Qt's warning
+    void sessionClosed()
+    {
+        QTemporaryDir dir;
+        const QString adb = dir.filePath("adb");
+        QFile script(adb);
+        QVERIFY(script.open(QIODevice::WriteOnly));
+        script.write("#!/bin/sh\nexec /bin/sh\n");
+        script.close();
+        script.setPermissions(script.permissions() | QFile::ExeOwner);
+        AdbClient client;
+        client.setBinary(adb);
+        testutil::ProcessLeftRunning left;
+        auto *console = new ConsoleSession(&client);
+        console->setSerial("0123456789abcdef");
+        QSignalSpy finished(console, &ConsoleSession::finished);
+        console->run("echo hi");
+        QTRY_COMPARE(finished.count(), 1);
+        QVERIFY(console->isOpen());
+        delete console;
+        QCOMPARE(left.warnings(), 0);
     }
 #endif
 };

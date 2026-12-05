@@ -1,5 +1,5 @@
 ; The Windows installer, built from the same folder as the zip (see make-installer.sh):
-;   makensis /DVERSION=0.96 /DFILEVERSION=0.96.0.0 /DSOURCE=<the program's folder>
+;   makensis /DVERSION=0.97 /DFILEVERSION=0.97.0.0 /DSOURCE=<the program's folder>
 ;            /DUNINSTALL_LIST=<uninstall-files.nsh> /DOUTFILE=<setup.exe> androidprocmon.nsi
 ;
 ; For the user alone (no administrator, %LOCALAPPDATA%\Programs) or for everyone (Program

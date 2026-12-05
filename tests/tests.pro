@@ -1,11 +1,10 @@
 # Aggregator for the test binaries.
-# The core is built once (apmcore), each test links it.
+# The core is built once (apmcore), each test links it: the tests wait only for it and are
+# built side by side (make -j).
 
 TEMPLATE = subdirs
-CONFIG  += ordered
 
-SUBDIRS = \
-    apmcore \
+TESTS = \
     adbdevices \
     topdetect \
     topproclist \
@@ -15,6 +14,7 @@ SUBDIRS = \
     statcsv \
     chartrules \
     apppaths \
+    textfile \
     releasecheck \
     platformtools \
     processsort \
@@ -26,4 +26,7 @@ SUBDIRS = \
     files
 
 # the fake adb is a Python script with a shebang
-unix:!macx: SUBDIRS += ui
+unix:!macx: TESTS += ui
+
+SUBDIRS = apmcore $$TESTS
+for(t, TESTS): $${t}.depends = apmcore

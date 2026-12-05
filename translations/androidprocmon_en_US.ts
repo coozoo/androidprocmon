@@ -1140,6 +1140,14 @@ Install %1 over it anyway (adb install -d)?</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>no answer from the device</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 not force-stopped: %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>No system app is uninstalled for the phone&apos;s user</source>
         <translation type="unfinished"></translation>
     </message>
@@ -1197,10 +1205,6 @@ Install %1 over it anyway (adb install -d)?</source>
     </message>
     <message>
         <source>Force-stopped %1</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>%1: %2</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -1356,6 +1360,14 @@ Install %1 over it anyway (adb install -d)?</source>
     </message>
     <message>
         <source>The device&apos;s log is cleared</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The device&apos;s log is not cleared: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>no answer from the device</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -2880,6 +2892,21 @@ The table and the csv keep top&apos;s own values.</source>
     </message>
 </context>
 <context>
+    <name>chartManager</name>
+    <message>
+        <source>&quot;%1&quot; is in a window of its own</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Put it back</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Return the chart to its place (or double-click the title of its window)</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
     <name>mainContainer</name>
     <message>
         <source>CPU</source>
@@ -2898,8 +2925,9 @@ The table and the csv keep top&apos;s own values.</source>
         <translation></translation>
     </message>
     <message>
-        <source>Fit all charts and follow new data again
-(drag a chart to move it, the wheel zooms, a double-click fits one chart)</source>
+        <source>Move/zoom charts
+On: dragging a chart moves it, the mouse wheel zooms it
+Off: the charts stay put and the wheel scrolls the charts&apos; page</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -2921,6 +2949,11 @@ The table and the csv keep top&apos;s own values.</source>
     <message>
         <source>After this time data on chart will move out so it will look like a flow</source>
         <translation></translation>
+    </message>
+    <message>
+        <source>Fit all charts and follow new data again
+(a double-click fits one chart)</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Save all charts as png images to the log folder</source>

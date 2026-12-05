@@ -68,9 +68,11 @@ If everything fine you will see devices list on the top of "ADB manager" tab aft
     
  5. Now you can go to "Chart Manager" tab
     Here you will see online data on charts. 
-    Every chart can be detached and placed back by double clicking on window header.
+    Every chart can be detached and placed back by double clicking on window header. While a chart is detached, its place shows a note with a "Put it back" button.
 
-   * There is "Range" spinbox. You can set start size in minutes of plot area, as much as more data added it will compress it to fit into plot area. Flow checkbox allow you to left only last data of range, so if range 10 minutes then only last 10 minutes will be on chart.
+   * There is "Range" spinbox. You can set start size in minutes of plot area, as much as more data added it will compress it to fit into plot area. Flow checkbox (on by default) allow you to left only last data of range, so if range 10 minutes then only last 10 minutes will be on chart.
+
+   * "Move/zoom" button beside "Fit all charts" (off by default): when it is off, the charts stay put and the mouse wheel over a chart scrolls the charts' page. Turn it on to move a chart by dragging and zoom it with the wheel.
 
    * Another possibility it's to save all charts as images by pressing button with floppy icon: a notice at the bottom says where they went (click it to open the folder) and fades by itself
    
@@ -224,7 +226,7 @@ For charts of your own copy that file as "force_chart_rules.json" into the confi
 
 Attention rules handler very stupid  so it can work improperly, maybe later I will reimplement it.
 
-A value a rule cannot find (-1) is drawn as a gap. On a chart: the values under the cursor show the time with milliseconds, a click freezes them, dragging moves the chart, the wheel zooms, a double-click (or "Fit all charts" in the toolbar) brings back following the newest data.
+A value a rule cannot find (-1) is drawn as a gap. On a chart: the values under the cursor show the time with milliseconds, a click freezes them, with "Move/zoom" on dragging moves the chart and the wheel zooms, a double-click (or "Fit all charts" in the toolbar) brings back following the newest data.
 
 Format next:
 - two main objects "toprules" and "dumpsysrules";

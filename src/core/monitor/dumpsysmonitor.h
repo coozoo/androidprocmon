@@ -18,7 +18,7 @@ class DumpsysMonitor : public QObject
 public:
     DumpsysMonitor(AdbClient *adbClient, const DeviceSession *deviceSession, QObject *parent = nullptr);
 
-    QStandardItemModel *model() const { return processDumpsysStat_model; }
+    QStandardItemModel *model() { return processDumpsysStat_model; }
     bool isRunning() const { return dumpsysProcTimer.isActive(); }
 
     //stops when running, starts when not; nothing when the app name is empty
@@ -48,7 +48,6 @@ private:
     QStandardItemModel *processDumpsysStat_model;
     QString filter;
     QString sessionFolder;
-    QString processDumpsysAndroidVersion = "";
     bool logEnabled = true;
     //a dumpsys is running
     bool waiting = false;

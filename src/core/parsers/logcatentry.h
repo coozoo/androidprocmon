@@ -27,6 +27,11 @@ struct Entry
 
 Entry parse(const QString &line);
 
+// The same line as parse() reads it, but only what colours it: valid, level, levelStart, tag and
+// message (time, pid and tid stay unset). No regular expressions: the view's highlighter runs it
+// for every line it draws.
+Entry scan(const QString &line);
+
 // V 0, D 1, I 2, W 3, E 4, F/A 5; -1 for anything else
 int levelRank(QChar level);
 
@@ -71,6 +76,11 @@ struct Filter
 // of ps lines whose name is the package or one of its processes ("com.example.app:remote").
 // "1234" alone (a number typed) is that PID.
 QSet<int> parsePids(const QString &output, const QString &package);
+
+// One line of the saved filters file: "text,true" (the text is a regexp) or "text,false". The text
+// may hold commas (a regexp's "\d{1,3}"), so the flag is after the last one; a line without a flag
+// is plain text. False for an empty line, nothing to add then.
+bool parseSavedFilter(const QString &line, QString &text, bool &regexp);
 
 } // namespace Logcat
 

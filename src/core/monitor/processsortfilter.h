@@ -42,6 +42,8 @@ public:
     void headerClicked(int column, bool adding);
     // sorts again by the keys, their columns found by name in the model as it is now
     void applySort();
+    // the filter's text; the rows it lets in again are sorted in (the sort is not dynamic)
+    void setFilterText(const QString &text);
     // column of the first key, -1 when unsorted or the model has no such column
     int primaryColumn() const;
     // way of the first key found in the model (for the header's sort indicator)

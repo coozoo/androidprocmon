@@ -45,6 +45,12 @@ public:
     static QStringList pushArguments(const QString &serial, const QString &local, const QString &remoteFolder);
     //the file's bytes on stdout, the device's complaints left out (they would land in the file)
     static QStringList catArguments(const QString &serial, const QString &remote, Access access, const QString &package);
+    //a device's file name as a file in the local folder: as it is, but on Windows by windowsName
+    static QString localName(const QString &deviceName);
+    //Windows' rules on any system: \ / : * ? " < > | and control characters become '_' (on the device they are
+    //only characters; on Windows "..\x" or "C:\x" would leave the folder), a trailing dot or space too (Windows
+    //drops them), a reserved name ("CON", "nul.txt", "COM1") gets a '_' before it
+    static QString windowsName(const QString &name);
     //adb's last words when it failed ("adb: error: failed to stat remote object '/x': No such file or directory")
     static QString adbError(const QString &output, int exitCode);
 
@@ -56,6 +62,8 @@ signals:
 private:
     void next();
     void itemDone(int exitCode, bool failedToStart);
+    //a file whose copy was stopped half way
+    static void removeCut(const QString &local);
 
     QProcess *process;
     QString binary, serialNow, packageNow;

@@ -78,9 +78,6 @@ public slots:
     void applySettings();
     void setFocusMode(bool focus);
 
-signals:
-    void regexpMessageReceived(QString payLoad);
-
 private slots:
     void on_logcatEnable_checkbox_clicked();
     void on_showFilterSection_checkbox_clicked();
@@ -98,14 +95,14 @@ protected:
 private:
     //a line into the buffer, and into the view when the filter keeps it (not while paused)
     void addLines(const QStringList &newLines);
-    //lines appended to the view, the ones the filter keeps
-    void showLines(const QStringList &newLines);
+    //lines appended to the view, the ones the filter keeps (entries: the lines parsed, when they are)
+    void showLines(const QStringList &newLines, const QList<Logcat::Entry> &entries = {});
     //the view drawn again from the buffer (after the filter changed, or a pause ended)
     void redraw();
     void updateViewFilter();
     void find(bool backwards);
     void resolveApp();
-    void followApp(const QStringList &newLines);
+    void followApp(const QList<Logcat::Entry> &entries);
     void updateAppToolTip();
     void restartLogcat();
     void saveView();

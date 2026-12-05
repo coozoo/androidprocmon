@@ -2,6 +2,8 @@
  */
 #include "filesystem.h"
 
+#include "statscsv.h"
+
 #include <QCoreApplication>
 #include <QHash>
 #include <QJsonArray>
@@ -43,11 +45,6 @@ QHash<QString, QString> sections(const QString &text, const QString &marker)
             result.insert(current, lines.join('\n'));
         }
     return result;
-}
-
-QString number(double value)
-{
-    return QString::number(std::round(value * 10) / 10, 'f', 1).remove(QRegularExpression("\\.0$"));
 }
 
 QString kb(double value)
@@ -207,7 +204,7 @@ QString diskCsvLine(const QString &time, const QStringList &disks, const QList<D
         {
             byName.insert(rate.name, rate);
         }
-    const auto value = [](double v) { return v < 0 ? QString("-1") : number(v); };
+    const auto value = [](double v) { return v < 0 ? QString("-1") : StatsCsv::number(v); };
     QStringList line{time};
     for (const QString &disk : disks)
         {
@@ -361,7 +358,7 @@ QString watchCommand(const QString &folder, bool subfolders, int maxFolders)
 {
     //folders split at line ends only (names have spaces); the folder in double quotes (ProcessActions::asRoot
     //quotes the whole command again for su)
-    const QString folders = subfolders ? QString("$(find %1 -type d 2>/dev/null | head -n %2)").arg(shellQuoted(folder)).arg(maxFolders)
+    const QString folders = subfolders ? QString("$(find %1 -type d 2>/dev/null | head -n %2)").arg(shellQuoted(folder), QString::number(maxFolders))
                                        : shellQuoted(folder);
     return QString("trap \"\" PIPE; nl=$(printf \"\\nx\"); IFS=${nl%x}; set -f; d=%1; set --; for x in $d; do set -- \"$@\" \"$x:acewrDMmynd0ux\"; done; "
                    "echo \"%2 $#\"; inotifyd - \"$@\" & w=$!; while sleep 2; do echo %2 || break; done; kill $w")
@@ -377,8 +374,7 @@ QString processFilesCommand(const QString &name, int seconds)
 {
     return QString("while true; do for p in $(pidof %1); do echo \"__APM_PROC__ $p\"; ls -l /proc/$p/fd 2>&1; echo __APM_IO__; cat /proc/$p/io 2>&1; done; "
                    "echo %2; sleep %3; done")
-        .arg(shellQuoted(name), filesMarker())
-        .arg(qMax(1, seconds));
+        .arg(shellQuoted(name), filesMarker(), QString::number(qMax(1, seconds)));
 }
 
 QList<ProcessFiles> parseProcessFiles(const QString &round)

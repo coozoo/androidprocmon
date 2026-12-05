@@ -15,6 +15,8 @@
 #include <QMainWindow>
 #include <QObject>
 #include <QMap>
+#include <QHash>
+#include <functional>
 #include <QDateTime>
 #include <QWidget>
 #include <QGroupBox>
@@ -74,29 +76,34 @@ class adbViewer : public QWidget
     Q_PROPERTY(QString adbBinary
            READ getadbBinary
            WRITE setadbBinary
+           NOTIFY adbPath_changed
         )
     Q_PROPERTY(QString androidDevice
            READ getandroidDevice
            WRITE setandroidDevice
+           NOTIFY androidDeviceChanged
         )
     Q_PROPERTY(QString androidSDK
            READ getandroidSDK
            WRITE setandroidSDK
+           NOTIFY androidSDKChanged
         )
     Q_PROPERTY(QString androidVersion
            READ getandroidVersion
            WRITE setandroidVersion
+           NOTIFY androidVersionChanged
         )
     Q_PROPERTY(QString topVersion
            READ gettopVersion
            WRITE settopVersion
+           NOTIFY topVersionChanged
         )
 public:
     //the device chosen in the list; a default one when none
     Adb::Device currentDevice() const;
     //the devices adb listed last, in every state
     QList<Adb::Device> deviceList() const { return devices; }
-    AdbClient *adbClient() const { return adb; }
+    AdbClient *adbClient() { return adb; }
     //serial is chosen in the list as soon as it is listed (a device just connected over Wi-Fi)
     void chooseWhenListed(const QString &serial);
     //Connect over Wi-Fi (pairing, or switching over from USB)
@@ -130,7 +137,8 @@ public:
     //what is wrong with adb or the device, and what to do (hidden while all is well)
     QLabel *deviceStatus_label;
 
-    QString executeADBCommand(QString adbCommand);
+    //the device list or the chosen device's version and top still asked (adb answers without blocking the window)
+    bool isAskingDevice() const { return refreshesPending > 0 || deviceInfoDone != deviceInfoGeneration; }
 
     //string with datetime it used to be folder name of the csv logs
     void setstrDateTimeFile(QString m_strDateTimeFile)
@@ -214,6 +222,15 @@ private:
     bool resumeCpu = false;
     //chooseWhenListed's device
     QString pendingChoice;
+    //"devices -l" sent, not answered yet
+    int refreshesPending = 0;
+    //getDeviceInfo's questions: each device change a new generation, the answers of an older one are dropped
+    int deviceInfoGeneration = 0;
+    int deviceInfoDone = 0;
+    //command to the chosen device; done gets the answer unless another device was chosen meanwhile
+    void askDevice(const QString &adbCommand, int generation, const std::function<void(const QString &)> &done);
+    //parsers::detectTop with the device's answers so far: the command it still needs is asked, then again
+    void detectTopOf(const QString &serial, const QString &sdk, int generation, const QHash<QString, QString> &answers);
 
 signals:
     void processTopStatNewData(QString headersList,QString dataList);

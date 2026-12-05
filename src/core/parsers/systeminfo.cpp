@@ -229,8 +229,8 @@ Section cpu(const QMap<QString, QString> &props, const QString &cpuinfo, const Q
     add(section, QT_TRANSLATE_NOOP("SystemInfo", "Chip"), !soc.isEmpty() ? soc : (!hardware.isEmpty() ? hardware : props.value("ro.hardware")));
     add(section, QT_TRANSLATE_NOOP("SystemInfo", "Platform"), props.value("ro.board.platform"));
 
-    //the online cores' type from cpuinfo
-    QHash<int, QString> typeOf;
+    //the online cores' type from cpuinfo; by core number (the clusters go in core order without the core list)
+    QMap<int, QString> typeOf;
     QString features;
     int processor = -1, implementer = -1;
     const auto take = [](const QString &line) { return line.section(':', 1).trimmed(); };

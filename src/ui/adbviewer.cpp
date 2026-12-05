@@ -197,10 +197,15 @@ void adbViewer::on_devicesList_combobox_currentIndexChanged(int)
  */
 void adbViewer::on_refreshDevices_toolbutton_clicked()
 {
-    QString result;
-    result = executeADBCommand("devices -l");
-    qCDebug(lcAdb).noquote() << result;
-    showDevices(Adb::parseDevices(result), true);
+    //without blocking the window: "devices -l" starts adb's server when none runs (seconds), a server that
+    //hangs takes the whole timeout
+    ++refreshesPending;
+    adb->executeAsync("devices -l", this, [this](const QString &result)
+    {
+        --refreshesPending;
+        qCDebug(lcAdb).noquote() << result;
+        showDevices(Adb::parseDevices(result), true);
+    });
 }
 
 void adbViewer::showDevices(const QList<Adb::Device> &list, bool askAgain)
@@ -214,12 +219,14 @@ void adbViewer::showDevices(const QList<Adb::Device> &list, bool askAgain)
     devices = list;
     for (const Adb::Device &device : std::as_const(devices))
         {
+            //"unauthorized" and "authorizing" (the phone shows "Allow USB debugging?"): waiting for the user
+            const Adb::Error error = Adb::fromState(device.state);
             const char *icon = device.isUsable() ? ":/images/green_connected.png"
-                               : device.state == QLatin1String("unauthorized") ? ":/images/orange_connecting.png"
+                               : error.kind == Adb::ErrorKind::Unauthorized ? ":/images/orange_connecting.png"
                                : ":/images/red_disconnected.png";
             devicesList_combobox->addItem(QIcon(QPixmap(icon)), device.serial);
             const QString model = device.model().isEmpty() ? QString() : device.model() + "\n";
-            const QString problem = Adb::describe(Adb::fromState(device.state));
+            const QString problem = Adb::describe(error);
             devicesList_combobox->setItemData(devicesList_combobox->count() - 1,
                                               model + device.state + (problem.isEmpty() ? QString() : "\n" + problem),
                                               Qt::ToolTipRole);
@@ -353,12 +360,15 @@ void adbViewer::updateDeviceStatus()
     deviceStatus_label->setVisible(!text.isEmpty());
 }
 
-/* function useful to execute small adb commands in short time
- * execute any adb command and wait for result to return it
- */
-QString adbViewer::executeADBCommand(QString adbCommand)
+void adbViewer::askDevice(const QString &adbCommand, int generation, const std::function<void(const QString &)> &done)
 {
-    return adb->execute(adbCommand);
+    adb->executeAsync(adbCommand, this, [this, generation, done](const QString &result)
+    {
+        if (generation == deviceInfoGeneration)
+            {
+                done(result);
+            }
+    });
 }
 
 void adbViewer::on_adbPath_changed()
@@ -371,6 +381,8 @@ void adbViewer::on_adbPath_changed()
 void adbViewer::getDeviceInfo(int)
 {
     updateDeviceStatus();
+    //the questions of a device chosen before are answered for nothing now
+    const int generation = ++deviceInfoGeneration;
     //nothing to ask a device that is not there, or does not answer (unauthorized, offline...)
     if (!currentDevice().isUsable())
         {
@@ -380,21 +392,27 @@ void adbViewer::getDeviceInfo(int)
             systemInfoView->deviceChanged(false);
             filesView->deviceChanged(false);
             screenCaptureView->deviceChanged(devicesList_combobox->currentText(), false);
+            deviceInfoDone = generation;
             return;
         }
 
-    QString commandAndroidVersion = "-s " + devicesList_combobox->currentText() + " shell getprop ro.build.version.release";
-    QString resultAndroidVersion;
-    resultAndroidVersion = executeADBCommand(commandAndroidVersion).simplified();
-    setandroidVersion(resultAndroidVersion);
-    qCInfo(lcAdb).noquote() << "Android:" << resultAndroidVersion;
+    //one after the other without blocking the window (a device that hangs took it up to a minute)
+    const QString serial = devicesList_combobox->currentText();
+    askDevice("-s " + serial + " shell getprop ro.build.version.release", generation, [this, serial, generation](const QString &version)
+    {
+        setandroidVersion(version.simplified());
+        qCInfo(lcAdb).noquote() << "Android:" << androidVersion;
+        askDevice("-s " + serial + " shell getprop ro.build.version.sdk", generation, [this, serial, generation](const QString &sdk)
+        {
+            setandroidSDK(sdk.simplified());
+            qCInfo(lcAdb).noquote() << "SDK:" << androidSDK;
+            detectTopOf(serial, androidSDK, generation, {});
+        });
+    });
+}
 
-    QString commandSDKVersion = "-s " + devicesList_combobox->currentText() + " shell getprop ro.build.version.sdk";
-    QString resultSDKVersion;
-    resultSDKVersion = executeADBCommand(commandSDKVersion).simplified();
-    setandroidSDK(resultSDKVersion);
-    qCInfo(lcAdb).noquote() << "SDK:" << resultSDKVersion;
-
+void adbViewer::detectTopOf(const QString &serial, const QString &sdk, int generation, const QHash<QString, QString> &answers)
+{
     //find out top version
     //as far as I know there is three main tops that leads to such cases
     //1. old one (not sure what is origin maybe old toybox) android top with very limited functionality
@@ -402,7 +420,25 @@ void adbViewer::getDeviceInfo(int)
     //3. toybox with stupid bug in batch mode with no updating data it's version 7
     //4. toybox version 8 and greater where data updates fine
     // actually I haven't seen device with built in fixed new toybox...
-    parsers::TopDetection topDetection = parsers::detectTop(devicesList_combobox->currentText(), resultSDKVersion, session.topCommand, [this](const QString &command) { return executeADBCommand(command); });
+    QString missing;
+    const parsers::TopDetection topDetection = parsers::detectTop(serial, sdk, session.topCommand, [&answers, &missing](const QString &command)
+    {
+        if (!answers.contains(command) && missing.isEmpty())
+            {
+                missing = command;
+            }
+        return answers.value(command);
+    });
+    if (!missing.isEmpty())
+        {
+            askDevice(missing, generation, [this, serial, sdk, generation, answers, missing](const QString &result)
+            {
+                QHash<QString, QString> more = answers;
+                more.insert(missing, result);
+                detectTopOf(serial, sdk, generation, more);
+            });
+            return;
+        }
     QString resultTopVersion = topDetection.topVersion;
     session.topCommand = topDetection.topCommand;
     settopVersion(resultTopVersion);
@@ -412,7 +448,8 @@ void adbViewer::getDeviceInfo(int)
     processListView->deviceChanged();
     systemInfoView->deviceChanged(true);
     filesView->deviceChanged(true);
-    screenCaptureView->deviceChanged(devicesList_combobox->currentText(), true);
+    screenCaptureView->deviceChanged(serial, true);
+    deviceInfoDone = generation;
 }
 
 void adbViewer::on_androidSDKChanged(QString androidSDK)

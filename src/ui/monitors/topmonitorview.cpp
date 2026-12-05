@@ -59,8 +59,12 @@ TopMonitorView::TopMonitorView(AdbClient *adbClient, const DeviceSession *device
     processTopStat_tableview->verticalHeader()->setDefaultSectionSize(20);
     processTopStat_tableview->setSelectionBehavior(QAbstractItemView::SelectRows);
     processTopStat_tableview->setEditTriggers(QAbstractItemView::NoEditTriggers);
+    processTopStatSort = new QSortFilterProxyModel(this);
+    processTopStatSort->setSourceModel(monitor->model());
+    processTopStat_tableview->setModel(processTopStatSort);
+    //unsorted (the rows as they came) until a header is clicked
+    processTopStat_tableview->horizontalHeader()->setSortIndicator(-1, Qt::AscendingOrder);
     processTopStat_tableview->setSortingEnabled(true);
-    processTopStat_tableview->setModel(monitor->model());
     //lineedit to show top errors
     processTopStatStatus_lineedit = new QLineEdit();
     processTopStatStatus_lineedit->setVisible(false);

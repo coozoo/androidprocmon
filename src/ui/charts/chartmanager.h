@@ -26,6 +26,7 @@ class chartManager : public QWidget
     Q_PROPERTY(QString jsonChartRuleObject
            READ getjsonChartRuleObject
            WRITE setjsonChartRuleObject
+           NOTIFY jsonChartRuleObjectChanged
         )
     //here should be another property to store stats folder name
     //currently it's hardcoded
@@ -68,6 +69,8 @@ public slots:
     void resetAllCharts();
     void setAllRanges(int range);
     void setisflow(bool flow);
+    //the wheel zooms the charts (off: it scrolls the page they are on)
+    void setMoveZoom(bool on);
     void connectTracers();
     //every chart follows its data again, fitted
     void fitAllCharts();

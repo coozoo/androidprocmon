@@ -75,8 +75,14 @@ mainContainer::mainContainer(QWidget *parent) : QWidget(parent), ui(new Ui::main
     fitAllCharts_toolbutton = new QToolButton;
     fitAllCharts_toolbutton->setObjectName("fitChartsButton");
     fitAllCharts_toolbutton->setIcon(QIcon::fromTheme("zoom-fit-best", QIcon(QPixmap(":/images/refresh.png"))));
-    fitAllCharts_toolbutton->setToolTip(tr("Fit all charts and follow new data again\n(drag a chart to move it, the wheel zooms, a double-click fits one chart)"));
+    fitAllCharts_toolbutton->setToolTip(tr("Fit all charts and follow new data again\n(a double-click fits one chart)"));
     ui->toolbar->addWidget(fitAllCharts_toolbutton);
+    moveZoom_toolbutton = new QToolButton();
+    moveZoom_toolbutton->setObjectName("moveZoomButton");
+    moveZoom_toolbutton->setIcon(QIcon(QPixmap(":/images/move.png")));
+    moveZoom_toolbutton->setCheckable(true);
+    moveZoom_toolbutton->setToolTip(tr("Move/zoom charts\nOn: dragging a chart moves it, the mouse wheel zooms it\nOff: the charts stay put and the wheel scrolls the charts' page"));
+    ui->toolbar->addWidget(moveZoom_toolbutton);
     ui->toolbar->addSeparator();
     showhideTop = new QToolButton;
     showhideTop->setIcon(QIcon(QPixmap(":/images/remove.png")));
@@ -188,6 +194,12 @@ mainContainer::mainContainer(QWidget *parent) : QWidget(parent), ui(new Ui::main
     cpuView->setChartRange(range_spinbox->value() * 60);
     connect(flow_checkbox, &QCheckBox::toggled, filesView, &FilesView::setChartFlow);
     filesView->setChartRange(range_spinbox->value() * 60);
+    //the charts flow by default (connected first: every chart gets it)
+    flow_checkbox->setChecked(true);
+    connect(moveZoom_toolbutton, &QToolButton::toggled, chartsTop, &chartManager::setMoveZoom);
+    connect(moveZoom_toolbutton, &QToolButton::toggled, chartsDumpsys, &chartManager::setMoveZoom);
+    connect(moveZoom_toolbutton, &QToolButton::toggled, cpuView, &CpuMonitorView::setChartMoveZoom);
+    connect(moveZoom_toolbutton, &QToolButton::toggled, filesView, &FilesView::setChartMoveZoom);
 
 }
 

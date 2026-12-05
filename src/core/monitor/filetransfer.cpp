@@ -5,6 +5,7 @@
 
 #include <QFile>
 #include <QFileInfo>
+#include <QRegularExpression>
 #include "processactions.h"
 #include "shellquote.h"
 
@@ -26,8 +27,59 @@ FileTransfer::FileTransfer(QObject *parent) : QObject(parent)
 
 FileTransfer::~FileTransfer()
 {
-    //a copy going on goes on or not: nobody is told anymore
+    //nobody is told anymore; a copy going on is stopped, and what came of it is not left as if whole
     process->disconnect(this);
+    if (process->state() != QProcess::NotRunning)
+        {
+            process->kill();
+            process->waitForFinished(2000);
+            if (pulling && current >= 0)
+                {
+                    removeCut(items.at(current).local);
+                }
+        }
+}
+
+void FileTransfer::removeCut(const QString &local)
+{
+    //a folder (adb pull) is left: what came into it is whole, and it may have been there before
+    if (QFileInfo(local).isFile())
+        {
+            QFile::remove(local);
+        }
+}
+
+QString FileTransfer::localName(const QString &deviceName)
+{
+#ifdef Q_OS_WIN
+    return windowsName(deviceName);
+#else
+    return deviceName;
+#endif
+}
+
+QString FileTransfer::windowsName(const QString &name)
+{
+    static const QString kForbidden = QStringLiteral("\\/:*?\"<>|");
+    QString safe = name;
+    for (QChar &c : safe)
+        {
+            if (c.unicode() < 32 || kForbidden.contains(c))
+                {
+                    c = QLatin1Char('_');
+                }
+        }
+    for (qsizetype i = safe.size() - 1; i >= 0 && (safe.at(i) == QLatin1Char('.') || safe.at(i) == QLatin1Char(' ')); --i)
+        {
+            safe[i] = QLatin1Char('_');
+        }
+    static const QRegularExpression kReserved(QStringLiteral("^(CON|PRN|AUX|NUL|COM[1-9]|LPT[1-9])(\\..*)?$"),
+                                              QRegularExpression::CaseInsensitiveOption);
+    if (kReserved.match(safe).hasMatch())
+        {
+            safe.prepend(QLatin1Char('_'));
+        }
+    return safe.isEmpty() ? QStringLiteral("_") : safe;
 }
 
 QStringList FileTransfer::pullArguments(const QString &serial, const QString &remote, const QString &local)
@@ -199,6 +251,8 @@ void FileTransfer::itemDone(int exitCode, bool failedToStart)
         {
             error = adbError(QString::fromUtf8(process->readAll()), exitCode);
         }
+    //adb pull stopped (cancel): it had no time to remove what it had written
+    const bool cut = pulling && exitCode < 0 && !failedToStart;
     if (error.isEmpty())
         {
             ++copied;
@@ -209,6 +263,10 @@ void FileTransfer::itemDone(int exitCode, bool failedToStart)
             if (throughCat)
                 {
                     QFile::remove(item.local);
+                }
+            else if (cut)
+                {
+                    removeCut(item.local);
                 }
         }
     //the next one once this process is done with

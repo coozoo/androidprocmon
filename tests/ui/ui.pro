@@ -5,6 +5,10 @@ CONFIG += console testcase c++20
 CONFIG -= app_bundle
 TARGET = tst_ui
 
+# the core is the library the other tests link (built first), not compiled here again
+CONFIG += apmcore_linked
+LIBS += -L$$OUT_PWD/../apmcore -lapmcore
+PRE_TARGETDEPS += $$OUT_PWD/../apmcore/libapmcore.a
 include(../../app.pri)
 INCLUDEPATH += $$PWD/../common
 

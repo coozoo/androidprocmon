@@ -22,7 +22,7 @@ public:
     ~DiskIoMonitor();
 
     //a row per disk: Disk, Read kB/s, Write kB/s, Reads/s, Writes/s, Busy %, Read since boot, Written since boot
-    QStandardItemModel *model() const { return disks_model; }
+    QStandardItemModel *model() { return disks_model; }
     bool isRunning() const { return stream->isRunning(); }
     void start(int seconds);
     void stop();

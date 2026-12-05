@@ -28,6 +28,17 @@ const QRegularExpression kDecimalValue("^\\d+\\.\\d+$");
 const QRegularExpression kDumpsysUnknown("Unknown\\W\\s{10,}");
 const QRegularExpression kDumpsysInnerSpace("(\\S)\\s(\\S)");
 const QRegularExpression kSpaces("\\s+");
+
+//the logcat filter's regexp, compiled again only when the condition changes (it was for every chunk)
+const QRegularExpression &filterRegexp(const QString &pattern)
+{
+    thread_local QRegularExpression reg;
+    if (reg.pattern() != pattern)
+        {
+            reg.setPattern(pattern);
+        }
+    return reg;
+}
 }
 
 namespace parsers {
@@ -53,35 +64,35 @@ int headerIdByName(const QStandardItemModel *model, const QString &columnName)
 LogcatChunk filterLogcatLines(const QList<QByteArray> &rawLines, bool filterEnabled, bool useRegexp, const QString &condition)
 {
     LogcatChunk chunk;
-    QString appendText = "";
-    QString simpleMatches = "";
+    //collected and joined once (adding every line to the text copied all of it again)
+    QStringList simpleMatches;
     //just to minimize conditios inside while
     bool simpleMatchesActive = (filterEnabled && !useRegexp && condition != "");
+    chunk.lines.reserve(rawLines.size());
     foreach (const QByteArray &rawLine, rawLines)
         {
             QString line = rawLine.trimmed();
             if (line != "")
                 {
-
-                    appendText = appendText + line + "\n";
                     if (simpleMatchesActive && line.contains(condition))
                         {
                             //the line as text: "<0>", "&" stay what they are
-                            simpleMatches = simpleMatches + "<html><font color=\"orange\">" + line.toHtmlEscaped() + "</font></html>" + "<br>";
+                            simpleMatches.append("<html><font color=\"orange\">" + line.toHtmlEscaped() + "</font></html>" + "<br>");
                         }
+                    chunk.lines.append(line);
                 }
         }
-    chunk.appendText = appendText;
-    if (simpleMatchesActive && simpleMatches != "")
+    chunk.appendText = chunk.lines.isEmpty() ? QString("") : chunk.lines.join('\n') + '\n';
+    if (simpleMatchesActive && !simpleMatches.isEmpty())
         {
-            chunk.simpleMatchesHtml = simpleMatches;
+            chunk.simpleMatchesHtml = simpleMatches.join(QString());
         }
-    if (filterEnabled && useRegexp && condition != "" && appendText != "")
+    if (filterEnabled && useRegexp && condition != "" && chunk.appendText != "")
         {
 
-            QRegularExpression reg(condition);
+            const QRegularExpression &reg = filterRegexp(condition);
 
-            QRegularExpressionMatchIterator i = reg.globalMatch(appendText);
+            QRegularExpressionMatchIterator i = reg.globalMatch(chunk.appendText);
             if (i.isValid())
                 {
                     while (i.hasNext())
@@ -785,8 +796,11 @@ DumpsysLines parseDumpsysMeminfo(QString result, const QString &appName, const Q
             QString dataLine = dt + "," + appName + ",";
             QString headerLine = "Time,Name,";
 
-            QString currentsection = "";
-            QString subcurrentsection = "";
+            //where in meminfo's output the line is, and in which table after the memory usage
+            enum class Section { None, BigHeader, AfterBigHeader, AfterMemoryUsage };
+            enum class SubSection { None, AppSummary, Objects, Sql };
+            Section currentsection = Section::None;
+            SubSection subcurrentsection = SubSection::None;
             //the App Summary's column names, from its header line for the lines below it (it was a function static:
             //kept between calls, shared by any two callers)
             QStringList appSummaryHeaders;
@@ -797,9 +811,9 @@ DumpsysLines parseDumpsysMeminfo(QString result, const QString &appName, const Q
                 {
 
                     qCDebug(lcMonitor).noquote() << str;
-                    if (noMeminfoLine && currentsection == "" && headerstrflag == 0 && str.startsWith("Pss "))
+                    if (noMeminfoLine && currentsection == Section::None && headerstrflag == 0 && str.startsWith("Pss "))
                         {
-                            currentsection = "bigheader";
+                            currentsection = Section::BigHeader;
                         }
                     if (str.toLower().contains("pid") && str.contains(appName))
                         {
@@ -816,14 +830,14 @@ DumpsysLines parseDumpsysMeminfo(QString result, const QString &appName, const Q
                                                     headerLine = headerLine + "pid,";
                                                     dataLine = dataLine + columnsStrings[columni + 1] + ",";
                                                 }
-                                            currentsection = "bigheader";
+                                            currentsection = Section::BigHeader;
                                         }
 
                                 }
                         }
 
                     //can failed if some section missed
-                    if (currentsection == "bigheader" && !str.contains("----") && str.split(" ").count() > 1)
+                    if (currentsection == Section::BigHeader && !str.contains("----") && str.split(" ").count() > 1)
                         {
                             if (headerstrflag < 1)
                                 {
@@ -842,22 +856,23 @@ DumpsysLines parseDumpsysMeminfo(QString result, const QString &appName, const Q
                                 }
                             headerstrflag++;
                         }
-                    else if (currentsection == "bigheader" && str.contains("----"))
+                    else if (currentsection == Section::BigHeader && str.contains("----"))
                         {
-                            currentsection = "afterbigheader";
+                            currentsection = Section::AfterBigHeader;
 //                if(bigheaderList.count()>0)
 //                {
 //                    headerLine=headerLine+bigheaderList.join(",")+",";
 //                }
 
                         }
-                    else if (currentsection == "afterbigheader" && bigheaderList.count() > 0)
+                    else if (currentsection == Section::AfterBigHeader && bigheaderList.count() > 0)
                         {
                             QStringList valuesafterbigheader = str.split(" ");
 
+                            //a number past the header's last column has no name: left out
                             for (int valueid = 0; valueid < valuesafterbigheader.count(); valueid++)
                                 {
-                                    if (valueid > 0)
+                                    if (valueid > 0 && valueid <= bigheaderList.count())
                                         {
                                             headerLine = headerLine + valuesafterbigheader[0] + "|" + bigheaderList[valueid - 1] + ",";
                                             dataLine = dataLine + valuesafterbigheader[valueid] + ",";
@@ -866,29 +881,29 @@ DumpsysLines parseDumpsysMeminfo(QString result, const QString &appName, const Q
                                 }
                             if (str.contains("TOTAL"))
                                 {
-                                    currentsection = "aftermemmoryusage";
+                                    currentsection = Section::AfterMemoryUsage;
                                 }
 
                         }
-                    else if (currentsection == "aftermemmoryusage")
+                    else if (currentsection == Section::AfterMemoryUsage)
                         {
                             // --- DYNAMIC APP_SUMMARY PARSING FIXED ---
 
-                            if (subcurrentsection == "" && str.toLower().contains("app_summary"))
+                            if (subcurrentsection == SubSection::None && str.toLower().contains("app_summary"))
                             {
-                                subcurrentsection = "appsummary";
+                                subcurrentsection = SubSection::AppSummary;
                                 appSummaryHeaders.clear();
                             }
-                            else if (subcurrentsection == "appsummary" && appSummaryHeaders.isEmpty())
+                            else if (subcurrentsection == SubSection::AppSummary && appSummaryHeaders.isEmpty())
                             {
                                 // This is the header line, e.g. "Pss(KB) Rss(KB)"
                                 appSummaryHeaders = str.simplified().split(kSpaces);
                             }
-                            else if (subcurrentsection == "appsummary" && str.contains("------"))
+                            else if (subcurrentsection == SubSection::AppSummary && str.contains("------"))
                             {
                                 // skip the dashed line
                             }
-                            else if (subcurrentsection == "appsummary")
+                            else if (subcurrentsection == SubSection::AppSummary)
                             {
                                 // Handle TOTAL line (may appear after main rows)
                                 if (str.contains("TOTAL"))
@@ -905,7 +920,7 @@ DumpsysLines parseDumpsysMeminfo(QString result, const QString &appName, const Q
                                                 dataLine += totalTokens[i + 1] + ",";
                                         }
                                     }
-                                    subcurrentsection = "";
+                                    subcurrentsection = SubSection::None;
                                     appSummaryHeaders.clear();
                                 }
                                 // Handle regular App_Summary rows
@@ -926,12 +941,12 @@ DumpsysLines parseDumpsysMeminfo(QString result, const QString &appName, const Q
                                 }
                             }
 
-                            if (subcurrentsection == "" && str.contains("Objects"))
+                            if (subcurrentsection == SubSection::None && str.contains("Objects"))
                                 {
-                                    subcurrentsection = "objects";
+                                    subcurrentsection = SubSection::Objects;
                                     customsubheader = str;
                                 }
-                            else if (subcurrentsection == "objects" && str.contains(":"))
+                            else if (subcurrentsection == SubSection::Objects && str.contains(":"))
                                 {
                                     foreach (QString node, str.split(" "))
                                         {
@@ -945,17 +960,17 @@ DumpsysLines parseDumpsysMeminfo(QString result, const QString &appName, const Q
                                                 }
                                         }
                                 }
-                            else if (subcurrentsection == "objects" && !str.contains(":"))
+                            else if (subcurrentsection == SubSection::Objects && !str.contains(":"))
                                 {
-                                    subcurrentsection = "";
+                                    subcurrentsection = SubSection::None;
                                 }
 
-                            if (subcurrentsection == "" && str.contains("SQL"))
+                            if (subcurrentsection == SubSection::None && str.contains("SQL"))
                                 {
-                                    subcurrentsection = "sql";
+                                    subcurrentsection = SubSection::Sql;
                                     customsubheader = str;
                                 }
-                            else if (subcurrentsection == "sql" && str.contains(":"))
+                            else if (subcurrentsection == SubSection::Sql && str.contains(":"))
                                 {
                                     foreach (QString node, str.split(" "))
                                         {
@@ -969,9 +984,9 @@ DumpsysLines parseDumpsysMeminfo(QString result, const QString &appName, const Q
                                                 }
                                         }
                                 }
-                            else if (subcurrentsection == "sql" && !str.contains(":"))
+                            else if (subcurrentsection == SubSection::Sql && !str.contains(":"))
                                 {
-                                    subcurrentsection = "";
+                                    subcurrentsection = SubSection::None;
                                 }
 
 

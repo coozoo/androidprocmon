@@ -133,7 +133,7 @@ ProcessListView::ProcessListView(AdbClient *adbClient, const DeviceSession *devi
     });
     connect(processFilter_lineedit, &QLineEdit::textChanged, this, [this](const QString &text)
     {
-        processSort->setFilterFixedString(text.trimmed());
+        processSort->setFilterText(text.trimmed());
         showCount();
     });
     connect(header, &QHeaderView::sectionClicked, this, [this](int column)

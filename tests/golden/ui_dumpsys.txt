@@ -24,5 +24,4 @@ chart Heap_Free
 chart Views
   Views: points=yes first=1061
 adb calls:
--s 0123456789abcdef shell getprop ro.build.version.release
 -s 0123456789abcdef shell dumpsys meminfo 'com.android.systemui'

@@ -10,7 +10,6 @@
 #include <QDir>
 #include <QDragEnterEvent>
 #include <QDropEvent>
-#include <QFile>
 #include <QFileDialog>
 #include <QFileInfo>
 #include <QGuiApplication>
@@ -33,6 +32,7 @@
 #include "processactions.h"
 #include "tablefit.h"
 #include "savedtoast.h"
+#include "textfile.h"
 
 namespace {
 const int kSortRole = Qt::UserRole + 2;
@@ -380,17 +380,11 @@ void FilesView::saveEvents()
     const QString folder = AppPaths::sessionDir(sessionFolder);
     QDir().mkpath(folder);
     const QString path = folder + "file_activity_" + QDateTime::currentDateTime().toString("yyyy-MM-dd_hh.mm.ss") + ".csv";
-    QFile file(path);
-    if (!file.open(QIODevice::WriteOnly | QIODevice::Text))
-        {
-            notify::showSavedToast(this, tr("Not saved: %1").arg(file.errorString()));
-            return;
-        }
     const auto csv = [](QString value)
     {
         return value.contains(',') || value.contains('"') ? "\"" + value.replace("\"", "\"\"") + "\"" : value;
     };
-    file.write("Time,Event,Path,PID\n");
+    QByteArray data = "Time,Event,Path,PID\n";
     for (int row = 0; row < eventsFilter->rowCount(); ++row)
         {
             QStringList cells;
@@ -398,9 +392,14 @@ void FilesView::saveEvents()
                 {
                     cells << csv(eventsFilter->index(row, column).data().toString());
                 }
-            file.write((cells.join(',') + "\n").toUtf8());
+            data += (cells.join(',') + "\n").toUtf8();
         }
-    file.close();
+    QString error;
+    if (!TextFile::save(path, data, &error, QIODevice::Text))
+        {
+            notify::showSavedToast(this, tr("Not saved: %1").arg(error));
+            return;
+        }
     notify::showSavedToast(this, tr("Saved %n event(s) → %1", "", eventsFilter->rowCount()).arg(QDir::toNativeSeparators(path)), path);
 }
 
@@ -551,6 +550,7 @@ QWidget *FilesView::diskPage()
         charts->connectTracers();
         charts->setAllRanges(chartRange);
         charts->setisflow(chartFlow);
+        charts->setMoveZoom(chartMoveZoom);
         diskCharts_scrollarea->setWidget(holder);
     });
     connect(diskIo, &DiskIoMonitor::newData, this, [this](const QString &headers, const QString &line)
@@ -837,10 +837,13 @@ void FilesView::appsMenu(const QPoint &pos)
         {
             appsStatus_label->show();
             appsStatus_label->setText(tr("Force-stopping %1...").arg(package));
-            adb->executeAsync("-s " + serial + " shell " + ProcessActions::forceStopCommand(package), this, [this, package](const QString &output)
+            const QString command = ProcessActions::withExitCode(ProcessActions::forceStopCommand(package));
+            adb->executeAsync("-s " + serial + " shell " + command, this, [this, package](const QString &output)
             {
-                const QString said = output.trimmed();
-                appsStatus_label->setText(said.isEmpty() ? tr("Force-stopped %1").arg(package) : tr("%1: %2").arg(package, said.right(300)));
+                //no exit code: a timeout, adb not started, the device offline
+                const ProcessActions::Outcome outcome = ProcessActions::interpret(output);
+                const QString said = outcome.message.isEmpty() ? tr("no answer from the device") : outcome.message.right(300);
+                appsStatus_label->setText(outcome.ok ? tr("Force-stopped %1").arg(package) : tr("%1 not force-stopped: %2").arg(package, said));
             }, 60000);
         }
 }
@@ -983,5 +986,14 @@ void FilesView::setChartFlow(bool flow)
     if (charts)
         {
             charts->setisflow(flow);
+        }
+}
+
+void FilesView::setChartMoveZoom(bool on)
+{
+    chartMoveZoom = on;
+    if (charts)
+        {
+            charts->setMoveZoom(on);
         }
 }

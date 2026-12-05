@@ -86,6 +86,30 @@ private slots:
         QCOMPARE(other.rowCount(), 0);
     }
 
+    // a row with more numbers than the table has columns: the numbers past the last column are left out
+    void extraValuesInRowSkipped()
+    {
+        QString output = testutil::fixture("synthetic/dumpsys_android10.txt");
+        output.replace("  Native Heap    12345    12300        0       10    14000    20480    15000     5480",
+                       "  Native Heap    12345    12300        0       10    14000    20480    15000     5480     77");
+        QVERIFY(output.contains("5480     77"));
+        const parsers::DumpsysLines parsed = parsers::parseDumpsysMeminfo(output, "com.example.app", dt);
+        QVERIFY(parsed.valid);
+        const QStringList headers = parsed.headerLine.split(",");
+        QCOMPARE(headers.size(), parsed.dataLine.split(",").size());
+        int nativeHeap = 0;
+        for (const QString &header : headers)
+            {
+                if (header.startsWith("Native_Heap|"))
+                    {
+                        nativeHeap++;
+                    }
+            }
+        QCOMPARE(nativeHeap, 8);
+        QVERIFY(headers.contains("Native_Heap|Heap_Free"));
+        QVERIFY(!parsed.dataLine.contains(",77,"));
+    }
+
     void emptyOutputIsInvalid()
     {
         QVERIFY(!parsers::parseDumpsysMeminfo("", "com.example.app", dt).valid);

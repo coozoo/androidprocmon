@@ -43,8 +43,12 @@ DumpsysMonitorView::DumpsysMonitorView(AdbClient *adbClient, const DeviceSession
     processDumpsysStat_tableview->verticalHeader()->setDefaultSectionSize(20);
     processDumpsysStat_tableview->setSelectionBehavior(QAbstractItemView::SelectRows);
     processDumpsysStat_tableview->setEditTriggers(QAbstractItemView::NoEditTriggers);
+    processDumpsysStatSort = new QSortFilterProxyModel(this);
+    processDumpsysStatSort->setSourceModel(monitor->model());
+    processDumpsysStat_tableview->setModel(processDumpsysStatSort);
+    //unsorted (the rows as they came) until a header is clicked
+    processDumpsysStat_tableview->horizontalHeader()->setSortIndicator(-1, Qt::AscendingOrder);
     processDumpsysStat_tableview->setSortingEnabled(true);
-    processDumpsysStat_tableview->setModel(monitor->model());
     //lineedit to show errors of dumpsys section
     processDumpsysStatStatus_lineedit = new QLineEdit();
     processDumpsysStatStatus_lineedit->setVisible(false);
