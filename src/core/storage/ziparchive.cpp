@@ -195,9 +195,12 @@ QString extract(const QString &zipPath, const QString &destDir)
             QFile::remove(path);
             if ((mode & kTypeMask) == kSymlink)
                 {
-                    //the link's target, kept relative and inside the folder too
+                    //the link's target, kept relative and inside the folder too; an absolute one ("/etc/x" joined
+                    //to the link's folder would look inside) points anywhere
                     const QString target = QString::fromUtf8(content);
-                    if (!staysInside(QFileInfo(QDir::cleanPath(name)).path() + "/" + target)
+                    const bool relative = !target.isEmpty() && !target.startsWith('/') && !target.contains('\\')
+                                          && !target.contains(':');
+                    if (!relative || !staysInside(QFileInfo(QDir::cleanPath(name)).path() + "/" + target)
                             || !QFile::link(target, path))
                         {
                             return QCoreApplication::translate("ZipArchive", "%1: could not make the link %2 to %3").arg(zipPath, name, target);
