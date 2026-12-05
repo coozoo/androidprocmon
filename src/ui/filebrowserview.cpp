@@ -484,7 +484,7 @@ void FileBrowserView::pullTo(const QString &localFolder)
                 }
             FileTransfer::Item copy;
             copy.remote = RemoteFiles::join(listing.path, name);
-            copy.local = QDir(localFolder).filePath(name);
+            copy.local = QDir(localFolder).filePath(FileTransfer::localName(name));
             copy.size = e->dir || e->link ? -1 : e->size;
             if (QFileInfo::exists(copy.local))
                 {

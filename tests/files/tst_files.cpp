@@ -439,6 +439,38 @@ private slots:
         QCOMPARE(FileTransfer::adbError("", 1), QString("adb ended with code 1"));
     }
 
+    // was a known bug: a device's file named "..\..\x.bat" or "C:\x" was pulled to that path on Windows
+    void localNames_data()
+    {
+        QTest::addColumn<QString>("name");
+        QTest::addColumn<QString>("windows");
+        QTest::newRow("plain") << "photo 1.jpg" << "photo 1.jpg";
+        QTest::newRow("unicode") << "фото.jpg" << "фото.jpg";
+        QTest::newRow("up and out") << "..\\..\\Startup\\x.bat" << ".._.._Startup_x.bat";
+        QTest::newRow("absolute") << "C:\\Windows\\x.dll" << "C__Windows_x.dll";
+        QTest::newRow("forbidden") << "a*b?c\"d<e>f|g" << "a_b_c_d_e_f_g";
+        QTest::newRow("control") << QString("a\tb\nc") << "a_b_c";
+        QTest::newRow("trailing") << "notes. " << "notes__";
+        QTest::newRow("reserved") << "CON" << "_CON";
+        QTest::newRow("reserved, ext") << "nul.txt" << "_nul.txt";
+        QTest::newRow("reserved, digit") << "com1" << "_com1";
+        QTest::newRow("not reserved") << "console.log" << "console.log";
+        QTest::newRow("dots") << ".." << "__";
+    }
+    void localNames()
+    {
+        QFETCH(QString, name);
+        QFETCH(QString, windows);
+        QCOMPARE(FileTransfer::windowsName(name), windows);
+#ifdef Q_OS_WIN
+        QCOMPARE(FileTransfer::localName(name), windows);
+#else
+        // elsewhere the name is a file name as it is
+        QCOMPARE(FileTransfer::localName(name), name);
+#endif
+        QVERIFY(!QDir::isAbsolutePath(FileTransfer::windowsName(name)));
+    }
+
     // a copy through run-as or su: exec-out tells no exit code, the listed size tells whether all came;
     // what came short is not left behind
     void transferThroughCat()

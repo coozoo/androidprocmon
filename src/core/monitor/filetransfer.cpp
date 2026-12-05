@@ -5,6 +5,7 @@
 
 #include <QFile>
 #include <QFileInfo>
+#include <QRegularExpression>
 #include "processactions.h"
 #include "shellquote.h"
 
@@ -28,6 +29,39 @@ FileTransfer::~FileTransfer()
 {
     //a copy going on goes on or not: nobody is told anymore
     process->disconnect(this);
+}
+
+QString FileTransfer::localName(const QString &deviceName)
+{
+#ifdef Q_OS_WIN
+    return windowsName(deviceName);
+#else
+    return deviceName;
+#endif
+}
+
+QString FileTransfer::windowsName(const QString &name)
+{
+    static const QString kForbidden = QStringLiteral("\\/:*?\"<>|");
+    QString safe = name;
+    for (QChar &c : safe)
+        {
+            if (c.unicode() < 32 || kForbidden.contains(c))
+                {
+                    c = QLatin1Char('_');
+                }
+        }
+    for (qsizetype i = safe.size() - 1; i >= 0 && (safe.at(i) == QLatin1Char('.') || safe.at(i) == QLatin1Char(' ')); --i)
+        {
+            safe[i] = QLatin1Char('_');
+        }
+    static const QRegularExpression kReserved(QStringLiteral("^(CON|PRN|AUX|NUL|COM[1-9]|LPT[1-9])(\\..*)?$"),
+                                              QRegularExpression::CaseInsensitiveOption);
+    if (kReserved.match(safe).hasMatch())
+        {
+            safe.prepend(QLatin1Char('_'));
+        }
+    return safe.isEmpty() ? QStringLiteral("_") : safe;
 }
 
 QStringList FileTransfer::pullArguments(const QString &serial, const QString &remote, const QString &local)
