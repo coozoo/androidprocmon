@@ -39,6 +39,7 @@ public:
     QLabel *range_lable;
     QSpinBox *range_spinbox;
     QCheckBox *flow_checkbox;
+    QToolButton *moveZoom_toolbutton;
     QToolButton *savechartimages_toolbutton;
     QComboBox *imageformat_combobox;
     QSpinBox *imagewidth_spinbox;

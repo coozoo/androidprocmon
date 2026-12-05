@@ -87,12 +87,13 @@ chartRealTime::chartRealTime(QMainWindow *parent) : QMainWindow(parent)
                         hideTooltipAndTracers();
                     }
             }
-        else
+        else if (moveZoom)
             {
                 following = false;
             }
     });
     connect(customPlot, &QCustomPlot::mouseWheel, this, [this]() { following = false; });
+    customPlot->installEventFilter(this);
     connect(customPlot, &QCustomPlot::mouseDoubleClick, this, [this]()
     {
         frozen = false;
@@ -102,6 +103,26 @@ chartRealTime::chartRealTime(QMainWindow *parent) : QMainWindow(parent)
 
 chartRealTime::~chartRealTime()
 {
+}
+
+bool chartRealTime::eventFilter(QObject *watched, QEvent *event)
+{
+    if (watched == customPlot && event->type() == QEvent::Wheel)
+        {
+            if (!moveZoom)
+                {
+                    //ignored and not delivered to the plot: Qt passes it on to the parents
+                    event->ignore();
+                    return true;
+                }
+        }
+    return QMainWindow::eventFilter(watched, event);
+}
+
+void chartRealTime::setMoveZoom(bool on)
+{
+    moveZoom = on;
+    customPlot->setInteractions(on ? QCP::iRangeDrag | QCP::iRangeZoom : QCP::Interactions());
 }
 
 /* slot to emit signal when dock is undocked
@@ -148,8 +169,8 @@ void chartRealTime::setupRealtimeDataDemo(QCustomPlot *customPlot)
     customPlot->yAxis->setRange(0, 30);
     customPlot->xAxis->setRange(QDateTime::currentMSecsSinceEpoch() / 1000.0, getRange(), Qt::AlignRight);
 
-    //drag to move, wheel to zoom
-    customPlot->setInteractions(QCP::iRangeDrag | QCP::iRangeZoom);
+    //no drag to move, no wheel to zoom until setMoveZoom(true)
+    customPlot->setInteractions(QCP::Interactions());
 
     // make left and bottom axes transfer their ranges to right and top axes:
     connect(customPlot->xAxis, qOverload<const QCPRange &>(&QCPAxis::rangeChanged), customPlot->xAxis2, qOverload<const QCPRange &>(&QCPAxis::setRange));

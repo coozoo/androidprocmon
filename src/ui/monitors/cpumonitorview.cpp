@@ -179,6 +179,15 @@ void CpuMonitorView::setChartFlow(bool flow)
         }
 }
 
+void CpuMonitorView::setChartMoveZoom(bool on)
+{
+    chartMoveZoom = on;
+    if (cpuCharts)
+        {
+            cpuCharts->setMoveZoom(on);
+        }
+}
+
 void CpuMonitorView::makeCharts(const QString &rules)
 {
     resizePending = true;
@@ -190,5 +199,6 @@ void CpuMonitorView::makeCharts(const QString &rules)
     cpuCharts->connectTracers();
     cpuCharts->setAllRanges(chartRange);
     cpuCharts->setisflow(chartFlow);
+    cpuCharts->setMoveZoom(chartMoveZoom);
     charts_scrollarea->setWidget(holder);
 }

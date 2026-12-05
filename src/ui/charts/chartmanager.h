@@ -68,6 +68,8 @@ public slots:
     void resetAllCharts();
     void setAllRanges(int range);
     void setisflow(bool flow);
+    //the wheel zooms the charts (off: it scrolls the page they are on)
+    void setMoveZoom(bool on);
     void connectTracers();
     //every chart follows its data again, fitted
     void fitAllCharts();
