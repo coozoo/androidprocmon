@@ -76,8 +76,12 @@ CORE_SOURCES = \
     $$PWD/monitor/screencapture.cpp \
     $$PWD/update/releasecheck.cpp
 
-HEADERS += $$CORE_HEADERS
-SOURCES += $$CORE_SOURCES
+# a project that links the core built as libapmcore (CONFIG += apmcore_linked: the UI test) takes
+# only the include paths, not the sources again
+!apmcore_linked {
+    HEADERS += $$CORE_HEADERS
+    SOURCES += $$CORE_SOURCES
+}
 
 # zip files are unpacked with zlib (Qt keeps its zip reader private)
 LIBS += -lz
