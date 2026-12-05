@@ -1,8 +1,13 @@
 name: Tests
 
+# slave is where work is tested: its pushes and the pull requests into it. main only receives
+# merges of a tested slave (and builds a release from them), so a pull request slave -> main
+# does not run the same commit again
 on:
   push:
+    branches: [ slave ]
   pull_request:
+    branches: [ slave ]
 
 jobs:
   check-skip:
@@ -47,10 +52,26 @@ jobs:
             qt6-tools-dev-tools \
             qt6-l10n-tools \
             libgl1-mesa-dev \
-            zlib1g-dev
+            zlib1g-dev \
+            ccache
           # versions no longer on the mirror go; the rest readable for the cache to be saved
           sudo apt-get autoclean -qq
           sudo chown -R "$(id -u):$(id -g)" ~/apt-cache
+
+      # Compiled objects kept between runs: a push recompiles only what it changed
+      # (qcustomplot and the core take most of a clean build)
+      - name: ccache (kept between runs)
+        uses: actions/cache@v6
+        with:
+          path: ~/.cache/ccache
+          key: ccache-tests-${{ steps.image.outputs.version }}-${{ github.sha }}
+          restore-keys: ccache-tests-${{ steps.image.outputs.version }}-
+      - name: Compilers through ccache
+        run: |
+          echo "/usr/lib/ccache" >> $GITHUB_PATH
+          ccache --set-config=cache_dir=$HOME/.cache/ccache
+          ccache --set-config=max_size=500M
+          ccache --zero-stats
 
       # Only the Makefile with the check target: the program itself is compiled by the release
       # workflow, and check builds the core and the tests on their own
@@ -65,3 +86,7 @@ jobs:
         env:
           QT_QPA_PLATFORM: offscreen
         run: make -j$(nproc) check
+
+      - name: ccache statistics
+        if: always()
+        run: ccache --show-stats

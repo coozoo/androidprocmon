@@ -28,6 +28,7 @@
 #include "logcathighlighter.h"
 #include "shellquote.h"
 #include "parsers.h"
+#include "processactions.h"
 #include "savedtoast.h"
 #include "textfile.h"
 
@@ -218,11 +219,13 @@ LogcatView::LogcatView(AdbClient *adbClient, QWidget *parent) : QGroupBox(parent
             QFile(filters_list_filepath + "/filters_list").setPermissions(QFile::WriteUser | QFile::WriteOwner | QFile::WriteGroup | QFile::ReadUser | QFile::ReadOwner | QFile::ReadGroup);
         }
     QString filtersList = ReadFullFile("filters_list");
-    foreach (QString string, filtersList.split("\n"))
+    for (const QString &line : filtersList.split(QLatin1Char('\n')))
         {
-            if (string != "")
+            QString text;
+            bool regexp = false;
+            if (Logcat::parseSavedFilter(line, text, regexp))
                 {
-                    filterCondition_combobox->addItem(string.split(",")[0], QVariant(string.split(",")[1]));
+                    filterCondition_combobox->addItem(text, QVariant(regexp));
                 }
         }
     bool filter_index_ok;
@@ -350,9 +353,17 @@ LogcatView::LogcatView(AdbClient *adbClient, QWidget *parent) : QGroupBox(parent
             {
                 return;
             }
-        adb->executeAsync("-s " + serial + " logcat -c", this, [this](const QString &)
+        //in the shell for the exit code: a timeout or an offline device must not read as cleared
+        adb->executeAsync("-s " + serial + " shell " + ProcessActions::withExitCode("logcat -c"), this, [this](const QString &output)
         {
-            notify::showSavedToast(this, tr("The device's log is cleared"));
+            const ProcessActions::Outcome outcome = ProcessActions::interpret(output);
+            if (outcome.ok)
+                {
+                    notify::showSavedToast(this, tr("The device's log is cleared"));
+                    return;
+                }
+            notify::showSavedToast(this, tr("The device's log is not cleared: %1")
+                                   .arg(outcome.message.isEmpty() ? tr("no answer from the device") : outcome.message.right(300)), QString(), 5000);
         });
         lines.clear();
         logcatAllResultADB_plaintextedit->clear();
@@ -744,15 +755,12 @@ void LogcatView::saveView()
     const QString folder = AppPaths::sessionDir(sessionFolder);
     QDir().mkpath(folder);
     const QString path = folder + "logcat_" + QDateTime::currentDateTime().toString("yyyy-MM-dd_hh.mm.ss") + ".txt";
-    QFile file(path);
-    if (!file.open(QIODevice::WriteOnly | QIODevice::Text))
+    QString error;
+    if (!TextFile::save(path, (logcatAllResultADB_plaintextedit->toPlainText() + "\n").toUtf8(), &error, QIODevice::Text))
         {
-            notify::showSavedToast(this, tr("Not saved: %1").arg(file.errorString()));
+            notify::showSavedToast(this, tr("Not saved: %1").arg(error));
             return;
         }
-    file.write(logcatAllResultADB_plaintextedit->toPlainText().toUtf8());
-    file.write("\n");
-    file.close();
     notify::showSavedToast(this, tr("Saved the log \u2192 %1").arg(QDir::toNativeSeparators(path)), path);
 }
 

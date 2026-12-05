@@ -114,6 +114,9 @@ private slots:
         QVERIFY(!QFileInfo::exists(dir.path() + "/outside"));
         QVERIFY(!ZipArchive::extract(fixturePath("escape-link.zip"), inside).isEmpty());
         QVERIFY(!QFileInfo::exists(inside + "/platform-tools/passwd"));
+        // was a known bug: an absolute target joined to the link's folder looked inside ("platform-tools//bin/sh")
+        QVERIFY(!ZipArchive::extract(fixturePath("escape-link-absolute.zip"), inside).isEmpty());
+        QVERIFY(!QFileInfo(inside + "/platform-tools/adb").isSymLink());
         // a link made through an earlier link: inside by its name, outside where it ends up
         const QString chain = dir.path() + "/chain/in";
         QVERIFY(ZipArchive::extract(fixturePath("escape-link-chain.zip"), chain).contains("outside"));

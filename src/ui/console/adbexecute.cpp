@@ -5,7 +5,6 @@
 #include <QDateTime>
 #include <QDir>
 #include <QDockWidget>
-#include <QFile>
 #include <QGroupBox>
 #include <QGuiApplication>
 #include <QHBoxLayout>
@@ -272,13 +271,11 @@ void adbExecute::saveOutput()
     const QString folder = AppPaths::sessionDir(sessionFolder);
     QDir().mkpath(folder);
     const QString path = folder + "console_" + QDateTime::currentDateTime().toString("yyyy-MM-dd_hh.mm.ss") + ".txt";
-    QFile file(path);
-    if (!file.open(QIODevice::WriteOnly | QIODevice::Text))
+    QString error;
+    if (!TextFile::save(path, currentTab()->output_plaintextedit->toPlainText().toUtf8(), &error, QIODevice::Text))
         {
-            notify::showSavedToast(this, tr("Not saved: %1").arg(file.errorString()));
+            notify::showSavedToast(this, tr("Not saved: %1").arg(error));
             return;
         }
-    file.write(currentTab()->output_plaintextedit->toPlainText().toUtf8());
-    file.close();
     notify::showSavedToast(this, tr("Saved the output → %1").arg(QDir::toNativeSeparators(path)), path);
 }

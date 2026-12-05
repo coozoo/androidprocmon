@@ -149,6 +149,8 @@ private slots:
         // it may go into su -c '...'
         QVERIFY(!recursive.contains('\''));
         QVERIFY(FileSystem::watchCommand("/data/data/x", false).contains("d=\"/data/data/x\";"));
+        // was a known bug: the count went into a "%1" of the folder name and "head -n %2" stayed
+        QVERIFY(FileSystem::watchCommand("/sdcard/50%1off", true, 300).contains("d=$(find \"/sdcard/50%1off\" -type d 2>/dev/null | head -n 300);"));
     }
 
     // the recorded watch: a file written and deleted in a subfolder with spaces
@@ -201,6 +203,10 @@ private slots:
         QCOMPARE(closed.size(), 2);
         QCOMPARE(FileSystem::diffProcessFiles({a}, {}).size(), 3);
         QVERIFY(FileSystem::processFilesCommand("com.example.app", 2).startsWith("while true; do for p in $(pidof \"com.example.app\"); do"));
+        // was a known bug: an app's process named "%1" got the seconds, the loop ran "sleep %3"
+        const QString odd = FileSystem::processFilesCommand("x%1y", 2);
+        QVERIFY(odd.startsWith("while true; do for p in $(pidof \"x%1y\"); do"));
+        QVERIFY(odd.endsWith("echo __APM_FILES__; sleep 2; done"));
     }
 
     void processMonitor()
@@ -431,6 +437,38 @@ private slots:
         QCOMPARE(FileTransfer::adbError("adb: error: failed to stat remote object '/x': No such file or directory\n", 1),
                  QString("failed to stat remote object '/x': No such file or directory"));
         QCOMPARE(FileTransfer::adbError("", 1), QString("adb ended with code 1"));
+    }
+
+    // was a known bug: a device's file named "..\..\x.bat" or "C:\x" was pulled to that path on Windows
+    void localNames_data()
+    {
+        QTest::addColumn<QString>("name");
+        QTest::addColumn<QString>("windows");
+        QTest::newRow("plain") << "photo 1.jpg" << "photo 1.jpg";
+        QTest::newRow("unicode") << "фото.jpg" << "фото.jpg";
+        QTest::newRow("up and out") << "..\\..\\Startup\\x.bat" << ".._.._Startup_x.bat";
+        QTest::newRow("absolute") << "C:\\Windows\\x.dll" << "C__Windows_x.dll";
+        QTest::newRow("forbidden") << "a*b?c\"d<e>f|g" << "a_b_c_d_e_f_g";
+        QTest::newRow("control") << QString("a\tb\nc") << "a_b_c";
+        QTest::newRow("trailing") << "notes. " << "notes__";
+        QTest::newRow("reserved") << "CON" << "_CON";
+        QTest::newRow("reserved, ext") << "nul.txt" << "_nul.txt";
+        QTest::newRow("reserved, digit") << "com1" << "_com1";
+        QTest::newRow("not reserved") << "console.log" << "console.log";
+        QTest::newRow("dots") << ".." << "__";
+    }
+    void localNames()
+    {
+        QFETCH(QString, name);
+        QFETCH(QString, windows);
+        QCOMPARE(FileTransfer::windowsName(name), windows);
+#ifdef Q_OS_WIN
+        QCOMPARE(FileTransfer::localName(name), windows);
+#else
+        // elsewhere the name is a file name as it is
+        QCOMPARE(FileTransfer::localName(name), name);
+#endif
+        QVERIFY(!QDir::isAbsolutePath(FileTransfer::windowsName(name)));
     }
 
     // a copy through run-as or su: exec-out tells no exit code, the listed size tells whether all came;

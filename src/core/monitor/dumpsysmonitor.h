@@ -48,7 +48,6 @@ private:
     QStandardItemModel *processDumpsysStat_model;
     QString filter;
     QString sessionFolder;
-    QString processDumpsysAndroidVersion = "";
     bool logEnabled = true;
     //a dumpsys is running
     bool waiting = false;

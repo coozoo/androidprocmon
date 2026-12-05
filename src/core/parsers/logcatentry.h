@@ -72,6 +72,11 @@ struct Filter
 // "1234" alone (a number typed) is that PID.
 QSet<int> parsePids(const QString &output, const QString &package);
 
+// One line of the saved filters file: "text,true" (the text is a regexp) or "text,false". The text
+// may hold commas (a regexp's "\d{1,3}"), so the flag is after the last one; a line without a flag
+// is plain text. False for an empty line, nothing to add then.
+bool parseSavedFilter(const QString &line, QString &text, bool &regexp);
+
 } // namespace Logcat
 
 #endif // LOGCATENTRY_H

@@ -119,6 +119,12 @@ void ProcessSortFilter::applySort()
         }
 }
 
+void ProcessSortFilter::setFilterText(const QString &text)
+{
+    setFilterFixedString(text);
+    applySort();
+}
+
 int ProcessSortFilter::primaryColumn() const
 {
     for (int column : keyColumns)

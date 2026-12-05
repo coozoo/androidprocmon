@@ -137,6 +137,12 @@ private slots:
         QVERIFY(proxy.rowCount() < 5);
         proxy.setFilterFixedString(QString());
         QCOMPARE(proxy.rowCount(), model.rowCount());
+        // was a known bug: the rows a shorter filter let in again stayed in the device's order
+        // until the next refresh
+        proxy.setFilterText("3631");
+        proxy.setFilterText(QString());
+        QCOMPARE(columnValues(proxy, user), users);
+        QCOMPARE(columnValues(proxy, cpu), cpus);
 
         // refreshed: emptied and filled again, columns found again by name
         const QList<ProcessSortFilter::SortKey> keys = proxy.sortKeys();

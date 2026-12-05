@@ -11,6 +11,9 @@ Environment:
   FAKEADB_LOGCAT    optional: the fixture logcat answers (synthetic/logcat_threadtime.txt)
   FAKEADB_PIDOF     optional: what pidof answers for com.example.app (4321; empty: not running)
   FAKEADB_SCREENCAP optional: "broken" makes screencap answer an error instead of a picture
+  FAKEADB_SLOW_GETPROP optional: seconds getprop takes to answer (a device that is slow to answer)
+  FAKEADB_ACTIONS   optional: how force-stop and "logcat -c" fail: "offline" (adb's answer for a device gone
+                    offline), "silent" (adb ends with no answer, as when it is killed after the timeout)
 """
 import json
 import os
@@ -225,6 +228,10 @@ def main():
     elif "__APM_THREADS__" in cmd:
         out(fixture("android8_toybox073/threads_system_server.txt"))
         forever()
+    elif os.environ.get("FAKEADB_ACTIONS") and ("force-stop" in cmd or "logcat -c" in cmd):
+        if os.environ["FAKEADB_ACTIONS"] == "offline":
+            out("error: device offline\n")
+        sys.exit(1)
     elif "__APM_RC__" in cmd:
         # the process list's menu: another user's process without root, as the SM-G930F answers
         if "kill -" in cmd and " 4076" in cmd and "su " not in cmd:
@@ -234,13 +241,13 @@ def main():
         else:
             out("__APM_RC__ 0\n")
     elif "getprop ro.build.version.release" in cmd:
+        time.sleep(float(os.environ.get("FAKEADB_SLOW_GETPROP", "0")))
         out("10\n")
     elif "getprop ro.build.version.sdk" in cmd:
+        time.sleep(float(os.environ.get("FAKEADB_SLOW_GETPROP", "0")))
         out("29\n")
     elif "top --version" in cmd:
         out("toybox 0.8.0-android\n")
-    elif "logcat -c" in cmd:
-        pass
     elif "pidof" in cmd:
         # the device's sh takes the quotes off the name
         app = shlex.split(args[args.index("pidof") + 1])[0]

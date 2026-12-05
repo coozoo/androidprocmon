@@ -855,9 +855,10 @@ DumpsysLines parseDumpsysMeminfo(QString result, const QString &appName, const Q
                         {
                             QStringList valuesafterbigheader = str.split(" ");
 
+                            //a number past the header's last column has no name: left out
                             for (int valueid = 0; valueid < valuesafterbigheader.count(); valueid++)
                                 {
-                                    if (valueid > 0)
+                                    if (valueid > 0 && valueid <= bigheaderList.count())
                                         {
                                             headerLine = headerLine + valuesafterbigheader[0] + "|" + bigheaderList[valueid - 1] + ",";
                                             dataLine = dataLine + valuesafterbigheader[valueid] + ",";

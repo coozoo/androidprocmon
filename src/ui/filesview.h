@@ -77,6 +77,7 @@ public:
     void setSessionFolder(const QString &folder);
     void setChartRange(int seconds);
     void setChartFlow(bool flow);
+    void setChartMoveZoom(bool on);
 
 signals:
     void runningChanged(bool running);
@@ -127,6 +128,7 @@ private:
     bool diskResizePending = true;
     int chartRange = 600;
     bool chartFlow = false;
+    bool chartMoveZoom = false;
     bool usableDevice = false;
     bool partitionsStale = true;
     bool appsStale = true;
