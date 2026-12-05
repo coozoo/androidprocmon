@@ -551,6 +551,7 @@ QWidget *FilesView::diskPage()
         charts->connectTracers();
         charts->setAllRanges(chartRange);
         charts->setisflow(chartFlow);
+        charts->setMoveZoom(chartMoveZoom);
         diskCharts_scrollarea->setWidget(holder);
     });
     connect(diskIo, &DiskIoMonitor::newData, this, [this](const QString &headers, const QString &line)
@@ -983,5 +984,14 @@ void FilesView::setChartFlow(bool flow)
     if (charts)
         {
             charts->setisflow(flow);
+        }
+}
+
+void FilesView::setChartMoveZoom(bool on)
+{
+    chartMoveZoom = on;
+    if (charts)
+        {
+            charts->setMoveZoom(on);
         }
 }

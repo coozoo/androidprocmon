@@ -2905,6 +2905,21 @@ Toybox top рахує кожне ядро як 100% («800%cpu» на 8 ядра
     </message>
 </context>
 <context>
+    <name>chartManager</name>
+    <message>
+        <source>&quot;%1&quot; is in a window of its own</source>
+        <translation>«%1» відкрито в окремому вікні</translation>
+    </message>
+    <message>
+        <source>Put it back</source>
+        <translation>Повернути на місце</translation>
+    </message>
+    <message>
+        <source>Return the chart to its place (or double-click the title of its window)</source>
+        <translation>Повернути графік на його місце (або двічі клацніть заголовок його вікна)</translation>
+    </message>
+</context>
+<context>
     <name>mainContainer</name>
     <message>
         <source>CPU</source>
@@ -2923,10 +2938,12 @@ Toybox top рахує кожне ядро як 100% («800%cpu» на 8 ядра
         <translation>Скинути всі графіки</translation>
     </message>
     <message>
-        <source>Fit all charts and follow new data again
-(drag a chart to move it, the wheel zooms, a double-click fits one chart)</source>
-        <translation>Вмістити всі графіки і знову стежити за новими даними
-(перетягування рухає графік, коліщатко масштабує, подвійне клацання вміщує один графік)</translation>
+        <source>Move/zoom charts
+On: dragging a chart moves it, the mouse wheel zooms it
+Off: the charts stay put and the wheel scrolls the charts&apos; page</source>
+        <translation>Рух/масштаб графіків
+Увімкнено: перетягування рухає графік, коліщатко миші масштабує його
+Вимкнено: графіки стоять на місці, а коліщатко прокручує сторінку графіків</translation>
     </message>
     <message>
         <source>Hide Top</source>
@@ -2947,6 +2964,12 @@ Toybox top рахує кожне ядро як 100% («800%cpu» на 8 ядра
     <message>
         <source>After this time data on chart will move out so it will look like a flow</source>
         <translation>Після цього часу старі данні на графіках будуть видалятись та рухатись як потік</translation>
+    </message>
+    <message>
+        <source>Fit all charts and follow new data again
+(a double-click fits one chart)</source>
+        <translation>Вмістити всі графіки і знову стежити за новими даними
+(подвійне клацання вміщує один графік)</translation>
     </message>
     <message>
         <source>Save all charts as png images to the log folder</source>

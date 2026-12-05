@@ -1,6 +1,7 @@
 <RCC>
     <qresource prefix="/">
         <file>images/refresh.png</file>
+        <file>images/move.png</file>
         <file>images/remove.png</file>
         <file>images/alert.png</file>
         <file>images/configuration.png</file>

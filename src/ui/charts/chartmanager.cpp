@@ -4,6 +4,11 @@
 #include "apmlog.h"
 #include "chartrules.h"
 #include "timestamp.h"
+#include <QFrame>
+#include <QLabel>
+#include <QPushButton>
+#include <QStackedWidget>
+#include <QVBoxLayout>
 
 chartManager::chartManager(QWidget *parent) : QWidget(parent)
 {
@@ -34,25 +39,29 @@ void chartManager::on_jsonChartRuleObjectChanged()
     //add charts
     for (const QJsonValue &chartItem : jsonRuleArr)
     {
+        //the chart's place in the grid: the chart, or a note while it is in a window of its own
+        QStackedWidget *chart_place=new QStackedWidget(this);
+        chart_place->setSizePolicy(QSizePolicy::Expanding,QSizePolicy::Expanding);
         //place each chart into mainwindow
-        QMainWindow *chart_mainwindow=new QMainWindow(this);
+        //made without a parent: a QMainWindow is a window of its own until it is reparented,
+        //and addWidget reparents only a widget that has another parent
+        QMainWindow *chart_mainwindow=new QMainWindow();
         chart_mainwindow->setAnimated(true);
         chart_mainwindow->setDockNestingEnabled(true);
+        chart_place->addWidget(chart_mainwindow);
         chartRealTime *chart=new chartRealTime(chart_mainwindow);
         chart->setParent(chart_mainwindow);
         chart->setRange(600);
-        //when chart is undocked then hide mainwindow
-        connect(chart, &chartRealTime::dockLocationChanged, chart_mainwindow, &QMainWindow::setHidden);
         //place all charts into grid
         if(i<numberinrow)
         {
-            main_gridlayout->addWidget(chart_mainwindow,startrow,i);
+            main_gridlayout->addWidget(chart_place,startrow,i);
         }
         else
         {
             if(i%numberinrow==0)
             {startrow++;}
-            main_gridlayout->addWidget(chart_mainwindow,startrow,i%numberinrow);
+            main_gridlayout->addWidget(chart_place,startrow,i%numberinrow);
         }
         chart_mainwindow->setSizePolicy(QSizePolicy::Expanding,QSizePolicy::Expanding);
 
@@ -84,6 +93,29 @@ void chartManager::on_jsonChartRuleObjectChanged()
             rules.append(graphItem.toObject()["rule"].toString());
         }
         chart->addGraphs(graphs);
+
+        //shown in the chart's place while it is undocked, with a way back
+        QFrame *placeholder=new QFrame();
+        placeholder->setFrameShape(QFrame::StyledPanel);
+        QVBoxLayout *placeholder_layout=new QVBoxLayout(placeholder);
+        QLabel *placeholder_label=new QLabel(tr("\"%1\" is in a window of its own").arg(chart->chartTitle()));
+        placeholder_label->setAlignment(Qt::AlignCenter);
+        placeholder_label->setWordWrap(true);
+        placeholder_label->setForegroundRole(QPalette::PlaceholderText);
+        QPushButton *dockback_button=new QPushButton(tr("Put it back"));
+        dockback_button->setToolTip(tr("Return the chart to its place (or double-click the title of its window)"));
+        connect(dockback_button, &QPushButton::clicked, chart, [chart]() { chart->chart_dockwidget->setFloating(false); });
+        placeholder_layout->addStretch();
+        placeholder_layout->addWidget(placeholder_label);
+        placeholder_layout->addWidget(dockback_button, 0, Qt::AlignHCenter);
+        placeholder_layout->addStretch();
+        chart_place->addWidget(placeholder);
+        //undocked: the note; docked again: the chart
+        connect(chart, &chartRealTime::dockLocationChanged, chart_place, [chart_place, placeholder, chart_mainwindow](bool floating)
+        {
+            chart_place->setCurrentWidget(floating ? static_cast<QWidget*>(placeholder) : chart_mainwindow);
+        });
+
         listCharts.append(chart);
         chartRules.append(rules);
         i++;
@@ -143,6 +175,15 @@ void chartManager::setisflow(bool flow)
        chartRealTime *chart=listCharts.at(i);
        chart->setisflow(flow);
     }
+}
+
+void chartManager::setMoveZoom(bool on)
+{
+    qCDebug(lcChart)<<"setMoveZoom"<<on;
+    for (chartRealTime *chart : std::as_const(listCharts))
+        {
+            chart->setMoveZoom(on);
+        }
 }
 
 /* function to save all charts as images
