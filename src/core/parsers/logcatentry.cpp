@@ -49,6 +49,165 @@ Entry parse(const QString &line)
     return entry;
 }
 
+namespace {
+//parse()'s regular expressions: \s and \d are the ASCII ones
+bool isSpace(char16_t c)
+{
+    return c == ' ' || c == '\t';
+}
+
+bool isDigit(char16_t c)
+{
+    return c >= '0' && c <= '9';
+}
+
+bool isLevel(char16_t c)
+{
+    return c == 'V' || c == 'D' || c == 'I' || c == 'W' || c == 'E' || c == 'F' || c == 'A';
+}
+
+//from at: digits, how many (at least min); -1 when fewer
+qsizetype digits(const QString &text, qsizetype at, qsizetype min = 1)
+{
+    qsizetype end = at;
+    while (end < text.size() && isDigit(text.at(end).unicode()))
+        {
+            end++;
+        }
+    return end - at >= min ? end : -1;
+}
+
+//from at: spaces (at least one); -1 when none
+qsizetype spaces(const QString &text, qsizetype at)
+{
+    qsizetype end = at;
+    while (end < text.size() && isSpace(text.at(end).unicode()))
+        {
+            end++;
+        }
+    return end > at ? end : -1;
+}
+
+//at is a character c
+bool is(const QString &text, qsizetype at, char c)
+{
+    return at >= 0 && at < text.size() && text.at(at) == QLatin1Char(c);
+}
+
+//threadtime: "11-29 05:20:01.123  1234  1240 E Tag  : message"
+bool scanThreadtime(const QString &text, qsizetype at, Entry &entry)
+{
+    //date and time: \d\d-\d\d\s+\d\d:\d\d:\d\d\.\d+
+    if (digits(text, at, 2) != at + 2 || !is(text, at + 2, '-') || digits(text, at + 3, 2) != at + 5)
+        {
+            return false;
+        }
+    at = spaces(text, at + 5);
+    for (int part = 0; part < 3 && at >= 0; part++)
+        {
+            if (digits(text, at, 2) != at + 2 || !is(text, at + 2, part < 2 ? ':' : '.'))
+                {
+                    return false;
+                }
+            at += 3;
+        }
+    if (at < 0 || (at = digits(text, at)) < 0)
+        {
+            return false;
+        }
+    //pid, tid
+    for (int part = 0; part < 2; part++)
+        {
+            if ((at = spaces(text, at)) < 0 || (at = digits(text, at)) < 0)
+                {
+                    return false;
+                }
+        }
+    if ((at = spaces(text, at)) < 0 || at >= text.size() || !isLevel(text.at(at).unicode()))
+        {
+            return false;
+        }
+    const qsizetype level = at;
+    if ((at = spaces(text, at + 1)) < 0)
+        {
+            return false;
+        }
+    //the tag ends where the first ": " is, without the spaces before it
+    const qsizetype colon = text.indexOf(QLatin1String(": "), at);
+    if (colon < 0)
+        {
+            return false;
+        }
+    qsizetype tagEnd = colon;
+    while (tagEnd > at && isSpace(text.at(tagEnd - 1).unicode()))
+        {
+            tagEnd--;
+        }
+    entry.valid = true;
+    entry.level = text.at(level);
+    entry.levelStart = int(level);
+    entry.tag = text.mid(at, tagEnd - at);
+    entry.message = text.mid(colon + 2);
+    return true;
+}
+
+//brief: "E/Tag( 1234): message"
+bool scanBrief(const QString &text, qsizetype at, Entry &entry)
+{
+    if (at >= text.size() || !isLevel(text.at(at).unicode()) || !is(text, at + 1, '/'))
+        {
+            return false;
+        }
+    const qsizetype level = at;
+    const qsizetype tag = at + 2;
+    //the tag ends at the first "(" followed by spaces, digits and "): "
+    for (qsizetype open = text.indexOf(QLatin1Char('('), tag); open >= 0; open = text.indexOf(QLatin1Char('('), open + 1))
+        {
+            qsizetype end = open + 1;
+            while (end < text.size() && isSpace(text.at(end).unicode()))
+                {
+                    end++;
+                }
+            end = digits(text, end);
+            if (end >= 0 && is(text, end, ')') && is(text, end + 1, ':') && is(text, end + 2, ' '))
+                {
+                    entry.valid = true;
+                    entry.level = text.at(level);
+                    entry.levelStart = int(level);
+                    entry.tag = text.mid(tag, open - tag).trimmed();
+                    entry.message = text.mid(end + 3);
+                    return true;
+                }
+        }
+    return false;
+}
+}
+
+Entry scan(const QString &line)
+{
+    //line ends and other separators: what parse()'s "." and "$" do with them is left to parse()
+    for (const QChar c : line)
+        {
+            const char16_t u = c.unicode();
+            if ((u < 0x20 && u != '\t') || u == 0x85 || u == 0x2028 || u == 0x2029)
+                {
+                    return parse(line);
+                }
+        }
+    Entry entry;
+    qsizetype at = 0;
+    while (at < line.size() && isSpace(line.at(at).unicode()))
+        {
+            at++;
+        }
+    if (!scanThreadtime(line, at, entry))
+        {
+            entry = Entry();
+            scanBrief(line, at, entry);
+        }
+    return entry;
+}
+
 int levelRank(QChar level)
 {
     switch (level.unicode())

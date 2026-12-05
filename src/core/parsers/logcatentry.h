@@ -27,6 +27,11 @@ struct Entry
 
 Entry parse(const QString &line);
 
+// The same line as parse() reads it, but only what colours it: valid, level, levelStart, tag and
+// message (time, pid and tid stay unset). No regular expressions: the view's highlighter runs it
+// for every line it draws.
+Entry scan(const QString &line);
+
 // V 0, D 1, I 2, W 3, E 4, F/A 5; -1 for anything else
 int levelRank(QChar level);
 

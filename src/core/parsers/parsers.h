@@ -19,6 +19,8 @@ using CommandRunner = std::function<QString(const QString &adbCommand)>;
 
 struct LogcatChunk
 {
+    //the chunk's lines (trimmed, no empty ones), and the same joined, each ending with '\n'
+    QStringList lines;
     QString appendText;
     QString simpleMatchesHtml;
     QStringList regexpMatchesHtml;

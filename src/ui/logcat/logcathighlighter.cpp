@@ -20,7 +20,8 @@ void LogcatHighlighter::setSearch(const QString &text)
 
 void LogcatHighlighter::highlightBlock(const QString &text)
 {
-    const Logcat::Entry entry = Logcat::parse(text);
+    //what colours the line, without parse()'s regular expressions (every line drawn comes here)
+    const Logcat::Entry entry = Logcat::scan(text);
     if (entry.valid)
         {
             QTextCharFormat line;
