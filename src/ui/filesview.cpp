@@ -837,10 +837,13 @@ void FilesView::appsMenu(const QPoint &pos)
         {
             appsStatus_label->show();
             appsStatus_label->setText(tr("Force-stopping %1...").arg(package));
-            adb->executeAsync("-s " + serial + " shell " + ProcessActions::forceStopCommand(package), this, [this, package](const QString &output)
+            const QString command = ProcessActions::withExitCode(ProcessActions::forceStopCommand(package));
+            adb->executeAsync("-s " + serial + " shell " + command, this, [this, package](const QString &output)
             {
-                const QString said = output.trimmed();
-                appsStatus_label->setText(said.isEmpty() ? tr("Force-stopped %1").arg(package) : tr("%1: %2").arg(package, said.right(300)));
+                //no exit code: a timeout, adb not started, the device offline
+                const ProcessActions::Outcome outcome = ProcessActions::interpret(output);
+                const QString said = outcome.message.isEmpty() ? tr("no answer from the device") : outcome.message.right(300);
+                appsStatus_label->setText(outcome.ok ? tr("Force-stopped %1").arg(package) : tr("%1 not force-stopped: %2").arg(package, said));
             }, 60000);
         }
 }

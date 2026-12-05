@@ -1159,6 +1159,14 @@ Install %1 over it anyway (adb install -d)?</source>
         <translation>pm uninstall: застосунок і його дані видаляються</translation>
     </message>
     <message>
+        <source>no answer from the device</source>
+        <translation>пристрій не відповів</translation>
+    </message>
+    <message>
+        <source>%1 not force-stopped: %2</source>
+        <translation>%1 не зупинено примусово: %2</translation>
+    </message>
+    <message>
         <source>No system app is uninstalled for the phone&apos;s user</source>
         <translation>Жоден системний застосунок не видалено для користувача телефона</translation>
     </message>
@@ -1217,10 +1225,6 @@ Install %1 over it anyway (adb install -d)?</source>
     <message>
         <source>Force-stopped %1</source>
         <translation>%1 примусово зупинено</translation>
-    </message>
-    <message>
-        <source>%1: %2</source>
-        <translation>%1: %2</translation>
     </message>
 </context>
 <context>
@@ -1376,6 +1380,14 @@ Install %1 over it anyway (adb install -d)?</source>
     <message>
         <source>The device&apos;s log is cleared</source>
         <translation>Журнал пристрою очищено</translation>
+    </message>
+    <message>
+        <source>The device&apos;s log is not cleared: %1</source>
+        <translation>Журнал пристрою не очищено: %1</translation>
+    </message>
+    <message>
+        <source>no answer from the device</source>
+        <translation>пристрій не відповів</translation>
     </message>
     <message>
         <source>%1 crashed (PID %2)</source>

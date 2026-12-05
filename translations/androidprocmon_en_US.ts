@@ -1140,6 +1140,14 @@ Install %1 over it anyway (adb install -d)?</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>no answer from the device</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 not force-stopped: %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>No system app is uninstalled for the phone&apos;s user</source>
         <translation type="unfinished"></translation>
     </message>
@@ -1197,10 +1205,6 @@ Install %1 over it anyway (adb install -d)?</source>
     </message>
     <message>
         <source>Force-stopped %1</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>%1: %2</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -1356,6 +1360,14 @@ Install %1 over it anyway (adb install -d)?</source>
     </message>
     <message>
         <source>The device&apos;s log is cleared</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The device&apos;s log is not cleared: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>no answer from the device</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
