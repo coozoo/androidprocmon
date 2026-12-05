@@ -1,6 +1,7 @@
 /* System info: every source of the one adb command parsed into sections (the SM-G930F's real
  * output, a synthetic Android 14 phone), text and json export
  */
+#include <QHashSeed>
 #include <QJsonDocument>
 #include <QTest>
 #include "systeminfo.h"
@@ -71,6 +72,25 @@ private slots:
             out << item.key + ": " + item.value;
         QCOMPARE(out, QStringList({"/system: 1.6 GiB used of 1.9 GiB (84%), 320 MiB free", "/data: 3.2 GiB used of 11.5 GiB (28%), 8.3 GiB free",
                                    "/storage/emulated: 3.2 GiB used of 11.5 GiB (28%), 8.3 GiB free"}));
+    }
+
+    // no "cores" source (the core list could not be read): the clusters come from cpuinfo, in core
+    // order (they used to follow a QHash's order, which differs from run to run)
+    void clustersWithoutCoreList()
+    {
+        const QHash<QString, QString> sources = SystemInfo::splitSources(testutil::fixture("android8_toybox073/system_info.txt"));
+        const QMap<QString, QString> props = SystemInfo::parseProps(sources.value("props"));
+        //another hash seed each time: a hash's order would show within a few rounds
+        for (int round = 0; round < 20; ++round)
+            {
+                QHashSeed::resetRandomGlobalSeed();
+                const SystemInfo::Section cpu = SystemInfo::cpu(props, sources.value("cpuinfo"), QString(), QString());
+                QString clusters;
+                for (const SystemInfo::Item &item : cpu.items)
+                    if (item.key == "Clusters")
+                        clusters = item.value;
+                QCOMPARE(clusters, QString("4× Cortex-A53, 2× Samsung M1"));
+            }
     }
 
     // a device that gave nothing for a source: no empty section
