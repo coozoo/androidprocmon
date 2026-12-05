@@ -76,22 +76,27 @@ class adbViewer : public QWidget
     Q_PROPERTY(QString adbBinary
            READ getadbBinary
            WRITE setadbBinary
+           NOTIFY adbPath_changed
         )
     Q_PROPERTY(QString androidDevice
            READ getandroidDevice
            WRITE setandroidDevice
+           NOTIFY androidDeviceChanged
         )
     Q_PROPERTY(QString androidSDK
            READ getandroidSDK
            WRITE setandroidSDK
+           NOTIFY androidSDKChanged
         )
     Q_PROPERTY(QString androidVersion
            READ getandroidVersion
            WRITE setandroidVersion
+           NOTIFY androidVersionChanged
         )
     Q_PROPERTY(QString topVersion
            READ gettopVersion
            WRITE settopVersion
+           NOTIFY topVersionChanged
         )
 public:
     //the device chosen in the list; a default one when none
