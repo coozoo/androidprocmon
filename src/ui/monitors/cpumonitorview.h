@@ -38,6 +38,7 @@ public:
     //the chart toolbar of the window: kept for the charts made later too
     void setChartRange(int seconds);
     void setChartFlow(bool flow);
+    void setChartMoveZoom(bool on);
 
 signals:
     void runningChanged(bool running);
@@ -53,6 +54,7 @@ private:
     bool resizePending = true;
     int chartRange = 600;
     bool chartFlow = false;
+    bool chartMoveZoom = false;
 };
 
 #endif // CPUMONITORVIEW_H

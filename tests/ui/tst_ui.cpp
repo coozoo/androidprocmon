@@ -21,10 +21,12 @@
 #include <QRegularExpression>
 #include <QScopeGuard>
 #include <QSettings>
+#include <QScrollArea>
 #include <QScrollBar>
 #include <QSignalSpy>
 #include <QSortFilterProxyModel>
 #include <QSpinBox>
+#include <QStackedWidget>
 #include <QStandardItemModel>
 #include <QTableView>
 #include <QTemporaryDir>
@@ -1286,6 +1288,7 @@ private slots:
         QVERIFY(chart.tooltipText().isEmpty());
 
         // a click freezes, another lets go; a drag moves the view and stops following; a double-click fits
+        chart.setMoveZoom(true);
         QWidget *plot = chart.customPlot;
         const QPoint middle(plot->width() / 2, plot->height() / 2);
         QTest::mouseClick(plot, Qt::LeftButton, Qt::NoModifier, middle);
@@ -1318,6 +1321,80 @@ private slots:
         chart.reset();
         QCOMPARE(a->data()->size(), 0);
         QCOMPARE(b->data()->size(), 0);
+    }
+
+    // the charts sit in their scroll area, none a window of its own; without "Move/zoom" a drag
+    // does not move a chart and the wheel scrolls the page; an undocked chart leaves a note in its place
+    void chartWheelAndPopOut()
+    {
+        QScrollArea area;
+        area.setWidgetResizable(true);
+        auto *holder = new QWidget();
+        chartManager charts(holder);
+        charts.setjsonChartRuleObject(R"({"charts":[{"chart":"Mem","graphs":[{"name":"A","rule":"A"}]},{"chart":"Cpu","graphs":[{"name":"B","rule":"B"}]}]})");
+        area.setWidget(holder);
+        area.resize(600, 400);
+        area.show();
+        QVERIFY(QTest::qWaitForWindowExposed(&area));
+        for (chartRealTime *each : std::as_const(charts.listCharts))
+            {
+                QWidget *chartWindow = each->chart_dockwidget->parentWidget();
+                QVERIFY(!chartWindow->isWindow());
+                QVERIFY(chartWindow->isVisible());
+                QVERIFY(holder->isAncestorOf(each->customPlot));
+                QCOMPARE(each->customPlot->window(), static_cast<QWidget *>(&area));
+            }
+        for (const char *name : {"topCharts", "dumpsysCharts"})
+            for (chartRealTime *each : std::as_const(w<chartManager>(name)->listCharts))
+                QVERIFY(!each->chart_dockwidget->parentWidget()->isWindow());
+
+        chartRealTime *chart = charts.listCharts.first();
+        QCustomPlot *plot = chart->customPlot;
+        const QPointF middle(plot->width() / 2, plot->height() / 2);
+        auto wheel = [&](Qt::KeyboardModifiers modifiers)
+        {
+            QWheelEvent event(middle, plot->mapToGlobal(middle), QPoint(), QPoint(0, 120), Qt::NoButton, modifiers, Qt::NoScrollPhase, false);
+            QApplication::sendEvent(plot, &event);
+            return event.isAccepted();
+        };
+        const QCPRange start = plot->xAxis->range();
+        QVERIFY(!wheel(Qt::NoModifier));   // ignored: the scroll area under it takes it
+        QVERIFY(!wheel(Qt::ControlModifier));
+        QCOMPARE(plot->xAxis->range(), start);
+        const QPoint from = middle.toPoint();
+        QTest::mousePress(plot, Qt::LeftButton, Qt::NoModifier, from);
+        QTest::mouseMove(plot, from + QPoint(80, 0));
+        QTest::mouseRelease(plot, Qt::LeftButton, Qt::NoModifier, from + QPoint(80, 0));
+        QCOMPARE(plot->xAxis->range(), start);
+        QVERIFY(chart->isFollowing());
+        // on: the wheel zooms, a drag moves
+        charts.setMoveZoom(true);
+        QVERIFY(wheel(Qt::NoModifier));
+        QVERIFY(plot->xAxis->range() != start);
+        QVERIFY(!chart->isFollowing());
+        chart->fitView();
+        const QCPRange fitted = plot->xAxis->range();
+        QTest::qWait(QApplication::doubleClickInterval() + 50);
+        QTest::mousePress(plot, Qt::LeftButton, Qt::NoModifier, from);
+        QTest::mouseMove(plot, from + QPoint(80, 0));
+        QTest::mouseRelease(plot, Qt::LeftButton, Qt::NoModifier, from + QPoint(80, 0));
+        QVERIFY(plot->xAxis->range() != fitted);
+        chart->fitView();
+        charts.setMoveZoom(false);
+
+        auto *place = qobject_cast<QStackedWidget *>(charts.main_gridlayout->itemAt(0)->widget());
+        QVERIFY(place);
+        QCOMPARE(place->currentIndex(), 0);
+        chart->chart_dockwidget->setFloating(true);
+        QCOMPARE(place->currentIndex(), 1);
+        QVERIFY(place->currentWidget()->isVisible());
+        QVERIFY(place->currentWidget()->findChild<QLabel *>()->text().contains("Mem"));
+        // the other chart stays in its place
+        QVERIFY(charts.listCharts.last()->chart_dockwidget->parentWidget()->isVisible());
+        place->currentWidget()->findChild<QPushButton *>()->click();
+        QVERIFY(!chart->chart_dockwidget->isFloating());
+        QCOMPARE(place->currentIndex(), 0);
+        QVERIFY(!chart->chart_dockwidget->parentWidget()->isWindow());
     }
 
     // saving says so in a toast, no window to click away; the data folder is the one set in Settings
