@@ -157,8 +157,10 @@ AppInstaller::AppInstaller(QObject *parent) : QObject(parent)
 
 AppInstaller::~AppInstaller()
 {
-    //the install goes on on the device or not: nobody is told anymore
+    //the install goes on on the device or not: nobody is told anymore (adb stopped here, not left to be killed with this object)
     process->disconnect(this);
+    process->kill();
+    process->waitForFinished(2000);
 }
 
 void AppInstaller::install(const QString &adbBinary, const QString &serial, const QString &apk, bool allowDowngrade)

@@ -113,6 +113,18 @@ private slots:
         QVERIFY(stopped[1][0].toString().startsWith("adb did not start: "));
 #endif
     }
+    // gone while it runs (the program closed): the process is stopped, not left to Qt's warning
+    void adbStreamClosed()
+    {
+#ifdef Q_OS_UNIX
+        testutil::ProcessLeftRunning left;
+        auto *stream = new AdbStream;
+        stream->start("/bin/sh", {"-c", "sleep 30"}, "__M__");
+        QTRY_VERIFY(stream->isRunning());
+        delete stream;
+        QCOMPARE(left.warnings(), 0);
+#endif
+    }
 
     void frames()
     {

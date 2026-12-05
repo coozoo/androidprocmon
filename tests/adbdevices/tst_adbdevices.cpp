@@ -143,6 +143,23 @@ private slots:
     }
 
 #ifdef Q_OS_UNIX
+    // gone while it watches (the program closed): adb is stopped, not left to Qt's warning
+    void watcherClosed()
+    {
+        QTemporaryDir dir;
+        QFile script(dir.filePath("adb"));
+        QVERIFY(script.open(QIODevice::WriteOnly));
+        script.write("#!/bin/sh\nexec sleep 30\n");
+        script.close();
+        script.setPermissions(script.permissions() | QFile::ExeOwner);
+        testutil::ProcessLeftRunning left;
+        auto *watcher = new DeviceWatcher;
+        watcher->start(dir.filePath("adb"));
+        QTRY_VERIFY(watcher->isWatching());
+        delete watcher;
+        QCOMPARE(left.warnings(), 0);
+    }
+
     void watcher()
     {
         QTemporaryDir dir;
