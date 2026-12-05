@@ -35,8 +35,9 @@ AdbStream::AdbStream(QObject *parent) : QObject(parent)
 
 AdbStream::~AdbStream()
 {
-    //the process is killed with this object, nobody is listening anymore
+    //nobody is listening anymore: the process is stopped here, not left to be killed with this object
     process->disconnect(this);
+    stop();
 }
 
 void AdbStream::start(const QString &program, const QStringList &arguments, const QString &frameMarker, Channels channels)

@@ -143,6 +143,43 @@ inline bool checkGolden(const QString &name, const QString &actual, QString *mes
     return false;
 }
 
+// counts Qt's "QProcess: Destroyed while process (...) is still running." while it lives: a process left to be
+// killed with its owner (QTest::failOnWarning is Qt 6.3)
+class ProcessLeftRunning
+{
+public:
+    ProcessLeftRunning()
+    {
+        count() = 0;
+        previous() = qInstallMessageHandler(handler);
+    }
+    ~ProcessLeftRunning() { qInstallMessageHandler(previous()); }
+    int warnings() const { return count(); }
+
+private:
+    static int &count()
+    {
+        static int n = 0;
+        return n;
+    }
+    static QtMessageHandler &previous()
+    {
+        static QtMessageHandler handlerBefore = nullptr;
+        return handlerBefore;
+    }
+    static void handler(QtMsgType type, const QMessageLogContext &context, const QString &message)
+    {
+        if (message.contains("Destroyed while process"))
+            {
+                ++count();
+            }
+        if (previous())
+            {
+                previous()(type, context, message);
+            }
+    }
+};
+
 } // namespace testutil
 
 #define APM_COMPARE_GOLDEN(name, actual) \
