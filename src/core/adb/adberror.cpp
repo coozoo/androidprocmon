@@ -62,22 +62,22 @@ bool Error::isDeviceProblem() const
 {
     switch (kind)
         {
-        case AdbMissing:
-        case DaemonFailed:
-        case VersionMismatch:
-        case Unauthorized:
-        case Offline:
-        case NoPermissions:
-        case MoreThanOne:
-        case DeviceNotFound:
-        case WrongMode:
-        case Timeout:
+        case ErrorKind::AdbMissing:
+        case ErrorKind::DaemonFailed:
+        case ErrorKind::VersionMismatch:
+        case ErrorKind::Unauthorized:
+        case ErrorKind::Offline:
+        case ErrorKind::NoPermissions:
+        case ErrorKind::MoreThanOne:
+        case ErrorKind::DeviceNotFound:
+        case ErrorKind::WrongMode:
+        case ErrorKind::Timeout:
             return true;
         //every kind listed (no default): a new one is a compiler warning here, not silently "not the device"
-        case None:
-        case CommandNotFound:
-        case PermissionDenied:
-        case ConnectFailed:
+        case ErrorKind::None:
+        case ErrorKind::CommandNotFound:
+        case ErrorKind::PermissionDenied:
+        case ErrorKind::ConnectFailed:
             return false;
         }
     return false;
@@ -94,21 +94,21 @@ Error classify(const QString &output)
     };
     static const QList<Rule> rules
     {
-        {Unauthorized, QRegularExpression("^(?:adb: |error: )device unauthorized", QRegularExpression::MultilineOption)},
-        {Offline, QRegularExpression("^(?:adb: |error: )device offline", QRegularExpression::MultilineOption)},
-        {NoPermissions, QRegularExpression("^(?:adb: |error: )(?:insufficient permissions for device|no permissions)",
+        {ErrorKind::Unauthorized, QRegularExpression("^(?:adb: |error: )device unauthorized", QRegularExpression::MultilineOption)},
+        {ErrorKind::Offline, QRegularExpression("^(?:adb: |error: )device offline", QRegularExpression::MultilineOption)},
+        {ErrorKind::NoPermissions, QRegularExpression("^(?:adb: |error: )(?:insufficient permissions for device|no permissions)",
                                            QRegularExpression::MultilineOption)},
-        {MoreThanOne, QRegularExpression("^(?:adb: |error: )more than one (?:device|emulator)", QRegularExpression::MultilineOption)},
-        {DeviceNotFound, QRegularExpression("^(?:adb: |error: )(?:device '[^']*' not found|device not found|no devices/emulators found|"
+        {ErrorKind::MoreThanOne, QRegularExpression("^(?:adb: |error: )more than one (?:device|emulator)", QRegularExpression::MultilineOption)},
+        {ErrorKind::DeviceNotFound, QRegularExpression("^(?:adb: |error: )(?:device '[^']*' not found|device not found|no devices/emulators found|"
                                             "no such device|closed$)", QRegularExpression::MultilineOption)},
-        {DaemonFailed, QRegularExpression("^(?:\\* failed to start daemon|(?:adb: |error: )cannot connect to daemon)",
+        {ErrorKind::DaemonFailed, QRegularExpression("^(?:\\* failed to start daemon|(?:adb: |error: )cannot connect to daemon)",
                                           QRegularExpression::MultilineOption)},
-        {VersionMismatch, QRegularExpression("^adb server version \\(\\d+\\) doesn't match this client", QRegularExpression::MultilineOption)},
-        {ConnectFailed, QRegularExpression("^(?:failed to connect to|cannot connect to|unable to connect to|Failed: |"
+        {ErrorKind::VersionMismatch, QRegularExpression("^adb server version \\(\\d+\\) doesn't match this client", QRegularExpression::MultilineOption)},
+        {ErrorKind::ConnectFailed, QRegularExpression("^(?:failed to connect to|cannot connect to|unable to connect to|Failed: |"
                                            "error: protocol fault|error: failed to)", QRegularExpression::MultilineOption)},
-        {CommandNotFound, QRegularExpression("^/system/bin/sh: [^:\\n]+: (?:not found|inaccessible or not found)$",
+        {ErrorKind::CommandNotFound, QRegularExpression("^/system/bin/sh: [^:\\n]+: (?:not found|inaccessible or not found)$",
                                              QRegularExpression::MultilineOption)},
-        {PermissionDenied, QRegularExpression("^[^\\n]*: Permission denied\\r?$", QRegularExpression::MultilineOption)},
+        {ErrorKind::PermissionDenied, QRegularExpression("^[^\\n]*: Permission denied\\r?$", QRegularExpression::MultilineOption)},
     };
     for (const Rule &rule : rules)
         {
@@ -135,58 +135,58 @@ Error fromState(const QString &state)
         }
     if (state == QLatin1String("unauthorized") || state == QLatin1String("authorizing"))
         {
-            return Error{Unauthorized, state};
+            return Error{ErrorKind::Unauthorized, state};
         }
     if (state == QLatin1String("offline") || state == QLatin1String("connecting"))
         {
-            return Error{Offline, state};
+            return Error{ErrorKind::Offline, state};
         }
     if (state.startsWith(QLatin1String("no permissions")))
         {
-            return Error{NoPermissions, state};
+            return Error{ErrorKind::NoPermissions, state};
         }
     if (state == QLatin1String("recovery") || state == QLatin1String("sideload") || state == QLatin1String("bootloader")
             || state == QLatin1String("rescue"))
         {
-            return Error{WrongMode, state};
+            return Error{ErrorKind::WrongMode, state};
         }
-    return Error{DeviceNotFound, state};
+    return Error{ErrorKind::DeviceNotFound, state};
 }
 
 QString describe(const Error &error)
 {
     switch (error.kind)
         {
-        case None:
+        case ErrorKind::None:
             return QString();
-        case AdbMissing:
+        case ErrorKind::AdbMissing:
             return QCoreApplication::translate("AdbError", "adb could not be started. Get it with Tools > Get Android platform-tools, or set its path in Settings.");
-        case DaemonFailed:
+        case ErrorKind::DaemonFailed:
             return QCoreApplication::translate("AdbError", "The adb server could not start. Another adb (an old one, or another program's) may hold port 5037: "
                       "close it, or run \"adb kill-server\".");
-        case VersionMismatch:
+        case ErrorKind::VersionMismatch:
             return QCoreApplication::translate("AdbError", "Two different adb versions take turns with the server, which makes every command slow. "
                       "Use the same adb everywhere (Settings > adb Path).");
-        case Unauthorized:
+        case ErrorKind::Unauthorized:
             return QCoreApplication::translate("AdbError", "The phone has not allowed this computer yet: unlock it and accept \"Allow USB debugging?\".");
-        case Offline:
+        case ErrorKind::Offline:
             return QCoreApplication::translate("AdbError", "The device is offline: reconnect the cable, or switch USB debugging off and on.");
-        case NoPermissions:
+        case ErrorKind::NoPermissions:
             return QCoreApplication::translate("AdbError", "No permission to open the USB device. On Linux install udev rules for Android "
                       "(the android-udev-rules package) and reconnect it.");
-        case MoreThanOne:
+        case ErrorKind::MoreThanOne:
             return QCoreApplication::translate("AdbError", "More than one device is connected: choose one in the list.");
-        case DeviceNotFound:
+        case ErrorKind::DeviceNotFound:
             return QCoreApplication::translate("AdbError", "The device is not connected (anymore).");
-        case WrongMode:
+        case ErrorKind::WrongMode:
             return QCoreApplication::translate("AdbError", "The device is in %1 mode: start Android normally to use it.").arg(error.detail);
-        case Timeout:
+        case ErrorKind::Timeout:
             return QCoreApplication::translate("AdbError", "adb did not answer in time (%1).").arg(error.detail);
-        case CommandNotFound:
+        case ErrorKind::CommandNotFound:
             return QCoreApplication::translate("AdbError", "This device does not have that command: %1").arg(error.detail);
-        case PermissionDenied:
+        case ErrorKind::PermissionDenied:
             return QCoreApplication::translate("AdbError", "Android does not allow this without root: %1").arg(error.detail);
-        case ConnectFailed:
+        case ErrorKind::ConnectFailed:
             return QCoreApplication::translate("AdbError", "Could not connect: %1").arg(error.detail);
         }
     return error.detail;

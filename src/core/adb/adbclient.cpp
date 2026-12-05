@@ -104,11 +104,11 @@ void AdbClient::report(const QString &adbCommand, const QString &output, bool fa
     Adb::Error error;
     if (failedToStart)
         {
-            error = Adb::Error{Adb::AdbMissing, adbBinary};
+            error = Adb::Error{Adb::ErrorKind::AdbMissing, adbBinary};
         }
     else if (timedOut)
         {
-            error = Adb::Error{Adb::Timeout, QString("%1 s: adb %2").arg(timeoutMs / 1000).arg(adbCommand)};
+            error = Adb::Error{Adb::ErrorKind::Timeout, QString("%1 s: adb %2").arg(timeoutMs / 1000).arg(adbCommand)};
         }
     else
         {

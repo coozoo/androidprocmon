@@ -222,7 +222,7 @@ void adbViewer::showDevices(const QList<Adb::Device> &list, bool askAgain)
             //"unauthorized" and "authorizing" (the phone shows "Allow USB debugging?"): waiting for the user
             const Adb::Error error = Adb::fromState(device.state);
             const char *icon = device.isUsable() ? ":/images/green_connected.png"
-                               : error.kind == Adb::Unauthorized ? ":/images/orange_connecting.png"
+                               : error.kind == Adb::ErrorKind::Unauthorized ? ":/images/orange_connecting.png"
                                : ":/images/red_disconnected.png";
             devicesList_combobox->addItem(QIcon(QPixmap(icon)), device.serial);
             const QString model = device.model().isEmpty() ? QString() : device.model() + "\n";

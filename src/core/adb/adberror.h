@@ -27,7 +27,7 @@ struct Device
 // Every device adb lists, whatever its state; adb's own lines (daemon start, version) skipped.
 QList<Device> parseDevices(const QString &output);
 
-enum ErrorKind
+enum class ErrorKind
 {
     None,
     AdbMissing,          // adb not found or not runnable
@@ -47,10 +47,10 @@ enum ErrorKind
 
 struct Error
 {
-    ErrorKind kind = None;
+    ErrorKind kind = ErrorKind::None;
     QString detail;      // adb's own words (the line it was found in), or the state, or the command
 
-    bool isError() const { return kind != None; }
+    bool isError() const { return kind != ErrorKind::None; }
     // about the device or adb itself (shown in the device's status line), not about one command
     bool isDeviceProblem() const;
     bool operator==(const Error &other) const { return kind == other.kind && detail == other.detail; }
