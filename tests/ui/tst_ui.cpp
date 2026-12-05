@@ -1174,6 +1174,32 @@ private slots:
         APM_COMPARE_GOLDEN("ui_unauthorized", out.join('\n') + '\n' + takeAdbCalls());
     }
 
+    // "authorizing" (adb says it while the phone shows "Allow USB debugging?"): listed like an
+    // unauthorized device, with the same icon and the same hint
+    void authorizingDevice()
+    {
+        QFile list(devicesPath());
+        const auto restore = qScopeGuard([this, &list] { list.remove(); refreshDevices(); });
+        const auto shown = [&](const QString &state)
+        {
+            QVERIFY(list.open(QIODevice::WriteOnly));
+            list.write(("List of devices attached\nR58M12ABCDE            " + state + " usb:1-2 transport_id:4\n\n").toUtf8());
+            list.close();
+            refreshDevices();
+        };
+        const auto icon = [this] { return w<QComboBox>("deviceCombo")->itemIcon(0).pixmap(QSize(16, 16)).toImage(); };
+        const auto status = [this]
+        { return QTextDocumentFragment::fromHtml(w<QLabel>("deviceStatusLabel")->text()).toPlainText().remove(QChar(0xFFFC)).trimmed(); };
+        shown("unauthorized");
+        const QImage unauthorizedIcon = icon();
+        const QString unauthorizedStatus = status();
+        shown("authorizing");
+        QCOMPARE(w<QComboBox>("deviceCombo")->currentText(), QString("R58M12ABCDE"));
+        QCOMPARE(status(), unauthorizedStatus);
+        QVERIFY(icon() == unauthorizedIcon);
+        takeAdbCalls();
+    }
+
     // unplugged while the top monitor runs: it stops, says it waits, and runs again when the phone is back
     void hotPlug()
     {

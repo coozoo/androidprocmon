@@ -219,12 +219,14 @@ void adbViewer::showDevices(const QList<Adb::Device> &list, bool askAgain)
     devices = list;
     for (const Adb::Device &device : std::as_const(devices))
         {
+            //"unauthorized" and "authorizing" (the phone shows "Allow USB debugging?"): waiting for the user
+            const Adb::Error error = Adb::fromState(device.state);
             const char *icon = device.isUsable() ? ":/images/green_connected.png"
-                               : device.state == QLatin1String("unauthorized") ? ":/images/orange_connecting.png"
+                               : error.kind == Adb::Unauthorized ? ":/images/orange_connecting.png"
                                : ":/images/red_disconnected.png";
             devicesList_combobox->addItem(QIcon(QPixmap(icon)), device.serial);
             const QString model = device.model().isEmpty() ? QString() : device.model() + "\n";
-            const QString problem = Adb::describe(Adb::fromState(device.state));
+            const QString problem = Adb::describe(error);
             devicesList_combobox->setItemData(devicesList_combobox->count() - 1,
                                               model + device.state + (problem.isEmpty() ? QString() : "\n" + problem),
                                               Qt::ToolTipRole);
