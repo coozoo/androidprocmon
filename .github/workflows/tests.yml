@@ -1,8 +1,13 @@
 name: Tests
 
+# slave is where work is tested: its pushes and the pull requests into it. main only receives
+# merges of a tested slave (and builds a release from them), so a pull request slave -> main
+# does not run the same commit again
 on:
   push:
+    branches: [ slave ]
   pull_request:
+    branches: [ slave ]
 
 jobs:
   check-skip:
