@@ -62,6 +62,17 @@ private slots:
         QCOMPARE(StatsCsv::fileName("..hidden"), QString("hidden"));
         QCOMPARE(StatsCsv::fileName(""), QString("_"));
     }
+
+    // the cpu and disk csv lines: one decimal, no ".0"
+    void numbers()
+    {
+        QCOMPARE(StatsCsv::number(12), QString("12"));
+        QCOMPARE(StatsCsv::number(12.04), QString("12"));
+        QCOMPARE(StatsCsv::number(12.06), QString("12.1"));
+        QCOMPARE(StatsCsv::number(0.25), QString("0.3"));
+        QCOMPARE(StatsCsv::number(1500.0), QString("1500"));
+        QCOMPARE(StatsCsv::number(10.5), QString("10.5"));
+    }
 };
 
 QTEST_GUILESS_MAIN(TestStatCsv)

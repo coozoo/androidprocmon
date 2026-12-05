@@ -103,7 +103,7 @@ public:
     Adb::Device currentDevice() const;
     //the devices adb listed last, in every state
     QList<Adb::Device> deviceList() const { return devices; }
-    AdbClient *adbClient() const { return adb; }
+    AdbClient *adbClient() { return adb; }
     //serial is chosen in the list as soon as it is listed (a device just connected over Wi-Fi)
     void chooseWhenListed(const QString &serial);
     //Connect over Wi-Fi (pairing, or switching over from USB)

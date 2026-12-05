@@ -60,7 +60,7 @@ QString withExitCode(const QString &command)
 Outcome interpret(const QString &output)
 {
     Outcome outcome;
-    const QRegularExpression marker(QString(kExitMarker) + " (\\d+)");
+    static const QRegularExpression marker(QString(kExitMarker) + " (\\d+)");
     const QRegularExpressionMatch match = marker.match(output);
     const int exitCode = match.hasMatch() ? match.captured(1).toInt() : -1;
     QStringList said;

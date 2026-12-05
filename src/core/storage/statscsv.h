@@ -18,6 +18,8 @@ namespace StatsCsv {
 void write(const QString &sessionFolder, const QString &appendFileName, const QString &logLine, const QString &headersList);
 //a name usable as a file name in the run's folder (only letters, digits, '.', '_', '-'; no leading dot)
 QString fileName(const QString &name);
+//a number for the csv: one decimal, "12" not "12.0"
+QString number(double value);
 
 } // namespace StatsCsv
 

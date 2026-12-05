@@ -45,12 +45,12 @@ QString installMode()
 Updater::Kind Updater::kind()
 {
 #ifdef Q_OS_WIN
-    return installMode().isEmpty() ? Other : WindowsInstaller;
+    return installMode().isEmpty() ? Kind::Other : Kind::WindowsInstaller;
 #elif defined(Q_OS_LINUX)
     // the AppImage runtime tells where the file it runs from is
-    return qEnvironmentVariableIsEmpty("APPIMAGE") ? Other : AppImage;
+    return qEnvironmentVariableIsEmpty("APPIMAGE") ? Kind::Other : Kind::AppImage;
 #else
-    return Other;
+    return Kind::Other;
 #endif
 }
 
@@ -58,11 +58,11 @@ const ReleaseCheck::Asset *Updater::assetFor(const ReleaseCheck::Release &releas
 {
     switch (kind())
         {
-        case AppImage:
+        case Kind::AppImage:
             return release.assetEndingWith(kAppImageEnding);
-        case WindowsInstaller:
+        case Kind::WindowsInstaller:
             return release.assetEndingWith(kInstallerEnding);
-        case Other:
+        case Kind::Other:
             break;
         }
     return nullptr;
@@ -86,7 +86,7 @@ Updater::Next Updater::prepare(QWidget *parent, const ReleaseCheck::Release &rel
     // the installer among the temporary files
     QString target;
     QString download;
-    if (kind() == AppImage)
+    if (kind() == Kind::AppImage)
         {
             target = qEnvironmentVariable("APPIMAGE");
             const QFileInfo current(target);
@@ -107,13 +107,13 @@ Updater::Next Updater::prepare(QWidget *parent, const ReleaseCheck::Release &rel
     switch (Download::toFile(parent, title, QCoreApplication::translate("Updater", "Downloading %1...").arg(asset->name),
                              asset->url, download, asset->size, QCryptographicHash::Sha256, asset->sha256, &error))
         {
-        case Download::Done:
+        case Download::Result::Done:
             break;
-        case Download::Stopped:
+        case Download::Result::Stopped:
             return Next();
-        case Download::Failed:
+        case Download::Result::Failed:
             return fail(QCoreApplication::translate("Updater", "The download failed: %1").arg(error));
-        case Download::WrongFile:
+        case Download::Result::WrongFile:
             return fail(QCoreApplication::translate("Updater", "The downloaded file is not the one released (its checksum "
                                                     "differs), so it was thrown away. Try again later, or take it from "
                                                     "the release page."));
@@ -121,7 +121,7 @@ Updater::Next Updater::prepare(QWidget *parent, const ReleaseCheck::Release &rel
 
     Next next;
     next.program = target;
-    if (kind() == AppImage)
+    if (kind() == Kind::AppImage)
         {
             QFile::setPermissions(download, QFile::permissions(target) | QFile::ExeOwner | QFile::ExeGroup | QFile::ExeOther);
             // in one step: the old file stays whole for the program still running from it

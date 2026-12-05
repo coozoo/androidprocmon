@@ -14,7 +14,7 @@ class QWidget;
 // Shared by the updater (a new release from GitHub) and the Android platform-tools (from Google).
 namespace Download
 {
-enum Result
+enum class Result
 {
     Done,
     Stopped,     // by the user

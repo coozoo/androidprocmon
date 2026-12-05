@@ -318,7 +318,7 @@ void MainWindow::updateTo(const ReleaseCheck::Release &release)
         {
             return;
         }
-    if (Updater::kind() == Updater::AppImage)
+    if (Updater::kind() == Updater::Kind::AppImage)
         {
             m_updateLabel->hide();
             m_updateAction->setVisible(false);

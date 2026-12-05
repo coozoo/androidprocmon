@@ -152,14 +152,14 @@ void PlatformToolsDialog::install()
     switch (Download::toFile(this, title, tr("Downloading Platform-Tools %1...").arg(m_package.version), m_package.url,
                              zip, m_package.size, QCryptographicHash::Sha1, m_package.sha1, &error))
         {
-        case Download::Done:
+        case Download::Result::Done:
             break;
-        case Download::Stopped:
+        case Download::Result::Stopped:
             return;
-        case Download::Failed:
+        case Download::Result::Failed:
             QMessageBox::warning(this, title, tr("The download failed: %1").arg(error));
             return;
-        case Download::WrongFile:
+        case Download::Result::WrongFile:
             QMessageBox::warning(this, title, tr("The downloaded file is not the one Google states (its checksum differs), "
                                                  "so it was thrown away. Try again later."));
             return;

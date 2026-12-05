@@ -2,6 +2,8 @@
  */
 #include "filesystem.h"
 
+#include "statscsv.h"
+
 #include <QCoreApplication>
 #include <QHash>
 #include <QJsonArray>
@@ -43,11 +45,6 @@ QHash<QString, QString> sections(const QString &text, const QString &marker)
             result.insert(current, lines.join('\n'));
         }
     return result;
-}
-
-QString number(double value)
-{
-    return QString::number(std::round(value * 10) / 10, 'f', 1).remove(QRegularExpression("\\.0$"));
 }
 
 QString kb(double value)
@@ -207,7 +204,7 @@ QString diskCsvLine(const QString &time, const QStringList &disks, const QList<D
         {
             byName.insert(rate.name, rate);
         }
-    const auto value = [](double v) { return v < 0 ? QString("-1") : number(v); };
+    const auto value = [](double v) { return v < 0 ? QString("-1") : StatsCsv::number(v); };
     QStringList line{time};
     for (const QString &disk : disks)
         {

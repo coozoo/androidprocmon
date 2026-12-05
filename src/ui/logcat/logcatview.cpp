@@ -679,7 +679,8 @@ void LogcatView::resolveApp()
     if (pidList.match(app).hasMatch())
         {
             QSet<int> pids;
-            for (const QString &pid : app.split(QRegularExpression("[ ,]+"), Qt::SkipEmptyParts))
+            static const QRegularExpression separators("[ ,]+");
+            for (const QString &pid : app.split(separators, Qt::SkipEmptyParts))
                 {
                     pids.insert(pid.toInt());
                 }

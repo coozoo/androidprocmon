@@ -2,6 +2,8 @@
  */
 #include "cpustats.h"
 
+#include "statscsv.h"
+
 #include <QHash>
 #include <QJsonArray>
 #include <QJsonDocument>
@@ -12,12 +14,6 @@
 namespace CpuStats {
 
 namespace {
-//a number for the csv: one decimal, "12" not "12.0"
-QString number(double value)
-{
-    return QString::number(std::round(value * 10) / 10, 'f', 1).remove(QRegularExpression("\\.0$"));
-}
-
 QJsonObject chart(const QString &title, const QString &legend, const QString &axis, const QList<QPair<QString, QString>> &graphs)
 {
     QJsonArray list;
@@ -172,8 +168,9 @@ QList<Load> load(const QList<Times> &before, const QList<Times> &after)
 
 QString columnName(const QString &sensor)
 {
+    static const QRegularExpression unsafe("[^A-Za-z0-9_.-]+");
     QString name = sensor;
-    name.replace(QRegularExpression("[^A-Za-z0-9_.-]+"), "_");
+    name.replace(unsafe, "_");
     return name.isEmpty() ? QString("sensor") : name;
 }
 
@@ -203,7 +200,7 @@ QString csvLine(const QString &time, const QList<Load> &loads, const QList<Core>
             byName.insert(load.name, load);
         }
     //unknown (offline core, the first round): -1, the charts leave a gap
-    const auto value = [](double v) { return v < 0 ? QString("-1") : number(v); };
+    const auto value = [](double v) { return v < 0 ? QString("-1") : StatsCsv::number(v); };
     const Load all = byName.value("cpu");
     QStringList line{time, value(all.total), value(all.user), value(all.system), value(all.iowait)};
     for (const Core &core : cores)
@@ -213,11 +210,11 @@ QString csvLine(const QString &time, const QList<Load> &loads, const QList<Core>
         }
     for (const Core &core : cores)
         {
-            line << (core.online && core.curKHz > 0 ? number(core.curKHz / 1000.0) : QString("-1"));
+            line << (core.online && core.curKHz > 0 ? StatsCsv::number(core.curKHz / 1000.0) : QString("-1"));
         }
     for (const Thermal &sensor : thermal)
         {
-            line << number(sensor.celsius);
+            line << StatsCsv::number(sensor.celsius);
         }
     return line.join(',');
 }
@@ -274,7 +271,7 @@ void normaliseTopRow(const QString &headersList, QString &dataLine)
                     const double value = values[i].toDouble(&isNumber);
                     if (isNumber)
                         {
-                            values[i] = number(value / cores);
+                            values[i] = StatsCsv::number(value / cores);
                         }
                 }
         }

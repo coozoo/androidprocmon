@@ -340,7 +340,8 @@ QSet<int> parsePids(const QString &output, const QString &package)
     static const QRegularExpression numbers("^\\d+(\\s+\\d+)*$");
     if (numbers.match(trimmed).hasMatch())
         {
-            for (const QString &pid : trimmed.split(QRegularExpression("\\s+"), Qt::SkipEmptyParts))
+            static const QRegularExpression spaces("\\s+");
+            for (const QString &pid : trimmed.split(spaces, Qt::SkipEmptyParts))
                 {
                     pids.insert(pid.toInt());
                 }

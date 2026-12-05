@@ -17,7 +17,7 @@ public:
     ProcessList(AdbClient *adbClient, const DeviceSession *deviceSession, QObject *parent = nullptr);
     ~ProcessList();
 
-    QStandardItemModel *model() const { return processList_model; }
+    QStandardItemModel *model() { return processList_model; }
 
     //top once (without blocking), its processes merged into the model: updated() tells when
     void refresh();

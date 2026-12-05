@@ -53,7 +53,7 @@ public:
     ~ThreadMonitor();
 
     //TID, Name, State, CPU %, CPU time s, Priority, Nice, Core
-    QStandardItemModel *model() const { return threads_model; }
+    QStandardItemModel *model() { return threads_model; }
     bool isRunning() const { return stream->isRunning(); }
     void start(const QString &serial, qint64 pid, int seconds);
     void stop();

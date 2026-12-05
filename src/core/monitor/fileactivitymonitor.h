@@ -26,9 +26,9 @@ public:
     ~FileActivityMonitor();
 
     //Time, Event, Path, PID
-    QStandardItemModel *events() const { return events_model; }
+    QStandardItemModel *events() { return events_model; }
     //the process mode: PID, FD, File
-    QStandardItemModel *openFiles() const { return files_model; }
+    QStandardItemModel *openFiles() { return files_model; }
     bool isRunning() const { return stream->isRunning(); }
     Mode mode() const { return current; }
 

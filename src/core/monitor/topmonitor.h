@@ -21,7 +21,7 @@ public:
     TopMonitor(AdbClient *adbClient, const DeviceSession *deviceSession, QObject *parent = nullptr);
     ~TopMonitor();
 
-    QStandardItemModel *model() const { return processTopStat_model; }
+    QStandardItemModel *model() { return processTopStat_model; }
     //also while the headers are read, before top runs
     bool isRunning() const { return starting || processTopStatExec->processId() != 0; }
 

@@ -180,7 +180,9 @@ void SystemInfoView::save(bool json)
 {
     const QString folder = AppPaths::sessionDir(sessionFolder);
     QDir().mkpath(folder);
-    const QString path = folder + "device_" + QString(session->serial).replace(QRegularExpression("[^A-Za-z0-9._-]"), "_") + "_"
+    //not StatsCsv::fileName: that one also drops leading dots and turns an empty name into "_"
+    static const QRegularExpression unsafe("[^A-Za-z0-9._-]");
+    const QString path = folder + "device_" + QString(session->serial).replace(unsafe, "_") + "_"
                          + QDateTime::currentDateTime().toString("yyyy-MM-dd_hh.mm.ss") + (json ? ".json" : ".txt");
     QString error;
     if (!TextFile::save(path, json ? QJsonDocument(SystemInfo::toJson(shown)).toJson(QJsonDocument::Indented) : SystemInfo::toText(shown).toUtf8(),

@@ -19,7 +19,7 @@ class QWidget;
 // replace themselves: for them there is the release page.
 namespace Updater
 {
-enum Kind
+enum class Kind
 {
     AppImage,
     WindowsInstaller,

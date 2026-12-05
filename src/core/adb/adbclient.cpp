@@ -12,6 +12,7 @@
 #include <QSettings>
 #include <QTimer>
 #include <memory>
+#include <utility>
 
 AdbClient::AdbClient(QObject *parent) : QObject(parent)
 {
@@ -75,7 +76,7 @@ void AdbClient::executeAsync(const QString &adbCommand, QObject *context, std::f
         *timedOut = true;
         adbexec->kill();
     });
-    const auto finish = [this, adbexec, adbCommand, receiver, done, timedOut, timeoutMs](bool failedToStart)
+    const auto finish = [this, adbexec, adbCommand, receiver, done = std::move(done), timedOut, timeoutMs](bool failedToStart)
     {
         const QString result = QString::fromUtf8(adbexec->readAll());
         adbexec->deleteLater();
@@ -104,11 +105,11 @@ void AdbClient::report(const QString &adbCommand, const QString &output, bool fa
     Adb::Error error;
     if (failedToStart)
         {
-            error = Adb::Error{Adb::AdbMissing, adbBinary};
+            error = Adb::Error{Adb::ErrorKind::AdbMissing, adbBinary};
         }
     else if (timedOut)
         {
-            error = Adb::Error{Adb::Timeout, QString("%1 s: adb %2").arg(timeoutMs / 1000).arg(adbCommand)};
+            error = Adb::Error{Adb::ErrorKind::Timeout, QString("%1 s: adb %2").arg(timeoutMs / 1000).arg(adbCommand)};
         }
     else
         {
