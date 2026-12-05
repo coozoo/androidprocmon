@@ -18,7 +18,7 @@ ScreenCapture::ScreenCapture(QObject *parent) : QObject(parent)
     pull->setProcessChannelMode(QProcess::MergedChannels);
     connect(shot, &QProcess::finished, this, [this](int exitCode, QProcess::ExitStatus status)
     {
-        const QString path = local;
+        const QString path = shotLocal;
         QFile file(path);
         QByteArray head;
         if (file.open(QIODevice::ReadOnly))
@@ -72,7 +72,36 @@ ScreenCapture::~ScreenCapture()
         {
             //the device's screenrecord goes on without adb: stopped, and its file not left behind
             QProcess::startDetached(binary, {"-s", serialNow, "shell", stopCommand(remote) + "; sleep 2; " + removeCommand(remote)});
+            stopProcess(record);
         }
+    else if (pull->state() != QProcess::NotRunning)
+        {
+            //the video was being copied: neither its part here nor the device's file is left behind
+            stopProcess(pull);
+            QFile::remove(local);
+            QProcess::startDetached(binary, {"-s", serialNow, "shell", removeCommand(remote)});
+        }
+    if (shot->state() != QProcess::NotRunning)
+        {
+            stopProcess(shot);
+            QFile::remove(shotLocal);
+        }
+    //the device's cleanups still going on: done again without anybody waiting for them
+    const QList<QProcess *> shells = findChildren<QProcess *>(QString(), Qt::FindDirectChildrenOnly);
+    for (QProcess *process : shells)
+        {
+            if (process != shot && process != record && process != pull && process->state() != QProcess::NotRunning)
+                {
+                    QProcess::startDetached(process->program(), process->arguments());
+                    stopProcess(process);
+                }
+        }
+}
+
+void ScreenCapture::stopProcess(QProcess *process)
+{
+    process->kill();
+    process->waitForFinished(2000);
 }
 
 QStringList ScreenCapture::screenshotArguments(const QString &serial)
@@ -111,7 +140,7 @@ void ScreenCapture::screenshot(const QString &adbBinary, const QString &serial, 
         {
             return;
         }
-    local = localPath;
+    shotLocal = localPath;
     shot->setStandardOutputFile(localPath, QIODevice::Truncate);
     const QStringList arguments = screenshotArguments(serial);
     qCInfo(lcAdb).noquote() << "adb" << arguments.join(' ');

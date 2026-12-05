@@ -20,7 +20,8 @@ public:
     static const int kMaxSeconds = 180;
 
     explicit ScreenCapture(QObject *parent = nullptr);
-    //a recording going on is stopped and its file removed from the device (nobody waits for it)
+    //a recording or its copy going on is stopped and its file removed from the device (nobody waits for it),
+    //a part copied or a screenshot half taken from the computer
     ~ScreenCapture();
 
     bool isTakingScreenshot() const { return shot->state() != QProcess::NotRunning; }
@@ -55,11 +56,14 @@ private:
     void recordFinished();
     void pulled(int exitCode);
     void adbShell(const QString &command);
+    static void stopProcess(QProcess *process);
 
     QProcess *shot;
     QProcess *record;
     QProcess *pull;
     QString binary, serialNow, remote, local;
+    //the screenshot's file (one can be taken while a recording goes on)
+    QString shotLocal;
     bool recording = false;
     QElapsedTimer clock;
 };

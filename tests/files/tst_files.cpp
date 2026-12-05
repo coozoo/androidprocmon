@@ -584,6 +584,60 @@ private slots:
         QVERIFY(!QFileInfo::exists(tmp.path() + "/no.png"));
         QCOMPARE(saved.size(), 1);
     }
+
+    // closed while the video is copied, or right after: neither its part here nor the device's file is left behind;
+    // a screenshot taken during a recording keeps its own file
+    void screenCaptureClosed()
+    {
+        QTemporaryDir tmp;
+        QVERIFY(tmp.isValid());
+        // a stand-in adb: the recording ends at once, its copy writes a part and waits (a quick one is whole),
+        // rm takes a moment; the device's commands are logged
+        const QString adb = tmp.path() + "/adb";
+        const QString log = tmp.path() + "/calls.log";
+        QFile script(adb);
+        QVERIFY(script.open(QIODevice::WriteOnly));
+        script.write(("#!/bin/sh\n"
+                      "case \"$3 $4\" in\n"
+                      "'exec-out screencap -p') printf '\\211PNG\\r\\n\\032\\npicture' ;;\n"
+                      "'shell screenrecord'*) exit 0 ;;\n"
+                      "'shell rm'*) sleep 1; echo \"$4\" >> '" + log + "' ;;\n"
+                      "pull*) printf part > \"$5\"; case \"$5\" in *quick.mp4) exit 0 ;; esac; exec sleep 30 ;;\n"
+                      "esac\n").toUtf8());
+        script.close();
+        script.setPermissions(script.permissions() | QFileDevice::ExeOwner);
+        const auto removals = [&log]()
+        {
+            QFile file(log);
+            return file.open(QIODevice::ReadOnly) ? QString::fromUtf8(file.readAll()).count("rm -f '/data/local/tmp/apm_screen_") : 0;
+        };
+        const QString video = tmp.path() + "/video.mp4";
+        const QString picture = tmp.path() + "/shot.png";
+
+        auto *capture = new ScreenCapture;
+        QSignalSpy saved(capture, &ScreenCapture::screenshotSaved);
+        capture->startRecording(adb, "SER", video, 1);
+        capture->screenshot(adb, "SER", picture);
+        QVERIFY(saved.wait(5000));
+        QTRY_VERIFY(QFileInfo(video).size() > 0);
+        QVERIFY(capture->isRecording() == false);
+        delete capture;
+        QVERIFY(!QFileInfo::exists(video));
+        QFile shot(picture);
+        QVERIFY(shot.open(QIODevice::ReadOnly));
+        QVERIFY(ScreenCapture::isPng(shot.readAll()));
+        QTRY_COMPARE(removals(), 1);
+
+        // copied, the device's file being removed when it is closed
+        const QString quick = tmp.path() + "/quick.mp4";
+        capture = new ScreenCapture;
+        QSignalSpy recorded(capture, &ScreenCapture::recordingSaved);
+        capture->startRecording(adb, "SER", quick, 1);
+        QVERIFY(recorded.wait(5000));
+        delete capture;
+        QVERIFY(QFileInfo(quick).size() > 0);
+        QTRY_COMPARE(removals(), 2);
+    }
 };
 
 QTEST_GUILESS_MAIN(TestFiles)
