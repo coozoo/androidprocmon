@@ -34,7 +34,8 @@ QList<Device> parseDevices(const QString &output)
                 {
                     continue;
                 }
-            const int gap = line.indexOf(QRegularExpression("\\s"));
+            static const QRegularExpression space("\\s");
+            const int gap = line.indexOf(space);
             if (gap <= 0)
                 {
                     continue;

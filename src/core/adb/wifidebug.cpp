@@ -99,10 +99,11 @@ QString parseWlanAddress(const QString &output)
 QList<MdnsService> parseMdnsServices(const QString &output)
 {
     //"adb-R58M12ABCDE-AbCdEf	_adb-tls-connect._tcp	192.168.1.20:41027"
+    static const QRegularExpression spaces("\\s+");
     QList<MdnsService> services;
     for (const QString &line : output.split('\n'))
         {
-            const QStringList parts = line.trimmed().split(QRegularExpression("\\s+"), Qt::SkipEmptyParts);
+            const QStringList parts = line.trimmed().split(spaces, Qt::SkipEmptyParts);
             if (parts.size() >= 3 && parts[1].startsWith(QLatin1String("_adb")) && isHostPort(parts[2]))
                 {
                     services << MdnsService{parts[0], parts[1], parts[2]};
