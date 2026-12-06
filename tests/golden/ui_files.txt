@@ -36,7 +36,7 @@ open now: 4
 status: 17102: reads <rate> (from storage <rate>), writes <rate> (to storage <rate>)
 adb calls:
 -s 0123456789abcdef shell echo __APM_FS__ df; df -k; echo __APM_FS__ mounts; cat /proc/mounts; echo __APM_FS__ end
--s 0123456789abcdef shell dumpsys diskstats; echo __APM_PACKAGES__; pm list packages -3
+-s 0123456789abcdef shell dumpsys diskstats; echo __APM_PACKAGES__; pm list packages -3; echo __APM_ALL_PACKAGES__; pm list packages
 -s 0123456789abcdef install -r /home/me/apks/My App.apk
 -s 0123456789abcdef shell while true; do cat /proc/diskstats; echo __APM_DISK__; sleep 2; done
 -s 0123456789abcdef shell trap "" PIPE; nl=$(printf "\nx"); IFS=${nl%x}; set -f; d=$(find "/sdcard/Download" -type d 2>/dev/null | head -n 500); set --; for x in $d; do set -- "$@" "$x:acewrDMmynd0ux"; done; echo "__APM_WATCH__ $#"; inotifyd - "$@" & w=$!; while sleep 2; do echo __APM_WATCH__ || break; done; kill $w
