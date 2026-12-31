@@ -75,6 +75,11 @@ QString userPackagesCommand()
     return "pm list packages -3";
 }
 
+QString installedPackagesCommand()
+{
+    return "pm list packages";
+}
+
 QSet<QString> parsePackages(const QString &output)
 {
     QSet<QString> packages;

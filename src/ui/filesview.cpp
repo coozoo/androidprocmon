@@ -649,10 +649,13 @@ void FilesView::refreshApps()
         }
     const int number = ++appsRequest;
     appsRefresh_pushbutton->setEnabled(false);
-    //the sizes, then which apps the user installed (one just installed is not in diskstats until Android counts again)
+    //the sizes, then which apps the user installed (one just installed is not in diskstats until Android counts again),
+    //then all the installed ones (one uninstalled stays in diskstats until then)
     const QString packagesMarker = "__APM_PACKAGES__";
-    adb->executeAsync("-s " + session->serial + " shell dumpsys diskstats; echo " + packagesMarker + "; " + AppActions::userPackagesCommand(), this,
-                      [this, number, packagesMarker](const QString &output)
+    const QString installedMarker = "__APM_ALL_PACKAGES__";
+    adb->executeAsync("-s " + session->serial + " shell dumpsys diskstats; echo " + packagesMarker + "; " + AppActions::userPackagesCommand()
+                          + "; echo " + installedMarker + "; " + AppActions::installedPackagesCommand(),
+                      this, [this, number, packagesMarker, installedMarker](const QString &output)
     {
         if (number != appsRequest)
             {
@@ -660,8 +663,12 @@ void FilesView::refreshApps()
             }
         appsRefresh_pushbutton->setEnabled(true);
         const int at = int(output.indexOf(packagesMarker));
+        const int allAt = at < 0 ? -1 : int(output.indexOf(installedMarker, at));
         const QString diskstats = at < 0 ? output : output.left(at);
-        const QSet<QString> userApps = at < 0 ? QSet<QString>() : AppActions::parsePackages(output.mid(at + packagesMarker.size()));
+        const QSet<QString> userApps = at < 0 ? QSet<QString>()
+                                              : AppActions::parsePackages(output.mid(at + packagesMarker.size(), allAt < 0 ? -1 : allAt - at - packagesMarker.size()));
+        //no answer from pm: the list as diskstats tells it
+        const QSet<QString> installed = allAt < 0 ? QSet<QString>() : AppActions::parsePackages(output.mid(allAt + installedMarker.size()));
         userPackages = userApps;
         packagesKnown = at >= 0;
         const FileSystem::AppStorage storage = FileSystem::parseAppStorage(diskstats);
@@ -677,6 +684,10 @@ void FilesView::refreshApps()
         };
         for (const FileSystem::AppSize &app : storage.apps)
             {
+                if (!installed.isEmpty() && !installed.contains(app.package))
+                    {
+                        continue;
+                    }
                 hasData = hasData || app.data >= 0;
                 addApp(app);
             }

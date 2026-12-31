@@ -941,6 +941,10 @@ private slots:
         answer(true, false);
         files->uninstallApp("com.example.app1");
         QTRY_COMPARE_WITH_TIMEOUT(status->text(), QString("Uninstalled com.example.app1"), 5000);
+        // gone from the list, though diskstats names it until Android counts the sizes again
+        QTRY_VERIFY_WITH_TIMEOUT(w<QPushButton>("appsRefreshButton")->isEnabled(), 5000);
+        QVERIFY(files->apps_model->findItems("com.example.app2").size() == 1);
+        QVERIFY(files->apps_model->findItems("com.example.app1").isEmpty());
         // a part of the system: for the phone's user, said what it means
         answer(true, false);
         files->uninstallApp("com.android.systemui");
@@ -965,6 +969,11 @@ private slots:
         QCOMPARE(calls.count("pm uninstall 'com.example.app1'"), 1);
         QVERIFY(calls.contains("shell pm uninstall --user 0 'com.android.systemui'\n"));
         QVERIFY(calls.contains("shell cmd package install-existing 'com.example.bloat'\n"));
+        // the next tests see the apps as before: the fake device forgets the uninstalls, the list is read again
+        QFile::remove(logPath() + ".removed");
+        w<QPushButton>("appsRefreshButton")->click();
+        QTRY_VERIFY_WITH_TIMEOUT(w<QPushButton>("appsRefreshButton")->isEnabled() && !files->apps_model->findItems("com.example.app1").isEmpty(), 5000);
+        takeAdbCalls();
     }
 
     void topMonitor()

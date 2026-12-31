@@ -52,6 +52,23 @@ def set_devices(text):
         f.write(text)
 
 
+def removed_path():
+    return os.environ["FAKEADB_LOG"] + ".removed"
+
+
+def removed():
+    """the packages uninstalled so far (dumpsys diskstats keeps naming them, as Android does until it counts again)"""
+    if not os.path.exists(removed_path()):
+        return set()
+    with open(removed_path(), encoding="utf-8") as f:
+        return set(f.read().split())
+
+
+def set_removed(packages):
+    with open(removed_path(), "w", encoding="utf-8") as f:
+        f.write("".join(p + "\n" for p in sorted(packages)))
+
+
 def forever():
     while True:
         time.sleep(1)
@@ -184,10 +201,16 @@ def main():
     elif "__APM_FS__" in cmd:
         out(fixture("android8_toybox073/partitions.txt"))
     elif "dumpsys diskstats" in cmd:
-        out(fixture("android8_toybox073/dumpsys_diskstats.txt"))
+        diskstats = fixture("android8_toybox073/dumpsys_diskstats.txt")
+        out(diskstats)
+        gone = removed()
         if "__APM_PACKAGES__" in cmd:
             # the apps the user installed; one installed after Android last counted the sizes
-            out("__APM_PACKAGES__\npackage:com.example.app1\npackage:com.example.app2\npackage:com.example.fresh\n")
+            user = ["com.example.app1", "com.example.app2", "com.example.fresh"]
+            out("__APM_PACKAGES__\n" + "".join("package:" + p + "\n" for p in user if p not in gone))
+            if "__APM_ALL_PACKAGES__" in cmd:
+                names = json.loads(next(l for l in diskstats.splitlines() if l.startswith("Package Names: "))[len("Package Names: "):])
+                out("__APM_ALL_PACKAGES__\n" + "".join("package:" + p + "\n" for p in sorted(set(names + user) - gone)))
     elif args[2:3] == ["install"]:
         # an APK named "older" is an older version than the one installed
         if "older" in os.path.basename(args[-1]) and "-d" not in args:
@@ -199,8 +222,11 @@ def main():
         out("package:android\npackage:com.example.bloat\npackage:com.android.systemui\n__APM_INSTALLED__\n"
             "package:android\npackage:com.android.systemui\n")
     elif "shell cmd package install-existing" in cmd:
-        out("Package " + shlex.split(args[-1])[0] + " installed for user: 0\n")
+        package = shlex.split(args[-1])[0]
+        set_removed(removed() - {package})
+        out("Package " + package + " installed for user: 0\n")
     elif "shell pm uninstall" in cmd:
+        set_removed(removed() | {shlex.split(cmd.split(" shell ", 1)[1])[-1]})
         out("Success\n")
     elif "__APM_DISK__" in cmd:
         out(fixture("android8_toybox073/diskstats_rounds.txt"))

@@ -29,6 +29,9 @@ QStringList installArguments(const QString &serial, const QString &apk, bool all
 InstallResult interpretInstall(const QString &output, int exitCode);
 //"pm list packages -3": the apps the user installed
 QString userPackagesCommand();
+//"pm list packages": the apps installed for the phone's user, the system's too (dumpsys diskstats names an
+//uninstalled app until Android counts the sizes again)
+QString installedPackagesCommand();
 QSet<QString> parsePackages(const QString &output);
 QString uninstallCommand(const QString &package);
 //a part of the system: removed for the phone's user (pm uninstall --user 0), its copy in the system stays
